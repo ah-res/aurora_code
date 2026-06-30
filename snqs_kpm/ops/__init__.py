@@ -9,6 +9,7 @@
 #   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 #   See the License for the specific language governing permissions and
 #   limitations under the License.
+from .symbolic_operator import SymbolicOperator
 
 from .fermion_operator import FermionOperator
 
@@ -19,8 +20,6 @@ from .quad_operator import QuadOperator
 from .qubit_operator import QubitOperator
 
 from .majorana_operator import MajoranaOperator
-
-from .symbolic_operator import SymbolicOperator
 
 from .ising_operator import IsingOperator
 

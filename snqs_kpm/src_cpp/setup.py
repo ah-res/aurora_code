@@ -47,9 +47,9 @@ else: # On my mac, the platform in 'darwin'.
 #                   )
 #     ]
 
-ext_modules = [make_extension("snqs_kpm.nqs.utils.sparse_math", "src_cpp/sparse_math.pyx"),
-               make_extension("snqs_kpm.nqs.utils.hilbert_math", "src_cpp/hilbert_math.pyx"),
-               make_extension("snqs_kpm.nqs.utils.hamiltonian_math", "src_cpp/hamiltonian_math.pyx")]
+ext_modules = [make_extension("snqs_kpm.nqs.utils.sparse_math", "snqs_kpm/src_cpp/sparse_math.pyx"),
+               make_extension("snqs_kpm.nqs.utils.hilbert_math", "snqs_kpm/src_cpp/hilbert_math.pyx"),
+               make_extension("snqs_kpm.nqs.utils.hamiltonian_math", "snqs_kpm/src_cpp/hamiltonian_math.pyx")]
 
 # run    # run with >>> python src_cpp/setup.py build_ext --inplace (--force)
 setup(

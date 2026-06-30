@@ -158,33 +158,34 @@ def clean_up(molecule, delete_input=True, delete_output=False):
 
 
 def run_psi4(
-             molecule,
-             run_scf=True,
-             run_mp2=False,
-             run_cisd=False,
-             run_ccsd=False,
-             run_fci=False,
-             verbose=False,
-             tolerate_error=False,
-             delete_input=True,
-             delete_output=False,
-             memory=8000,
-             template_file=None):
-    """This function runs a Psi4 calculation.
+    molecule,
+    run_scf=True,
+    run_mp2=False,
+    run_cisd=False,
+    run_ccsd=False,
+    run_fci=False,
+    verbose=False,
+    tolerate_error=False,
+    delete_input=True,
+    delete_output=False,
+    memory=8000,
+    template_file=None,
+):
+    """Run a Psi4 calculation using Python API with nph extraction.
 
     Args:
         molecule: An instance of the MolecularData class.
-        run_scf: Optional boolean to run SCF calculation.
-        run_mp2: Optional boolean to run MP2 calculation.
-        run_cisd: Optional boolean to run CISD calculation.
-        run_ccsd: Optional boolean to run CCSD calculation.
-        run_fci: Optional boolean to FCI calculation.
-        verbose: Boolean whether to print calculation results to screen.
-        tolerate_error: Optional boolean to warn or raise when Psi4 fails.
-        delete_input: Optional boolean to delete psi4 input file.
-        delete_output: Optional boolean to delete psi4 output file.
-        memory: Optional int giving amount of memory to allocate in MB.
-        template_file(str): Path to Psi4 template file
+        run_scf: Boolean to run SCF calculation.
+        run_mp2: Boolean to run MP2 calculation.
+        run_cisd: Boolean to run CISD calculation.
+        run_ccsd: Boolean to run CCSD calculation.
+        run_fci: Boolean to run FCI calculation.
+        verbose: Boolean whether to print calculation results.
+        tolerate_error: Whether to warn or raise when Psi4 fails.
+        delete_input: Unused, kept for API compatibility.
+        delete_output: Unused, kept for API compatibility.
+        memory: Amount of memory to allocate in MB.
+        template_file: Unused, kept for API compatibility.
 
     Returns:
         molecule: The updated MolecularData object.
@@ -192,37 +193,206 @@ def run_psi4(
     Raises:
         psi4 errors: An error from psi4.
     """
-    # Prepare input.
-    input_file = generate_psi4_input(molecule,
-                                     run_scf,
-                                     run_mp2,
-                                     run_cisd,
-                                     run_ccsd,
-                                     run_fci,
-                                     verbose,
-                                     tolerate_error,
-                                     memory,
-                                     template_file)
+    import warnings
 
-    # Run psi4.
-    output_file = molecule.path + '/' +molecule.filename + '.out'
-    try:
-        process = subprocess.Popen(['psi4', input_file, output_file])
-        process.wait()
-    except:
-        print('Psi4 calculation for {} has failed.'.format(molecule.name))
-        process.kill()
-        clean_up(molecule, delete_input, delete_output)
-        if not tolerate_error:
-            raise
-    else:
-        clean_up(molecule, delete_input, delete_output)
+    import numpy as np
+    import psi4
 
-    # Return updated molecule instance.
+    # ------------------------------------------------------------------
+    # Psi4 setup
+    # ------------------------------------------------------------------
+    psi4.set_memory(memory * 1024 * 1024)
+    psi4.set_options({
+        "basis": molecule.basis,
+        "scf_type": "pk",
+        "e_convergence": 1e-10,
+        "d_convergence": 1e-6,
+        "print": 1 if verbose else 0,
+    })
+
+    geo_string = create_geometry_string(molecule.geometry)
+    mol = psi4.geometry(geo_string)
+    mol.set_molecular_charge(molecule.charge)
+    mol.set_multiplicity(molecule.multiplicity)
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+    def merge_blocks(psi4_matrix):
+        """Merge irrep blocks from a Psi4 Matrix into a dense NumPy array."""
+        rowdim = psi4_matrix.rowdim()
+        coldim = psi4_matrix.coldim()
+
+        nrow = 0
+        ncol = 0
+        for h in range(rowdim.n()):
+            nrow += rowdim[h]
+            ncol += coldim[h]
+
+        result = np.zeros((nrow, ncol))
+
+        row_offset = 0
+        col_offset = 0
+
+        for h in range(rowdim.n()):
+            r = rowdim[h]
+            c = coldim[h]
+
+            if r and c:
+                block = np.asarray(psi4_matrix.nph[h])
+                result[row_offset:row_offset + r,
+                       col_offset:col_offset + c] = block
+
+            row_offset += r
+            col_offset += c
+
+        return result
+
+    def merge_blocks_vector(psi4_vector):
+        """Convert a Psi4 Vector into a dense 1D NumPy array."""
+        return np.asarray(
+            psi4_vector.to_array(copy=True, dense=True)
+        ).reshape(-1)
+
+    def run_energy(method, attr_name, return_wfn=False, options=None):
+        """Run a Psi4 energy calculation and store the result on molecule."""
+        if options:
+            psi4.set_options(options)
+
+        try:
+            if return_wfn:
+                energy, wfn = psi4.energy(method, return_wfn=True)
+                setattr(molecule, attr_name, energy)
+                return energy, wfn
+
+            energy = psi4.energy(method)
+            setattr(molecule, attr_name, energy)
+            return energy
+
+        except Exception as e:
+            print(f"Psi4 {method.upper()} calculation failed: {e}")
+            if not tolerate_error:
+                raise
+            return None
+
+    def extract_one_rdm(wfn, label):
+        """Extract alpha + beta one-particle density matrix."""
+        try:
+            opdm_a = merge_blocks(wfn.get_opdm(0, 0, "A", True))
+            opdm_b = merge_blocks(wfn.get_opdm(0, 0, "B", True))
+            return opdm_a + opdm_b
+        except Exception as e:
+            warnings.warn(f"Could not extract {label} density matrices: {e}")
+            return None
+
+    # ------------------------------------------------------------------
+    # SCF
+    # ------------------------------------------------------------------
+    if run_scf:
+        result = run_energy("scf", "hf_energy", return_wfn=True)
+
+        if result is None:
+            return molecule
+
+        scf_energy, wfn = result
+
+        molecule.nuclear_repulsion = mol.nuclear_repulsion_energy()
+
+        # Orbital information
+        molecule.canonical_orbitals = merge_blocks(wfn.Ca())
+        molecule.n_orbitals = molecule.canonical_orbitals.shape[0]
+        molecule.orbital_energies = merge_blocks_vector(wfn.epsilon_a())
+        molecule.fock_matrix = merge_blocks(wfn.Fa())
+        molecule.overlap_integrals = merge_blocks(wfn.S())
+
+        # AO integrals
+        mints = psi4.core.MintsHelper(wfn.basisset())
+
+        molecule.one_body_integrals = (
+            np.asarray(mints.ao_kinetic()) +
+            np.asarray(mints.ao_potential())
+        )
+
+        n = molecule.n_orbitals
+        two_body = np.asarray(mints.ao_eri()).reshape(n, n, n, n)
+        molecule.two_body_integrals = np.einsum('psqr', two_body)
+
+        if verbose:
+            print(f"SCF energy: {scf_energy}")
+            print(f"Number of orbitals: {molecule.n_orbitals}")
+            print(f"One-body integrals shape: {molecule.one_body_integrals.shape}")
+            print(f"Two-body integrals shape: {molecule.two_body_integrals.shape}")
+
+    # ------------------------------------------------------------------
+    # MP2
+    # ------------------------------------------------------------------
+    if run_mp2:
+        mp2_energy = run_energy("mp2", "mp2_energy")
+        if mp2_energy is None:
+            return molecule
+        if verbose:
+            print(f"MP2 energy: {mp2_energy}")
+
+    # ------------------------------------------------------------------
+    # CISD
+    # ------------------------------------------------------------------
+    if run_cisd:
+        result = run_energy(
+            "cisd",
+            "cisd_energy",
+            return_wfn=True,
+            options={"qc_module": "detci"},
+        )
+        if result is None:
+            return molecule
+        cisd_energy, cisd_wfn = result
+        cisd_rdm = extract_one_rdm(cisd_wfn, "CISD")
+        if cisd_rdm is not None:
+            molecule.cisd_one_rdm = cisd_rdm
+        if verbose:
+            print(f"CISD energy: {cisd_energy}")
+
+    # ------------------------------------------------------------------
+    # CCSD
+    # ------------------------------------------------------------------
+    if run_ccsd:
+        ccsd_energy = run_energy(
+            "ccsd",
+            "ccsd_energy",
+            options={"qc_module": "ccenergy"},
+        )
+        if ccsd_energy is None:
+            return molecule
+        if verbose:
+            print(f"CCSD energy: {ccsd_energy}")
+
+    # ------------------------------------------------------------------
+    # FCI
+    # ------------------------------------------------------------------
+    if run_fci:
+        result = run_energy(
+            "fci",
+            "fci_energy",
+            return_wfn=True,
+            options={"qc_module": "detci"},
+        )
+        if result is None:
+            return molecule
+        fci_energy, fci_wfn = result
+        fci_rdm = extract_one_rdm(fci_wfn, "FCI")
+        if fci_rdm is not None:
+            molecule.fci_one_rdm = fci_rdm
+        if verbose:
+            print(f"FCI energy: {fci_energy}")
+
+    # ------------------------------------------------------------------
+    # Save
+    # ------------------------------------------------------------------
     try:
-        molecule.load()
-    except:
-        warnings.warn('No calculation saved. '
-                      'Psi4 segmentation fault possible.',
-                      Warning)
+        molecule.save()
+        if verbose:
+            print(f"Saved molecule data to {molecule.path}/{molecule.filename}.hdf5")
+    except Exception as e:
+        warnings.warn(f"Could not save molecule data: {e}")
+
     return molecule

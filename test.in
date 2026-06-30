@@ -1,0 +1,7 @@
+molecule h2o {
+O 0 0 0
+H 0 0 1
+H 0 1 0
+}
+set basis sto-3g
+energy('scf')

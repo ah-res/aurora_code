@@ -562,7 +562,7 @@ def get_parser(molecule='molecules/H2',
 
     return parser
 
-def run_from_parser(parser):
+def run_from_parser(parser, args_list=None):
     args = parser.parse_args()
 
     if args.no_mask_psi and args.full_mask_psi:
