@@ -105,6 +105,8 @@ def generate_mol_data(mol_name,
                                 active_electrons=active_electrons, 
                                 active_orbitals=active_orbitals)
     
+    molecule.n_qubits = len(active) * 2
+    
     hamiltonian = molecule.get_molecular_hamiltonian(occupied_indices=core,
                                                      active_indices=active)
     
