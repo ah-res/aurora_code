@@ -12,3 +12,92 @@ Module                                       User      System        Wall       
 --------------------------------------------------------------------------------------
 
 **************************************************************************************
+
+Host: alanherasp1
+
+Timers On : Wed Jul  1 07:21:10 2026
+Timers Off: Wed Jul  1 07:28:40 2026
+
+Wall Time:      450.27 seconds
+
+                                                       Time (seconds)
+Module                                       User      System        Wall        Calls
+Total PK formation time             :      0.050u      0.000s      0.010w      3 calls
+Libint2ERI::Libint2ERI              :      0.017u      0.000s      0.003w      9 calls
+HF: Form core H                     :      0.000u      0.000s      0.004w      3 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      3 calls
+HF: Guess                           :      0.100u      0.000s      0.063w      3 calls
+SAD Guess                           :      0.100u      0.000s      0.059w      3 calls
+HF: Form G                          :      0.000u      0.000s      0.001w     24 calls
+JK: D                               :      0.000u      0.000s      0.000w     24 calls
+JK: USO2AO                          :      0.000u      0.000s      0.000w     24 calls
+JK: JK                              :      0.000u      0.000s      0.000w     24 calls
+PK computes JK                      :      0.000u      0.000s      0.000w     24 calls
+JK: AO2USO                          :      0.000u      0.000s      0.000w     24 calls
+HF: Form F                          :      0.000u      0.000s      0.001w     24 calls
+HF: Form D                          :      0.000u      0.000s      0.000w     24 calls
+HF: DIIS                            :      0.117u      0.017s      0.089w     21 calls
+HF: Form C                          :      0.000u      0.000s      0.007w     21 calls
+ccenergy                            :      0.067u      0.100s      1.618w      1 calls
+F build                             :      0.000u      0.017s      0.002w     12 calls
+Wmbej build                         :      0.000u      0.000s      0.002w     12 calls
+C->Wmbej                            :      0.000u      0.000s      0.000w     12 calls
+F->Wmbej                            :      0.000u      0.000s      0.001w     12 calls
+E->Wmbej                            :      0.000u      0.000s      0.000w     12 calls
+X->Wmbej                            :      0.000u      0.000s      0.001w     12 calls
+Z                                   :      0.000u      0.000s      0.000w     12 calls
+T2 Build                            :      0.000u      0.000s      0.005w     12 calls
+BT2                                 :      0.000u      0.000s      0.001w     12 calls
+ABCD:new                            :      0.000u      0.000s      0.001w     12 calls
+ABCD:S                              :      0.000u      0.000s      0.000w     12 calls
+ABCD:A                              :      0.000u      0.000s      0.000w     12 calls
+ABCD:axpy                           :      0.000u      0.000s      0.000w     12 calls
+FT2                                 :      0.000u      0.000s      0.000w     12 calls
+WmbejT2                             :      0.000u      0.000s      0.001w     12 calls
+CT2                                 :      0.000u      0.000s      0.002w     12 calls
+CIWave: CIvect write                :      0.000u      0.000s      0.000w     14 calls
+CIWave: CIvect read                 :      0.000u      0.000s      0.000w     39 calls
+CIWave: s2                          :      0.000u      0.000s      0.000w      4 calls
+CIWave: s3                          :      0.000u      0.000s      0.000w      8 calls
+
+--------------------------------------------------------------------------------------
+Total PK formation time             :      0.050u      0.000s      0.010w      3 calls
+| Libint2ERI::Libint2ERI            :      0.017u      0.000s      0.002w      6 calls
+HF: Form core H                     :      0.000u      0.000s      0.004w      3 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      3 calls
+HF: Guess                           :      0.100u      0.000s      0.063w      3 calls
+| SAD Guess                         :      0.100u      0.000s      0.059w      3 calls
+HF: Form G                          :      0.000u      0.000s      0.001w     24 calls
+| JK: D                             :      0.000u      0.000s      0.000w     24 calls
+| JK: USO2AO                        :      0.000u      0.000s      0.000w     24 calls
+| JK: JK                            :      0.000u      0.000s      0.000w     24 calls
+| | PK computes JK                  :      0.000u      0.000s      0.000w     24 calls
+| JK: AO2USO                        :      0.000u      0.000s      0.000w     24 calls
+HF: Form F                          :      0.000u      0.000s      0.001w     24 calls
+HF: Form D                          :      0.000u      0.000s      0.000w     24 calls
+HF: DIIS                            :      0.117u      0.017s      0.089w     21 calls
+HF: Form C                          :      0.000u      0.000s      0.007w     21 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.001w      3 calls
+ccenergy                            :      0.067u      0.100s      1.618w      1 calls
+| F build                           :      0.000u      0.017s      0.002w     12 calls
+| Wmbej build                       :      0.000u      0.000s      0.002w     12 calls
+| | C->Wmbej                        :      0.000u      0.000s      0.000w     12 calls
+| | F->Wmbej                        :      0.000u      0.000s      0.001w     12 calls
+| | E->Wmbej                        :      0.000u      0.000s      0.000w     12 calls
+| | X->Wmbej                        :      0.000u      0.000s      0.001w     12 calls
+| Z                                 :      0.000u      0.000s      0.000w     12 calls
+| T2 Build                          :      0.000u      0.000s      0.005w     12 calls
+| | BT2                             :      0.000u      0.000s      0.001w     12 calls
+| | | ABCD:new                      :      0.000u      0.000s      0.001w     12 calls
+| | | | ABCD:S                      :      0.000u      0.000s      0.000w     12 calls
+| | | | ABCD:A                      :      0.000u      0.000s      0.000w     12 calls
+| | | | ABCD:axpy                   :      0.000u      0.000s      0.000w     12 calls
+| | FT2                             :      0.000u      0.000s      0.000w     12 calls
+| | WmbejT2                         :      0.000u      0.000s      0.001w     12 calls
+| | CT2                             :      0.000u      0.000s      0.002w     12 calls
+CIWave: CIvect write                :      0.000u      0.000s      0.000w     14 calls
+CIWave: CIvect read                 :      0.000u      0.000s      0.000w     39 calls
+CIWave: s2                          :      0.000u      0.000s      0.000w      4 calls
+CIWave: s3                          :      0.000u      0.000s      0.000w      8 calls
+
+**************************************************************************************

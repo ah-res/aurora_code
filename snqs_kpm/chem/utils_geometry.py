@@ -104,6 +104,11 @@ def generate_mol_data(mol_name,
                                 molecule.n_orbitals, 
                                 active_electrons=active_electrons, 
                                 active_orbitals=active_orbitals)
+
+    np.save(
+        path + f"/{mol_name}_active_electrons.npy",
+        molecule.n_electrons - 2 * len(core),
+    )
     
     molecule.n_qubits = len(active) * 2
     
@@ -134,4 +139,3 @@ def generate_mol_data(mol_name,
         pickle.dump(qubit_hamiltonian,f)
 
     molecule.save()
-

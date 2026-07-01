@@ -9,6 +9,7 @@ from snqs_kpm.chem import get_n_qubits_k_terms
 import scipy.sparse.linalg as spla
 import time
 import math
+import os
 from snqs_kpm.ops import PauliStrings
 # parameters = {
 #     'figure.figsize': (7,5),
@@ -54,7 +55,60 @@ def get_absorption_spectrum(ham,dip,psi0,N_random=20,H_scale=None, N_moments=400
     return energy, dos
 
 
-def load_data(mol_name,use_ham_sp=False,lanczos=True):
+def _physical_sector_indices(hi, n_alpha, n_beta):
+    """Return full-Fock indices in a fixed alpha/beta electron sector."""
+    states = np.asarray(hi.all_states())
+    sector_mask = (
+        (np.sum(states[:, 0::2], axis=1) == n_alpha)
+        & (np.sum(states[:, 1::2], axis=1) == n_beta)
+    )
+    sector_states = states[sector_mask]
+    if sector_states.shape[0] == 0:
+        raise ValueError(
+            f"The requested electron sector ({n_alpha} alpha, {n_beta} beta) "
+            "contains no basis states."
+        )
+    return np.asarray(hi.states_to_numbers(sector_states), dtype=np.intp)
+
+
+def _active_electron_sector(main_path, n_qubits, n_electrons=None,
+                            n_alpha=None, n_beta=None):
+    """Resolve the physical electron sector from arguments or saved metadata."""
+    metadata_path = main_path + "_active_electrons.npy"
+    if n_electrons is None and os.path.exists(metadata_path):
+        n_electrons = int(np.load(metadata_path).item())
+
+    if n_electrons is None:
+        n_electrons = int(np.asarray(
+            get_from_file("n_electrons", main_path)
+        ).item())
+        n_orbitals = int(np.asarray(
+            get_from_file("n_orbitals", main_path)
+        ).item())
+        if n_qubits != 2 * n_orbitals:
+            raise ValueError(
+                "Active-electron metadata is missing for a reduced orbital "
+                "space. Regenerate the molecular data or pass n_electrons."
+            )
+
+    if n_alpha is None and n_beta is None:
+        if n_electrons % 2:
+            raise ValueError(
+                "Odd-electron systems require explicit n_alpha and n_beta."
+            )
+        n_alpha = n_beta = n_electrons // 2
+    elif n_alpha is None or n_beta is None:
+        raise ValueError("Specify both n_alpha and n_beta, or neither.")
+
+    if n_alpha + n_beta != n_electrons:
+        raise ValueError(
+            "n_alpha + n_beta must equal the active electron count."
+        )
+    return int(n_alpha), int(n_beta)
+
+
+def load_data(mol_name, use_ham_sp=False, lanczos=True, n_electrons=None,
+              n_alpha=None, n_beta=None):
     main_path = f"./molecules/{mol_name}/{mol_name}"
     
     # # e_gs = get_from_file(tps[2], main_path)
@@ -66,6 +120,9 @@ def load_data(mol_name,use_ham_sp=False,lanczos=True):
         qubit_dip = pickle.load(f)
 
 
+    n_qubits, _ = get_n_qubits_k_terms(qubit_ham)
+    hi = nk.hilbert.Fock(n_max=1, N=n_qubits)
+
     if use_ham_sp:
         with open(main_path+"_ham_sp.pkl",'rb') as f:
             ham_sp = pickle.load(f)
@@ -73,8 +130,6 @@ def load_data(mol_name,use_ham_sp=False,lanczos=True):
         with open(main_path+"_dip_sp_XYZ.pkl",'rb') as f:
             dip_sp_XYZ = pickle.load(f)
     else:
-        n_qubits, n_terms = get_n_qubits_k_terms(qubit_ham)
-        hi = nk.hilbert.Fock(n_max=1, N=n_qubits)
         ham = PauliStrings.from_snqs_kpm(hi,qubit_ham)
 
         ham_sp = ham.to_sparse()
@@ -83,8 +138,35 @@ def load_data(mol_name,use_ham_sp=False,lanczos=True):
         for i in range(len(qubit_dip)):
             dip_sp_XYZ.append(PauliStrings.from_snqs_kpm(hi,qubit_dip[i]).to_sparse())
 
+    n_alpha, n_beta = _active_electron_sector(
+        main_path,
+        n_qubits,
+        n_electrons=n_electrons,
+        n_alpha=n_alpha,
+        n_beta=n_beta,
+    )
+    sector_indices = _physical_sector_indices(hi, n_alpha, n_beta)
+    full_dimension = 2 ** n_qubits
+    if ham_sp.shape[0] == full_dimension:
+        ham_sp = ham_sp[sector_indices][:, sector_indices]
+        dip_sp_XYZ = [
+            dip[sector_indices][:, sector_indices]
+            for dip in dip_sp_XYZ
+        ]
+    elif ham_sp.shape[0] != sector_indices.size:
+        raise ValueError(
+            f"Sparse matrix dimension {ham_sp.shape[0]} is incompatible with "
+            f"the full ({full_dimension}) and selected "
+            f"({sector_indices.size}) Hilbert spaces."
+        )
+
     if lanczos:
-        e_gs, psi0 = spla.eigsh(ham_sp,k=1,which="SA")
+        eigenvalues, psi0 = spla.eigsh(ham_sp, k=1, which="SA")
+        # ``eigsh`` always returns its eigenvalues as an array, including when
+        # only one eigenpair is requested.  Expose the ground-state energy as
+        # a scalar: callers use it for scalar sizing calculations and subtract
+        # it from one-dimensional energy grids.
+        e_gs = eigenvalues[0].item()
         return ham_sp, dip_sp_XYZ, psi0, e_gs
     else:
         return ham_sp, dip_sp_XYZ
@@ -92,23 +174,36 @@ def load_data(mol_name,use_ham_sp=False,lanczos=True):
     # with open(main_path+f"_moments_XYZ.pkl", 'rb') as f:
     #     moments_XYZ = pickle.load(f)
 
-def KPM_AS(mol_name,XLIM=50, PLOT=False, SAVE=True):
-    ham_sp, dip_sp_XYZ, psi0, e_gs = load_data(mol_name)
+def KPM_AS(mol_name, XLIM=50, PLOT=False, SAVE=True, n_electrons=None,
+           n_alpha=None, n_beta=None):
+    ham_sp, dip_sp_XYZ, psi0, e_gs = load_data(
+        mol_name,
+        n_electrons=n_electrons,
+        n_alpha=n_alpha,
+        n_beta=n_beta,
+    )
     N_moments = 400*math.ceil(np.abs(e_gs))
+    print(N_moments)
     N_division = 2*N_moments
 
-    energy = []
-    AS = []
-    for i in range(len(dip_sp_XYZ)):
-        energy_dum,AS_dum = get_absorption_spectrum(ham_sp, dip_sp_XYZ[i], psi0, H_scale=None, N_random=1, N_moments=N_moments, N_division=N_division)
-        energy.append(energy_dum)
-        AS.append(AS_dum)
-    
-    x_energy = (energy[0]-e_gs)*hartree_to_eV
-    dum = 0
-    for i in range(len(AS)):
-        dum+=np.abs(AS[i])
-    y_intensity = dum/np.max(dum)
+    kpm = KPM(
+        ham_sp,
+        N_random=1,
+        N_moments=N_moments,
+        N_division=N_division,
+        kernel='Jackson',
+        H_scale=None,
+    )
+    energy = np.linspace(
+        -kpm.H_scale*0.95, kpm.H_scale*0.95, kpm.N_division
+    )
+    dE = energy[1] - energy[0]
+    spectra = kpm.get_corr_DOS_many(dip_sp_XYZ, psi0.ravel(), energy)
+    spectra /= np.sum(spectra * dE, axis=1, keepdims=True)
+
+    x_energy = (energy-e_gs)*hartree_to_eV
+    y_intensity = np.sum(np.abs(spectra), axis=0)
+    y_intensity /= np.max(y_intensity)
 
     if SAVE:
         np.save(f"./molecules/{mol_name}/{mol_name}_energy.npy", x_energy)
@@ -189,23 +284,51 @@ def spectral_density(e_input, e_gs, psi_gs, dip_X, sigma):
     float: 光谱密度
 
     """
-    idx = np.argmin(e_gs)
-    spectral_density = 0.0
+    return spectral_density_many(
+        e_input, e_gs, psi_gs, [dip_X], sigma
+    )[0]
 
-    for n in range(e_gs.shape[0]):
-        if n != idx:
-            spectral_density += np.abs(psi_gs[:,n].conj().T@(dip_X@psi_gs[:,idx]))**2 * gaussian_delta(e_gs[n]-e_gs[idx] - e_input, sigma)
-    return 2 * np.pi * spectral_density
 
-def FCI_AS(mol_name,k=1001,XLIM=50,PLOT=False,SAVE=True):
-    ham_sp, dip_sp_XYZ = load_data(mol_name,lanczos=False)
-    e_gs_s, psi_gs_s = spla.eigsh(ham_sp,k=k,which="SA")
+def spectral_density_many(e_input, eigenvalues, eigenvectors, dipoles, sigma):
+    """Evaluate spectral densities for multiple dipoles in one matrix operation."""
+    input_is_scalar = np.ndim(e_input) == 0
+    e_input = np.atleast_1d(e_input)
+    ground_index = np.argmin(eigenvalues)
+    ground_state = eigenvectors[:, ground_index]
+    dipole_states = np.column_stack([
+        dipole @ ground_state for dipole in dipoles
+    ])
+    transition_weights = np.abs(eigenvectors.conj().T @ dipole_states) ** 2
+    transition_weights[ground_index, :] = 0.0
+    broadened = gaussian_delta(
+        eigenvalues[:, None] - eigenvalues[ground_index]
+        - e_input[None, :],
+        sigma,
+    )
+    densities = 2 * np.pi * transition_weights.T @ broadened
+    if input_is_scalar:
+        return densities[:, 0]
+    return densities
+
+def FCI_AS(mol_name, k=1001, XLIM=50, PLOT=False, SAVE=True,
+           n_electrons=None, n_alpha=None, n_beta=None):
+    ham_sp, dip_sp_XYZ = load_data(
+        mol_name,
+        lanczos=False,
+        n_electrons=n_electrons,
+        n_alpha=n_alpha,
+        n_beta=n_beta,
+    )
+    if k >= ham_sp.shape[0]:
+        e_gs_s, psi_gs_s = np.linalg.eigh(ham_sp.toarray())
+    else:
+        e_gs_s, psi_gs_s = spla.eigsh(ham_sp, k=k, which="SA")
     np.save(f"./molecules/{mol_name}/{mol_name}_e_g_excited.npy",e_gs_s)
     omega = np.linspace(0,50,1000)/hartree_to_eV
     x_energy = omega*hartree_to_eV
-    intensity_1 = spectral_density(omega, e_gs_s, psi_gs_s, dip_sp_XYZ[0],sigma=0.005)
-    intensity_2 = spectral_density(omega, e_gs_s, psi_gs_s, dip_sp_XYZ[1],sigma=0.005)
-    intensity_3 = spectral_density(omega, e_gs_s, psi_gs_s, dip_sp_XYZ[2],sigma=0.005)
+    intensity_1, intensity_2, intensity_3 = spectral_density_many(
+        omega, e_gs_s, psi_gs_s, dip_sp_XYZ, sigma=0.005
+    )
     intensity=np.abs(intensity_1)+np.abs(intensity_2)+np.abs(intensity_3)
     if PLOT:
         plt.plot(x_energy,intensity_1.reshape(-1),label="X")

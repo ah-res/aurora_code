@@ -160,6 +160,28 @@ class KPM:
             mu_list[2*i+1] = 2.*(np.conjugate(a[1]) @a[0]) - mu_list[1]
         return mu_list
 
+    def _get_moments_dynamical_correlation_many(self, dips, psi0):
+        """Compute correlation moments for several operators in one recurrence."""
+        a0 = np.column_stack([dip @ psi0 for dip in dips])
+        a1 = self.H_tilde @ a0
+        a = deque([a0, a1])
+        moments = np.empty((len(dips), self.N_moments), dtype=self.dtype)
+        moments[:, 0] = np.sum(np.conjugate(a0) * a0, axis=0)
+        moments[:, 1] = np.sum(np.conjugate(a0) * a1, axis=0)
+
+        for i in range(1, self.N_moments // 2):
+            a.append(2. * (self.H_tilde @ a[1]) - a[0])
+            a.popleft()
+            moments[:, 2*i] = (
+                2. * np.sum(np.conjugate(a[0]) * a[0], axis=0)
+                - moments[:, 0]
+            )
+            moments[:, 2*i+1] = (
+                2. * np.sum(np.conjugate(a[1]) * a[0], axis=0)
+                - moments[:, 1]
+            )
+        return moments
+
 
     def _get_spectrum(self, x):
         if x is None:
@@ -212,6 +234,19 @@ class KPM:
             # print('maximum of imaginaly part of DOS = {:.3g}'.format(np.max(np.imag(DOS))))
             DOS = np.real(DOS)
         return DOS
+
+    def get_corr_DOS_many(self, dips, psi0, x=None):
+        """Return spectra for several operators propagated as one dense block."""
+        moments = self._get_moments_dynamical_correlation_many(dips, psi0)
+        spectra = []
+        for operator_moments in moments:
+            self.moments = operator_moments
+            spectra.append(self._get_spectrum(x))
+        spectra = np.asarray(spectra)
+        if self.dtype == np.complex128:
+            spectra = np.real(spectra)
+        self.moments = moments
+        return spectra
     
     def get_corr_DOS_input_moments(self, moments, x=None):
         self.moments = moments
