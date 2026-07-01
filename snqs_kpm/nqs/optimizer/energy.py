@@ -1044,7 +1044,7 @@ class PartialSamplingOptimizer(OptimizerBase):
 
                 print(f"Epoch {self.n_epochs} ({steps_in_epochs} SGD steps with {samp_str} samples ({len(weights)} unq.) : "
                       + f"<E>={energy_str}, "
-                      + f"<E_loc>={local_energy:.5f} +\- {local_energy_err:.5f}, "
+                      + f"<E_loc>={local_energy:.5f} +/- {local_energy_err:.5f}, "
                       + f"var(<E_loc>)={local_energy_variance:.5f}, "
                       + f"epoch time={time_per_epoch:.2f}s, total time={self.run_time:.1f}s",
                       end="\t\t\t\n")
