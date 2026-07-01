@@ -1,6 +1,7 @@
 import numpy as np
 from snqs_kpm.kpm import KPM
 from scipy.signal import find_peaks
+from scipy.ndimage import gaussian_filter1d
 import matplotlib.pyplot as plt
 import h5py
 import pickle
@@ -10,6 +11,8 @@ import scipy.sparse.linalg as spla
 import time
 import math
 import os
+import json
+import warnings
 from snqs_kpm.ops import PauliStrings
 # parameters = {
 #     'figure.figsize': (7,5),
@@ -25,6 +28,41 @@ from snqs_kpm.ops import PauliStrings
 
 tps = ["vmc_energy","ccsd_energy", "fci_energy"]
 hartree_to_eV = 27.211386245988
+
+
+def _nonnegative_spectra(spectra, tolerance=1e-6):
+    """Drop numerical negative ringing without reflecting it above zero."""
+    spectra = np.real_if_close(np.asarray(spectra), tol=1000).real
+    scale = np.max(np.abs(spectra), axis=-1, keepdims=True)
+    scale = np.where(scale > 0, scale, 1.0)
+    if np.any(spectra < -tolerance * scale):
+        warnings.warn(
+            "Spectrum contains negative weight above numerical tolerance; "
+            "clipping it instead of converting it with abs()."
+        )
+    return np.clip(spectra, 0.0, None)
+
+
+def postprocess_spectrum(energy_eV, directional_spectra, xlim=50,
+                         n_points=1000, broadening_eV=0.136):
+    """Combine directions, interpolate, broaden, and peak-normalize a spectrum."""
+    energy_eV = np.asarray(energy_eV).reshape(-1)
+    spectra = _nonnegative_spectra(directional_spectra)
+    total = np.sum(spectra, axis=0)
+    order = np.argsort(energy_eV)
+    x_energy = np.linspace(0.0, xlim, n_points)
+    raw = np.interp(x_energy, energy_eV[order], total[order], left=0.0, right=0.0)
+    if broadening_eV and broadening_eV > 0:
+        spacing = x_energy[1] - x_energy[0]
+        intensity = gaussian_filter1d(
+            raw, broadening_eV / spacing, mode="constant", cval=0.0
+        )
+    else:
+        intensity = raw.copy()
+    maximum = np.max(intensity)
+    if maximum <= 0:
+        raise ValueError("The processed spectrum has no positive intensity.")
+    return x_energy, intensity / maximum, raw
 
 def get_from_file(property_name,path):
     """Helper routine to re-open HDF5 file and pull out single property
@@ -74,6 +112,16 @@ def _physical_sector_indices(hi, n_alpha, n_beta):
 def _active_electron_sector(main_path, n_qubits, n_electrons=None,
                             n_alpha=None, n_beta=None):
     """Resolve the physical electron sector from arguments or saved metadata."""
+    metadata_path = main_path + "_active_space.json"
+    if os.path.exists(metadata_path):
+        with open(metadata_path) as metadata_file:
+            metadata = json.load(metadata_file)
+        if n_electrons is None:
+            n_electrons = int(metadata["active_electrons"])
+        if n_alpha is None and n_beta is None:
+            n_alpha = int(metadata["n_alpha"])
+            n_beta = int(metadata["n_beta"])
+
     metadata_path = main_path + "_active_electrons.npy"
     if n_electrons is None and os.path.exists(metadata_path):
         n_electrons = int(np.load(metadata_path).item())
@@ -107,9 +155,9 @@ def _active_electron_sector(main_path, n_qubits, n_electrons=None,
     return int(n_alpha), int(n_beta)
 
 
-def load_data(mol_name, use_ham_sp=False, lanczos=True, n_electrons=None,
-              n_alpha=None, n_beta=None):
-    main_path = f"./molecules/{mol_name}/{mol_name}"
+def load_data(mol_name, use_ham_sp=None, lanczos=True, n_electrons=None,
+              n_alpha=None, n_beta=None, path_root="./molecules"):
+    main_path = os.path.join(path_root, mol_name, mol_name)
     
     # # e_gs = get_from_file(tps[2], main_path)
     # HSC = np.load(main_path+"_HSC.npy")
@@ -122,6 +170,12 @@ def load_data(mol_name, use_ham_sp=False, lanczos=True, n_electrons=None,
 
     n_qubits, _ = get_n_qubits_k_terms(qubit_ham)
     hi = nk.hilbert.Fock(n_max=1, N=n_qubits)
+
+    if use_ham_sp is None:
+        use_ham_sp = (
+            os.path.exists(main_path + "_ham_sp.pkl")
+            and os.path.exists(main_path + "_dip_sp_XYZ.pkl")
+        )
 
     if use_ham_sp:
         with open(main_path+"_ham_sp.pkl",'rb') as f:
@@ -175,12 +229,14 @@ def load_data(mol_name, use_ham_sp=False, lanczos=True, n_electrons=None,
     #     moments_XYZ = pickle.load(f)
 
 def KPM_AS(mol_name, XLIM=50, PLOT=False, SAVE=True, n_electrons=None,
-           n_alpha=None, n_beta=None):
+           n_alpha=None, n_beta=None, path_root="./molecules",
+           broadening_eV=0.136):
     ham_sp, dip_sp_XYZ, psi0, e_gs = load_data(
         mol_name,
         n_electrons=n_electrons,
         n_alpha=n_alpha,
         n_beta=n_beta,
+        path_root=path_root,
     )
     N_moments = 400*math.ceil(np.abs(e_gs))
     print(N_moments)
@@ -197,17 +253,18 @@ def KPM_AS(mol_name, XLIM=50, PLOT=False, SAVE=True, n_electrons=None,
     energy = np.linspace(
         -kpm.H_scale*0.95, kpm.H_scale*0.95, kpm.N_division
     )
-    dE = energy[1] - energy[0]
     spectra = kpm.get_corr_DOS_many(dip_sp_XYZ, psi0.ravel(), energy)
-    spectra /= np.sum(spectra * dE, axis=1, keepdims=True)
-
-    x_energy = (energy-e_gs)*hartree_to_eV
-    y_intensity = np.sum(np.abs(spectra), axis=0)
-    y_intensity /= np.max(y_intensity)
+    x_energy, y_intensity, raw_intensity = postprocess_spectrum(
+        (energy-e_gs)*hartree_to_eV,
+        spectra,
+        xlim=XLIM,
+        broadening_eV=broadening_eV,
+    )
 
     if SAVE:
-        np.save(f"./molecules/{mol_name}/{mol_name}_energy.npy", x_energy)
-        np.save(f"./molecules/{mol_name}/{mol_name}_intensity.npy", y_intensity)
+        np.save(os.path.join(path_root, mol_name, f"{mol_name}_energy.npy"), x_energy)
+        np.save(os.path.join(path_root, mol_name, f"{mol_name}_intensity.npy"), y_intensity)
+        np.save(os.path.join(path_root, mol_name, f"{mol_name}_intensity_raw.npy"), raw_intensity)
 
     return x_energy, y_intensity
 
@@ -246,13 +303,15 @@ def KPM_AS(mol_name, XLIM=50, PLOT=False, SAVE=True, n_electrons=None,
 #     return x_energy, y_intensity
 
 
-def get_e_dos_input_moments(ham,moments,HSC_value,N_moments=2000, N_division=8000):
+def get_e_dos_input_moments(ham,moments,HSC_value,N_moments=2000,
+                            N_division=8000, normalize=False):
 
     kpm = KPM(ham, N_random=20, N_moments=N_moments, N_division=N_division, kernel='Jackson', H_scale=HSC_value)
     energy = np.linspace(-kpm.H_scale*0.95,kpm.H_scale*0.95,kpm.N_division)
     dE = energy[1] - energy[0]
     dos = kpm.get_corr_DOS_input_moments(moments, energy)
-    dos /= np.sum(dos*dE)
+    if normalize:
+        dos /= np.sum(dos*dE)
     return energy, dos
 
 
@@ -311,35 +370,37 @@ def spectral_density_many(e_input, eigenvalues, eigenvectors, dipoles, sigma):
     return densities
 
 def FCI_AS(mol_name, k=1001, XLIM=50, PLOT=False, SAVE=True,
-           n_electrons=None, n_alpha=None, n_beta=None):
+           n_electrons=None, n_alpha=None, n_beta=None,
+           path_root="./molecules", broadening_eV=0.136):
     ham_sp, dip_sp_XYZ = load_data(
         mol_name,
         lanczos=False,
         n_electrons=n_electrons,
         n_alpha=n_alpha,
         n_beta=n_beta,
+        path_root=path_root,
     )
     if k >= ham_sp.shape[0]:
         e_gs_s, psi_gs_s = np.linalg.eigh(ham_sp.toarray())
     else:
         e_gs_s, psi_gs_s = spla.eigsh(ham_sp, k=k, which="SA")
-    np.save(f"./molecules/{mol_name}/{mol_name}_e_g_excited.npy",e_gs_s)
-    omega = np.linspace(0,50,1000)/hartree_to_eV
+    omega = np.linspace(0, XLIM, 1000)/hartree_to_eV
     x_energy = omega*hartree_to_eV
-    intensity_1, intensity_2, intensity_3 = spectral_density_many(
-        omega, e_gs_s, psi_gs_s, dip_sp_XYZ, sigma=0.005
+    directional_intensity = spectral_density_many(
+        omega, e_gs_s, psi_gs_s, dip_sp_XYZ,
+        sigma=broadening_eV / hartree_to_eV,
     )
-    intensity=np.abs(intensity_1)+np.abs(intensity_2)+np.abs(intensity_3)
+    intensity = np.sum(_nonnegative_spectra(directional_intensity), axis=0)
     if PLOT:
-        plt.plot(x_energy,intensity_1.reshape(-1),label="X")
-        plt.plot(x_energy,intensity_2.reshape(-1),label="Y")
-        plt.plot(x_energy,intensity_3.reshape(-1),label="Z")
+        for label, component in zip("XYZ", directional_intensity):
+            plt.plot(x_energy, component.reshape(-1), label=label)
         plt.plot(x_energy,intensity.reshape(-1),label="tot.")
         plt.xlim(0,XLIM)
     intensity = intensity/np.max(intensity)
     if SAVE:
-        np.save(f"./molecules/{mol_name}/{mol_name}_energy_fci.npy", x_energy)
-        np.save(f"./molecules/{mol_name}/{mol_name}_intensity_fci.npy", intensity)
+        np.save(os.path.join(path_root, mol_name, f"{mol_name}_e_g_excited.npy"), e_gs_s)
+        np.save(os.path.join(path_root, mol_name, f"{mol_name}_energy_fci.npy"), x_energy)
+        np.save(os.path.join(path_root, mol_name, f"{mol_name}_intensity_fci.npy"), intensity)
     return x_energy, intensity
 
 def load_data_traditional(mol_name, N_moments=2000, N_division=8000,use_ham_sp=True):
@@ -441,55 +502,29 @@ def get_spe_exact(mol_name,e_gs,energy,dos,XLIM=50,sigma_initial=0.1,height=0.00
         np.save(f"./molecules/{mol_name}/{mol_name}_intensity_kpm.npy", y_smoothed/np.max(y_smoothed))
 
 
-def get_spe(mol_name, ham_sp, moments_XYZ,e_gs,HSC,N_moments, N_division=8000, XLIM=3*27.211386245988, height=0.001, PLOT=False, SAVE=False):
+def get_spe(mol_name, ham_sp, moments_XYZ, e_gs, HSC, N_moments,
+            N_division=8000, XLIM=50, height=0.001, PLOT=False,
+            SAVE=False, broadening_eV=0.136):
     N_division = 2*N_moments
     epsilon = []
     intensity = []
-    HSC_value1 = HSC
-    HSC_value2 = HSC
-    HSC_value3 = HSC
-    # for i in range(len(qubit_dip)):
-    #     e, i = get_e_dos_input_moments(ham_sp,moments_XYZ[i],HSC_value,N_moments,N_division)
-    #     epsilon.append(e)
-    #     intensity.append(i)
+    for component_moments in moments_XYZ:
+        component_energy, component_intensity = get_e_dos_input_moments(
+            ham_sp, component_moments, HSC, N_moments, N_division
+        )
+        epsilon.append(component_energy)
+        intensity.append(component_intensity)
 
-    e, i = get_e_dos_input_moments(ham_sp,moments_XYZ[0],HSC_value1,N_moments,N_division)
-    epsilon.append(e)
-    intensity.append(i)
-
-    e, i = get_e_dos_input_moments(ham_sp,moments_XYZ[1],HSC_value2,N_moments,N_division)
-    epsilon.append(e)
-    intensity.append(i)
-
-    e, i = get_e_dos_input_moments(ham_sp,moments_XYZ[2],HSC_value3,N_moments,N_division)
-    epsilon.append(e)
-    intensity.append(i)
-
-    x_energy = (epsilon[0]-e_gs)*27.211386245988
-    dum = 0
-    for i in range(len(intensity)):
-        dum+=np.abs(intensity[i])
-    y_intensity = dum/np.max(dum)
-
-    peaks, _ = find_peaks(y_intensity, height=height, distance=5)
-
-    peak_x_dum = x_energy[peaks]
-    peak_y_dum = y_intensity[peaks]
-    indices = np.where(peak_x_dum > 0.5)
-    peak_x = peak_x_dum[indices]
-    peak_y = peak_y_dum[indices]
-
-    peaks = np.array([peak_x,peak_y]).T
-    sigma_initial = 1 
-    PS = 0
-    x_range = np.linspace(0, XLIM, 1000)
-
-    # 计算 y 值
-    y_smoothed = multi_gaussian(x_range, peaks[PS:PS+15], sigma_initial)
+    x_range, y_smoothed, raw_intensity = postprocess_spectrum(
+        (epsilon[0]-e_gs)*hartree_to_eV,
+        intensity,
+        xlim=XLIM,
+        broadening_eV=broadening_eV,
+    )
 
     if PLOT:
         plt.figure(dpi=350)
-        plt.plot(x_range, y_smoothed/np.max(y_smoothed),'-',c='k',lw=2)
+        plt.plot(x_range, y_smoothed,'-',c='k',lw=2)
         plt.xlim(0,XLIM)
         plt.tick_params(axis='both', which='both', direction='in', top=True, right=True, length=10, width=1, labelsize=20)
         plt.xlabel(r"Energy[eV]")
@@ -501,6 +536,7 @@ def get_spe(mol_name, ham_sp, moments_XYZ,e_gs,HSC,N_moments, N_division=8000, X
     
     if SAVE:
         np.save(f"./molecules/{mol_name}/{mol_name}_eps_nqs.npy", x_range)
-        np.save(f"./molecules/{mol_name}/{mol_name}_inst_nqs.npy", y_smoothed/np.max(y_smoothed))
+        np.save(f"./molecules/{mol_name}/{mol_name}_inst_nqs.npy", y_smoothed)
+        np.save(f"./molecules/{mol_name}/{mol_name}_inst_nqs_raw.npy", raw_intensity)
 
-    return x_range, y_smoothed/np.max(y_smoothed)
+    return x_range, y_smoothed

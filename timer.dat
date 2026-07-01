@@ -101,3 +101,489 @@ CIWave: s2                          :      0.000u      0.000s      0.000w      4
 CIWave: s3                          :      0.000u      0.000s      0.000w      8 calls
 
 **************************************************************************************
+
+Host: alanherasp1
+
+Timers On : Wed Jul  1 10:22:30 2026
+Timers Off: Wed Jul  1 10:22:38 2026
+
+Wall Time:        8.26 seconds
+
+                                                       Time (seconds)
+Module                                       User      System        Wall        Calls
+Total PK formation time             :      0.000u      0.000s      0.002w      1 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.000w      3 calls
+HF: Form core H                     :      0.000u      0.000s      0.001w      1 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      1 calls
+HF: Guess                           :      0.017u      0.000s      0.010w      1 calls
+SAD Guess                           :      0.017u      0.000s      0.009w      1 calls
+HF: Form G                          :      0.000u      0.000s      0.000w      3 calls
+JK: D                               :      0.000u      0.000s      0.000w      3 calls
+JK: USO2AO                          :      0.000u      0.000s      0.000w      3 calls
+JK: JK                              :      0.000u      0.000s      0.000w      3 calls
+PK computes JK                      :      0.000u      0.000s      0.000w      3 calls
+JK: AO2USO                          :      0.000u      0.000s      0.000w      3 calls
+HF: Form F                          :      0.000u      0.000s      0.000w      3 calls
+HF: Form D                          :      0.000u      0.000s      0.000w      3 calls
+HF: DIIS                            :      0.017u      0.000s      0.007w      2 calls
+HF: Form C                          :      0.000u      0.000s      0.001w      2 calls
+
+--------------------------------------------------------------------------------------
+Total PK formation time             :      0.000u      0.000s      0.002w      1 calls
+| Libint2ERI::Libint2ERI            :      0.000u      0.000s      0.000w      2 calls
+HF: Form core H                     :      0.000u      0.000s      0.001w      1 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      1 calls
+HF: Guess                           :      0.017u      0.000s      0.010w      1 calls
+| SAD Guess                         :      0.017u      0.000s      0.009w      1 calls
+HF: Form G                          :      0.000u      0.000s      0.000w      3 calls
+| JK: D                             :      0.000u      0.000s      0.000w      3 calls
+| JK: USO2AO                        :      0.000u      0.000s      0.000w      3 calls
+| JK: JK                            :      0.000u      0.000s      0.000w      3 calls
+| | PK computes JK                  :      0.000u      0.000s      0.000w      3 calls
+| JK: AO2USO                        :      0.000u      0.000s      0.000w      3 calls
+HF: Form F                          :      0.000u      0.000s      0.000w      3 calls
+HF: Form D                          :      0.000u      0.000s      0.000w      3 calls
+HF: DIIS                            :      0.017u      0.000s      0.007w      2 calls
+HF: Form C                          :      0.000u      0.000s      0.001w      2 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.000w      1 calls
+
+**************************************************************************************
+
+Host: alanherasp1
+
+Timers On : Wed Jul  1 10:23:40 2026
+Timers Off: Wed Jul  1 10:23:49 2026
+
+Wall Time:        8.31 seconds
+
+                                                       Time (seconds)
+Module                                       User      System        Wall        Calls
+Total PK formation time             :      0.000u      0.000s      0.003w      1 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.000w      3 calls
+HF: Form core H                     :      0.000u      0.000s      0.001w      1 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      1 calls
+HF: Guess                           :      0.017u      0.000s      0.010w      1 calls
+SAD Guess                           :      0.017u      0.000s      0.009w      1 calls
+HF: Form G                          :      0.000u      0.000s      0.000w      3 calls
+JK: D                               :      0.000u      0.000s      0.000w      3 calls
+JK: USO2AO                          :      0.000u      0.000s      0.000w      3 calls
+JK: JK                              :      0.000u      0.000s      0.000w      3 calls
+PK computes JK                      :      0.000u      0.000s      0.000w      3 calls
+JK: AO2USO                          :      0.000u      0.000s      0.000w      3 calls
+HF: Form F                          :      0.000u      0.000s      0.000w      3 calls
+HF: Form D                          :      0.000u      0.000s      0.000w      3 calls
+HF: DIIS                            :      0.017u      0.000s      0.007w      2 calls
+HF: Form C                          :      0.000u      0.000s      0.001w      2 calls
+
+--------------------------------------------------------------------------------------
+Total PK formation time             :      0.000u      0.000s      0.003w      1 calls
+| Libint2ERI::Libint2ERI            :      0.000u      0.000s      0.000w      2 calls
+HF: Form core H                     :      0.000u      0.000s      0.001w      1 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      1 calls
+HF: Guess                           :      0.017u      0.000s      0.010w      1 calls
+| SAD Guess                         :      0.017u      0.000s      0.009w      1 calls
+HF: Form G                          :      0.000u      0.000s      0.000w      3 calls
+| JK: D                             :      0.000u      0.000s      0.000w      3 calls
+| JK: USO2AO                        :      0.000u      0.000s      0.000w      3 calls
+| JK: JK                            :      0.000u      0.000s      0.000w      3 calls
+| | PK computes JK                  :      0.000u      0.000s      0.000w      3 calls
+| JK: AO2USO                        :      0.000u      0.000s      0.000w      3 calls
+HF: Form F                          :      0.000u      0.000s      0.000w      3 calls
+HF: Form D                          :      0.000u      0.000s      0.000w      3 calls
+HF: DIIS                            :      0.017u      0.000s      0.007w      2 calls
+HF: Form C                          :      0.000u      0.000s      0.001w      2 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.000w      1 calls
+
+**************************************************************************************
+
+Host: alanherasp1
+
+Timers On : Wed Jul  1 10:25:34 2026
+Timers Off: Wed Jul  1 10:25:45 2026
+
+Wall Time:       11.24 seconds
+
+                                                       Time (seconds)
+Module                                       User      System        Wall        Calls
+Total PK formation time             :      0.000u      0.000s      0.003w      1 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.001w      3 calls
+HF: Form core H                     :      0.000u      0.000s      0.001w      1 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      1 calls
+HF: Guess                           :      0.033u      0.000s      0.022w      1 calls
+SAD Guess                           :      0.033u      0.000s      0.021w      1 calls
+HF: Form G                          :      0.000u      0.000s      0.000w      8 calls
+JK: D                               :      0.000u      0.000s      0.000w      8 calls
+JK: USO2AO                          :      0.000u      0.000s      0.000w      8 calls
+JK: JK                              :      0.000u      0.000s      0.000w      8 calls
+PK computes JK                      :      0.000u      0.000s      0.000w      8 calls
+JK: AO2USO                          :      0.000u      0.000s      0.000w      8 calls
+HF: Form F                          :      0.000u      0.000s      0.000w      8 calls
+HF: Form D                          :      0.000u      0.000s      0.000w      8 calls
+HF: DIIS                            :      0.067u      0.000s      0.030w      7 calls
+HF: Form C                          :      0.000u      0.000s      0.003w      7 calls
+
+--------------------------------------------------------------------------------------
+Total PK formation time             :      0.000u      0.000s      0.003w      1 calls
+| Libint2ERI::Libint2ERI            :      0.000u      0.000s      0.001w      2 calls
+HF: Form core H                     :      0.000u      0.000s      0.001w      1 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      1 calls
+HF: Guess                           :      0.033u      0.000s      0.022w      1 calls
+| SAD Guess                         :      0.033u      0.000s      0.021w      1 calls
+HF: Form G                          :      0.000u      0.000s      0.000w      8 calls
+| JK: D                             :      0.000u      0.000s      0.000w      8 calls
+| JK: USO2AO                        :      0.000u      0.000s      0.000w      8 calls
+| JK: JK                            :      0.000u      0.000s      0.000w      8 calls
+| | PK computes JK                  :      0.000u      0.000s      0.000w      8 calls
+| JK: AO2USO                        :      0.000u      0.000s      0.000w      8 calls
+HF: Form F                          :      0.000u      0.000s      0.000w      8 calls
+HF: Form D                          :      0.000u      0.000s      0.000w      8 calls
+HF: DIIS                            :      0.067u      0.000s      0.030w      7 calls
+HF: Form C                          :      0.000u      0.000s      0.003w      7 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.000w      1 calls
+
+**************************************************************************************
+
+Host: alanherasp1
+
+Timers On : Wed Jul  1 10:26:33 2026
+Timers Off: Wed Jul  1 10:26:47 2026
+
+Wall Time:       14.68 seconds
+
+                                                       Time (seconds)
+Module                                       User      System        Wall        Calls
+Total PK formation time             :      0.017u      0.000s      0.007w      2 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.002w      6 calls
+HF: Form core H                     :      0.000u      0.000s      0.003w      2 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      2 calls
+HF: Guess                           :      0.067u      0.000s      0.042w      2 calls
+SAD Guess                           :      0.067u      0.000s      0.040w      2 calls
+HF: Form G                          :      0.000u      0.000s      0.001w     16 calls
+JK: D                               :      0.000u      0.000s      0.000w     16 calls
+JK: USO2AO                          :      0.000u      0.000s      0.000w     16 calls
+JK: JK                              :      0.000u      0.000s      0.000w     16 calls
+PK computes JK                      :      0.000u      0.000s      0.000w     16 calls
+JK: AO2USO                          :      0.000u      0.000s      0.000w     16 calls
+HF: Form F                          :      0.017u      0.000s      0.000w     16 calls
+HF: Form D                          :      0.000u      0.000s      0.000w     16 calls
+HF: DIIS                            :      0.100u      0.000s      0.059w     14 calls
+HF: Form C                          :      0.000u      0.000s      0.005w     14 calls
+ccenergy                            :      0.067u      0.167s      3.886w      1 calls
+F build                             :      0.000u      0.000s      0.002w     13 calls
+Wmbej build                         :      0.000u      0.000s      0.003w     13 calls
+C->Wmbej                            :      0.000u      0.000s      0.000w     13 calls
+F->Wmbej                            :      0.000u      0.000s      0.001w     13 calls
+E->Wmbej                            :      0.000u      0.000s      0.001w     13 calls
+X->Wmbej                            :      0.000u      0.000s      0.001w     13 calls
+Z                                   :      0.000u      0.000s      0.000w     13 calls
+T2 Build                            :      0.017u      0.000s      0.006w     13 calls
+BT2                                 :      0.000u      0.000s      0.001w     13 calls
+ABCD:new                            :      0.000u      0.000s      0.001w     13 calls
+ABCD:S                              :      0.000u      0.000s      0.000w     13 calls
+ABCD:A                              :      0.000u      0.000s      0.000w     13 calls
+ABCD:axpy                           :      0.000u      0.000s      0.000w     13 calls
+FT2                                 :      0.000u      0.000s      0.000w     13 calls
+WmbejT2                             :      0.000u      0.000s      0.001w     13 calls
+CT2                                 :      0.000u      0.000s      0.002w     13 calls
+
+--------------------------------------------------------------------------------------
+Total PK formation time             :      0.017u      0.000s      0.007w      2 calls
+| Libint2ERI::Libint2ERI            :      0.000u      0.000s      0.001w      4 calls
+HF: Form core H                     :      0.000u      0.000s      0.003w      2 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      2 calls
+HF: Guess                           :      0.067u      0.000s      0.042w      2 calls
+| SAD Guess                         :      0.067u      0.000s      0.040w      2 calls
+HF: Form G                          :      0.000u      0.000s      0.001w     16 calls
+| JK: D                             :      0.000u      0.000s      0.000w     16 calls
+| JK: USO2AO                        :      0.000u      0.000s      0.000w     16 calls
+| JK: JK                            :      0.000u      0.000s      0.000w     16 calls
+| | PK computes JK                  :      0.000u      0.000s      0.000w     16 calls
+| JK: AO2USO                        :      0.000u      0.000s      0.000w     16 calls
+HF: Form F                          :      0.017u      0.000s      0.000w     16 calls
+HF: Form D                          :      0.000u      0.000s      0.000w     16 calls
+HF: DIIS                            :      0.100u      0.000s      0.059w     14 calls
+HF: Form C                          :      0.000u      0.000s      0.005w     14 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.001w      2 calls
+ccenergy                            :      0.067u      0.167s      3.886w      1 calls
+| F build                           :      0.000u      0.000s      0.002w     13 calls
+| Wmbej build                       :      0.000u      0.000s      0.003w     13 calls
+| | C->Wmbej                        :      0.000u      0.000s      0.000w     13 calls
+| | F->Wmbej                        :      0.000u      0.000s      0.001w     13 calls
+| | E->Wmbej                        :      0.000u      0.000s      0.001w     13 calls
+| | X->Wmbej                        :      0.000u      0.000s      0.001w     13 calls
+| Z                                 :      0.000u      0.000s      0.000w     13 calls
+| T2 Build                          :      0.017u      0.000s      0.006w     13 calls
+| | BT2                             :      0.000u      0.000s      0.001w     13 calls
+| | | ABCD:new                      :      0.000u      0.000s      0.001w     13 calls
+| | | | ABCD:S                      :      0.000u      0.000s      0.000w     13 calls
+| | | | ABCD:A                      :      0.000u      0.000s      0.000w     13 calls
+| | | | ABCD:axpy                   :      0.000u      0.000s      0.000w     13 calls
+| | FT2                             :      0.000u      0.000s      0.000w     13 calls
+| | WmbejT2                         :      0.000u      0.000s      0.001w     13 calls
+| | CT2                             :      0.000u      0.000s      0.002w     13 calls
+
+**************************************************************************************
+
+Host: alanherasp1
+
+Timers On : Wed Jul  1 10:28:08 2026
+Timers Off: Wed Jul  1 10:28:17 2026
+
+Wall Time:        8.39 seconds
+
+                                                       Time (seconds)
+Module                                       User      System        Wall        Calls
+Total PK formation time             :      0.000u      0.000s      0.002w      1 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.000w      3 calls
+HF: Form core H                     :      0.000u      0.000s      0.001w      1 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      1 calls
+HF: Guess                           :      0.017u      0.000s      0.010w      1 calls
+SAD Guess                           :      0.017u      0.000s      0.009w      1 calls
+HF: Form G                          :      0.000u      0.000s      0.000w      3 calls
+JK: D                               :      0.000u      0.000s      0.000w      3 calls
+JK: USO2AO                          :      0.000u      0.000s      0.000w      3 calls
+JK: JK                              :      0.000u      0.000s      0.000w      3 calls
+PK computes JK                      :      0.000u      0.000s      0.000w      3 calls
+JK: AO2USO                          :      0.000u      0.000s      0.000w      3 calls
+HF: Form F                          :      0.000u      0.000s      0.000w      3 calls
+HF: Form D                          :      0.000u      0.000s      0.000w      3 calls
+HF: DIIS                            :      0.000u      0.000s      0.008w      2 calls
+HF: Form C                          :      0.000u      0.000s      0.001w      2 calls
+
+--------------------------------------------------------------------------------------
+Total PK formation time             :      0.000u      0.000s      0.002w      1 calls
+| Libint2ERI::Libint2ERI            :      0.000u      0.000s      0.000w      2 calls
+HF: Form core H                     :      0.000u      0.000s      0.001w      1 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      1 calls
+HF: Guess                           :      0.017u      0.000s      0.010w      1 calls
+| SAD Guess                         :      0.017u      0.000s      0.009w      1 calls
+HF: Form G                          :      0.000u      0.000s      0.000w      3 calls
+| JK: D                             :      0.000u      0.000s      0.000w      3 calls
+| JK: USO2AO                        :      0.000u      0.000s      0.000w      3 calls
+| JK: JK                            :      0.000u      0.000s      0.000w      3 calls
+| | PK computes JK                  :      0.000u      0.000s      0.000w      3 calls
+| JK: AO2USO                        :      0.000u      0.000s      0.000w      3 calls
+HF: Form F                          :      0.000u      0.000s      0.000w      3 calls
+HF: Form D                          :      0.000u      0.000s      0.000w      3 calls
+HF: DIIS                            :      0.000u      0.000s      0.008w      2 calls
+HF: Form C                          :      0.000u      0.000s      0.001w      2 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.000w      1 calls
+
+**************************************************************************************
+
+Host: alanherasp1
+
+Timers On : Wed Jul  1 10:28:38 2026
+Timers Off: Wed Jul  1 10:28:52 2026
+
+Wall Time:       13.54 seconds
+
+                                                       Time (seconds)
+Module                                       User      System        Wall        Calls
+Total PK formation time             :      0.000u      0.000s      0.006w      2 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.002w      6 calls
+HF: Form core H                     :      0.000u      0.017s      0.003w      2 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      2 calls
+HF: Guess                           :      0.067u      0.000s      0.042w      2 calls
+SAD Guess                           :      0.067u      0.000s      0.040w      2 calls
+HF: Form G                          :      0.000u      0.000s      0.001w     16 calls
+JK: D                               :      0.000u      0.000s      0.000w     16 calls
+JK: USO2AO                          :      0.000u      0.000s      0.000w     16 calls
+JK: JK                              :      0.000u      0.000s      0.000w     16 calls
+PK computes JK                      :      0.000u      0.000s      0.000w     16 calls
+JK: AO2USO                          :      0.000u      0.000s      0.000w     16 calls
+HF: Form F                          :      0.000u      0.000s      0.000w     16 calls
+HF: Form D                          :      0.000u      0.000s      0.000w     16 calls
+HF: DIIS                            :      0.083u      0.000s      0.058w     14 calls
+HF: Form C                          :      0.000u      0.000s      0.005w     14 calls
+ccenergy                            :      0.067u      0.150s      2.945w      1 calls
+F build                             :      0.000u      0.000s      0.002w     13 calls
+Wmbej build                         :      0.000u      0.000s      0.003w     13 calls
+C->Wmbej                            :      0.000u      0.000s      0.000w     13 calls
+F->Wmbej                            :      0.000u      0.000s      0.001w     13 calls
+E->Wmbej                            :      0.000u      0.000s      0.001w     13 calls
+X->Wmbej                            :      0.000u      0.000s      0.001w     13 calls
+Z                                   :      0.000u      0.000s      0.000w     13 calls
+T2 Build                            :      0.000u      0.000s      0.005w     13 calls
+BT2                                 :      0.000u      0.000s      0.001w     13 calls
+ABCD:new                            :      0.000u      0.000s      0.001w     13 calls
+ABCD:S                              :      0.000u      0.000s      0.000w     13 calls
+ABCD:A                              :      0.000u      0.000s      0.000w     13 calls
+ABCD:axpy                           :      0.000u      0.000s      0.000w     13 calls
+FT2                                 :      0.000u      0.000s      0.000w     13 calls
+WmbejT2                             :      0.000u      0.000s      0.001w     13 calls
+CT2                                 :      0.000u      0.000s      0.002w     13 calls
+cctriples                           :      0.000u      0.000s      0.227w      1 calls
+ET_RHF                              :      0.000u      0.000s      0.002w      1 calls
+
+--------------------------------------------------------------------------------------
+Total PK formation time             :      0.000u      0.000s      0.006w      2 calls
+| Libint2ERI::Libint2ERI            :      0.000u      0.000s      0.001w      4 calls
+HF: Form core H                     :      0.000u      0.017s      0.003w      2 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      2 calls
+HF: Guess                           :      0.067u      0.000s      0.042w      2 calls
+| SAD Guess                         :      0.067u      0.000s      0.040w      2 calls
+HF: Form G                          :      0.000u      0.000s      0.001w     16 calls
+| JK: D                             :      0.000u      0.000s      0.000w     16 calls
+| JK: USO2AO                        :      0.000u      0.000s      0.000w     16 calls
+| JK: JK                            :      0.000u      0.000s      0.000w     16 calls
+| | PK computes JK                  :      0.000u      0.000s      0.000w     16 calls
+| JK: AO2USO                        :      0.000u      0.000s      0.000w     16 calls
+HF: Form F                          :      0.000u      0.000s      0.000w     16 calls
+HF: Form D                          :      0.000u      0.000s      0.000w     16 calls
+HF: DIIS                            :      0.083u      0.000s      0.058w     14 calls
+HF: Form C                          :      0.000u      0.000s      0.005w     14 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.001w      2 calls
+ccenergy                            :      0.067u      0.150s      2.945w      1 calls
+| F build                           :      0.000u      0.000s      0.002w     13 calls
+| Wmbej build                       :      0.000u      0.000s      0.003w     13 calls
+| | C->Wmbej                        :      0.000u      0.000s      0.000w     13 calls
+| | F->Wmbej                        :      0.000u      0.000s      0.001w     13 calls
+| | E->Wmbej                        :      0.000u      0.000s      0.001w     13 calls
+| | X->Wmbej                        :      0.000u      0.000s      0.001w     13 calls
+| Z                                 :      0.000u      0.000s      0.000w     13 calls
+| T2 Build                          :      0.000u      0.000s      0.005w     13 calls
+| | BT2                             :      0.000u      0.000s      0.001w     13 calls
+| | | ABCD:new                      :      0.000u      0.000s      0.001w     13 calls
+| | | | ABCD:S                      :      0.000u      0.000s      0.000w     13 calls
+| | | | ABCD:A                      :      0.000u      0.000s      0.000w     13 calls
+| | | | ABCD:axpy                   :      0.000u      0.000s      0.000w     13 calls
+| | FT2                             :      0.000u      0.000s      0.000w     13 calls
+| | WmbejT2                         :      0.000u      0.000s      0.001w     13 calls
+| | CT2                             :      0.000u      0.000s      0.002w     13 calls
+cctriples                           :      0.000u      0.000s      0.227w      1 calls
+| ET_RHF                            :      0.000u      0.000s      0.002w      1 calls
+
+**************************************************************************************
+
+Host: alanherasp1
+
+Timers On : Wed Jul  1 10:30:36 2026
+Timers Off: Wed Jul  1 10:30:50 2026
+
+Wall Time:       13.75 seconds
+
+                                                       Time (seconds)
+Module                                       User      System        Wall        Calls
+Total PK formation time             :      0.000u      0.000s      0.006w      2 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.002w      6 calls
+HF: Form core H                     :      0.000u      0.000s      0.003w      2 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      2 calls
+HF: Guess                           :      0.067u      0.000s      0.042w      2 calls
+SAD Guess                           :      0.067u      0.000s      0.040w      2 calls
+HF: Form G                          :      0.017u      0.000s      0.001w     16 calls
+JK: D                               :      0.000u      0.000s      0.000w     16 calls
+JK: USO2AO                          :      0.000u      0.000s      0.000w     16 calls
+JK: JK                              :      0.017u      0.000s      0.000w     16 calls
+PK computes JK                      :      0.017u      0.000s      0.000w     16 calls
+JK: AO2USO                          :      0.000u      0.000s      0.000w     16 calls
+HF: Form F                          :      0.000u      0.000s      0.000w     16 calls
+HF: Form D                          :      0.000u      0.000s      0.000w     16 calls
+HF: DIIS                            :      0.117u      0.000s      0.059w     14 calls
+HF: Form C                          :      0.000u      0.000s      0.005w     14 calls
+ccenergy                            :      0.083u      0.133s      2.667w      1 calls
+F build                             :      0.000u      0.000s      0.002w     13 calls
+Wmbej build                         :      0.000u      0.000s      0.003w     13 calls
+C->Wmbej                            :      0.000u      0.000s      0.000w     13 calls
+F->Wmbej                            :      0.000u      0.000s      0.001w     13 calls
+E->Wmbej                            :      0.000u      0.000s      0.001w     13 calls
+X->Wmbej                            :      0.000u      0.000s      0.001w     13 calls
+Z                                   :      0.000u      0.000s      0.000w     13 calls
+T2 Build                            :      0.000u      0.000s      0.005w     13 calls
+BT2                                 :      0.000u      0.000s      0.001w     13 calls
+ABCD:new                            :      0.000u      0.000s      0.001w     13 calls
+ABCD:S                              :      0.000u      0.000s      0.000w     13 calls
+ABCD:A                              :      0.000u      0.000s      0.000w     13 calls
+ABCD:axpy                           :      0.000u      0.000s      0.000w     13 calls
+FT2                                 :      0.000u      0.000s      0.000w     13 calls
+WmbejT2                             :      0.000u      0.000s      0.001w     13 calls
+CT2                                 :      0.000u      0.000s      0.002w     13 calls
+cctriples                           :      0.017u      0.017s      0.157w      1 calls
+ET_RHF                              :      0.000u      0.000s      0.000w      1 calls
+
+--------------------------------------------------------------------------------------
+Total PK formation time             :      0.000u      0.000s      0.006w      2 calls
+| Libint2ERI::Libint2ERI            :      0.000u      0.000s      0.001w      4 calls
+HF: Form core H                     :      0.000u      0.000s      0.003w      2 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      2 calls
+HF: Guess                           :      0.067u      0.000s      0.042w      2 calls
+| SAD Guess                         :      0.067u      0.000s      0.040w      2 calls
+HF: Form G                          :      0.017u      0.000s      0.001w     16 calls
+| JK: D                             :      0.000u      0.000s      0.000w     16 calls
+| JK: USO2AO                        :      0.000u      0.000s      0.000w     16 calls
+| JK: JK                            :      0.017u      0.000s      0.000w     16 calls
+| | PK computes JK                  :      0.017u      0.000s      0.000w     16 calls
+| JK: AO2USO                        :      0.000u      0.000s      0.000w     16 calls
+HF: Form F                          :      0.000u      0.000s      0.000w     16 calls
+HF: Form D                          :      0.000u      0.000s      0.000w     16 calls
+HF: DIIS                            :      0.117u      0.000s      0.059w     14 calls
+HF: Form C                          :      0.000u      0.000s      0.005w     14 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.001w      2 calls
+ccenergy                            :      0.083u      0.133s      2.667w      1 calls
+| F build                           :      0.000u      0.000s      0.002w     13 calls
+| Wmbej build                       :      0.000u      0.000s      0.003w     13 calls
+| | C->Wmbej                        :      0.000u      0.000s      0.000w     13 calls
+| | F->Wmbej                        :      0.000u      0.000s      0.001w     13 calls
+| | E->Wmbej                        :      0.000u      0.000s      0.001w     13 calls
+| | X->Wmbej                        :      0.000u      0.000s      0.001w     13 calls
+| Z                                 :      0.000u      0.000s      0.000w     13 calls
+| T2 Build                          :      0.000u      0.000s      0.005w     13 calls
+| | BT2                             :      0.000u      0.000s      0.001w     13 calls
+| | | ABCD:new                      :      0.000u      0.000s      0.001w     13 calls
+| | | | ABCD:S                      :      0.000u      0.000s      0.000w     13 calls
+| | | | ABCD:A                      :      0.000u      0.000s      0.000w     13 calls
+| | | | ABCD:axpy                   :      0.000u      0.000s      0.000w     13 calls
+| | FT2                             :      0.000u      0.000s      0.000w     13 calls
+| | WmbejT2                         :      0.000u      0.000s      0.001w     13 calls
+| | CT2                             :      0.000u      0.000s      0.002w     13 calls
+cctriples                           :      0.017u      0.017s      0.157w      1 calls
+| ET_RHF                            :      0.000u      0.000s      0.000w      1 calls
+
+**************************************************************************************
+
+Host: alanherasp1
+
+Timers On : Wed Jul  1 22:18:55 2026
+Timers Off: Wed Jul  1 22:19:05 2026
+
+Wall Time:       10.63 seconds
+
+                                                       Time (seconds)
+Module                                       User      System        Wall        Calls
+Total PK formation time             :      0.017u      0.000s      0.003w      1 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.001w      3 calls
+HF: Form core H                     :      0.000u      0.000s      0.001w      1 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      1 calls
+HF: Guess                           :      0.033u      0.000s      0.022w      1 calls
+SAD Guess                           :      0.033u      0.000s      0.021w      1 calls
+HF: Form G                          :      0.017u      0.000s      0.000w      8 calls
+JK: D                               :      0.000u      0.000s      0.000w      8 calls
+JK: USO2AO                          :      0.000u      0.000s      0.000w      8 calls
+JK: JK                              :      0.000u      0.000s      0.000w      8 calls
+PK computes JK                      :      0.000u      0.000s      0.000w      8 calls
+JK: AO2USO                          :      0.000u      0.000s      0.000w      8 calls
+HF: Form F                          :      0.000u      0.000s      0.000w      8 calls
+HF: Form D                          :      0.000u      0.000s      0.000w      8 calls
+HF: DIIS                            :      0.033u      0.000s      0.030w      7 calls
+HF: Form C                          :      0.000u      0.000s      0.002w      7 calls
+
+--------------------------------------------------------------------------------------
+Total PK formation time             :      0.017u      0.000s      0.003w      1 calls
+| Libint2ERI::Libint2ERI            :      0.000u      0.000s      0.001w      2 calls
+HF: Form core H                     :      0.000u      0.000s      0.001w      1 calls
+HF: Form S/X                        :      0.000u      0.000s      0.000w      1 calls
+HF: Guess                           :      0.033u      0.000s      0.022w      1 calls
+| SAD Guess                         :      0.033u      0.000s      0.021w      1 calls
+HF: Form G                          :      0.017u      0.000s      0.000w      8 calls
+| JK: D                             :      0.000u      0.000s      0.000w      8 calls
+| JK: USO2AO                        :      0.000u      0.000s      0.000w      8 calls
+| JK: JK                            :      0.000u      0.000s      0.000w      8 calls
+| | PK computes JK                  :      0.000u      0.000s      0.000w      8 calls
+| JK: AO2USO                        :      0.000u      0.000s      0.000w      8 calls
+HF: Form F                          :      0.000u      0.000s      0.000w      8 calls
+HF: Form D                          :      0.000u      0.000s      0.000w      8 calls
+HF: DIIS                            :      0.033u      0.000s      0.030w      7 calls
+HF: Form C                          :      0.000u      0.000s      0.002w      7 calls
+Libint2ERI::Libint2ERI              :      0.000u      0.000s      0.000w      1 calls
+
+**************************************************************************************

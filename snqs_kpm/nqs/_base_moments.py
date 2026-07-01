@@ -4,7 +4,6 @@ import torch
 from torch import nn
 import pickle
 import numpy as np
-from collections import deque
 from snqs_kpm.nqs.utils.hilbert import Encoding, Hilbert
 from snqs_kpm.nqs.utils.system import load_molecule, load_dipole_series, set_global_seed
 from snqs_kpm.nqs.network.network.base import InputEncoding, NadeMasking
@@ -12,8 +11,8 @@ from snqs_kpm.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
 from snqs_kpm.nqs.network.network.activations import SoftmaxLogProbAmps
 from snqs_kpm.nqs.optimizer.energy import PartialSamplingOptimizer
 from snqs_kpm.nqs.utils.ascii import success
-from snqs_kpm.nqs.utils.sparse_math import sparse_dense_mv
 from snqs_kpm.nqs.utils.get_Omega import prep_Hamiltonian
+from snqs_kpm.kpm.kpmpy import correlation_moments
 import argparse
 import matplotlib.pyplot as plt
 import math
@@ -349,26 +348,20 @@ def _run_moments(molecule_fname="molecules/H2",
 
         dip_sp_XYZ = []
 
-        a0_XYZ = []
-        a1_XYZ = []
-        a_XYZ = []
-        moments_list_XYZ = np.zeros([len(qubit_dipole_series), N_moments], dtype=ham_sp.dtype)
-
         for i in range(len(qubit_dipole_series)):
             dip_sp_XYZ.append(opt.pauli_hamiltonian.get_restricted_dip_series(i))
-            a0_XYZ.append(sparse_dense_mv(dip_sp_XYZ[i], psi)) # vec
-            # a0_XYZ.append(dip_sp_XYZ[i]@psi) # vec
-            a1_XYZ.append(sparse_dense_mv(ham_tilde_sp, psi)) # vec
-            # a1_XYZ.append(ham_tilde_sp@psi) # vec
-            a_XYZ.append(deque([a0_XYZ[i],a1_XYZ[i]]))
-            moments_list_XYZ[i][0] = a0_XYZ[i].conj()@a0_XYZ[i]
-            moments_list_XYZ[i][1] = a0_XYZ[i].conj()@a1_XYZ[i]
-            
-            for j in range(1, N_moments//2):
-                a_XYZ[i].append( 2.*ham_tilde_sp@a_XYZ[i][1] - a_XYZ[i][0] )
-                a_XYZ[i].popleft()
-                moments_list_XYZ[i][2*j] = 2.*(np.conjugate(a_XYZ[i][0]) @a_XYZ[i][0]) - moments_list_XYZ[i][0]
-                moments_list_XYZ[i][2*j+1] = 2.*(np.conjugate(a_XYZ[i][1]) @a_XYZ[i][0]) - moments_list_XYZ[i][1]
+
+        dipole_expectations = np.asarray([
+            np.vdot(psi, dipole @ psi) for dipole in dip_sp_XYZ
+        ])
+        print("Removed elastic dipole expectations:", dipole_expectations)
+        moments_list_XYZ = correlation_moments(
+            ham_tilde_sp,
+            dip_sp_XYZ,
+            psi,
+            N_moments,
+            center_dipoles=True,
+        )
 
         with open(f"./molecules/{mol_name}/{mol_name}_NN_moments_XYZ.pkl",'wb') as f:
             pickle.dump(moments_list_XYZ,f)
@@ -380,6 +373,10 @@ def _run_moments(molecule_fname="molecules/H2",
             pickle.dump(dip_sp_XYZ,f)
 
         np.save(f"./molecules/{mol_name}/{mol_name}_NN_e_gs_HSC_NOM.npy",misc)
+        np.save(
+            f"./molecules/{mol_name}/{mol_name}_NN_dipole_expectation.npy",
+            dipole_expectations,
+        )
         
         
 

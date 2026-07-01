@@ -22,6 +22,7 @@ def dipole_moments(
     cutoff=1.0e-12,
     outpath=".",
     wires=None,
+    dipole_integrals=None,
 ):
     r"""Computes the electric dipole moment operator in the Pauli basis.
 
@@ -134,30 +135,31 @@ def dipole_moments(
         if i not in atomic_numbers:
             raise ValueError(f"Requested element {i} doesn't exist")
 
-    hf_file = meanfield(path,symbols, coordinates, name, charge, mult, basis, package, outpath)
+    if dipole_integrals is None:
+        hf_file = meanfield(path,symbols, coordinates, name, charge, mult, basis, package, outpath)
+        hf = MolecularData(path,filename=hf_file.strip())
 
-    hf = MolecularData(path,filename=hf_file.strip())
+        # Load dipole matrix elements in the atomic basis
+        # pylint: disable=import-outside-toplevel
+        from pyscf import gto
 
-    # Load dipole matrix elements in the atomic basis
-    # pylint: disable=import-outside-toplevel
-    from pyscf import gto
+        mol = gto.M(
+            atom=hf.geometry, basis=hf.basis, charge=hf.charge, spin=0.5 * (hf.multiplicity - 1)
+        )
+        dip_ao = mol.intor_symmetric("int1e_r", comp=3).real
 
-    mol = gto.M(
-        atom=hf.geometry, basis=hf.basis, charge=hf.charge, spin=0.5 * (hf.multiplicity - 1)
-    )
-    dip_ao = mol.intor_symmetric("int1e_r", comp=3).real
-
-    # Transform dipole matrix elements to the MO basis
-    n_orbs = hf.n_orbitals
-    c_hf = hf.canonical_orbitals
-
-    dip_mo = np.zeros((3, n_orbs, n_orbs))
-    for comp in range(3):
-        for alpha in range(n_orbs):
-            for beta in range(alpha + 1):
-                dip_mo[comp, alpha, beta] = c_hf[:, alpha] @ dip_ao[comp] @ c_hf[:, beta]
-
-        dip_mo[comp] += dip_mo[comp].T - 2*np.diag(np.diag(dip_mo[comp]))
+        # Transform dipole matrix elements to the MO basis
+        n_orbs = hf.n_orbitals
+        c_hf = hf.canonical_orbitals
+        dip_mo = np.asarray([
+            c_hf.T @ component @ c_hf for component in dip_ao
+        ])
+    else:
+        dip_mo = np.asarray(dipole_integrals)
+        if dip_mo.ndim != 3 or dip_mo.shape[0] != 3:
+            raise ValueError(
+                "dipole_integrals must have shape (3, n_orbitals, n_orbitals)."
+            )
 
     # Compute the nuclear contribution
     # dip_n = np.zeros(3)

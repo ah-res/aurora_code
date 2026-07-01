@@ -163,6 +163,7 @@ def run_psi4(
     run_mp2=False,
     run_cisd=False,
     run_ccsd=False,
+    run_ccsd_t=False,
     run_fci=False,
     verbose=False,
     tolerate_error=False,
@@ -170,6 +171,8 @@ def run_psi4(
     delete_output=False,
     memory=8000,
     template_file=None,
+    active_electrons=None,
+    active_orbitals=None,
 ):
     """Run a Psi4 calculation using Python API with nph extraction.
 
@@ -179,6 +182,7 @@ def run_psi4(
         run_mp2: Boolean to run MP2 calculation.
         run_cisd: Boolean to run CISD calculation.
         run_ccsd: Boolean to run CCSD calculation.
+        run_ccsd_t: Boolean to run CCSD(T) calculation.
         run_fci: Boolean to run FCI calculation.
         verbose: Boolean whether to print calculation results.
         tolerate_error: Whether to warn or raise when Psi4 fails.
@@ -186,6 +190,8 @@ def run_psi4(
         delete_output: Unused, kept for API compatibility.
         memory: Amount of memory to allocate in MB.
         template_file: Unused, kept for API compatibility.
+        active_electrons: Number of correlated electrons after freezing core orbitals.
+        active_orbitals: Number of retained spatial orbitals.
 
     Returns:
         molecule: The updated MolecularData object.
@@ -197,6 +203,7 @@ def run_psi4(
 
     import numpy as np
     import psi4
+    from snqs_kpm.ops import general_basis_change
 
     # ------------------------------------------------------------------
     # Psi4 setup
@@ -299,7 +306,12 @@ def run_psi4(
         molecule.nuclear_repulsion = mol.nuclear_repulsion_energy()
 
         # Orbital information
-        molecule.canonical_orbitals = merge_blocks(wfn.Ca())
+        # MintsHelper returns AO-basis integrals.  Request the MO coefficients
+        # in that same AO basis; concatenating symmetry blocks from ``Ca()``
+        # does not preserve the AO row basis for molecules with symmetry.
+        molecule.canonical_orbitals = np.asarray(
+            wfn.Ca_subset("AO", "ALL")
+        )
         molecule.n_orbitals = molecule.canonical_orbitals.shape[0]
         molecule.orbital_energies = merge_blocks_vector(wfn.epsilon_a())
         molecule.fock_matrix = merge_blocks(wfn.Fa())
@@ -308,14 +320,28 @@ def run_psi4(
         # AO integrals
         mints = psi4.core.MintsHelper(wfn.basisset())
 
-        molecule.one_body_integrals = (
+        one_body_ao = (
             np.asarray(mints.ao_kinetic()) +
             np.asarray(mints.ao_potential())
         )
+        molecule.one_body_integrals = general_basis_change(
+            one_body_ao, molecule.canonical_orbitals, (1, 0)
+        )
 
         n = molecule.n_orbitals
-        two_body = np.asarray(mints.ao_eri()).reshape(n, n, n, n)
-        molecule.two_body_integrals = np.einsum('psqr', two_body)
+        two_body_ao = np.asarray(mints.ao_eri()).reshape(n, n, n, n)
+        two_body_ao = np.einsum('psqr', two_body_ao)
+        molecule.two_body_integrals = general_basis_change(
+            two_body_ao, molecule.canonical_orbitals, (1, 1, 0, 0)
+        )
+
+        dipole_ao = np.asarray([
+            np.asarray(component) for component in mints.ao_dipole()
+        ])
+        molecule._dipole_integrals_mo = np.asarray([
+            general_basis_change(component, molecule.canonical_orbitals, (1, 0))
+            for component in dipole_ao
+        ])
 
         if verbose:
             print(f"SCF energy: {scf_energy}")
@@ -356,20 +382,51 @@ def run_psi4(
     # CCSD
     # ------------------------------------------------------------------
     if run_ccsd:
+        if active_electrons is not None and active_orbitals is not None:
+            n_core = (molecule.n_electrons - active_electrons) // 2
+            if active_orbitals != molecule.n_orbitals - n_core:
+                raise NotImplementedError(
+                    "Psi4 active CCSD references with truncated virtual orbitals "
+                    "are not implemented."
+                )
+        ccsd_options = {"qc_module": "ccenergy"}
+        if active_electrons is not None:
+            ccsd_options["freeze_core"] = True
         ccsd_energy = run_energy(
             "ccsd",
             "ccsd_energy",
-            options={"qc_module": "ccenergy"},
+            options=ccsd_options,
         )
         if ccsd_energy is None:
             return molecule
         if verbose:
             print(f"CCSD energy: {ccsd_energy}")
 
+    if run_ccsd_t:
+        if active_electrons is not None and active_orbitals is not None:
+            n_core = (molecule.n_electrons - active_electrons) // 2
+            if active_orbitals != molecule.n_orbitals - n_core:
+                raise NotImplementedError(
+                    "Psi4 active CCSD(T) references with truncated virtual "
+                    "orbitals are not implemented."
+                )
+        ccsd_t_options = {"qc_module": "ccenergy"}
+        if active_electrons is not None:
+            ccsd_t_options["freeze_core"] = True
+        ccsd_t_energy = run_energy(
+            "ccsd(t)",
+            "_ccsd_t_energy",
+            options=ccsd_t_options,
+        )
+        if ccsd_t_energy is None:
+            return molecule
+        if verbose:
+            print(f"CCSD(T) energy: {ccsd_t_energy}")
+
     # ------------------------------------------------------------------
     # FCI
     # ------------------------------------------------------------------
-    if run_fci:
+    if run_fci and active_electrons is None:
         result = run_energy(
             "fci",
             "fci_energy",
@@ -384,6 +441,10 @@ def run_psi4(
             molecule.fci_one_rdm = fci_rdm
         if verbose:
             print(f"FCI energy: {fci_energy}")
+    elif run_fci:
+        # The matching active-space FCI reference is computed from the same
+        # generated Hamiltonian in ``generate_mol_data``.
+        molecule.fci_energy = None
 
     # ------------------------------------------------------------------
     # Save

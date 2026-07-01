@@ -11,6 +11,36 @@ import time
 from typing import Union, Optional, Callable
 from dataclasses import dataclass
 
+
+def correlation_moments(H_tilde, dips, psi0, n_moments, center_dipoles=True):
+    """Compute zero-temperature dipole moments with a block Chebyshev recurrence."""
+    psi0 = np.asarray(psi0).reshape(-1)
+    psi0 = psi0 / la.norm(psi0)
+    a0 = np.column_stack([dip @ psi0 for dip in dips])
+    if center_dipoles:
+        expectations = np.conjugate(psi0) @ a0
+        a0 = a0 - psi0[:, None] * expectations[None, :]
+
+    a1 = H_tilde @ a0
+    a = deque([a0, a1])
+    dtype = np.result_type(H_tilde.dtype, a0.dtype)
+    moments = np.empty((len(dips), n_moments), dtype=dtype)
+    moments[:, 0] = np.sum(np.conjugate(a0) * a0, axis=0)
+    moments[:, 1] = np.sum(np.conjugate(a0) * a1, axis=0)
+
+    for i in range(1, n_moments // 2):
+        a.append(2. * (H_tilde @ a[1]) - a[0])
+        a.popleft()
+        moments[:, 2*i] = (
+            2. * np.sum(np.conjugate(a[0]) * a[0], axis=0)
+            - moments[:, 0]
+        )
+        moments[:, 2*i+1] = (
+            2. * np.sum(np.conjugate(a[1]) * a[0], axis=0)
+            - moments[:, 1]
+        )
+    return moments
+
 @dataclass
 class KPM:
     H: sp.csr_matrix
@@ -146,41 +176,17 @@ class KPM:
         return mu_list
     
     def _get_moments_dynamical_correlation_at_zero_temperature_A_B(self, dip, psi0, local=False, site=0):
-        a0 = dip@psi0 # vec
-        a1 = self.H_tilde @a0 #vec
-        a = deque([a0,a1])
-        mu_list = np.empty(self.N_moments, dtype=self.dtype)
-        mu_list[0] = np.conjugate(a0) @a0 #num
-        mu_list[1] = np.conjugate(a0) @a1 #num
-        for i in range(1, self.N_moments//2):
-            # a: [a_n-1, a_n] -> [a_n-1, a_n, a_n+1] -> [a_n, a_n+1]
-            a.append( 2.*(self.H_tilde @a[1]) - a[0] ) #bottelneck part
-            a.popleft()
-            mu_list[2*i] = 2.*(np.conjugate(a[0]) @a[0]) - mu_list[0]
-            mu_list[2*i+1] = 2.*(np.conjugate(a[1]) @a[0]) - mu_list[1]
-        return mu_list
+        return correlation_moments(
+            self.H_tilde, [dip], psi0, self.N_moments,
+            center_dipoles=True,
+        )[0]
 
     def _get_moments_dynamical_correlation_many(self, dips, psi0):
         """Compute correlation moments for several operators in one recurrence."""
-        a0 = np.column_stack([dip @ psi0 for dip in dips])
-        a1 = self.H_tilde @ a0
-        a = deque([a0, a1])
-        moments = np.empty((len(dips), self.N_moments), dtype=self.dtype)
-        moments[:, 0] = np.sum(np.conjugate(a0) * a0, axis=0)
-        moments[:, 1] = np.sum(np.conjugate(a0) * a1, axis=0)
-
-        for i in range(1, self.N_moments // 2):
-            a.append(2. * (self.H_tilde @ a[1]) - a[0])
-            a.popleft()
-            moments[:, 2*i] = (
-                2. * np.sum(np.conjugate(a[0]) * a[0], axis=0)
-                - moments[:, 0]
-            )
-            moments[:, 2*i+1] = (
-                2. * np.sum(np.conjugate(a[1]) * a[0], axis=0)
-                - moments[:, 1]
-            )
-        return moments
+        return correlation_moments(
+            self.H_tilde, dips, psi0, self.N_moments,
+            center_dipoles=True,
+        )
 
 
     def _get_spectrum(self, x):

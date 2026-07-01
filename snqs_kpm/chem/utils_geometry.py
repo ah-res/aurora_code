@@ -1,5 +1,8 @@
 import pickle
 import os
+import json
+import math
+import warnings
 from snqs_kpm.chem import (run_psi4,
                            geometry_from_pubchem,
                            get_H2_chains,
@@ -68,6 +71,7 @@ def generate_mol_data(mol_name,
                       run_mp2=False, 
                       run_cisd=False, 
                       run_ccsd=True, 
+                      run_ccsd_t=False,
                       run_fci=True):
     
     path = path_root + "/" + f"{mol_name}"
@@ -97,7 +101,10 @@ def generate_mol_data(mol_name,
                         run_mp2=run_mp2, 
                         run_cisd=run_cisd, 
                         run_ccsd=run_ccsd, 
-                        run_fci=run_fci)
+                        run_ccsd_t=run_ccsd_t,
+                        run_fci=run_fci,
+                        active_electrons=active_electrons,
+                        active_orbitals=active_orbitals)
     
     
     core, active = active_space(molecule.n_electrons, 
@@ -105,10 +112,16 @@ def generate_mol_data(mol_name,
                                 active_electrons=active_electrons, 
                                 active_orbitals=active_orbitals)
 
-    np.save(
-        path + f"/{mol_name}_active_electrons.npy",
-        molecule.n_electrons - 2 * len(core),
-    )
+    n_active_electrons = molecule.n_electrons - 2 * len(core)
+    if active_electrons is not None and n_active_electrons != active_electrons:
+        raise ValueError("The resolved active electron count is inconsistent.")
+    if molecule.multiplicity != 1 or n_active_electrons % 2:
+        raise NotImplementedError(
+            "Molecular-data generation currently supports closed-shell active spaces."
+        )
+    n_alpha = n_beta = n_active_electrons // 2
+
+    np.save(path + f"/{mol_name}_active_electrons.npy", n_active_electrons)
     
     molecule.n_qubits = len(active) * 2
     
@@ -121,16 +134,129 @@ def generate_mol_data(mol_name,
                             core=core,
                             active=active, 
                             charge=0,
-                            basis=basis)
+                            basis=basis,
+                            dipole_integrals=molecule._dipole_integrals_mo)
     
     fermion_hamiltonian = get_fermion_operator(hamiltonian)
     qubit_hamiltonian = jordan_wigner(fermion_hamiltonian)
+    mol_dipole_series = [component for component in dipole if component.terms]
 
-    mol_dipole_series =[]
-    for i in range(3):
-        if len(dipole[i].terms) !=0:
-            mol_dipole_series.append(dipole[i])
+    # With real molecular integrals, coefficients of Hermitian Pauli strings
+    # must be real.  Psi4 symmetry-block transformations can leave numerical
+    # imaginary noise at roughly SCF convergence tolerance.
+    for operator_name, operator in [
+        ("Hamiltonian", qubit_hamiltonian),
+        *[("dipole", component) for component in mol_dipole_series],
+    ]:
+        max_imaginary = max(
+            (abs(complex(value).imag) for value in operator.terms.values()),
+            default=0.0,
+        )
+        if max_imaginary > 1e-6:
+            raise ValueError(
+                f"{operator_name} has non-negligible imaginary Pauli "
+                f"coefficients ({max_imaginary:.3e})."
+            )
+        for term, value in operator.terms.items():
+            operator.terms[term] = float(np.real(value))
+        operator.compress()
 
+    metadata = {
+        "basis": basis,
+        "orbital_basis": "canonical_mo",
+        "total_electrons": int(molecule.n_electrons),
+        "total_orbitals": int(molecule.n_orbitals),
+        "core_orbitals": [int(index) for index in core],
+        "active_orbitals": [int(index) for index in active],
+        "active_electrons": int(n_active_electrons),
+        "n_alpha": int(n_alpha),
+        "n_beta": int(n_beta),
+        "sector_dimension": int(
+            math.comb(len(active), n_alpha) * math.comb(len(active), n_beta)
+        ),
+    }
+    if run_ccsd and molecule.ccsd_energy is not None:
+        metadata["active_ccsd_energy"] = float(molecule.ccsd_energy)
+    if run_ccsd_t and hasattr(molecule, "_ccsd_t_energy"):
+        metadata["active_ccsd_t_energy"] = float(molecule._ccsd_t_energy)
+
+    if run_fci or run_scf:
+        sector_dimension = math.comb(len(active), n_alpha) * math.comb(len(active), n_beta)
+        if sector_dimension > 5000 or 2 * len(active) > 20:
+            warnings.warn(
+                "Skipping explicit active-space reference diagonalization: "
+                f"sector dimension is {sector_dimension}."
+            )
+        else:
+            import netket as nk
+            from snqs_kpm.ops import PauliStrings
+
+            hi = nk.hilbert.Fock(n_max=1, N=2 * len(active))
+            states = np.asarray(hi.all_states())
+            mask = (
+                (states[:, 0::2].sum(axis=1) == n_alpha)
+                & (states[:, 1::2].sum(axis=1) == n_beta)
+            )
+            sector_states = states[mask]
+            sector_indices = np.asarray(
+                hi.states_to_numbers(sector_states), dtype=np.intp
+            )
+            full_hamiltonian = PauliStrings.from_snqs_kpm(
+                hi, qubit_hamiltonian
+            ).to_sparse()
+            sector_hamiltonian = full_hamiltonian[sector_indices][:, sector_indices]
+            if np.max(np.abs(
+                (sector_hamiltonian - sector_hamiltonian.getH()).data
+            ), initial=0.0) > 1e-10:
+                raise ValueError("The generated active-space Hamiltonian is not Hermitian.")
+
+            sector_dipoles = []
+            for component in mol_dipole_series:
+                full_dipole = PauliStrings.from_snqs_kpm(
+                    hi, component
+                ).to_sparse()
+                sector_dipole = full_dipole[sector_indices][:, sector_indices]
+                if np.max(np.abs(
+                    (sector_dipole - sector_dipole.getH()).data
+                ), initial=0.0) > 1e-10:
+                    raise ValueError("A generated active-space dipole is not Hermitian.")
+                sector_dipoles.append(sector_dipole)
+
+            hf_state = np.zeros(2 * len(active), dtype=int)
+            hf_state[0:2*n_alpha] = 1
+            hf_index = int(np.asarray(
+                hi.states_to_numbers(hf_state[None, :])
+            )[0])
+            operator_hf_energy = float(np.real(full_hamiltonian[hf_index, hf_index]))
+            metadata["operator_hf_energy"] = operator_hf_energy
+            if not np.isclose(operator_hf_energy, molecule.hf_energy, atol=1e-8, rtol=0):
+                raise ValueError(
+                    "Generated active-space Hamiltonian failed the HF consistency "
+                    f"check: operator={operator_hf_energy:.12f}, "
+                    f"Psi4={molecule.hf_energy:.12f}."
+                )
+
+            if run_fci:
+                if sector_dimension <= 2000:
+                    active_fci_energy = float(np.linalg.eigvalsh(
+                        sector_hamiltonian.toarray()
+                    )[0])
+                else:
+                    import scipy.sparse.linalg as spla
+                    active_fci_energy = float(spla.eigsh(
+                        sector_hamiltonian, k=1, which="SA",
+                        return_eigenvectors=False
+                    )[0])
+                molecule.fci_energy = active_fci_energy
+                metadata["active_fci_energy"] = active_fci_energy
+
+            with open(path + f"/{mol_name}_ham_sp.pkl", "wb") as matrix_file:
+                pickle.dump(sector_hamiltonian, matrix_file)
+            with open(path + f"/{mol_name}_dip_sp_XYZ.pkl", "wb") as matrix_file:
+                pickle.dump(sector_dipoles, matrix_file)
+
+    with open(path + f"/{mol_name}_active_space.json", "w") as metadata_file:
+        json.dump(metadata, metadata_file, indent=2, sort_keys=True)
 
     with open(path+f"/{mol_name}"+"_qubit_dipole_series.pkl",'wb') as f:
         pickle.dump(mol_dipole_series,f)
@@ -138,4 +264,8 @@ def generate_mol_data(mol_name,
     with open(path+f"/{mol_name}"+"_qubit_hamiltonian.pkl",'wb') as f:
         pickle.dump(qubit_hamiltonian,f)
 
+    # Downstream NQS code derives N_alpha/N_beta from ``molecule.n_electrons``.
+    # Once the core is integrated out, this must describe the active problem;
+    # the original total remains available in the active-space metadata.
+    molecule.n_electrons = n_active_electrons
     molecule.save()
