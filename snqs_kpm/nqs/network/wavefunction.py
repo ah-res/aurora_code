@@ -255,7 +255,11 @@ class _NAQSComplex_Base(ABC):
         return fname
 
     def load(self, fname):
-        checkpoint = torch.load(fname, map_location=self.device)
+        checkpoint = torch.load(
+            fname,
+            map_location=self.device,
+            weights_only=False,
+        )
         self.model.load_state_dict(checkpoint['model:state_dict'])
         self.permute_qubits = checkpoint['wavefunction:permute_qubits']
         self.qubit2model_permutation = checkpoint['wavefunction:qubit2model_permutation']
