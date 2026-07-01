@@ -466,7 +466,11 @@ class OptimizerBase(ABC):
         if not quiet:
             print("Loading checkpoint {}.".format(fname), end="...")
         try:
-            checkpoint = torch.load(fname, map_location=self.device)
+            checkpoint = torch.load(
+                fname,
+                map_location=self.device,
+                weights_only=False,
+            )
         except:
             checkpoint = torch.jit.load(fname, map_location=self.device)
 
