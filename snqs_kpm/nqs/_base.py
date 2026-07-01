@@ -387,7 +387,11 @@ def _run(molecule_fname="molecules/H2",
             summary.append(f"\n{lab}-----")
 
             summary.append(f'\tBelow Hartree-Fock ({molecule.hf_energy:.5f} Hartree) : {E < molecule.hf_energy}')
-            summary.append(f'\tBelow CCSD ({molecule.ccsd_energy:.5f} Hartree) : {E < molecule.ccsd_energy}')
+            if molecule.ccsd_energy is not None:
+                summary.append(
+                    f'\tBelow CCSD ({molecule.ccsd_energy:.5f} Hartree) : '
+                    f'{E < molecule.ccsd_energy}'
+                )
 
             if molecule.fci_energy is not None:
 

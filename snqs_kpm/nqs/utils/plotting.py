@@ -121,12 +121,14 @@ def plot_training(vmc_log, molecule, window=None, print_summary=True):
         print(f"Minimum energy : {E_min:.5f} Hartree")
 
         print(f'\tBelow Hartree-Fock ({molecule.hf_energy:.5f} Hartree) : {E_min < molecule.hf_energy}')
-        print(f'\tBelow CCSD ({molecule.ccsd_energy:.5f} Hartree) : {E_min < molecule.ccsd_energy}')
-        print(f'\tBelow FCI ({molecule.fci_energy:.5f} Hartree) : {E_min < molecule.fci_energy}')
+        if molecule.ccsd_energy is not None:
+            print(f'\tBelow CCSD ({molecule.ccsd_energy:.5f} Hartree) : {E_min < molecule.ccsd_energy}')
+        if molecule.fci_energy is not None:
+            print(f'\tBelow FCI ({molecule.fci_energy:.5f} Hartree) : {E_min < molecule.fci_energy}')
 
-        if molecule.fci_energy + chem_acc > E_min:
+        if molecule.fci_energy is not None and molecule.fci_energy + chem_acc > E_min:
             print(f"\nChemical accuracy achieved!\n\tNAQS energy : {np.min(energy):.4f} < {(molecule.fci_energy + chem_acc):.4f}")
-        else:
+        elif molecule.fci_energy is not None:
             print(f"Not reaching chemical accuracy...\n\tNAQS energy : {np.min(energy):.4f} >= {(molecule.fci_energy + chem_acc):.4f}")
 
     return fig
