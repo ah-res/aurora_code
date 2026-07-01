@@ -115,10 +115,18 @@ class __PauliHamiltonianBase(ABC):
 
 
     def __get_new_H_subspace(self, idxs):
-        return self.H[idxs.cpu()[:,np.newaxis],idxs.cpu()]
+        if torch.is_tensor(idxs):
+            idxs = idxs.detach().cpu().numpy()
+        else:
+            idxs = np.asarray(idxs)
+        return self.H[idxs[:, np.newaxis], idxs]
     
     def __get_new_dip_series_subspace(self, n, idxs):
-        return self.dip_series[n][idxs.cpu()[:,np.newaxis],idxs.cpu()]
+        if torch.is_tensor(idxs):
+            idxs = idxs.detach().cpu().numpy()
+        else:
+            idxs = np.asarray(idxs)
+        return self.dip_series[n][idxs[:, np.newaxis], idxs]
     
     def get_H(self, idxs=None):
         # t = time.time()
