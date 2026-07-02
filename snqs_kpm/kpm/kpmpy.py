@@ -10,10 +10,12 @@ import sys
 import time
 from typing import Union, Optional, Callable
 from dataclasses import dataclass
+import torch
 
 
-def correlation_moments(H_tilde, dips, psi0, n_moments, center_dipoles=True):
-    """Compute zero-temperature dipole moments with a block Chebyshev recurrence."""
+def _correlation_moments_cpu(H_tilde, dips, psi0, n_moments,
+                             center_dipoles=True):
+    """Compute correlation moments with the original NumPy recurrence."""
     psi0 = np.asarray(psi0).reshape(-1)
     psi0 = psi0 / la.norm(psi0)
     a0 = np.column_stack([dip @ psi0 for dip in dips])
@@ -41,6 +43,97 @@ def correlation_moments(H_tilde, dips, psi0, n_moments, center_dipoles=True):
         )
     return moments
 
+
+def _to_torch_csr(matrix, dtype, device):
+    """Transfer a SciPy sparse matrix to a Torch CSR tensor."""
+    matrix = sp.csr_matrix(matrix)
+    crow_indices = torch.as_tensor(
+        np.asarray(matrix.indptr, dtype=np.int64), device=device
+    )
+    column_indices = torch.as_tensor(
+        np.asarray(matrix.indices, dtype=np.int64), device=device
+    )
+    values = torch.as_tensor(
+        np.asarray(matrix.data, dtype=dtype), device=device
+    )
+    return torch.sparse_csr_tensor(
+        crow_indices,
+        column_indices,
+        values,
+        size=matrix.shape,
+        device=device,
+    )
+
+
+def correlation_moments(H_tilde, dips, psi0, n_moments,
+                        center_dipoles=True, device="torch_cpu"):
+    """Compute moments with NumPy CPU, Torch CPU, or Torch CUDA operations."""
+    use_torch_cpu = isinstance(device, str) and device.lower() == "torch_cpu"
+    device = torch.device("cpu" if use_torch_cpu else device)
+    if device.type == "cuda" and not torch.cuda.is_available():
+        print("Cuda is not available, fallback to CPU")
+        device = torch.device("cpu")
+    if device.type == "cpu" and not use_torch_cpu:
+        return _correlation_moments_cpu(
+            H_tilde, dips, psi0, n_moments, center_dipoles
+        )
+    if device.type != "cuda" and not use_torch_cpu:
+        raise ValueError(
+            f"Unsupported correlation-moment device {device}; use 'cpu', "
+            "'torch_cpu', or 'cuda'."
+        )
+
+    psi0 = np.asarray(psi0).reshape(-1)
+    dtype = np.result_type(
+        H_tilde.dtype,
+        psi0.dtype,
+        *(dip.dtype for dip in dips),
+    )
+    torch_dtype = torch.from_numpy(np.empty((), dtype=dtype)).dtype
+
+    # Torch sparse matrix multiplication requires matching sparse and dense
+    # dtypes, so all operators and states use the NumPy recurrence's result type.
+    with torch.inference_mode():
+        hamiltonian = _to_torch_csr(H_tilde, dtype, device)
+        psi = torch.as_tensor(psi0, dtype=torch_dtype, device=device)
+        psi = psi / torch.linalg.vector_norm(psi)
+
+        dipole_states = []
+        for dip in dips:
+            dipole = _to_torch_csr(dip, dtype, device)
+            dipole_states.append(
+                torch.sparse.mm(dipole, psi[:, None]).squeeze(1)
+            )
+            del dipole
+        a0 = torch.stack(dipole_states, dim=1)
+
+        if center_dipoles:
+            expectations = torch.conj(psi) @ a0
+            a0 = a0 - psi[:, None] * expectations[None, :]
+
+        a1 = torch.sparse.mm(hamiltonian, a0)
+        moments = torch.empty(
+            (len(dips), n_moments), dtype=torch_dtype, device=device
+        )
+        moments[:, 0] = torch.sum(torch.conj(a0) * a0, dim=0)
+        moments[:, 1] = torch.sum(torch.conj(a0) * a1, dim=0)
+
+        previous, current = a0, a1
+        for i in range(1, n_moments // 2):
+            following = 2. * torch.sparse.mm(hamiltonian, current) - previous
+            previous, current = current, following
+            moments[:, 2*i] = (
+                2. * torch.sum(torch.conj(previous) * previous, dim=0)
+                - moments[:, 0]
+            )
+            moments[:, 2*i+1] = (
+                2. * torch.sum(torch.conj(current) * previous, dim=0)
+                - moments[:, 1]
+            )
+
+        return moments.cpu().numpy()
+
+
 @dataclass
 class KPM:
     H: sp.csr_matrix
@@ -54,6 +147,7 @@ class KPM:
     info: bool=True
     seed: int=42
     lorentz_lambda: float=3. 
+    device: str='torch_cpu'
 
     def __post_init__(self):
         assert self.N_moments%2 == 0, 'Error: N_moments must be even.'
@@ -178,14 +272,14 @@ class KPM:
     def _get_moments_dynamical_correlation_at_zero_temperature_A_B(self, dip, psi0, local=False, site=0):
         return correlation_moments(
             self.H_tilde, [dip], psi0, self.N_moments,
-            center_dipoles=True,
+            center_dipoles=True, device=self.device
         )[0]
 
     def _get_moments_dynamical_correlation_many(self, dips, psi0):
         """Compute correlation moments for several operators in one recurrence."""
         return correlation_moments(
             self.H_tilde, dips, psi0, self.N_moments,
-            center_dipoles=True,
+            center_dipoles=True, device=self.device
         )
 
 

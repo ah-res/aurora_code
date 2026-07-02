@@ -84,8 +84,12 @@ def get_from_file(property_name,path):
         data = None
     return data
 
-def get_absorption_spectrum(ham,dip,psi0,N_random=20,H_scale=None, N_moments=4000, N_division=8000):
-    kpm = KPM(ham, N_random=N_random, N_moments=N_moments, N_division=N_division, kernel='Jackson',H_scale=H_scale)
+def get_absorption_spectrum(ham,dip,psi0,N_random=20,H_scale=None,
+                            N_moments=4000, N_division=8000,
+                            device="torch_cpu"):
+    kpm = KPM(ham, N_random=N_random, N_moments=N_moments,
+              N_division=N_division, kernel='Jackson', H_scale=H_scale,
+              device=device)
     energy = np.linspace(-kpm.H_scale*0.95,kpm.H_scale*0.95,kpm.N_division)
     dE = energy[1] - energy[0]
     dos = kpm.get_corr_DOS(dip, psi0.ravel(), energy)
@@ -228,7 +232,7 @@ def load_data(mol_name, use_ham_sp=None, lanczos=True, n_electrons=None,
     # with open(main_path+f"_moments_XYZ.pkl", 'rb') as f:
     #     moments_XYZ = pickle.load(f)
 
-def KPM_AS(mol_name,XLIM=50, PLOT=False, SAVE=True):
+def KPM_AS(mol_name,XLIM=50, PLOT=False, SAVE=True, device="torch_cpu"):
     ham_sp, dip_sp_XYZ, psi0, e_gs = load_data(mol_name)
     N_moments = 400*math.ceil(np.abs(e_gs))
     print(f"N_moments = {N_moments}")
@@ -241,6 +245,7 @@ def KPM_AS(mol_name,XLIM=50, PLOT=False, SAVE=True):
         N_division=N_division,
         kernel='Jackson',
         H_scale=None,
+        device=device,
     )
     energy = np.linspace(
         -kpm.H_scale*0.95, kpm.H_scale*0.95, kpm.N_division

@@ -11,6 +11,9 @@ mol_name = "H2O"
 basis = "sto-3g"
 active_electrons = 8
 active_orbitals = 6
+# Select "cpu" for NumPy, "torch_cpu" for the testable Torch backend, or
+# "cuda" for the Torch GPU correlation-moment recurrence.
+device = "torch_cpu"
 
 data_name = generate_mol_data(
     mol_name,
@@ -72,6 +75,8 @@ kpm_command = [
     "-c",
     "-NOM",
     "0",
+    "-device",
+    device,
 ] + arc_command + nn_command
 
 kpm = subprocess.run(kpm_command, check=True)
@@ -104,7 +109,7 @@ print(f'Additional KPM Gaussian sigma: {kpm_broadening_eV:.3f} eV')
 # This width estimate is diagnostic only. KPM_AS uses the original method
 # without applying an additional Gaussian broadening argument.
 """
-e, i = KPM_AS(data_name, XLIM=50, SAVE=True)
+e, i = KPM_AS(data_name, XLIM=50, SAVE=True, device=device)
 e_fci, i_fci = FCI_AS(data_name)
 
 plt.figure(dpi=350)
