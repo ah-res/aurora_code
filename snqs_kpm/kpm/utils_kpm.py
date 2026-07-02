@@ -228,16 +228,8 @@ def load_data(mol_name, use_ham_sp=None, lanczos=True, n_electrons=None,
     # with open(main_path+f"_moments_XYZ.pkl", 'rb') as f:
     #     moments_XYZ = pickle.load(f)
 
-def KPM_AS(mol_name, XLIM=50, PLOT=False, SAVE=True, n_electrons=None,
-           n_alpha=None, n_beta=None, path_root="./molecules",
-           broadening_eV=0.136):
-    ham_sp, dip_sp_XYZ, psi0, e_gs = load_data(
-        mol_name,
-        n_electrons=n_electrons,
-        n_alpha=n_alpha,
-        n_beta=n_beta,
-        path_root=path_root,
-    )
+def KPM_AS(mol_name,XLIM=50, PLOT=False, SAVE=True):
+    ham_sp, dip_sp_XYZ, psi0, e_gs = load_data(mol_name)
     N_moments = 400*math.ceil(np.abs(e_gs))
     print(N_moments)
     N_division = 2*N_moments
@@ -254,17 +246,15 @@ def KPM_AS(mol_name, XLIM=50, PLOT=False, SAVE=True, n_electrons=None,
         -kpm.H_scale*0.95, kpm.H_scale*0.95, kpm.N_division
     )
     spectra = kpm.get_corr_DOS_many(dip_sp_XYZ, psi0.ravel(), energy)
-    x_energy, y_intensity, raw_intensity = postprocess_spectrum(
-        (energy-e_gs)*hartree_to_eV,
-        spectra,
-        xlim=XLIM,
-        broadening_eV=broadening_eV,
-    )
+    x_energy = (energy-e_gs)*hartree_to_eV
+    # Keep the physical relative oscillator strength of X/Y/Z.  Normalizing each
+    # direction separately amplifies symmetry-forbidden numerical noise into peaks.
+    y_intensity = np.sum(_nonnegative_spectra(spectra), axis=0)
+    y_intensity /= np.max(y_intensity)
 
     if SAVE:
-        np.save(os.path.join(path_root, mol_name, f"{mol_name}_energy.npy"), x_energy)
-        np.save(os.path.join(path_root, mol_name, f"{mol_name}_intensity.npy"), y_intensity)
-        np.save(os.path.join(path_root, mol_name, f"{mol_name}_intensity_raw.npy"), raw_intensity)
+        np.save(f"./molecules/{mol_name}/{mol_name}_energy.npy", x_energy)
+        np.save(f"./molecules/{mol_name}/{mol_name}_intensity.npy", y_intensity)
 
     return x_energy, y_intensity
 
