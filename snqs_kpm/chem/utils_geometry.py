@@ -20,8 +20,8 @@ H2_CHAINS_LIST = np.array(["H2_1", "H2_2", "H2_3", "H2_4", "H2_5","H2_6", "H2_7"
                   "H2_11", "H2_12", "H2_13", "H2_14", "H2_15"])
 
 
-def _compatible_molecule_cache(path, data_name, basis, active_electrons,
-                               active_orbitals, requested_calculations):
+def _compatible_molecule_cache(path, data_name, basis,
+                               requested_calculations):
     """Return whether a complete cache matches the requested calculation."""
     required_paths = [
         os.path.join(path, f"{data_name}.hdf5"),
@@ -49,34 +49,43 @@ def _compatible_molecule_cache(path, data_name, basis, active_electrons,
         return False
     if str(metadata.get("basis", "")).lower() != str(basis).lower():
         return False
-    expected_electrons = (
-        metadata.get("total_electrons")
-        if active_electrons is None else int(active_electrons)
-    )
-    if metadata.get("active_electrons") != expected_electrons:
-        return False
-    if active_orbitals is None:
-        frozen_orbitals = (
-            metadata.get("total_electrons", expected_electrons)
-            - expected_electrons
-        ) // 2
-        expected_orbitals = metadata.get("total_orbitals") - frozen_orbitals
-    else:
-        expected_orbitals = int(active_orbitals)
-    if len(metadata.get("active_orbitals", [])) != expected_orbitals:
+    def has_finite_result(value):
+        value = np.asarray(value)
+        return (
+            value.size == 1
+            and value.dtype.kind in "iufc"
+            and np.isfinite(value).all()
+        )
+
+    try:
+        with h5py.File(required_paths[0], "r") as molecule_file:
+            stored_results = {
+                method: (
+                    molecule_file[dataset][...]
+                    if dataset in molecule_file else None
+                )
+                for method, dataset in {
+                    "scf": "hf_energy",
+                    "mp2": "mp2_energy",
+                    "cisd": "cisd_energy",
+                    "ccsd": "ccsd_energy",
+                    "fci": "fci_energy",
+                }.items()
+            }
+    except (OSError, KeyError, ValueError):
         return False
 
-    completed = metadata.get("completed_calculations", {})
-    legacy_results = {
-        "ccsd": "active_ccsd_energy",
-        "ccsd_t": "active_ccsd_t_energy",
-        "fci": "active_fci_energy",
-    }
+    # Active-space references supersede full-space HDF5 values where present.
+    stored_results["ccsd"] = metadata.get(
+        "active_ccsd_energy", stored_results["ccsd"]
+    )
+    stored_results["ccsd_t"] = metadata.get("active_ccsd_t_energy")
+    stored_results["fci"] = metadata.get(
+        "active_fci_energy", stored_results["fci"]
+    )
     for method, requested in requested_calculations.items():
-        if not requested or method == "scf":
-            continue
-        # Energy metadata allows caches generated before the completion map was added.
-        if not completed.get(method, False) and legacy_results.get(method) not in metadata:
+        # Requested flags alone are insufficient: require an actual finite result.
+        if requested and not has_finite_result(stored_results.get(method)):
             return False
     return True
 
@@ -140,7 +149,9 @@ def generate_mol_data(mol_name,
     
     # A basis-qualified stem prevents calculations in different bases from
     # silently overwriting or reloading one another.
-    data_name = molecule_basis_name(mol_name, basis)
+    data_name = molecule_basis_name(
+        mol_name, basis, active_electrons, active_orbitals
+    )
     path = path_root + "/" + data_name
 
     requested_calculations = {
@@ -152,8 +163,7 @@ def generate_mol_data(mol_name,
         "fci": run_fci,
     }
     if use_cache and _compatible_molecule_cache(
-        path, data_name, basis, active_electrons, active_orbitals,
-        requested_calculations,
+        path, data_name, basis, requested_calculations,
     ):
         print(f"Using cached molecular data from {path}")
         return data_name
@@ -256,7 +266,6 @@ def generate_mol_data(mol_name,
         "sector_dimension": int(
             math.comb(len(active), n_alpha) * math.comb(len(active), n_beta)
         ),
-        "completed_calculations": requested_calculations,
     }
     if run_ccsd and molecule.ccsd_energy is not None:
         metadata["active_ccsd_energy"] = float(molecule.ccsd_energy)
@@ -337,6 +346,15 @@ def generate_mol_data(mol_name,
                 pickle.dump(sector_hamiltonian, matrix_file)
             with open(path + f"/{data_name}_dip_sp_XYZ.pkl", "wb") as matrix_file:
                 pickle.dump(sector_dipoles, matrix_file)
+
+    metadata["completed_calculations"] = {
+        "scf": molecule.hf_energy is not None,
+        "mp2": molecule.mp2_energy is not None,
+        "cisd": molecule.cisd_energy is not None,
+        "ccsd": metadata.get("active_ccsd_energy") is not None,
+        "ccsd_t": metadata.get("active_ccsd_t_energy") is not None,
+        "fci": metadata.get("active_fci_energy") is not None,
+    }
 
     with open(path + f"/{data_name}_active_space.json", "w") as metadata_file:
         json.dump(metadata, metadata_file, indent=2, sort_keys=True)

@@ -9,6 +9,17 @@ def basis_tag(basis):
     return tag
 
 
-def molecule_basis_name(molecule_name, basis):
-    """Build the common molecule/basis stem used by every persisted artifact."""
-    return f"{molecule_name}_{basis_tag(basis)}"
+def active_space_tag(active_electrons, active_orbitals):
+    """Return the filename tag for an explicit or full active space."""
+    electrons = "all" if active_electrons is None else str(int(active_electrons))
+    orbitals = "all" if active_orbitals is None else str(int(active_orbitals))
+    return f"{electrons}_{orbitals}"
+
+
+def molecule_basis_name(molecule_name, basis, active_electrons=None,
+                        active_orbitals=None):
+    """Build the molecule, basis, and active-space artifact stem."""
+    return (
+        f"{molecule_name}_{basis_tag(basis)}_"
+        f"{active_space_tag(active_electrons, active_orbitals)}"
+    )

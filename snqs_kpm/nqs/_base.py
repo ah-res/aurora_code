@@ -24,7 +24,7 @@ from snqs_kpm.nqs.optimizer.utils import LogKey
 
 from snqs_kpm.nqs.utils.functional import export_script, export_summary
 from snqs_kpm.nqs.utils.ascii import success
-from snqs_kpm.filenames import basis_tag
+from snqs_kpm.filenames import active_space_tag, basis_tag
 import argparse
 
 import warnings
@@ -92,6 +92,7 @@ def _run(molecule_fname="molecules/H2",
     '''
     molecule, qubit_hamiltonian = load_molecule(molecule_fname, hamiltonian_fname=hamiltonian_fname, verbose=True)
     basis_name = basis_tag(molecule.basis)
+    run_name = f"{basis_name}_{active_space_tag(molecule.active_electrons_setting, molecule.active_orbitals_setting)}"
 
     qubit_dipole_series = load_dipole_series(molecule_fname, 
                                             dipole_series_fname=dipole_series_fname)
@@ -264,7 +265,7 @@ def _run(molecule_fname="molecules/H2",
             **opt_args
         )
         # Keep checkpoints from different basis sets distinct.
-        opt.checkpoint_name = f"energy_optimizer_{basis_name}"
+        opt.checkpoint_name = f"energy_optimizer_{run_name}"
 
         wavefunction.train_model()
 
@@ -344,7 +345,7 @@ def _run(molecule_fname="molecules/H2",
         eig_val, _, n_unq = opt.solve_H(n_samps=opt.n_samples, ret_n_samps=True)
 
         fig = plot_training(opt, molecule, window=50, print_summary=False)
-        fname = os.path.join(opt.save_loc, f'training_{basis_name}')
+        fname = os.path.join(opt.save_loc, f'training_{run_name}')
         fig.savefig(fname + '.pdf')
         fig.savefig(fname + '.png')
 
@@ -413,10 +414,10 @@ def _run(molecule_fname="molecules/H2",
 
         export_script(
             __file__, os.path.join(exp_name_i, "log/"),
-            target_name=f"_base_{basis_name}.py",
+            target_name=f"_base_{run_name}.py",
         )
         export_summary(
-            os.path.join(exp_name_i, f"log/summary_{basis_name}.txt"), summary
+            os.path.join(exp_name_i, f"log/summary_{run_name}.txt"), summary
         )
 
         # wavefunction.save_psi(os.path.join(exp_name_i, "log/psi"), opt.subspace_args)

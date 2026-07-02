@@ -5,6 +5,7 @@ import random
 import os
 import sys
 import gc
+import json
 
 import pickle
 
@@ -23,6 +24,21 @@ def load_molecule(fname, hamiltonian_fname=None,
     print(f"Loading molecule from {fname}.hdf5", end="...")
     molecule = MolecularData(path+"/"+fn,filename=fn)
     molecule.load()
+    active_space_metadata = {}
+    metadata_fname = fname + "_active_space.json"
+    try:
+        with open(metadata_fname) as metadata_file:
+            active_space_metadata = json.load(metadata_file)
+    except (OSError, ValueError, TypeError):
+        # Older datasets may not include active-space metadata.
+        pass
+    molecule.ccsd_t_energy = active_space_metadata.get("active_ccsd_t_energy")
+    molecule.active_electrons_setting = active_space_metadata.get(
+        "active_electrons", molecule.n_electrons
+    )
+    molecule.active_orbitals_setting = len(
+        active_space_metadata.get("active_orbitals", range(molecule.n_orbitals))
+    )
     print("done.")
 
     active_space_start = 0
@@ -55,6 +71,7 @@ def load_molecule(fname, hamiltonian_fname=None,
         print('\tHartree-Fock energy of {} Hartree.'.format(molecule.hf_energy))
         print('\tMP2 energy of {} Hartree.'.format(molecule.mp2_energy))
         print('\tCCSD energy of {} Hartree.'.format(molecule.ccsd_energy))
+        print('\tCCSD(T) energy of {} Hartree.'.format(molecule.ccsd_t_energy))
         print('\tFCI energy of {} Hartree.'.format(molecule.fci_energy))
 
         print(f"\nHamiltonian for {fname}.hdf5 has:")
