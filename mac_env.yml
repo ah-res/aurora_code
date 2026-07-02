@@ -97,6 +97,7 @@ dependencies:
   - python-dotenv=1.2.2
   - python-gil=3.12.13
   - python_abi=3.12
+  - pytest
   - pyyaml=6.0.3
   - pyzmq=27.1.0
   - qcelemental=0.50.4
