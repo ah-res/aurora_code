@@ -148,16 +148,35 @@ following behavior unless the user explicitly requests a change.
 
 ### Publication-code diagnosis
 
-- The publication reference is <https://github.com/Weitheskmt/KPNQS>. Its
-  `snqs_kpm/nqs/_base_moments.py` initializes `a0 = dipole @ psi` but incorrectly
-  uses `a1 = H_tilde @ psi`; the required recurrence is
-  `a1 = H_tilde @ a0`. `psi` is not dipole-transformed elsewhere.
+Algorithmic issue status:
+
+- **FIXED in this repository:** the absorption recurrence initializes
+  `a0 = dipole @ psi` and uses the required `a1 = H_tilde @ a0` in
+  `snqs_kpm/kpm/kpmpy.py`. The publication reference at
+  <https://github.com/Weitheskmt/KPNQS> instead uses the incorrect
+  `a1 = H_tilde @ psi` in `snqs_kpm/nqs/_base_moments.py`; `psi` is not
+  dipole-transformed elsewhere.
+- **FIXED in this repository:** the dipole-excited state is centered before the
+  recurrence, removing the elastic ground-state contribution that otherwise
+  appears as a false near-zero peak.
+- **FIXED in this repository:** X/Y/Z spectra retain their relative oscillator
+  strengths and are summed before a single normalization. Separate directional
+  normalization amplified symmetry-forbidden numerical noise.
+- **FIXED in the current generation path:** Hamiltonian and MO-basis dipole
+  integrals come from the same Psi4 wavefunction. The publication workflow mixed
+  PySCF dipoles with Psi4 Hamiltonian orbitals and also used an erroneous
+  coordinate conversion.
+- **NOT FIXED upstream:** the historical publication repository still contains
+  the faulty recurrence and mixed-backend molecular workflow. The local
+  `diagnostics/publication_recurrence/` copy intentionally preserves that behavior
+  only for isolated reproduction; do not use it as production code.
+- **NOT FULLY RESOLVED:** the precise provenance of every peak in the published
+  NH3 figure cannot be established from the figure alone. The confirmed recurrence
+  and dipole-generation faults make it unsuitable as a numerical reference.
+
 - Reproducing that faulty recurrence creates a strong near-zero artifact and
   split replicas around the physical NH3 peaks (approximately 15.42/16.02,
   21.34/22.03, 24.30/24.99, and 27.74/28.43 eV).
-- The original molecular workflow also constructed PySCF dipoles independently
-  of the Psi4 Hamiltonian orbitals and applied an erroneous coordinate conversion;
-  publication peak intensities are therefore not a trustworthy physical target.
 - Full NH3 (10 electrons/8 orbitals) and frozen-core NH3 (8/7) were compared.
   Their normalized spectra differ by at most about 0.0044, so frozen core does
   not explain the publication figure discrepancy.

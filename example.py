@@ -7,15 +7,15 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import time
 
-mol_name = "NH3"
+mol_name = "C2"
 basis = "sto-3g"
-active_electrons = 10
-active_orbitals = 8
+active_electrons = 12
+active_orbitals = 10
 
 data_name = generate_mol_data(
     mol_name,
     basis=basis,
-    use_cache=False,
+    use_cache=True,
     active_electrons=active_electrons,
     active_orbitals=active_orbitals,
     run_ccsd=False,
