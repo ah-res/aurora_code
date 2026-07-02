@@ -1,0 +1,161 @@
+{
+  "commands": {
+    "kpm_moments": [
+      "/home/ah494165/miniforge3/envs/KPNQS/bin/python",
+      "-u",
+      "-m",
+      "snqs_kpm.nqs.run_moments",
+      "-c",
+      "-NOM",
+      "0",
+      "-o",
+      "data/H2O_sto3g_8_6",
+      "-m",
+      "molecules/H2O_sto3g_8_6",
+      "-single_phase",
+      "-n",
+      "1",
+      "-output_freq",
+      "25",
+      "-save_freq",
+      "-1",
+      "-n_layer",
+      "1",
+      "-n_hid",
+      "64",
+      "-n_layer_phase",
+      "1",
+      "-n_hid_phase",
+      "128",
+      "-lr",
+      "0.001",
+      "-s",
+      "111",
+      "-n_train",
+      "3000"
+    ],
+    "nqs": [
+      "/home/ah494165/miniforge3/envs/KPNQS/bin/python",
+      "-u",
+      "-m",
+      "snqs_kpm.nqs.run",
+      "-o",
+      "data/H2O_sto3g_8_6",
+      "-m",
+      "molecules/H2O_sto3g_8_6",
+      "-single_phase",
+      "-n",
+      "1",
+      "-output_freq",
+      "25",
+      "-save_freq",
+      "-1",
+      "-n_layer",
+      "1",
+      "-n_hid",
+      "64",
+      "-n_layer_phase",
+      "1",
+      "-n_hid_phase",
+      "128",
+      "-lr",
+      "0.001",
+      "-s",
+      "111",
+      "-n_train",
+      "3000"
+    ]
+  },
+  "dataset_directory_preexisting": false,
+  "dataset_name": "H2O_sto3g_8_6",
+  "environment": {
+    "cpu_count": 4,
+    "git_revision": "c08069ce17c38a18a69a3a47cfb8e2fba62099cc",
+    "platform": "Linux-6.12.75+rpt-rpi-2712-aarch64-with-glibc2.41",
+    "processor": "",
+    "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 16:39:32) [GCC 14.3.0]",
+    "python_executable": "/home/ah494165/miniforge3/envs/KPNQS/bin/python",
+    "thread_environment": {
+      "MKL_NUM_THREADS": null,
+      "NUMEXPR_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null
+    }
+  },
+  "finished_at_utc": "2026-07-02T08:13:15.403961+00:00",
+  "parameters": {
+    "active_electrons": 8,
+    "active_orbitals": 6,
+    "basis": "sto-3g",
+    "fci_k": 1001,
+    "molecule": "H2O",
+    "n_hidden": 64,
+    "n_hidden_phase": 128,
+    "n_layer": 1,
+    "n_layer_phase": 1,
+    "n_moments": 0,
+    "n_train": 3000,
+    "seed": 111,
+    "spectrum_repeats": 5,
+    "xlim_eV": 50
+  },
+  "sector_dimension": 225,
+  "stages": {
+    "fci_as": {
+      "max_seconds": 0.01970421499981967,
+      "mean_seconds": 0.01735104739991584,
+      "min_seconds": 0.016391657999974996,
+      "samples_seconds": [
+        0.01709910299996409,
+        0.01970421499981967,
+        0.016391657999974996,
+        0.016560473000026832,
+        0.016999787999793625
+      ],
+      "std_seconds": 0.001205793747085888
+    },
+    "kpm_as": {
+      "max_seconds": 18.491615851000006,
+      "mean_seconds": 17.928106326600027,
+      "min_seconds": 17.573420587999863,
+      "samples_seconds": [
+        17.926523739000004,
+        18.491615851000006,
+        17.606013688000075,
+        18.04295776700019,
+        17.573420587999863
+      ],
+      "std_seconds": 0.33474825855906026
+    },
+    "kpm_moments": {
+      "max_seconds": 12.414228967999861,
+      "mean_seconds": 12.414228967999861,
+      "min_seconds": 12.414228967999861,
+      "samples_seconds": [
+        12.414228967999861
+      ],
+      "std_seconds": 0.0
+    },
+    "molecular_setup": {
+      "max_seconds": 15.558352853000088,
+      "mean_seconds": 15.558352853000088,
+      "min_seconds": 15.558352853000088,
+      "samples_seconds": [
+        15.558352853000088
+      ],
+      "std_seconds": 0.0
+    },
+    "nqs": {
+      "max_seconds": 88.19828837100022,
+      "mean_seconds": 88.19828837100022,
+      "min_seconds": 88.19828837100022,
+      "samples_seconds": [
+        88.19828837100022
+      ],
+      "std_seconds": 0.0
+    }
+  },
+  "started_at_utc": "2026-07-02T08:09:49.500785+00:00",
+  "status": "completed",
+  "total_wall_seconds": 205.903197
+}
