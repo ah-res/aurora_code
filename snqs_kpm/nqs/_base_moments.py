@@ -74,6 +74,7 @@ def _run_moments(molecule_fname="molecules/H2",
          presolveH=False,
          overwrite_pauli_hamiltonian=True,
 
+         device="torch_cpu",
          verbose=False,
          seed=-1):
 
@@ -366,6 +367,7 @@ def _run_moments(molecule_fname="molecules/H2",
             psi,
             N_moments,
             center_dipoles=True,
+            device=device,
         )
 
         with open(f"./molecules/{mol_name}/{mol_name}_NN_moments_XYZ.pkl",'wb') as f:
@@ -434,6 +436,7 @@ def get_parser(molecule='molecules/H2',
 
                restrict_H=True,
                reset_opt=False,
+               device="torch_cpu",
                verbose=False,
                seed=-1
                ):
@@ -562,6 +565,11 @@ def get_parser(molecule='molecules/H2',
     parser.add_argument('-s','--seed', nargs='?', default=seed, type=int,
                         help='Training seed.')
 
+    parser.add_argument(
+        '-device', choices=['cpu', 'torch_cpu', 'cuda'], default=device,
+        help='Backend for the KPM correlation-moment recurrence.'
+    )
+
     return parser
 
 def run_from_parser(parser, args_list=None):
@@ -615,12 +623,12 @@ def run_from_parser(parser, args_list=None):
              "weight_by_psi", "no_mask_psi", "full_mask_psi", "n_train", "n_pretrain", "n_lut", "n_hid", "n_layer", "n_hid_phase", "n_layer_phase",
              "output_freq", "save_freq",
              "comb_amp_phase", "no_amp_sym", "phase_sym", "single_phase", "loadH", "overwriteH", "presolveH", "n_excitations_max",
-             "no_restrictedH", "reset_optimizer", "verbose", "seed"],
+             "no_restrictedH", "reset_optimizer", "device", "verbose", "seed"],
             [molecule_fname, args.hamiltonian_fname, exp_name, args.H_SCALE, args.H_CENTER, args.N_moments, args.number, args.load, args.cont, args.qubit_ordering, args.lr, args.lr_lut,
              args.n_samps, int(args.n_samps_max), int(args.n_unq_samps_max), int(args.n_unq_samps_min),
              args.weight_by_psi, args.no_mask_psi, args.full_mask_psi, args.n_train, args.n_pretrain, args.n_lut, args.n_hid, args.n_layer,
              args.n_hid_phase, args.n_layer_phase, args.output_freq, args.save_freq,
-             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.verbose, args.seed]
+             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.device, args.verbose, args.seed]
     ):
         print(f"\t{label} : {val}")
     print("")
@@ -662,6 +670,7 @@ def run_from_parser(parser, args_list=None):
          aggregate_phase=not args.single_phase,
          use_restrictedH=not args.no_restrictedH,
          reset_optimizer=args.resetOpt,
+         device=args.device,
          verbose=args.verbose,
          seed=args.seed)
 
