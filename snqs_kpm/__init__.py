@@ -13,6 +13,8 @@
 """
 sNQS-KPM
 """
+from snqs_kpm.filenames import basis_tag, molecule_basis_name
+
 from snqs_kpm.chem import (
     atomic_numbers,
     STO3G,

@@ -3,6 +3,8 @@ import os
 import json
 import math
 import warnings
+import h5py
+from snqs_kpm.filenames import molecule_basis_name
 from snqs_kpm.chem import (run_psi4,
                            geometry_from_pubchem,
                            get_H2_chains,
@@ -16,6 +18,67 @@ MOLECULE_LIST = np.array(["H2O", "NH3", "C2", "N2", "O2", "H2S", "C2H4O", "Li2CO
 
 H2_CHAINS_LIST = np.array(["H2_1", "H2_2", "H2_3", "H2_4", "H2_5","H2_6", "H2_7", "H2_8", "H2_9", "H2_10", 
                   "H2_11", "H2_12", "H2_13", "H2_14", "H2_15"])
+
+
+def _compatible_molecule_cache(path, data_name, basis, active_electrons,
+                               active_orbitals, requested_calculations):
+    """Return whether a complete cache matches the requested calculation."""
+    required_paths = [
+        os.path.join(path, f"{data_name}.hdf5"),
+        os.path.join(path, f"{data_name}_active_electrons.npy"),
+        os.path.join(path, f"{data_name}_active_space.json"),
+        os.path.join(path, f"{data_name}_qubit_hamiltonian.pkl"),
+        os.path.join(path, f"{data_name}_qubit_dipole_series.pkl"),
+    ]
+    if not all(os.path.isfile(filename) for filename in required_paths):
+        return False
+    if not h5py.is_hdf5(required_paths[0]):
+        return False
+
+    try:
+        with open(required_paths[2]) as metadata_file:
+            metadata = json.load(metadata_file)
+    except (OSError, ValueError, TypeError):
+        return False
+
+    required_metadata = {
+        "basis", "total_electrons", "total_orbitals",
+        "active_electrons", "active_orbitals",
+    }
+    if not required_metadata.issubset(metadata):
+        return False
+    if str(metadata.get("basis", "")).lower() != str(basis).lower():
+        return False
+    expected_electrons = (
+        metadata.get("total_electrons")
+        if active_electrons is None else int(active_electrons)
+    )
+    if metadata.get("active_electrons") != expected_electrons:
+        return False
+    if active_orbitals is None:
+        frozen_orbitals = (
+            metadata.get("total_electrons", expected_electrons)
+            - expected_electrons
+        ) // 2
+        expected_orbitals = metadata.get("total_orbitals") - frozen_orbitals
+    else:
+        expected_orbitals = int(active_orbitals)
+    if len(metadata.get("active_orbitals", [])) != expected_orbitals:
+        return False
+
+    completed = metadata.get("completed_calculations", {})
+    legacy_results = {
+        "ccsd": "active_ccsd_energy",
+        "ccsd_t": "active_ccsd_t_energy",
+        "fci": "active_fci_energy",
+    }
+    for method, requested in requested_calculations.items():
+        if not requested or method == "scf":
+            continue
+        # Energy metadata allows caches generated before the completion map was added.
+        if not completed.get(method, False) and legacy_results.get(method) not in metadata:
+            return False
+    return True
 
 
 def get_geometry(molecule_name, MOLECULE_LIST=MOLECULE_LIST, verbose=True):
@@ -72,9 +135,28 @@ def generate_mol_data(mol_name,
                       run_cisd=False, 
                       run_ccsd=True, 
                       run_ccsd_t=False,
-                      run_fci=True):
+                      run_fci=True,
+                      use_cache=True):
     
-    path = path_root + "/" + f"{mol_name}"
+    # A basis-qualified stem prevents calculations in different bases from
+    # silently overwriting or reloading one another.
+    data_name = molecule_basis_name(mol_name, basis)
+    path = path_root + "/" + data_name
+
+    requested_calculations = {
+        "scf": run_scf,
+        "mp2": run_mp2,
+        "cisd": run_cisd,
+        "ccsd": run_ccsd,
+        "ccsd_t": run_ccsd_t,
+        "fci": run_fci,
+    }
+    if use_cache and _compatible_molecule_cache(
+        path, data_name, basis, active_electrons, active_orbitals,
+        requested_calculations,
+    ):
+        print(f"Using cached molecular data from {path}")
+        return data_name
 
     if not os.path.exists(path):
         os.makedirs(path)
@@ -94,7 +176,7 @@ def generate_mol_data(mol_name,
                 basis=basis,
                 multiplicity=1,
                 charge=0,
-                filename=mol_name)
+                filename=data_name)
     
     molecule = run_psi4(molecule, 
                         run_scf=run_scf, 
@@ -121,7 +203,7 @@ def generate_mol_data(mol_name,
         )
     n_alpha = n_beta = n_active_electrons // 2
 
-    np.save(path + f"/{mol_name}_active_electrons.npy", n_active_electrons)
+    np.save(path + f"/{data_name}_active_electrons.npy", n_active_electrons)
     
     molecule.n_qubits = len(active) * 2
     
@@ -174,6 +256,7 @@ def generate_mol_data(mol_name,
         "sector_dimension": int(
             math.comb(len(active), n_alpha) * math.comb(len(active), n_beta)
         ),
+        "completed_calculations": requested_calculations,
     }
     if run_ccsd and molecule.ccsd_energy is not None:
         metadata["active_ccsd_energy"] = float(molecule.ccsd_energy)
@@ -250,18 +333,18 @@ def generate_mol_data(mol_name,
                 molecule.fci_energy = active_fci_energy
                 metadata["active_fci_energy"] = active_fci_energy
 
-            with open(path + f"/{mol_name}_ham_sp.pkl", "wb") as matrix_file:
+            with open(path + f"/{data_name}_ham_sp.pkl", "wb") as matrix_file:
                 pickle.dump(sector_hamiltonian, matrix_file)
-            with open(path + f"/{mol_name}_dip_sp_XYZ.pkl", "wb") as matrix_file:
+            with open(path + f"/{data_name}_dip_sp_XYZ.pkl", "wb") as matrix_file:
                 pickle.dump(sector_dipoles, matrix_file)
 
-    with open(path + f"/{mol_name}_active_space.json", "w") as metadata_file:
+    with open(path + f"/{data_name}_active_space.json", "w") as metadata_file:
         json.dump(metadata, metadata_file, indent=2, sort_keys=True)
 
-    with open(path+f"/{mol_name}"+"_qubit_dipole_series.pkl",'wb') as f:
+    with open(path+f"/{data_name}"+"_qubit_dipole_series.pkl",'wb') as f:
         pickle.dump(mol_dipole_series,f)
 
-    with open(path+f"/{mol_name}"+"_qubit_hamiltonian.pkl",'wb') as f:
+    with open(path+f"/{data_name}"+"_qubit_hamiltonian.pkl",'wb') as f:
         pickle.dump(qubit_hamiltonian,f)
 
     # Downstream NQS code derives N_alpha/N_beta from ``molecule.n_electrons``.
@@ -269,3 +352,4 @@ def generate_mol_data(mol_name,
     # the original total remains available in the active-space metadata.
     molecule.n_electrons = n_active_electrons
     molecule.save()
+    return data_name
