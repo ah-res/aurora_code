@@ -112,3 +112,65 @@ Treat all pre-existing changes as user-owned.
 
 Follow the existing code style in the touched module. Prefer small, reviewable
 changes and document non-obvious numerical assumptions near the implementation.
+
+## Current work handoff (2026-07-02)
+
+The workspace contains an active reproduction/debugging effort. Preserve the
+following behavior unless the user explicitly requests a change.
+
+### Artifact naming and cache reuse
+
+- Persisted calculations use a sanitized basis and active-space identity, e.g.
+  `NH3_sto3g_8_7`; punctuation is removed from basis tags (`def2-tzvp` becomes
+  `def2tzvp`). Helpers live in `snqs_kpm/filenames.py`.
+- `generate_mol_data()` returns this qualified dataset name and has
+  `use_cache=True` by default. A cache is reused only when its required files,
+  HDF5 container, basis, and actual finite results for every requested method
+  (SCF/MP2/CISD/CCSD/CCSD(T)/FCI) are present. Otherwise generation resumes.
+- NQS checkpoints, wavefunctions, training plots, exported source, and summaries
+  include the basis and active-space suffix. `load_molecule()` reloads and prints
+  CCSD(T) from `*_active_space.json`.
+- `tutorials.ipynb` follows the qualified `data_name` returned by generation.
+
+### Current spectrum behavior
+
+- Keep the public signature
+  `KPM_AS(mol_name, XLIM=50, PLOT=False, SAVE=True)`. It chooses moment/grid
+  counts internally and applies no optional Gaussian broadening.
+- The KPM recurrence centers each dipole by subtracting its ground-state
+  expectation, removing the elastic zero-energy contribution.
+- `KPM_AS` preserves relative X/Y/Z oscillator strengths and sums nonnegative
+  directional spectra before one final normalization. Do not restore separate
+  per-direction normalization: it amplified weak symmetry-forbidden noise into
+  a false low-energy water peak.
+- Summing `abs()` instead was tested for NH3 and was numerically identical because
+  all 134,400 Jackson-spectrum samples were nonnegative.
+
+### Publication-code diagnosis
+
+- The publication reference is <https://github.com/Weitheskmt/KPNQS>. Its
+  `snqs_kpm/nqs/_base_moments.py` initializes `a0 = dipole @ psi` but incorrectly
+  uses `a1 = H_tilde @ psi`; the required recurrence is
+  `a1 = H_tilde @ a0`. `psi` is not dipole-transformed elsewhere.
+- Reproducing that faulty recurrence creates a strong near-zero artifact and
+  split replicas around the physical NH3 peaks (approximately 15.42/16.02,
+  21.34/22.03, 24.30/24.99, and 27.74/28.43 eV).
+- The original molecular workflow also constructed PySCF dipoles independently
+  of the Psi4 Hamiltonian orbitals and applied an erroneous coordinate conversion;
+  publication peak intensities are therefore not a trustworthy physical target.
+- Full NH3 (10 electrons/8 orbitals) and frozen-core NH3 (8/7) were compared.
+  Their normalized spectra differ by at most about 0.0044, so frozen core does
+  not explain the publication figure discrepancy.
+- The isolated historical diagnostic, instructions, and generated spectra are in
+  `diagnostics/publication_recurrence/`. The entire `diagnostics/` tree is ignored
+  via `.gitignore`; it intentionally does not modify production data.
+
+### Workspace state and validation
+
+- The user ran cache cleanup, leaving many tracked generated/build files marked
+  deleted and new NH3 calculation outputs present. Treat all these deletions and
+  generated files as user-owned; do not restore or remove them without a request.
+- Focused checks completed: Python source parsing, notebook JSON validation,
+  `git diff --check`, cache-compatibility tests, dipole-centering invariance, and
+  NH3 KPM/FCI numerical comparisons. Full expensive workflows should still be
+  rerun only when explicitly needed.
