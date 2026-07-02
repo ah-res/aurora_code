@@ -1,0 +1,52 @@
+{
+  "method": "PySCF restricted Kohn-Sham followed by full TDDFT",
+  "molecule": "NH3",
+  "basis": "sto-3g",
+  "xc_functional": "b3lyp",
+  "integration_grid_level": 4,
+  "geometry_unit": "Angstrom",
+  "geometry": [
+    [
+      "N",
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    [
+      "H",
+      [
+        -0.4417,
+        0.2906,
+        0.8711
+      ]
+    ],
+    [
+      "H",
+      [
+        0.7256,
+        0.6896,
+        -0.1907
+      ]
+    ],
+    [
+      "H",
+      [
+        0.4875,
+        -0.8701,
+        0.2089
+      ]
+    ]
+  ],
+  "charge": 0,
+  "spin": 0,
+  "rks_energy_hartree": -55.78694458741195,
+  "rks_converged": true,
+  "requested_states": 15,
+  "returned_states": 15,
+  "energy_max_eV": 50.0,
+  "grid_points": 2000,
+  "gaussian_fwhm_eV": 0.32,
+  "gaussian_sigma_eV": 0.13589148804608306
+}

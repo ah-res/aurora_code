@@ -1,0 +1,174 @@
+{
+  "dataset": "H2O_sto3g_8_6",
+  "dimension": 225,
+  "hamiltonian_nnz": 8093,
+  "moment_count": 30000,
+  "torch_threads": 4,
+  "outputs_agree": true,
+  "backends": {
+    "cpu": {
+      "input_and_state": {
+        "samples_seconds": [
+          5.7462999393465e-05,
+          5.190800038690213e-05
+        ],
+        "mean_seconds": 5.4685499890183564e-05,
+        "population_std_seconds": 2.777499503281433e-06
+      },
+      "hamiltonian_setup": {
+        "samples_seconds": [
+          0.0,
+          0.0
+        ],
+        "mean_seconds": 0.0,
+        "population_std_seconds": 0.0
+      },
+      "dipole_setup_and_apply": {
+        "samples_seconds": [
+          0.0001045359995259787,
+          0.00010216600003332132
+        ],
+        "mean_seconds": 0.00010335099977965001,
+        "population_std_seconds": 1.1849997463286854e-06
+      },
+      "centering": {
+        "samples_seconds": [
+          3.992500023741741e-05,
+          3.938899953936925e-05
+        ],
+        "mean_seconds": 3.965699988839333e-05,
+        "population_std_seconds": 2.680003490240779e-07
+      },
+      "first_hamiltonian_apply": {
+        "samples_seconds": [
+          5.640800009132363e-05,
+          5.5296000027738046e-05
+        ],
+        "mean_seconds": 5.585200005953084e-05,
+        "population_std_seconds": 5.560000317927916e-07
+      },
+      "moments_allocation_and_init": {
+        "samples_seconds": [
+          9.083300028578378e-05,
+          8.781399992585648e-05
+        ],
+        "mean_seconds": 8.932350010582013e-05,
+        "population_std_seconds": 1.509500179963652e-06
+      },
+      "precalculation_total": {
+        "samples_seconds": [
+          0.00035514699993655086,
+          0.00034140599927923176
+        ],
+        "mean_seconds": 0.0003482764996078913,
+        "population_std_seconds": 6.870500328659546e-06
+      },
+      "recurrence": {
+        "samples_seconds": [
+          1.2120659679994787,
+          1.215839362999759
+        ],
+        "mean_seconds": 1.2139526654996189,
+        "population_std_seconds": 0.0018866975001401443
+      },
+      "result_to_numpy": {
+        "samples_seconds": [
+          0.0,
+          0.0
+        ],
+        "mean_seconds": 0.0,
+        "population_std_seconds": 0.0
+      },
+      "total": {
+        "samples_seconds": [
+          1.2124237440002616,
+          1.2161842329996944
+        ],
+        "mean_seconds": 1.214303988499978,
+        "population_std_seconds": 0.0018802444997163548
+      }
+    },
+    "torch_cpu": {
+      "input_and_state": {
+        "samples_seconds": [
+          0.0001324619997831178,
+          0.00012629600041691447
+        ],
+        "mean_seconds": 0.00012937900010001613,
+        "population_std_seconds": 3.0829996831016615e-06
+      },
+      "hamiltonian_setup": {
+        "samples_seconds": [
+          0.0001343140002063592,
+          0.0001213509995068307
+        ],
+        "mean_seconds": 0.00012783249985659495,
+        "population_std_seconds": 6.4815003497642465e-06
+      },
+      "dipole_setup_and_apply": {
+        "samples_seconds": [
+          0.0005506650004463154,
+          0.0005527020002773497
+        ],
+        "mean_seconds": 0.0005516835003618326,
+        "population_std_seconds": 1.0184999155171681e-06
+      },
+      "centering": {
+        "samples_seconds": [
+          6.177700015541632e-05,
+          6.25000002401066e-05
+        ],
+        "mean_seconds": 6.213850019776146e-05,
+        "population_std_seconds": 3.61500042345142e-07
+      },
+      "first_hamiltonian_apply": {
+        "samples_seconds": [
+          0.00034012899959634524,
+          0.0003383879993634764
+        ],
+        "mean_seconds": 0.0003392584994799108,
+        "population_std_seconds": 8.705001164344139e-07
+      },
+      "moments_allocation_and_init": {
+        "samples_seconds": [
+          0.0001135180000346736,
+          0.00010749899956863374
+        ],
+        "mean_seconds": 0.00011050849980165367,
+        "population_std_seconds": 3.009500233019935e-06
+      },
+      "precalculation_total": {
+        "samples_seconds": [
+          0.0013407169999481994,
+          0.0013148840007488616
+        ],
+        "mean_seconds": 0.0013278005003485305,
+        "population_std_seconds": 1.2916499599668896e-05
+      },
+      "recurrence": {
+        "samples_seconds": [
+          6.283305926000139,
+          6.2919065240002965
+        ],
+        "mean_seconds": 6.287606225000218,
+        "population_std_seconds": 0.004300299000078667
+      },
+      "result_to_numpy": {
+        "samples_seconds": [
+          3.2482000278832857e-05,
+          1.5091999557625968e-05
+        ],
+        "mean_seconds": 2.3786999918229412e-05,
+        "population_std_seconds": 8.695000360603444e-06
+      },
+      "total": {
+        "samples_seconds": [
+          6.284682532000261,
+          6.29323898200073
+        ],
+        "mean_seconds": 6.2889607570004955,
+        "population_std_seconds": 0.00427822500023467
+      }
+    }
+  }
+}
