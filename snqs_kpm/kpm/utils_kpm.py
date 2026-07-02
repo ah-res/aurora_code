@@ -231,7 +231,7 @@ def load_data(mol_name, use_ham_sp=None, lanczos=True, n_electrons=None,
 def KPM_AS(mol_name,XLIM=50, PLOT=False, SAVE=True):
     ham_sp, dip_sp_XYZ, psi0, e_gs = load_data(mol_name)
     N_moments = 400*math.ceil(np.abs(e_gs))
-    print(N_moments)
+    print(f"N_moments = {N_moments}")
     N_division = 2*N_moments
 
     kpm = KPM(
