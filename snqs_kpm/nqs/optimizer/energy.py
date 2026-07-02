@@ -409,7 +409,7 @@ class OptimizerBase(ABC):
         return fname
 
 
-    def save(self, fname="energy_optimizer", quiet=False):
+    def save(self, fname=None, quiet=False):
         '''Save the current optimizer and all information required to load and restart optimisation.
 
         The energy optimisation needs to save the following attributes:
@@ -420,6 +420,8 @@ class OptimizerBase(ABC):
         Additionally, the wavefunction itself must be saved, but this is handled internally in the
         object.
         '''
+        # Drivers set a basis-qualified default; explicit filenames remain valid.
+        fname = fname or getattr(self, "checkpoint_name", "energy_optimizer")
         fname = self.__format_checkpoint_fname(fname)
         if not quiet:
             print(f"Saving checkpoint {fname}.", end="...")
@@ -449,7 +451,7 @@ class OptimizerBase(ABC):
         if self.overwrite_pauli_hamiltonian:
             self.pauli_hamiltonian.save(self.pauli_hamiltonian_fname)
 
-    def load(self, fname="energy_optimizer", quiet=False):
+    def load(self, fname=None, quiet=False):
         '''Load a saved optimizer checkpoint.
         
         The energy optimisation needs to load the following attributes:
@@ -462,6 +464,8 @@ class OptimizerBase(ABC):
         not raise an exception if it is not found.  Instead we raise a warning and assume the user
         will locate and load the wavefunction manually.
         '''
+        # Use the same basis-qualified name selected by the saving workflow.
+        fname = fname or getattr(self, "checkpoint_name", "energy_optimizer")
         fname = self.__format_checkpoint_fname(fname)
         if not quiet:
             print("Loading checkpoint {}.".format(fname), end="...")

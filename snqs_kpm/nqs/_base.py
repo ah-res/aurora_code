@@ -24,6 +24,7 @@ from snqs_kpm.nqs.optimizer.utils import LogKey
 
 from snqs_kpm.nqs.utils.functional import export_script, export_summary
 from snqs_kpm.nqs.utils.ascii import success
+from snqs_kpm.filenames import basis_tag
 import argparse
 
 import warnings
@@ -90,6 +91,7 @@ def _run(molecule_fname="molecules/H2",
     Load molecule
     '''
     molecule, qubit_hamiltonian = load_molecule(molecule_fname, hamiltonian_fname=hamiltonian_fname, verbose=True)
+    basis_name = basis_tag(molecule.basis)
 
     qubit_dipole_series = load_dipole_series(molecule_fname, 
                                             dipole_series_fname=dipole_series_fname)
@@ -261,6 +263,8 @@ def _run(molecule_fname="molecules/H2",
             log_exact_energy=True if (presolveH and hilbert.N < 28) else False,
             **opt_args
         )
+        # Keep checkpoints from different basis sets distinct.
+        opt.checkpoint_name = f"energy_optimizer_{basis_name}"
 
         wavefunction.train_model()
 
@@ -340,7 +344,7 @@ def _run(molecule_fname="molecules/H2",
         eig_val, _, n_unq = opt.solve_H(n_samps=opt.n_samples, ret_n_samps=True)
 
         fig = plot_training(opt, molecule, window=50, print_summary=False)
-        fname = os.path.join(opt.save_loc, 'training')
+        fname = os.path.join(opt.save_loc, f'training_{basis_name}')
         fig.savefig(fname + '.pdf')
         fig.savefig(fname + '.png')
 
@@ -407,8 +411,13 @@ def _run(molecule_fname="molecules/H2",
             print(l)
         print('\n---------------------------\n')
 
-        export_script(__file__, os.path.join(exp_name_i, "log/"))
-        export_summary(os.path.join(exp_name_i, "log/summary.txt"), summary)
+        export_script(
+            __file__, os.path.join(exp_name_i, "log/"),
+            target_name=f"_base_{basis_name}.py",
+        )
+        export_summary(
+            os.path.join(exp_name_i, f"log/summary_{basis_name}.txt"), summary
+        )
 
         # wavefunction.save_psi(os.path.join(exp_name_i, "log/psi"), opt.subspace_args)
 

@@ -13,6 +13,7 @@ from snqs_kpm.nqs.optimizer.energy import PartialSamplingOptimizer
 from snqs_kpm.nqs.utils.ascii import success
 from snqs_kpm.nqs.utils.get_Omega import prep_Hamiltonian
 from snqs_kpm.kpm.kpmpy import correlation_moments
+from snqs_kpm.filenames import basis_tag
 import argparse
 import matplotlib.pyplot as plt
 import math
@@ -84,6 +85,7 @@ def _run_moments(molecule_fname="molecules/H2",
     molecule, qubit_hamiltonian = load_molecule(molecule_fname, 
                                                 hamiltonian_fname=hamiltonian_fname, 
                                                 verbose=True)
+    basis_name = basis_tag(molecule.basis)
 
     qubit_dipole_series = load_dipole_series(molecule_fname, 
                                             dipole_series_fname=dipole_series_fname)
@@ -251,6 +253,8 @@ def _run_moments(molecule_fname="molecules/H2",
             log_exact_energy=True if (presolveH and hilbert.N < 28) else False,
             **opt_args
         )
+        # Reload the checkpoint produced for this exact basis set.
+        opt.checkpoint_name = f"energy_optimizer_{basis_name}"
 
         wavefunction.train_model()
 

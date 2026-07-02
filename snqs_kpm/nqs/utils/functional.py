@@ -2,9 +2,11 @@ import os
 
 from snqs_kpm.nqs.utils.system import mk_dir
 
-def export_script(script_fname, target_dir):
+def export_script(script_fname, target_dir, target_name=None):
     mk_dir(target_dir, quiet=True)
-    target_fname = os.path.join(target_dir, os.path.split(script_fname)[-1])
+    target_fname = os.path.join(
+        target_dir, target_name or os.path.split(script_fname)[-1]
+    )
     with open(script_fname, 'r') as f:
         with open(target_fname, 'w') as out:
             for line in f.readlines():
