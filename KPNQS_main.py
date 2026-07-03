@@ -13,6 +13,9 @@ mol_name = "NH3"
 basis = "sto-3g"
 active_electrons = 8
 active_orbitals = 7
+# Select "pyscf" for a Psi4-independent generation path or "psi4" for the
+# retained historical backend.
+electronic_structure_backend = "pyscf"
 # Select "cpu" for NumPy, "torch_cpu" for the testable Torch backend, or
 # "cuda" for the Torch GPU correlation-moment recurrence.
 device = "torch_cpu"
@@ -24,6 +27,7 @@ data_name = generate_mol_data(
     use_cache=True,
     active_electrons=active_electrons,
     active_orbitals=active_orbitals,
+    backend=electronic_structure_backend,
     run_ccsd=False,
     run_ccsd_t=True,
 )

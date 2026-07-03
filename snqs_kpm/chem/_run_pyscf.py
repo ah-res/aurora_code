@@ -15,12 +15,47 @@
 from __future__ import absolute_import
 
 from functools import reduce
+import warnings
 
 import numpy
 from pyscf import gto, scf, ao2mo, ci, cc, fci, mp
 
 from snqs_kpm.chem.get_molecular_data import MolecularData
 from snqs_kpm.chem._pyscf_molecular_data import PyscfMolecularData
+
+
+def _gpu4pyscf_is_available():
+    """Return whether GPU4PySCF can see at least one usable CUDA device."""
+    try:
+        import cupy
+        import gpu4pyscf  # noqa: F401 - importing registers PySCF GPU methods.
+        return cupy.cuda.runtime.getDeviceCount() > 0
+    except (ImportError, ModuleNotFoundError):
+        return False
+    except Exception as error:
+        # A broken CUDA runtime must not prevent the established CPU workflow.
+        warnings.warn(
+            f"GPU4PySCF CUDA detection failed; using CPU PySCF: {error}",
+            RuntimeWarning,
+        )
+        return False
+
+
+def _run_gpu4pyscf(cpu_method, method_name):
+    """Run a supported PySCF method on CUDA and return its CPU representation."""
+    try:
+        gpu_method = cpu_method.to_gpu()
+        gpu_method.run()
+        return gpu_method.to_cpu(), True
+    except Exception as error:
+        # GPU4PySCF support varies by method/version; retry from the untouched
+        # CPU object so optional acceleration cannot make generation unusable.
+        warnings.warn(
+            f"GPU4PySCF {method_name} failed; retrying on CPU: {error}",
+            RuntimeWarning,
+        )
+        cpu_method.run()
+        return cpu_method, False
 
 
 def prepare_pyscf_molecule(molecule):
@@ -102,8 +137,11 @@ def run_pyscf(molecule,
               run_mp2=False,
               run_cisd=False,
               run_ccsd=False,
+              run_ccsd_t=False,
               run_fci=False,
-              verbose=False):
+              verbose=False,
+              active_electrons=None,
+              active_orbitals=None):
     """
     This function runs a pyscf calculation.
 
@@ -113,14 +151,22 @@ def run_pyscf(molecule,
         run_mp2: Optional boolean to run MP2 calculation.
         run_cisd: Optional boolean to run CISD calculation.
         run_ccsd: Optional boolean to run CCSD calculation.
+        run_ccsd_t: Optional boolean to run CCSD(T) calculation.
         run_fci: Optional boolean to FCI calculation.
         verbose: Boolean whether to print calculation results to screen.
+        active_electrons: Number of correlated electrons after freezing core orbitals.
+        active_orbitals: Number of retained spatial orbitals.
 
     Returns:
         molecule: The updated PyscfMolecularData object. Note the attributes
         of the input molecule are also updated in this function.
     """
     # Prepare pyscf molecule.
+    use_gpu4pyscf = _gpu4pyscf_is_available()
+    if verbose:
+        print("PySCF execution device: {}.".format(
+            "CUDA (GPU4PySCF)" if use_gpu4pyscf else "CPU"
+        ))
     pyscf_molecule = prepare_pyscf_molecule(molecule)
     molecule.n_orbitals = int(pyscf_molecule.nao_nr())
     molecule.n_qubits = 2 * molecule.n_orbitals
@@ -129,7 +175,13 @@ def run_pyscf(molecule,
     # Run SCF.
     pyscf_scf = compute_scf(pyscf_molecule)
     pyscf_scf.verbose = 0
-    pyscf_scf.run()
+    pyscf_scf.conv_tol = 1e-10
+    if use_gpu4pyscf:
+        pyscf_scf, _ = _run_gpu4pyscf(pyscf_scf, "SCF")
+    else:
+        pyscf_scf.run()
+    if not pyscf_scf.converged:
+        raise RuntimeError("The PySCF Hartree-Fock calculation did not converge.")
     molecule.hf_energy = float(pyscf_scf.e_tot)
     if verbose:
         print('Hartree-Fock energy for {} ({} electrons) is {}.'.format(
@@ -151,6 +203,11 @@ def run_pyscf(molecule,
     molecule.one_body_integrals = one_body_integrals
     molecule.two_body_integrals = two_body_integrals
     molecule.overlap_integrals = pyscf_scf.get_ovlp()
+    dipole_ao = pyscf_molecule.intor_symmetric("int1e_r", comp=3).real
+    molecule._dipole_integrals_mo = numpy.asarray([
+        pyscf_scf.mo_coeff.T @ component @ pyscf_scf.mo_coeff
+        for component in dipole_ao
+    ])
 
     # Run MP2.
     if run_mp2:
@@ -159,7 +216,10 @@ def run_pyscf(molecule,
         else:
             pyscf_mp2 = mp.MP2(pyscf_scf)
             pyscf_mp2.verbose = 0
-            pyscf_mp2.run()
+            if use_gpu4pyscf:
+                pyscf_mp2, _ = _run_gpu4pyscf(pyscf_mp2, "MP2")
+            else:
+                pyscf_mp2.run()
             # molecule.mp2_energy = pyscf_mp2.e_tot  # pyscf-1.4.4 or higher
             molecule.mp2_energy = pyscf_scf.e_tot + pyscf_mp2.e_corr
             pyscf_data['mp2'] = pyscf_mp2
@@ -179,18 +239,42 @@ def run_pyscf(molecule,
                 molecule.name, molecule.n_electrons, molecule.cisd_energy))
 
     # Run CCSD.
-    if run_ccsd:
-        pyscf_ccsd = cc.CCSD(pyscf_scf)
+    if run_ccsd or run_ccsd_t:
+        n_core = 0 if active_electrons is None else (
+            molecule.n_electrons - active_electrons
+        ) // 2
+        if (active_orbitals is not None
+                and active_orbitals != molecule.n_orbitals - n_core):
+            raise NotImplementedError(
+                "PySCF active CCSD references with truncated virtual orbitals "
+                "are not implemented."
+            )
+        pyscf_ccsd = cc.CCSD(pyscf_scf, frozen=n_core or None)
         pyscf_ccsd.verbose = 0
-        pyscf_ccsd.run()
+        if use_gpu4pyscf:
+            pyscf_ccsd, _ = _run_gpu4pyscf(pyscf_ccsd, "CCSD")
+        else:
+            pyscf_ccsd.run()
+        if not pyscf_ccsd.converged:
+            raise RuntimeError("The PySCF CCSD calculation did not converge.")
         molecule.ccsd_energy = pyscf_ccsd.e_tot
         pyscf_data['ccsd'] = pyscf_ccsd
         if verbose:
             print('CCSD energy for {} ({} electrons) is {}.'.format(
                 molecule.name, molecule.n_electrons, molecule.ccsd_energy))
 
+        if run_ccsd_t:
+            triples_correction = pyscf_ccsd.ccsd_t()
+            molecule._ccsd_t_energy = float(
+                pyscf_ccsd.e_tot + triples_correction
+            )
+            if verbose:
+                print('CCSD(T) energy for {} ({} electrons) is {}.'.format(
+                    molecule.name, molecule.n_electrons,
+                    molecule._ccsd_t_energy))
+
     # Run FCI.
-    if run_fci:
+    if run_fci and active_electrons is None:
         pyscf_fci = fci.FCI(pyscf_molecule, pyscf_scf.mo_coeff)
         pyscf_fci.verbose = 0
         molecule.fci_energy = pyscf_fci.kernel()[0]
@@ -198,6 +282,10 @@ def run_pyscf(molecule,
         if verbose:
             print('FCI energy for {} ({} electrons) is {}.'.format(
                 molecule.name, molecule.n_electrons, molecule.fci_energy))
+    elif run_fci:
+        # generate_mol_data diagonalizes the final active-space operator so the
+        # reference uses exactly the same frozen-core Hamiltonian as KPM/NQS.
+        molecule.fci_energy = None
 
     # Return updated molecule instance.
     pyscf_molecular_data = PyscfMolecularData.__new__(PyscfMolecularData)

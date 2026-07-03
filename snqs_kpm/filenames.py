@@ -17,9 +17,15 @@ def active_space_tag(active_electrons, active_orbitals):
 
 
 def molecule_basis_name(molecule_name, basis, active_electrons=None,
-                        active_orbitals=None):
-    """Build the molecule, basis, and active-space artifact stem."""
-    return (
+                        active_orbitals=None, backend="pyscf"):
+    """Build the molecule, basis, active-space, and optional backend stem."""
+    backend = str(backend).lower()
+    if backend not in {"psi4", "pyscf"}:
+        raise ValueError("backend must be either 'psi4' or 'pyscf'.")
+    name = (
         f"{molecule_name}_{basis_tag(basis)}_"
         f"{active_space_tag(active_electrons, active_orbitals)}"
     )
+    # Preserve all historical Psi4 paths; qualify alternative backends so both
+    # datasets can coexist and cannot be silently interchanged by the cache.
+    return name if backend == "psi4" else f"{name}_{backend}"
