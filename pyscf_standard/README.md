@@ -56,3 +56,14 @@ No KPNQS modules or molecular files are loaded by the standalone calculation.
 
 The NH3 comparison across PBE0, B3LYP, and CAM-B3LYP is summarized in
 `NH3_COMPARISON.md`.
+
+Run the matched 8-electron/7-orbital PySCF CASCI/FCI benchmark with:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python \
+  pyscf_standard/fci_absorption.py
+```
+
+Its normalized spectrum and transition table are written to
+`results/NH3_sto3g_fci_8_7/`. The default 0.32 eV FWHM corresponds to the
+0.136 eV Gaussian sigma used by the local `FCI_AS` calculation.

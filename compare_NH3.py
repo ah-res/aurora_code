@@ -35,6 +35,9 @@ def main() -> None:
         "FCI": EXAMPLE_RESULTS / "NH3_sto-3g_8_7_spectral_FCI.csv",
     }
     pyscf_spectra = {
+        "PySCF FCI (8e, 7o)": PYSCF_RESULTS
+        / "NH3_sto3g_fci_8_7"
+        / "spectrum.csv",
         "PySCF B3LYP": PYSCF_RESULTS / "NH3_sto3g_b3lyp" / "spectrum.csv",
         "PySCF CAM-B3LYP": PYSCF_RESULTS / "NH3_sto3g_camb3lyp" / "spectrum.csv",
         "PySCF PBE0": PYSCF_RESULTS / "NH3_sto3g_pbe0" / "spectrum.csv",
@@ -59,7 +62,7 @@ def main() -> None:
     ax.set_ylim(bottom=0)
     ax.set_xlabel("Energy (eV)")
     ax.set_ylabel("Normalized intensity (a.u.)")
-    ax.set_title("NH3 absorption spectra: KPNQS/FCI vs PySCF TDDFT")
+    ax.set_title("NH3 absorption spectra: KPNQS/FCI vs PySCF benchmarks")
     ax.grid(alpha=0.2)
     ax.legend(frameon=False)
     fig.tight_layout()
