@@ -6,14 +6,17 @@ import sys
 from pathlib import Path
 import matplotlib.pyplot as plt
 import time
+import os
+import csv
 
-mol_name = "H2O"
+mol_name = "NH3"
 basis = "sto-3g"
 active_electrons = 8
-active_orbitals = 6
+active_orbitals = 7
 # Select "cpu" for NumPy, "torch_cpu" for the testable Torch backend, or
 # "cuda" for the Torch GPU correlation-moment recurrence.
 device = "torch_cpu"
+SAVE_SPECTRAL_DATA = True
 
 data_name = generate_mol_data(
     mol_name,
@@ -84,33 +87,22 @@ kpm = subprocess.run(kpm_command, check=True)
 e_gs_nqs, h_scale_nqs, n_moments_nqs = np.load(
     f'./molecules/{data_name}/{data_name}_NN_e_gs_HSC_NOM.npy'
 )
-"""
-# Select the desired final FWHM. 0.32 eV corresponds to sigma ~= 0.136 eV.
-target_fwhm_eV = 0.32
-fwhm_to_sigma = 2 * np.sqrt(2 * np.log(2))
-fci_broadening_eV = target_fwhm_eV / fwhm_to_sigma
 
-# KPM multiplies the saved scale by (1 + alpha) internally.
-alpha = 0.4
-hartree_to_eV = 27.211386245988
-jackson_fwhm_eV = (
-    np.pi * (1 + alpha) * float(np.real(h_scale_nqs))
-    / int(np.real(n_moments_nqs)) * hartree_to_eV
-)
-jackson_sigma_eV = jackson_fwhm_eV / fwhm_to_sigma
-kpm_broadening_eV = np.sqrt(max(
-    fci_broadening_eV**2 - jackson_sigma_eV**2, 0.0
-))
-
-print(f'Target FWHM: {target_fwhm_eV:.3f} eV')
-print(f'Estimated Jackson FWHM: {jackson_fwhm_eV:.3f} eV')
-print(f'FCI Gaussian sigma: {fci_broadening_eV:.3f} eV')
-print(f'Additional KPM Gaussian sigma: {kpm_broadening_eV:.3f} eV')
-# This width estimate is diagnostic only. KPM_AS uses the original method
-# without applying an additional Gaussian broadening argument.
-"""
 e, i = KPM_AS(data_name, XLIM=50, SAVE=True, device=device)
 e_fci, i_fci = FCI_AS(data_name)
+
+if not os.path.isdir(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}"):
+    os.mkdir(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}")
+
+if SAVE_SPECTRAL_DATA:
+    with open(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}/{mol_name}_{basis}_{active_electrons}_{active_orbitals}_spectral_KPM.csv", "w", newline="") as file:
+        writer = csv.writer(file)
+        for row in zip(e, i):
+            writer.writerow(row)
+    with open(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}/{mol_name}_{basis}_{active_electrons}_{active_orbitals}_spectral_FCI.csv", "w", newline="") as file:
+        writer = csv.writer(file)
+        for row in zip(e_fci, i_fci):
+            writer.writerow(row)
 
 plt.figure(dpi=350)
 plt.plot(e, i, label='KPM')
