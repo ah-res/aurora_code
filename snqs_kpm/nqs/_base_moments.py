@@ -350,7 +350,8 @@ def _run_moments(molecule_fname="molecules/H2",
 
         ham_tilde_sp = prep_Hamiltonian(ham_sp, H_CENTER, H_SCALE, alpha=alpha)
 
-        mol_name= molecule_fname.split('/')[-1]
+        molecule_dir = os.path.normpath(molecule_fname)
+        mol_name = os.path.basename(molecule_dir)
 
         dip_sp_XYZ = []
 
@@ -370,18 +371,27 @@ def _run_moments(molecule_fname="molecules/H2",
             device=device,
         )
 
-        with open(f"./molecules/{mol_name}/{mol_name}_NN_moments_XYZ.pkl",'wb') as f:
+        # Save beside the loaded molecular dataset so custom path_root values
+        # and backend-qualified datasets remain self-contained.
+        with open(os.path.join(
+                molecule_dir, f"{mol_name}_NN_moments_XYZ.pkl"), 'wb') as f:
             pickle.dump(moments_list_XYZ,f)
 
-        with open(f"./molecules/{mol_name}/{mol_name}_NN_ham_sp.pkl",'wb') as f:
+        with open(os.path.join(
+                molecule_dir, f"{mol_name}_NN_ham_sp.pkl"), 'wb') as f:
             pickle.dump(ham_sp,f)
 
-        with open(f"./molecules/{mol_name}/{mol_name}_NN_dip_sp_XYZ.pkl",'wb') as f:
+        with open(os.path.join(
+                molecule_dir, f"{mol_name}_NN_dip_sp_XYZ.pkl"), 'wb') as f:
             pickle.dump(dip_sp_XYZ,f)
 
-        np.save(f"./molecules/{mol_name}/{mol_name}_NN_e_gs_HSC_NOM.npy",misc)
+        np.save(os.path.join(
+            molecule_dir, f"{mol_name}_NN_e_gs_HSC_NOM.npy"
+        ), misc)
         np.save(
-            f"./molecules/{mol_name}/{mol_name}_NN_dipole_expectation.npy",
+            os.path.join(
+                molecule_dir, f"{mol_name}_NN_dipole_expectation.npy"
+            ),
             dipole_expectations,
         )
         

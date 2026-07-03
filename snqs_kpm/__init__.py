@@ -90,6 +90,11 @@ from snqs_kpm.kpm import (
     get_spe
 )
 
+from snqs_kpm.mkct import (
+    MKCT,
+    MKCT_AS,
+)
+
 from snqs_kpm.utils import (
     count_qubits,
     up_index, 

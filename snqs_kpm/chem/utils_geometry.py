@@ -6,6 +6,7 @@ import warnings
 import h5py
 from snqs_kpm.filenames import molecule_basis_name
 from snqs_kpm.chem import (run_psi4,
+                           run_pyscf,
                            geometry_from_pubchem,
                            get_H2_chains,
                            MolecularData,
@@ -20,7 +21,7 @@ H2_CHAINS_LIST = np.array(["H2_1", "H2_2", "H2_3", "H2_4", "H2_5","H2_6", "H2_7"
                   "H2_11", "H2_12", "H2_13", "H2_14", "H2_15"])
 
 
-def _compatible_molecule_cache(path, data_name, basis,
+def _compatible_molecule_cache(path, data_name, basis, backend,
                                requested_calculations):
     """Return whether a complete cache matches the requested calculation."""
     required_paths = [
@@ -48,6 +49,9 @@ def _compatible_molecule_cache(path, data_name, basis,
     if not required_metadata.issubset(metadata):
         return False
     if str(metadata.get("basis", "")).lower() != str(basis).lower():
+        return False
+    # Metadata written before backend selection was introduced is Psi4 data.
+    if str(metadata.get("electronic_structure_backend", "psi4")).lower() != backend:
         return False
     def has_finite_result(value):
         value = np.asarray(value)
@@ -145,12 +149,16 @@ def generate_mol_data(mol_name,
                       run_ccsd=True, 
                       run_ccsd_t=False,
                       run_fci=True,
-                      use_cache=True):
+                      use_cache=True,
+                      backend="pyscf"):
+    backend = str(backend).lower()
+    if backend not in {"psi4", "pyscf"}:
+        raise ValueError("backend must be either 'psi4' or 'pyscf'.")
     
     # A basis-qualified stem prevents calculations in different bases from
     # silently overwriting or reloading one another.
     data_name = molecule_basis_name(
-        mol_name, basis, active_electrons, active_orbitals
+        mol_name, basis, active_electrons, active_orbitals, backend=backend
     )
     path = path_root + "/" + data_name
 
@@ -163,7 +171,7 @@ def generate_mol_data(mol_name,
         "fci": run_fci,
     }
     if use_cache and _compatible_molecule_cache(
-        path, data_name, basis, requested_calculations,
+        path, data_name, basis, backend, requested_calculations,
     ):
         print(f"Using cached molecular data from {path}")
         return data_name
@@ -188,15 +196,18 @@ def generate_mol_data(mol_name,
                 charge=0,
                 filename=data_name)
     
-    molecule = run_psi4(molecule, 
-                        run_scf=run_scf, 
-                        run_mp2=run_mp2, 
-                        run_cisd=run_cisd, 
-                        run_ccsd=run_ccsd, 
-                        run_ccsd_t=run_ccsd_t,
-                        run_fci=run_fci,
-                        active_electrons=active_electrons,
-                        active_orbitals=active_orbitals)
+    backend_runner = run_psi4 if backend == "psi4" else run_pyscf
+    molecule = backend_runner(
+        molecule,
+        run_scf=run_scf,
+        run_mp2=run_mp2,
+        run_cisd=run_cisd,
+        run_ccsd=run_ccsd,
+        run_ccsd_t=run_ccsd_t,
+        run_fci=run_fci,
+        active_electrons=active_electrons,
+        active_orbitals=active_orbitals,
+    )
     
     
     core, active = active_space(molecule.n_electrons, 
@@ -255,6 +266,7 @@ def generate_mol_data(mol_name,
 
     metadata = {
         "basis": basis,
+        "electronic_structure_backend": backend,
         "orbital_basis": "canonical_mo",
         "total_electrons": int(molecule.n_electrons),
         "total_orbitals": int(molecule.n_orbitals),
@@ -325,7 +337,7 @@ def generate_mol_data(mol_name,
                 raise ValueError(
                     "Generated active-space Hamiltonian failed the HF consistency "
                     f"check: operator={operator_hf_energy:.12f}, "
-                    f"Psi4={molecule.hf_energy:.12f}."
+                    f"{backend}={molecule.hf_energy:.12f}."
                 )
 
             if run_fci:
