@@ -1,24 +1,23 @@
 """Dataset-level helpers for frequency-domain MKCT spectra."""
 
-import math
 import os
 
 import numpy as np
 
 from snqs_kpm.kpm.utils_kpm import hartree_to_eV, load_data
-from snqs_kpm.mkct.mkctpy import MKCT
+from snqs_kpm.mkct.mkctpy import CFMKCT
 
 
 def MKCT_AS(
     data_name: str,
-    N_cutoff = None,
+    N_cutoff=None,
     XLIM: float = 50,
     PLOT: bool = False,
     SAVE: bool = True,
     path_root: str = "./molecules",
     broadening_eV: float = 0.136,
     n_points: int = 1000,
-    Lambda: float = 400.0,
+    profile: str = "gaussian",
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute a normalized frequency-domain MKCT absorption spectrum.
 
@@ -31,7 +30,8 @@ def MKCT_AS(
         path_root: Root directory containing the molecular dataset.
         broadening_eV: Positive frequency-domain broadening ``eta`` in eV.
         n_points: Number of points in the uniform output grid.
-        Lambda: Factorial auxiliary-kernel frequency scale.
+        profile: ``gaussian`` matches FCI_AS; ``lorentzian`` evaluates the
+            frequency-domain continued fraction directly.
 
     Returns:
         The excitation-energy grid in eV and peak-normalized isotropic spectrum.
@@ -46,16 +46,15 @@ def MKCT_AS(
     ham_sp, dip_sp_XYZ, psi0, e_gs = load_data(
         data_name, path_root=path_root
     )
-    N_cutoff = (
-        400 * math.ceil(np.abs(e_gs)) if N_cutoff is None else N_cutoff
-    )
-    mkct = MKCT(
+    # Use at most the FCI reference Krylov dimension by default.  Lower values
+    # expose the systematic CF-MKCT truncation requested in the paper.
+    N_cutoff = min(256, ham_sp.shape[0]) if N_cutoff is None else N_cutoff
+    mkct = CFMKCT(
         H=ham_sp,
         dip_sp_XYZ=dip_sp_XYZ,
         N_cutoff=N_cutoff,
         psi0=psi0.ravel(),
         E0=e_gs,
-        Lambda=Lambda,
     )
 
     # MKCT operates in the Hamiltonian's Hartree units; only the public grid and
@@ -63,7 +62,8 @@ def MKCT_AS(
     x_energy = np.linspace(0.0, float(XLIM), int(n_points))
     result = mkct.spectrum(
         x_energy / hartree_to_eV,
-        eta=broadening_eV / hartree_to_eV,
+        broadening=broadening_eV / hartree_to_eV,
+        profile=profile,
     )
     directional = np.asarray(result["directional"], dtype=float)
     intensity = np.asarray(result["isotropic"], dtype=float)
