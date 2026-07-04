@@ -5,6 +5,12 @@ This directory implements the continued-fraction memory-kernel theory
 `KPNQS_main.py` now computes and saves all three NH3 spectra. Existing FCI and
 KPM calls and their training workflow were not changed.
 
+CF-MKCT is computationally independent of both methods. `MKCT_AS` has its own
+sparse-operator loader, ground-state eigensolve, unit conversion, recurrence,
+and spectrum reconstruction. It neither imports KPM code nor reads FCI/KPM
+energies, states, moments, or spectra. The separate analysis script imports all
+three methods only to produce a comparison plot; that is not part of CF-MKCT.
+
 ## Method
 
 For each Cartesian dipole, the elastic contribution is removed from
