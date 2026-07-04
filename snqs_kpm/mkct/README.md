@@ -26,7 +26,8 @@ The class supports two evaluations:
 ## NH3 validation
 
 Dataset: `NH3_sto3g_8_7`, energy grid 0--50 eV, Gaussian width 0.136 eV. The
-reference is the existing PySCF-operator `FCI_AS` spectrum. Convergence was:
+reference is freshly recomputed by the PySCF-operator `FCI_AS` path rather than
+read from a saved spectrum. Convergence was:
 
 | CF order | maximum absolute error | mean absolute error |
 |---:|---:|---:|
@@ -41,6 +42,9 @@ check with the repository's conda interpreter:
 ```bash
 /home/ah494165/miniforge3/envs/KPNQS/bin/python analysis_cfmkct_nh3.py
 ```
+
+The final fresh-reference run gave maximum error `2.060e-10` and mean error
+`2.876e-12`. It took 11.23 s for FCI and 1.42 s for CF-MKCT in this workspace.
 
 ## Difficulty and resolution
 
