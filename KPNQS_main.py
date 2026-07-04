@@ -1,5 +1,5 @@
 from snqs_kpm import generate_mol_data, active_space_tag, basis_tag
-from snqs_kpm import KPM_AS, FCI_AS
+from snqs_kpm import KPM_AS, FCI_AS, MKCT_AS
 import numpy as np
 import subprocess
 import sys
@@ -94,6 +94,9 @@ e_gs_nqs, h_scale_nqs, n_moments_nqs = np.load(
 
 e, i = KPM_AS(data_name, XLIM=50, SAVE=True, device=device)
 e_fci, i_fci = FCI_AS(data_name)
+# CF-MKCT is an additional spectrum path; the existing KPM and FCI workflows
+# above are intentionally unchanged.
+e_mkct, i_mkct = MKCT_AS(data_name, XLIM=50, SAVE=True)
 
 if not os.path.isdir(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}"):
     os.mkdir(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}")
@@ -107,10 +110,15 @@ if SAVE_SPECTRAL_DATA:
         writer = csv.writer(file)
         for row in zip(e_fci, i_fci):
             writer.writerow(row)
+    with open(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}/{mol_name}_{basis}_{active_electrons}_{active_orbitals}_spectral_CFMKCT.csv", "w", newline="") as file:
+        writer = csv.writer(file)
+        for row in zip(e_mkct, i_mkct):
+            writer.writerow(row)
 
 plt.figure(dpi=350)
 plt.plot(e, i, label='KPM')
 plt.plot(e_fci, i_fci, '--', label='FCI')
+plt.plot(e_mkct, i_mkct, ':', label='CF-MKCT')
 plt.xlim(0,50)
 plt.legend()
 plt.title(f"Absorption Spectrum for {mol_name} @ {basis}")
@@ -118,4 +126,4 @@ plt.xlabel("Energy (eV)")
 plt.ylabel("Intensity (a.u.)")
 figure_name = f"{mol_name}_{run_tag}.png"
 plt.savefig(figure_name)
-print(f"FCI and KPNQS spectra saved in {figure_name} - TERMINATED!")
+print(f"FCI, CF-MKCT, and KPNQS spectra saved in {figure_name} - TERMINATED!")
