@@ -4,7 +4,7 @@ from .mkctpy import CFMKCT, MKCT
 from .utils_mkct import (
     HARTREE_TO_EV,
     MKCT_AS,
-    determine_cfmkct_cutoff,
+    cfmkct_autocutoff,
     load_mkct_data,
 )
 
@@ -13,6 +13,6 @@ __all__ = [
     "HARTREE_TO_EV",
     "MKCT",
     "MKCT_AS",
-    "determine_cfmkct_cutoff",
+    "cfmkct_autocutoff",
     "load_mkct_data",
 ]

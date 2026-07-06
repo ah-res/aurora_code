@@ -55,7 +55,7 @@ def _normalized_spectrum(mkct, omega_grid, broadening, profile):
     return result, intensity / maximum
 
 
-def determine_cfmkct_cutoff(
+def cfmkct_autocutoff(
     hamiltonian,
     dipoles,
     ground_state,
@@ -182,7 +182,7 @@ def MKCT_AS(
     omega_grid = x_energy / HARTREE_TO_EV
     broadening = broadening_eV / HARTREE_TO_EV
     if N_cutoff is None:
-        N_cutoff, mkct, result, intensity, history = determine_cfmkct_cutoff(
+        N_cutoff, mkct, result, intensity, history = cfmkct_autocutoff(
             ham_sp,
             dip_sp_XYZ,
             psi0.ravel(),
