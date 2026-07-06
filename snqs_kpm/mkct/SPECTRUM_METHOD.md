@@ -128,7 +128,44 @@ $$
 \Omega_{1,a}=-i\alpha_{0,a},
 $$
 
-and the remaining Jacobi tail gives
+because the implementation propagates with $e^{-i(H-E_0)t}$. Writing
+$G=H-E_0$ and using the normalized Lanczos starting state gives
+
+$$
+c_a(t)=\langle q_0\rvert e^{-iGt}\lvert q_0\rangle
+$$
+
+and therefore
+
+$$
+\begin{aligned}
+\dot c_a(0)
+&= \langle q_0\rvert(-iG)\lvert q_0\rangle \\
+&= -i\langle q_0\rvert G\lvert q_0\rangle \\
+&= -i\alpha_{0,a}.
+\end{aligned}
+$$
+
+At $t=0$, the memory integral in the generalized master equation is zero and
+$c_a(0)=1$. Consequently,
+
+$$
+\Omega_{1,a}=\dot c_a(0)=-i\alpha_{0,a}.
+$$
+
+The same sign follows in the Laplace domain. For a memory-free single mode,
+
+$$
+c_a(t)=e^{-i\alpha_{0,a}t}
+\quad\Longrightarrow\quad
+\widetilde c_a(s)=\frac{1}{s+i\alpha_{0,a}}
+=\frac{1}{s-\Omega_{1,a}}.
+$$
+
+The sign would reverse for a propagation convention using $e^{+iGt}$, but that
+is not the convention used by this implementation.
+
+The remaining Jacobi tail gives
 
 $$
 \widetilde K_{1,a}(s)
