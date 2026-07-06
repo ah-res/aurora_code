@@ -7,7 +7,7 @@ CF-MKCT is independent of the FCI and KPM spectrum implementations.
 
 ## 1. Molecular inputs
 
-`MKCT_AS(data_name, ...)` loads only:
+By default, `MKCT_AS(data_name, ...)` loads:
 
 - `<data_name>_ham_sp.pkl`: the sparse active-space Hamiltonian, $H$;
 - `<data_name>_dip_sp_XYZ.pkl`: the X, Y, and Z dipole matrices.
@@ -17,6 +17,24 @@ CF-MKCT is independent of the FCI and KPM spectrum implementations.
 energy $E_0$ and normalized state $\lvert\psi_0\rangle$. No FCI or KPM energy,
 state, moment,
 or spectrum file is read.
+
+When `use_nqs=True`, CF-MKCT instead loads the matching restricted-basis files
+
+- `<data_name>_NN_ham_sp.pkl`;
+- `<data_name>_NN_dip_sp_XYZ.pkl`;
+- `<data_name>_NN_psi0.npy`;
+- `<data_name>_NN_e_gs_HSC_NOM.npy`.
+
+The first two contain the Hamiltonian and dipoles in the NQS restricted basis.
+The third contains the normalized neural quantum-state vector exported by
+`snqs_kpm.nqs.run_moments`, and the first element of the fourth contains its
+variational energy expectation. This mode does not invoke the exact sparse
+ground-state eigensolve. The subsequent dipole centering, Lanczos recurrence,
+continued fraction, cutoff selection, and reconstruction are unchanged.
+
+Because a finite-trained NQS is generally only an approximate eigenstate, its
+CF-MKCT result measures both the physical spectrum and the residual variational
+state error. Exact-state CF-MKCT remains the default.
 
 ## 2. Centered dipole-excited states
 
@@ -317,6 +335,11 @@ With `SAVE=True`, the following arrays are written into the molecular dataset:
 The first contains excitation energies in eV. The second contains the
 peak-normalized summed spectrum.
 
+With `use_nqs=True`, the corresponding filenames are
+`<data_name>_energy_mkct_nqs.npy` and
+`<data_name>_intensity_mkct_nqs.npy` so the two modes do not overwrite each
+other.
+
 ## 7. Running the calculation
 
 From the repository root:
@@ -332,6 +355,23 @@ energy_eV, intensity = MKCT_AS(
     profile="gaussian",
     SAVE=True,
 )
+```
+
+To use the exported neural quantum state:
+
+```python
+energy_eV, intensity_nqs = MKCT_AS(
+    "NH3_sto3g_8_7",
+    N_cutoff=None,
+    use_nqs=True,
+    SAVE=True,
+)
+```
+
+The NQS state export is produced by:
+
+```bash
+python -u -m snqs_kpm.nqs.run_moments <existing workflow arguments>
 ```
 
 The main workflow invokes the same calculation after KPM and FCI:

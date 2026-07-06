@@ -39,6 +39,11 @@ parser.add_argument(
     default=7,
     help="Number of active spatial orbitals (default: 7).",
 )
+parser.add_argument(
+    "--mkct-use-nqs",
+    action="store_true",
+    help="Use the trained neural quantum state for CF-MKCT.",
+)
 args = parser.parse_args()
 
 import matplotlib.pyplot as plt
@@ -149,7 +154,12 @@ print(f"FCI spectrum production time: {spectral_timings['FCI']:.3f} s")
 # CF-MKCT is an additional spectrum path; the existing KPM and FCI workflows
 # above are intentionally unchanged.
 start = time.perf_counter()
-e_mkct, i_mkct = MKCT_AS(data_name, XLIM=50, SAVE=True)
+e_mkct, i_mkct = MKCT_AS(
+    data_name,
+    XLIM=50,
+    SAVE=True,
+    use_nqs=args.mkct_use_nqs,
+)
 spectral_timings["CF-MKCT"] = time.perf_counter() - start
 print(
     "CF-MKCT spectrum production time: "
@@ -173,7 +183,8 @@ if SAVE_SPECTRAL_DATA:
         writer = csv.writer(file)
         for row in zip(e_fci, i_fci):
             writer.writerow(row)
-    with open(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}/{mol_name}_{basis}_{active_electrons}_{active_orbitals}_spectral_CFMKCT.csv", "w", newline="") as file:
+    mkct_method = "CFMKCT_NQS" if args.mkct_use_nqs else "CFMKCT"
+    with open(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}/{mol_name}_{basis}_{active_electrons}_{active_orbitals}_spectral_{mkct_method}.csv", "w", newline="") as file:
         writer = csv.writer(file)
         for row in zip(e_mkct, i_mkct):
             writer.writerow(row)
@@ -181,7 +192,8 @@ if SAVE_SPECTRAL_DATA:
 plt.figure(dpi=350)
 plt.plot(e, i, label='KPM')
 plt.plot(e_fci, i_fci, '--', label='FCI')
-plt.plot(e_mkct, i_mkct, ':', label='CF-MKCT')
+mkct_label = 'CF-MKCT (NQS)' if args.mkct_use_nqs else 'CF-MKCT'
+plt.plot(e_mkct, i_mkct, ':', label=mkct_label)
 plt.xlim(0,50)
 plt.legend()
 plt.title(f"Absorption Spectrum for {mol_name} @ {basis}")

@@ -14,15 +14,21 @@ HARTREE_TO_EV = 27.211386245988
 PAPER_CUTOFF_SEQUENCE = (4, 5, 6, 7, 8, 9, 10, 20, 40)
 
 
-def load_mkct_data(data_name: str, path_root: str = "./molecules"):
-    """Load CF-MKCT operators and solve its ground state independently.
+def load_mkct_data(
+    data_name: str,
+    path_root: str = "./molecules",
+    use_nqs: bool = False,
+):
+    """Load CF-MKCT operators and its selected exact or neural state.
 
-    CF-MKCT deliberately reads only its sparse Hamiltonian and dipole inputs.
+    The default path solves the sparse ground state independently. The NQS path
+    loads the matching state, energy, Hamiltonian, and dipoles exported by NQS.
     """
     dataset_dir = os.path.join(path_root, data_name)
     prefix = os.path.join(dataset_dir, data_name)
-    hamiltonian_path = prefix + "_ham_sp.pkl"
-    dipoles_path = prefix + "_dip_sp_XYZ.pkl"
+    tag = "_NN" if use_nqs else ""
+    hamiltonian_path = prefix + tag + "_ham_sp.pkl"
+    dipoles_path = prefix + tag + "_dip_sp_XYZ.pkl"
     for path in (hamiltonian_path, dipoles_path):
         if not os.path.isfile(path):
             raise FileNotFoundError(f"Missing CF-MKCT input: {path}")
@@ -39,6 +45,25 @@ def load_mkct_data(data_name: str, path_root: str = "./molecules"):
     if not dipoles or any(operator.shape != hamiltonian.shape
                            for operator in dipoles):
         raise ValueError("CF-MKCT dipoles must match the Hamiltonian shape.")
+
+    if use_nqs:
+        state_path = prefix + "_NN_psi0.npy"
+        energy_path = prefix + "_NN_e_gs_HSC_NOM.npy"
+        for path in (state_path, energy_path):
+            if not os.path.isfile(path):
+                raise FileNotFoundError(
+                    f"Missing NQS CF-MKCT input: {path}. Rerun "
+                    "snqs_kpm.nqs.run_moments to export the NQS state."
+                )
+        ground_state = np.asarray(
+            np.load(state_path), dtype=np.complex128
+        ).reshape(-1)
+        metadata = np.asarray(np.load(energy_path)).reshape(-1)
+        if ground_state.size != hamiltonian.shape[0]:
+            raise ValueError("The NQS state dimension does not match its Hamiltonian.")
+        if metadata.size < 1 or not np.isfinite(metadata[0]):
+            raise ValueError("The saved NQS ground-state energy is invalid.")
+        return hamiltonian, dipoles, ground_state, float(np.real(metadata[0]))
 
     # Solve the ground state inside the standalone zero-temperature CF-MKCT path.
     energies, states = spla.eigsh(hamiltonian, k=1, which="SA")
@@ -146,6 +171,7 @@ def MKCT_AS(
     profile: str = "gaussian",
     cutoff_tolerance: float = 1e-2,
     max_cutoff=None,
+    use_nqs: bool = False,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute a normalized frequency-domain MKCT absorption spectrum.
 
@@ -163,6 +189,8 @@ def MKCT_AS(
         cutoff_tolerance: Mean absolute change required between successive
             finite convergents when ``N_cutoff`` is None.
         max_cutoff: Optional upper bound for automatic cutoff determination.
+        use_nqs: Use the exported neural quantum state and its restricted
+            operators instead of solving the sparse ground-state eigenproblem.
 
     Returns:
         The excitation-energy grid in eV and peak-normalized isotropic spectrum.
@@ -175,7 +203,7 @@ def MKCT_AS(
         raise ValueError("n_points must be at least 2.")
 
     ham_sp, dip_sp_XYZ, psi0, e_gs = load_mkct_data(
-        data_name, path_root=path_root
+        data_name, path_root=path_root, use_nqs=use_nqs
     )
     # CF-MKCT operates in Hartree units; its public grid and broadening use eV.
     x_energy = np.linspace(0.0, float(XLIM), int(n_points))
@@ -223,12 +251,13 @@ def MKCT_AS(
         output_dir = os.path.join(path_root, data_name)
         if not os.path.isdir(output_dir):
             raise FileNotFoundError(f"Dataset directory does not exist: {output_dir}")
+        output_tag = "mkct_nqs" if use_nqs else "mkct"
         np.save(
-            os.path.join(output_dir, f"{data_name}_energy_mkct.npy"),
+            os.path.join(output_dir, f"{data_name}_energy_{output_tag}.npy"),
             x_energy,
         )
         np.save(
-            os.path.join(output_dir, f"{data_name}_intensity_mkct.npy"),
+            os.path.join(output_dir, f"{data_name}_intensity_{output_tag}.npy"),
             intensity,
         )
 
