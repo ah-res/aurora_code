@@ -2,7 +2,7 @@
 
 This directory implements the continued-fraction memory-kernel theory
 (CF-MKCT) described in `MKCT.pdf`, alongside the existing FCI and KPM paths.
-`KPNQS_main.py` now computes and saves all three NH3 spectra. Existing FCI and
+`py_scripts/main.py` computes and saves all three NH3 spectra. Existing FCI and
 KPM calls and their training workflow were not changed.
 
 CF-MKCT is computationally independent of both methods. `MKCT_AS` has its own
