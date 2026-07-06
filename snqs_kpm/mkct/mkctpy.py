@@ -24,7 +24,7 @@ class CFMKCT:
 
     phis: list[np.ndarray] = field(init=False, default_factory=list)
     C0s: np.ndarray = field(init=False, default_factory=lambda: np.empty(0))
-    alphas: list[np.ndarray] = field(init=False, default_factory=list)
+    moments_list: list[np.ndarray] = field(init=False, default_factory=list)
     betas: list[np.ndarray] = field(init=False, default_factory=list)
     norm_tol: float = field(init=False, default=1e-12)
 
@@ -63,64 +63,64 @@ class CFMKCT:
             self.phis.append(phi)
             weights.append(weight)
         self.C0s = np.asarray(weights)
-        self.alphas = []
+        self.moments_list = []
         self.betas = []
         return self.phis
 
     def build_jacobi(self) -> tuple[list[np.ndarray], list[np.ndarray]]:
-        """Generate stable Jacobi coefficients for the CF-MKCT resolvent."""
+        """Return Lanczos moments for each direction and their beta couplings."""
         if not self.phis:
             self.build_phi()
-        self.alphas = []
+        self.moments_list = []
         self.betas = []
         for phi, weight in zip(self.phis, self.C0s):
             q = phi / np.sqrt(weight)
             q_previous = np.zeros_like(q)
             beta_previous = 0.0
             basis = []
-            alpha_values = []
+            moments = []
             beta_values = []
             for _ in range(self.N_cutoff):
                 basis.append(q.copy())
                 residual = self.H @ q - self.E0 * q - beta_previous * q_previous
-                alpha = float(np.real(np.vdot(q, residual)))
-                residual -= alpha * q
+                moment = float(np.real(np.vdot(q, residual)))  # n-th energy moment Ω_n = <q_n|H|q_n>
+                residual -= moment * q
                 # Full reorthogonalization prevents ghost transitions at the
                 # high Krylov orders needed for a molecular reference spectrum.
                 if self.reorthogonalize:
                     for vector in basis:
                         residual -= np.vdot(vector, residual) * vector
-                beta = float(np.linalg.norm(residual))
-                alpha_values.append(alpha)
-                if beta <= self.norm_tol or len(alpha_values) == self.N_cutoff:
+                beta = float(np.linalg.norm(residual))  # coupling strength β_n = ||r_n||
+                moments.append(moment)
+                if beta <= self.norm_tol or len(moments) == self.N_cutoff:
                     break
                 beta_values.append(beta)
                 q_previous, q = q, residual / beta
                 beta_previous = beta
-            self.alphas.append(np.asarray(alpha_values))
+            self.moments_list.append(np.asarray(moments))
             self.betas.append(np.asarray(beta_values))
-        return self.alphas, self.betas
+        return self.moments_list, self.betas
 
     def c_laplace(self, s, direction_index: int):
         """Evaluate the Jacobi continued fraction for the correlation."""
-        if not self.alphas:
+        if not self.moments_list:
             self.build_jacobi()
-        alpha = self.alphas[direction_index]
+        moments = self.moments_list[direction_index]
         beta = self.betas[direction_index]
         s_array = np.asarray(s, dtype=np.complex128)
-        value = s_array + 1j * alpha[-1]
-        for index in range(alpha.size - 2, -1, -1):
-            value = s_array + 1j * alpha[index] + beta[index] ** 2 / value
+        value = s_array + 1j * moments[-1]
+        for index in range(moments.size - 2, -1, -1):
+            value = s_array + 1j * moments[index] + beta[index] ** 2 / value
         result = 1.0 / value
         return result[()] if result.ndim == 0 else result
 
     def poles_and_weights(self, direction_index: int) -> tuple[np.ndarray, np.ndarray]:
         """Return excitation poles and oscillator weights of the CF convergent."""
-        if not self.alphas:
+        if not self.moments_list:
             self.build_jacobi()
-        alpha = self.alphas[direction_index]
+        moments = self.moments_list[direction_index]
         beta = self.betas[direction_index]
-        jacobi = np.diag(alpha)
+        jacobi = np.diag(moments)
         if beta.size:
             jacobi += np.diag(beta, 1) + np.diag(beta, -1)
         poles, vectors = np.linalg.eigh(jacobi)
