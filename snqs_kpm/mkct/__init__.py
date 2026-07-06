@@ -1,6 +1,18 @@
 """Frequency-domain memory-kernel spectroscopy."""
 
 from .mkctpy import CFMKCT, MKCT
-from .utils_mkct import HARTREE_TO_EV, MKCT_AS, load_mkct_data
+from .utils_mkct import (
+    HARTREE_TO_EV,
+    MKCT_AS,
+    determine_cfmkct_cutoff,
+    load_mkct_data,
+)
 
-__all__ = ["CFMKCT", "HARTREE_TO_EV", "MKCT", "MKCT_AS", "load_mkct_data"]
+__all__ = [
+    "CFMKCT",
+    "HARTREE_TO_EV",
+    "MKCT",
+    "MKCT_AS",
+    "determine_cfmkct_cutoff",
+    "load_mkct_data",
+]

@@ -11,6 +11,7 @@ from snqs_kpm.mkct.mkctpy import CFMKCT
 
 
 HARTREE_TO_EV = 27.211386245988
+PAPER_CUTOFF_SEQUENCE = (4, 5, 6, 7, 8, 9, 10, 20, 40)
 
 
 def load_mkct_data(data_name: str, path_root: str = "./molecules"):
@@ -44,6 +45,95 @@ def load_mkct_data(data_name: str, path_root: str = "./molecules"):
     return hamiltonian, dipoles, states[:, 0], energies[0].item()
 
 
+def _normalized_spectrum(mkct, omega_grid, broadening, profile):
+    """Evaluate and peak-normalize one finite CF-MKCT convergent."""
+    result = mkct.spectrum(omega_grid, broadening=broadening, profile=profile)
+    intensity = np.asarray(result["isotropic"], dtype=float)
+    maximum = np.max(intensity)
+    if not np.isfinite(maximum) or maximum <= mkct.norm_tol:
+        raise ValueError("The CF-MKCT spectrum has no finite positive intensity.")
+    return result, intensity / maximum
+
+
+def determine_cfmkct_cutoff(
+    hamiltonian,
+    dipoles,
+    ground_state,
+    ground_energy,
+    omega_grid,
+    broadening,
+    profile="gaussian",
+    tolerance=1e-6,
+    max_cutoff=None,
+):
+    """Select ``N`` by the convergence procedure used in MKCT.pdf.
+
+    The paper compares the finite convergents at N=4,...,10,20,40 using mean
+    absolute spectral error and regards errors below 1e-6 as converged.  If the
+    molecular spectrum is not converged by N=40, the same hierarchy is extended
+    geometrically until the criterion is met or the Hilbert dimension is reached.
+    """
+    if not np.isfinite(tolerance) or tolerance <= 0:
+        raise ValueError("cutoff tolerance must be finite and positive.")
+    dimension = hamiltonian.shape[0]
+    limit = dimension if max_cutoff is None else min(int(max_cutoff), dimension)
+    if limit < 1:
+        raise ValueError("max_cutoff must be at least 1.")
+    if limit < 4:
+        candidates = [limit]
+    else:
+        candidates = [order for order in PAPER_CUTOFF_SEQUENCE if order <= limit]
+        order = 80
+        while order < limit:
+            candidates.append(order)
+            order *= 2
+        if candidates[-1] != limit:
+            candidates.append(limit)
+
+    previous = None
+    history = []
+    selected = None
+    selected_model = None
+    selected_result = None
+    selected_intensity = None
+    for order in candidates:
+        model = CFMKCT(
+            H=hamiltonian,
+            dip_sp_XYZ=dipoles,
+            N_cutoff=order,
+            psi0=ground_state,
+            E0=ground_energy,
+        )
+        result, intensity = _normalized_spectrum(
+            model, omega_grid, broadening, profile
+        )
+        error = np.inf if previous is None else float(
+            np.mean(np.abs(intensity - previous))
+        )
+        history.append((order, error))
+        # At the full Hilbert dimension the Krylov representation is exact, so
+        # no higher finite convergent exists for a successive-order comparison.
+        exact_dimension = order == dimension
+        if (previous is not None and error < tolerance) or exact_dimension:
+            selected = order
+            selected_model = model
+            selected_result = result
+            selected_intensity = intensity
+            break
+        previous = intensity
+
+    if selected is None:
+        tested = ", ".join(
+            f"N={order}: {error:.3e}" if np.isfinite(error) else f"N={order}"
+            for order, error in history
+        )
+        raise RuntimeError(
+            "CF-MKCT cutoff did not converge to mean absolute change "
+            f"{tolerance:.3e} by N={limit}. Tested {tested}."
+        )
+    return selected, selected_model, selected_result, selected_intensity, history
+
+
 def MKCT_AS(
     data_name: str,
     N_cutoff=None,
@@ -54,6 +144,8 @@ def MKCT_AS(
     broadening_eV: float = 0.136,
     n_points: int = 1000,
     profile: str = "gaussian",
+    cutoff_tolerance: float = 1e-6,
+    max_cutoff=None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute a normalized frequency-domain MKCT absorption spectrum.
 
@@ -68,6 +160,9 @@ def MKCT_AS(
         n_points: Number of points in the uniform output grid.
         profile: ``gaussian`` applies normalized Gaussian broadening;
             ``lorentzian`` evaluates the continued fraction directly.
+        cutoff_tolerance: Mean absolute change required between successive
+            finite convergents when ``N_cutoff`` is None.
+        max_cutoff: Optional upper bound for automatic cutoff determination.
 
     Returns:
         The excitation-energy grid in eV and peak-normalized isotropic spectrum.
@@ -82,31 +177,36 @@ def MKCT_AS(
     ham_sp, dip_sp_XYZ, psi0, e_gs = load_mkct_data(
         data_name, path_root=path_root
     )
-    # The default resolves the NH3 spectrum while keeping the Jacobi problem
-    # compact. Lower values expose the systematic hierarchy truncation.
-    N_cutoff = min(256, ham_sp.shape[0]) if N_cutoff is None else N_cutoff
-    mkct = CFMKCT(
-        H=ham_sp,
-        dip_sp_XYZ=dip_sp_XYZ,
-        N_cutoff=N_cutoff,
-        psi0=psi0.ravel(),
-        E0=e_gs,
-    )
-
-    # MKCT operates in the Hamiltonian's Hartree units; only the public grid and
-    # broadening are specified in eV to match the other spectroscopy helpers.
+    # CF-MKCT operates in Hartree units; its public grid and broadening use eV.
     x_energy = np.linspace(0.0, float(XLIM), int(n_points))
-    result = mkct.spectrum(
-        x_energy / HARTREE_TO_EV,
-        broadening=broadening_eV / HARTREE_TO_EV,
-        profile=profile,
-    )
+    omega_grid = x_energy / HARTREE_TO_EV
+    broadening = broadening_eV / HARTREE_TO_EV
+    if N_cutoff is None:
+        N_cutoff, mkct, result, intensity, history = determine_cfmkct_cutoff(
+            ham_sp,
+            dip_sp_XYZ,
+            psi0.ravel(),
+            e_gs,
+            omega_grid,
+            broadening,
+            profile=profile,
+            tolerance=cutoff_tolerance,
+            max_cutoff=max_cutoff,
+        )
+        print(f"CF-MKCT selected N_cutoff = {N_cutoff}")
+    else:
+        mkct = CFMKCT(
+            H=ham_sp,
+            dip_sp_XYZ=dip_sp_XYZ,
+            N_cutoff=N_cutoff,
+            psi0=psi0.ravel(),
+            E0=e_gs,
+        )
+        result, intensity = _normalized_spectrum(
+            mkct, omega_grid, broadening, profile
+        )
     directional = np.asarray(result["directional"], dtype=float)
-    intensity = np.asarray(result["isotropic"], dtype=float)
-    maximum = np.max(intensity)
-    if not np.isfinite(maximum) or maximum <= mkct.norm_tol:
-        raise ValueError("The MKCT spectrum has no finite positive intensity.")
-    intensity = intensity / maximum
+    maximum = np.max(np.asarray(result["isotropic"], dtype=float))
 
     if PLOT:
         import matplotlib.pyplot as plt
