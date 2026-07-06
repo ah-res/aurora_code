@@ -1,5 +1,6 @@
 from snqs_kpm import generate_mol_data, active_space_tag, basis_tag
 from snqs_kpm import KPM_AS, FCI_AS, MKCT_AS
+import argparse
 import numpy as np
 import subprocess
 import sys
@@ -9,10 +10,39 @@ import time
 import os
 import csv
 
-mol_name = "NH3"
-basis = "sto-3g"
-active_electrons = 8
-active_orbitals = 7
+
+parser = argparse.ArgumentParser(
+    description="Run molecular-data generation, NQS/KPM, FCI, and CF-MKCT."
+)
+parser.add_argument(
+    "--mol-name",
+    default="NH3",
+    help="Molecule name understood by generate_mol_data (default: NH3).",
+)
+parser.add_argument(
+    "--basis",
+    default="sto-3g",
+    help="Electronic-structure basis set (default: sto-3g).",
+)
+parser.add_argument(
+    "--active-electrons",
+    type=int,
+    default=8,
+    help="Number of active electrons (default: 8).",
+)
+parser.add_argument(
+    "--active-orbitals",
+    type=int,
+    default=7,
+    help="Number of active spatial orbitals (default: 7).",
+)
+args = parser.parse_args()
+
+# Command-line defaults preserve the original NH3/STO-3G (8e, 7o) workflow.
+mol_name = args.mol_name
+basis = args.basis
+active_electrons = args.active_electrons
+active_orbitals = args.active_orbitals
 # Select "pyscf" for a Psi4-independent generation path or "psi4" for the
 # retained historical backend.
 electronic_structure_backend = "pyscf"
