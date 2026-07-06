@@ -68,23 +68,23 @@ $$
 The required autocorrelation is then
 
 $$
-C_a(t)=\langle\psi_a(0)\vert\psi_a(t)\rangle.
+C_a(t)=\langle \psi_a(0) \vert \psi_a(t) \rangle.
 $$
 
 It is **not** the overlap between the bare molecular ground state and the
 propagated dipole state,
 
 $$
-\langle\psi_0\vert\psi_a(t)\rangle.
+\langle \psi_0 \vert \psi_a(t) \rangle.
 $$
 
 Indeed, dipole centering gives
 
 $$
-\langle\psi_0\vert\phi_a\rangle
-= \langle\psi_0\rvert\mu_a\lvert\psi_0\rangle
- - \langle\psi_0\rvert\mu_a\lvert\psi_0\rangle
-   \langle\psi_0\vert\psi_0\rangle
+\langle \psi_0 \vert \phi_a \rangle
+= \langle \psi_0 \rvert \mu_a \lvert \psi_0\rangle
+ - \langle\psi_0 \rvert \mu_a \lvert \psi_0 \rangle
+   \langle \psi_0 \vert \psi_0 \rangle
 =0.
 $$
 
@@ -241,7 +241,7 @@ $$
 C_a(s) =
 \cfrac{1}{s+i\alpha_0
  + \cfrac{\beta_0^2}{s+i\alpha_1
- + \cfrac{\beta_1^2}{s+i\alpha_2+\ddots}}}}.
+ + \cfrac{\beta_1^2}{s+i\alpha_2+\ddots}}}.
 $$
 
 For direct Lorentzian evaluation, $s=\eta-i\omega$ and the directional

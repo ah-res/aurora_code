@@ -29,9 +29,8 @@ from snqs_kpm.ops import PauliStrings
 tps = ["vmc_energy","ccsd_energy", "fci_energy"]
 hartree_to_eV = 27.211386245988
 
-
+"""
 def _nonnegative_spectra(spectra, tolerance=1e-6):
-    """Drop numerical negative ringing without reflecting it above zero."""
     spectra = np.real_if_close(np.asarray(spectra), tol=1000).real
     scale = np.max(np.abs(spectra), axis=-1, keepdims=True)
     scale = np.where(scale > 0, scale, 1.0)
@@ -41,13 +40,13 @@ def _nonnegative_spectra(spectra, tolerance=1e-6):
             "clipping it instead of converting it with abs()."
         )
     return np.clip(spectra, 0.0, None)
-
+"""
 
 def postprocess_spectrum(energy_eV, directional_spectra, xlim=50,
                          n_points=1000, broadening_eV=0.136):
     """Combine directions, interpolate, broaden, and peak-normalize a spectrum."""
     energy_eV = np.asarray(energy_eV).reshape(-1)
-    spectra = _nonnegative_spectra(directional_spectra)
+    spectra = directional_spectra
     total = np.sum(spectra, axis=0)
     order = np.argsort(energy_eV)
     x_energy = np.linspace(0.0, xlim, n_points)
@@ -254,7 +253,7 @@ def KPM_AS(mol_name,XLIM=50, PLOT=False, SAVE=True, device="torch_cpu"):
     x_energy = (energy-e_gs)*hartree_to_eV
     # Keep the physical relative oscillator strength of X/Y/Z.  Normalizing each
     # direction separately amplifies symmetry-forbidden numerical noise into peaks.
-    y_intensity = np.sum(_nonnegative_spectra(spectra), axis=0)
+    y_intensity = np.sum(spectra, axis=0)
     y_intensity /= np.max(y_intensity)
 
     if SAVE:
@@ -385,7 +384,7 @@ def FCI_AS(mol_name, k=1001, XLIM=50, PLOT=False, SAVE=True,
         omega, e_gs_s, psi_gs_s, dip_sp_XYZ,
         sigma=broadening_eV / hartree_to_eV,
     )
-    intensity = np.sum(_nonnegative_spectra(directional_intensity), axis=0)
+    intensity = np.sum(directional_intensity, axis=0)
     if PLOT:
         for label, component in zip("XYZ", directional_intensity):
             plt.plot(x_energy, component.reshape(-1), label=label)

@@ -40,8 +40,8 @@
   "active_electrons": 8,
   "active_orbitals": 7,
   "frozen_core_orbitals": 1,
-  "rhf_energy_hartree": -55.454792645043,
-  "fci_ground_energy_hartree": -55.5209647964447,
+  "rhf_energy_hartree": -55.45479264504297,
+  "fci_ground_energy_hartree": -55.520964796444694,
   "gaussian_fwhm_eV": 0.32,
   "gaussian_sigma_eV": 0.13589148804608306
 }
