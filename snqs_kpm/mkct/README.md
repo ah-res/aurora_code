@@ -20,6 +20,22 @@ python py_scripts/main.py --mkct-use-nqs
 NQS-backed outputs use the suffixes `_energy_mkct_nqs.npy` and
 `_intensity_mkct_nqs.npy`, keeping them separate from exact-state CF-MKCT.
 
+## Convergence benchmark
+
+The five standard convergence criteria can be timed and compared with an
+already saved FCI spectrum using:
+
+```bash
+python py_scripts/benchmark_mkct_convergence.py
+```
+
+The default dataset is `NH3_sto3g_8_7`. The script tests MAE criteria `0.01`,
+`0.001`, `0.0001`, `0.00001`, and `0.000001`, reporting the selected cutoff,
+achieved successive-spectrum MAE, wall time, FCI MAE, and maximum FCI error.
+It only loads existing `*_energy_fci.npy` and `*_intensity_fci.npy` arrays; it
+never launches an FCI calculation. Results are also written to
+`result/<data-name>_mkct_benchmark.csv`.
+
 ## Method
 
 For each Cartesian dipole, the elastic contribution is removed from

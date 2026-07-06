@@ -172,7 +172,8 @@ def MKCT_AS(
     cutoff_tolerance: float = 1e-2,
     max_cutoff=None,
     use_nqs: bool = False,
-) -> tuple[np.ndarray, np.ndarray]:
+    return_info: bool = False,
+):
     """Compute a normalized frequency-domain MKCT absorption spectrum.
 
     Args:
@@ -191,6 +192,7 @@ def MKCT_AS(
         max_cutoff: Optional upper bound for automatic cutoff determination.
         use_nqs: Use the exported neural quantum state and its restricted
             operators instead of solving the sparse ground-state eigenproblem.
+        return_info: Return cutoff metadata as a third result when true.
 
     Returns:
         The excitation-energy grid in eV and peak-normalized isotropic spectrum.
@@ -223,6 +225,7 @@ def MKCT_AS(
         )
         print(f"CF-MKCT selected N_cutoff = {N_cutoff}")
     else:
+        history = [(int(N_cutoff), np.nan)]
         mkct = CFMKCT(
             H=ham_sp,
             dip_sp_XYZ=dip_sp_XYZ,
@@ -261,4 +264,12 @@ def MKCT_AS(
             intensity,
         )
 
+    if return_info:
+        info = {
+            "N_cutoff": int(N_cutoff),
+            "cutoff_tolerance": float(cutoff_tolerance),
+            "history": history,
+            "use_nqs": bool(use_nqs),
+        }
+        return x_energy, intensity, info
     return x_energy, intensity
