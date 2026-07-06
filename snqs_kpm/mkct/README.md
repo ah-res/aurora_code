@@ -26,8 +26,19 @@ The class supports two evaluations:
   same Gaussian width as `FCI_AS`. This is the default so numerical comparisons
   isolate the CF truncation error rather than a lineshape convention.
 
-`MKCT` remains an alias for `CFMKCT` for compatibility. `MKCT_AS` defaults to a
-256-level Krylov hierarchy (or the Hilbert dimension when smaller).
+`MKCT` remains an alias for `CFMKCT` for compatibility. When `N_cutoff=None`,
+`MKCT_AS` now determines the hierarchy depth from the convergence study in the
+paper. It tests `N = 4, 5, 6, 7, 8, 9, 10, 20, 40` and compares successive
+normalized spectra using mean absolute change. The first change below `1e-6`
+is accepted. If `N=40` is insufficient, the sequence continues geometrically
+(`80, 160, 320, ...`) up to the Hilbert dimension. This extension is needed for
+the denser molecular spectrum; the paper's spin-boson example converges near
+`N=8`. The finite hierarchy uses the paper's closure `K_(N+1)=0`.
+
+An explicit `N_cutoff` still bypasses automatic selection. The convergence
+threshold can be changed with `cutoff_tolerance`, and `max_cutoff` can impose a
+hard resource limit. Failure to meet the threshold before that limit raises an
+error rather than silently returning an unconverged spectrum.
 
 ## NH3 validation
 
@@ -41,6 +52,7 @@ read from a saved spectrum. Convergence was:
 | 64 | 2.230e-3 | 7.469e-5 |
 | 128 | 7.877e-5 | 2.404e-6 |
 | 256 | 2.060e-10 | 2.902e-12 |
+| 320 (automatic) | 9.532e-12 | 1.832e-13 |
 
 Both spectra place their normalized maximum at 24.6746747 eV. Run the focused
 check with the repository's conda interpreter:
@@ -49,8 +61,9 @@ check with the repository's conda interpreter:
 /home/ah494165/miniforge3/envs/KPNQS/bin/python analysis_cfmkct_nh3.py
 ```
 
-The final fresh-reference run gave maximum error `2.060e-10` and mean error
-`2.876e-12`. It took 11.23 s for FCI and 1.42 s for CF-MKCT in this workspace.
+With `N_cutoff=None`, the paper-based convergence scan selected `N=320` for
+NH3. It took 3.17 s and gave maximum reference error `9.532e-12` and mean error
+`1.832e-13` in this workspace.
 
 ## Difficulty and resolution
 
