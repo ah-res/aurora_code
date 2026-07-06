@@ -68,7 +68,7 @@ class CFMKCT:
         return self.phis
 
     def build_jacobi(self) -> tuple[list[np.ndarray], list[np.ndarray]]:
-        """Return Lanczos moments for each direction and their beta couplings."""
+        """Lanczos"""
         if not self.phis:
             self.build_phi()
         self.moments_list = []
@@ -131,8 +131,6 @@ class CFMKCT:
                  profile: str = "gaussian") -> dict[str, np.ndarray]:
         """Evaluate directional and summed spectra from the CF convergent."""
         omega_grid = np.asarray(omega_grid, dtype=float)
-        if omega_grid.ndim != 1 or broadening <= 0:
-            raise ValueError("omega_grid must be 1-D and broadening must be positive.")
         directional = []
         for index in range(len(self.dip_sp_XYZ)):
             if profile == "lorentzian":
