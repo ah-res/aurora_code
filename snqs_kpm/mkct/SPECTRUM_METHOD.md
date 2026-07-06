@@ -38,6 +38,63 @@ $$
 The three values of $C_{0,a}$ are retained, so weak directions are not
 normalized independently and their physical relative strengths are preserved.
 
+### Autocorrelation used for absorption
+
+The absorption autocorrelation for direction $a$ is
+
+$$
+C_a(t)
+= \langle\psi_0\rvert\mu_a(t)\mu_a(0)\lvert\psi_0\rangle.
+$$
+
+After removing the elastic component and shifting the Hamiltonian by the
+ground-state energy, this becomes
+
+$$
+C_a(t)
+= \langle\phi_a\rvert
+  e^{-i(H-E_0)t}
+  \lvert\phi_a\rangle.
+$$
+
+Equivalently, define the initial and propagated dipole-excited states as
+
+$$
+\lvert\psi_a(0)\rangle=\lvert\phi_a\rangle,
+\qquad
+\lvert\psi_a(t)\rangle=e^{-i(H-E_0)t}\lvert\phi_a\rangle.
+$$
+
+The required autocorrelation is then
+
+$$
+C_a(t)=\langle\psi_a(0)\vert\psi_a(t)\rangle.
+$$
+
+It is **not** the overlap between the bare molecular ground state and the
+propagated dipole state,
+
+$$
+\langle\psi_0\vert\psi_a(t)\rangle.
+$$
+
+Indeed, dipole centering gives
+
+$$
+\langle\psi_0\vert\phi_a\rangle
+= \langle\psi_0\rvert\mu_a\lvert\psi_0\rangle
+ - \langle\psi_0\rvert\mu_a\lvert\psi_0\rangle
+   \langle\psi_0\vert\psi_0\rangle
+=0.
+$$
+
+Because $\lvert\psi_0\rangle$ is an eigenstate of $H$, the bare ground-state
+overlap remains zero during propagation and would therefore produce no
+absorption spectrum. If a notation uses $\lvert\psi_0\rangle$ to mean the
+*initial dipole-excited state* rather than the molecular ground state, then
+$\langle\psi_0\vert\psi_a(t)\rangle$ is equivalent to the implemented
+autocorrelation; the distinction is purely notational.
+
 ## 3. Jacobi continued fraction
 
 For every $\lvert\phi_a\rangle$, a Hermitian Lanczos recurrence is applied to
