@@ -122,11 +122,34 @@ e_gs_nqs, h_scale_nqs, n_moments_nqs = np.load(
     f'./molecules/{data_name}/{data_name}_NN_e_gs_HSC_NOM.npy'
 )
 
+spectral_timings = {}
+
+# Measure only spectrum production; molecular generation and NQS training are
+# separate workflow stages and are not included in these method benchmarks.
+start = time.perf_counter()
 e, i = KPM_AS(data_name, XLIM=50, SAVE=True, device=device)
+spectral_timings["KPM"] = time.perf_counter() - start
+print(f"KPM spectrum production time: {spectral_timings['KPM']:.3f} s")
+
+start = time.perf_counter()
 e_fci, i_fci = FCI_AS(data_name)
+spectral_timings["FCI"] = time.perf_counter() - start
+print(f"FCI spectrum production time: {spectral_timings['FCI']:.3f} s")
+
 # CF-MKCT is an additional spectrum path; the existing KPM and FCI workflows
 # above are intentionally unchanged.
+start = time.perf_counter()
 e_mkct, i_mkct = MKCT_AS(data_name, XLIM=50, SAVE=True)
+spectral_timings["CF-MKCT"] = time.perf_counter() - start
+print(
+    "CF-MKCT spectrum production time: "
+    f"{spectral_timings['CF-MKCT']:.3f} s"
+)
+
+print("Spectrum production benchmark:")
+for method, elapsed in spectral_timings.items():
+    print(f"  {method:8s}: {elapsed:.3f} s")
+print(f"  {'Total':8s}: {sum(spectral_timings.values()):.3f} s")
 
 if not os.path.isdir(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}"):
     os.mkdir(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}")
