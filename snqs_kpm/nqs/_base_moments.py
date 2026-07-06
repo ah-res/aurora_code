@@ -388,6 +388,12 @@ def _run_moments(molecule_fname="molecules/H2",
         np.save(os.path.join(
             molecule_dir, f"{mol_name}_NN_e_gs_HSC_NOM.npy"
         ), misc)
+        # Persist the normalized NQS vector in the restricted operator basis so
+        # CF-MKCT can optionally use the trained state as its initial state.
+        np.save(
+            os.path.join(molecule_dir, f"{mol_name}_NN_psi0.npy"),
+            psi.detach().cpu().numpy() if torch.is_tensor(psi) else np.asarray(psi),
+        )
         np.save(
             os.path.join(
                 molecule_dir, f"{mol_name}_NN_dipole_expectation.npy"

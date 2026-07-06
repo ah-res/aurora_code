@@ -5,11 +5,20 @@ This directory implements the continued-fraction memory-kernel theory
 `py_scripts/main.py` computes and saves all three NH3 spectra. Existing FCI and
 KPM calls and their training workflow were not changed.
 
-CF-MKCT is computationally independent of both methods. `MKCT_AS` has its own
-sparse-operator loader, ground-state eigensolve, unit conversion, recurrence,
-and spectrum reconstruction. It neither imports KPM code nor reads FCI/KPM
-energies, states, moments, or spectra. The separate analysis script imports all
-three methods only to produce a comparison plot; that is not part of CF-MKCT.
+CF-MKCT is computationally independent of FCI and KPM. By default, `MKCT_AS`
+has its own sparse-operator loader, ground-state eigensolve, unit conversion,
+recurrence, and spectrum reconstruction. With `use_nqs=True`, the eigensolve is
+replaced by the trained NQS vector and variational energy exported by
+`snqs_kpm.nqs.run_moments`; FCI and KPM data are still not used.
+
+Run the main workflow with NQS-backed CF-MKCT using:
+
+```bash
+python py_scripts/main.py --mkct-use-nqs
+```
+
+NQS-backed outputs use the suffixes `_energy_mkct_nqs.npy` and
+`_intensity_mkct_nqs.npy`, keeping them separate from exact-state CF-MKCT.
 
 ## Method
 
