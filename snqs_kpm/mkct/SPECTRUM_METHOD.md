@@ -337,7 +337,7 @@ energy_eV, intensity = MKCT_AS(
 The main workflow invokes the same calculation after KPM and FCI:
 
 ```bash
-/home/ah494165/miniforge3/envs/KPNQS/bin/python main.py \
+/home/ah494165/miniforge3/envs/KPNQS/bin/python py_scripts/main.py \
   --mol-name NH3 --basis sto-3g \
   --active-electrons 8 --active-orbitals 7
 ```

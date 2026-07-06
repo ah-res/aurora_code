@@ -1,15 +1,18 @@
-from snqs_kpm import generate_mol_data, active_space_tag, basis_tag
-from snqs_kpm import KPM_AS, FCI_AS, MKCT_AS
 import argparse
-import numpy as np
+import csv
+import os
 import subprocess
 import sys
 from pathlib import Path
-import matplotlib.pyplot as plt
 import time
-import os
-import csv
 
+
+# Resolve imports and relative data paths against the repository root even when
+# this script is launched from another working directory on an HPC node.
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
 
 parser = argparse.ArgumentParser(
     description="Run molecular-data generation, NQS/KPM, FCI, and CF-MKCT."
@@ -37,6 +40,13 @@ parser.add_argument(
     help="Number of active spatial orbitals (default: 7).",
 )
 args = parser.parse_args()
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+from snqs_kpm import active_space_tag, basis_tag, generate_mol_data
+from snqs_kpm import FCI_AS, KPM_AS, MKCT_AS
+
 
 # Command-line defaults preserve the original NH3/STO-3G (8e, 7o) workflow.
 mol_name = args.mol_name
