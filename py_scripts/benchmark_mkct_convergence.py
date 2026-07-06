@@ -55,6 +55,7 @@ from snqs_kpm.mkct import MKCT_AS
 
 
 TOLERANCES = (1e-2, 1e-3, 1e-4, 1e-5, 1e-6)
+N_REPEATS = 5
 
 
 def load_saved_fci(data_name: str, path_root: str):
@@ -87,8 +88,8 @@ def main() -> None:
         )
     print("Using saved FCI spectrum; no FCI calculation will be run.")
 
-    # Add every timed spectrum immediately so the large Krylov work arrays can
-    # still be released between independent convergence benchmarks.
+    # Plot one mean spectrum per tolerance while releasing the large Krylov work
+    # arrays between independent benchmark repeats.
     figure, axis = plt.subplots(dpi=200)
     fci_energy, fci_intensity = fci_spectrum
     axis.plot(
@@ -103,49 +104,78 @@ def main() -> None:
 
     rows = []
     for tolerance in TOLERANCES:
-        start = time.perf_counter()
-        energy, intensity, info = MKCT_AS(
-            args.data_name,
-            N_cutoff=None,
-            XLIM=args.xlim,
-            SAVE=False,
-            path_root=args.path_root,
-            broadening_eV=args.broadening_ev,
-            cutoff_tolerance=tolerance,
-            use_nqs=args.use_nqs,
-            return_info=True,
-        )
-        elapsed = time.perf_counter() - start
+        elapsed_repeats = []
+        mae_repeats = []
+        max_error_repeats = []
+        selected_cutoffs = []
+        mean_intensity = None
+        energy = None
+        for repeat in range(N_REPEATS):
+            start = time.perf_counter()
+            repeat_energy, repeat_intensity, info = MKCT_AS(
+                args.data_name,
+                N_cutoff=None,
+                XLIM=args.xlim,
+                SAVE=False,
+                path_root=args.path_root,
+                broadening_eV=args.broadening_ev,
+                cutoff_tolerance=tolerance,
+                use_nqs=args.use_nqs,
+                return_info=True,
+            )
+            elapsed_repeats.append(time.perf_counter() - start)
 
-        reference = np.interp(energy, fci_energy, fci_intensity)
-        difference = np.abs(intensity - reference)
-        mae_fci = float(np.mean(difference))
-        max_error_fci = float(np.max(difference))
+            reference = np.interp(
+                repeat_energy, fci_energy, fci_intensity
+            )
+            difference = np.abs(repeat_intensity - reference)
+            mae_repeats.append(float(np.mean(difference)))
+            max_error_repeats.append(float(np.max(difference)))
+            selected_cutoffs.append(info["N_cutoff"])
+
+            # Accumulate only the mean spectrum instead of retaining all five
+            # full arrays while subsequent Krylov calculations are running.
+            if mean_intensity is None:
+                energy = repeat_energy.copy()
+                mean_intensity = np.zeros_like(repeat_intensity, dtype=float)
+            else:
+                np.testing.assert_allclose(repeat_energy, energy)
+            mean_intensity += repeat_intensity / N_REPEATS
+            del repeat_energy, repeat_intensity, info
+            gc.collect()
+
+        if len(set(selected_cutoffs)) != 1:
+            raise RuntimeError(
+                f"Tolerance {tolerance:.1e} selected inconsistent cutoffs "
+                f"across repeats: {selected_cutoffs}"
+            )
 
         rows.append({
             "convergence_tolerance": tolerance,
-            "selected_cutoff": info["N_cutoff"],
-            "time_seconds": elapsed,
-            "fci_mae": mae_fci,
-            "fci_max_error": max_error_fci,
+            "selected_cutoff": selected_cutoffs[0],
+            "repeats": N_REPEATS,
+            "mean_time_seconds": float(np.mean(elapsed_repeats)),
+            "mean_fci_mae": float(np.mean(mae_repeats)),
+            "mean_fci_max_error": float(np.mean(max_error_repeats)),
         })
         axis.plot(
             energy,
-            intensity,
+            mean_intensity,
             linewidth=1.0,
             label=f"CF-MKCT tolerance={tolerance:.0e}",
         )
         # High-cutoff Lanczos runs retain large Krylov bases temporarily; force
         # their release before timing the next independent convergence target.
-        del energy, intensity, info
+        del energy, mean_intensity
         gc.collect()
 
     headings = (
         "tolerance",
         "cutoff",
-        "time (s)",
-        "FCI MAE",
-        "FCI max error",
+        "repeats",
+        "mean time (s)",
+        "mean FCI MAE",
+        "mean FCI max",
     )
     print("\n" + " | ".join(f"{heading:>14s}" for heading in headings))
     print("-" * 105)
@@ -153,9 +183,10 @@ def main() -> None:
         print(
             f"{row['convergence_tolerance']:14.1e} | "
             f"{row['selected_cutoff']:14d} | "
-            f"{row['time_seconds']:14.3f} | "
-            f"{row['fci_mae']:14.6e} | "
-            f"{row['fci_max_error']:14.6e}"
+            f"{row['repeats']:14d} | "
+            f"{row['mean_time_seconds']:14.3f} | "
+            f"{row['mean_fci_mae']:14.6e} | "
+            f"{row['mean_fci_max_error']:14.6e}"
         )
 
     output.parent.mkdir(parents=True, exist_ok=True)
