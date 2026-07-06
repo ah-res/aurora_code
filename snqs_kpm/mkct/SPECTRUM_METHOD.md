@@ -95,6 +95,84 @@ absorption spectrum. If a notation uses $\lvert\psi_0\rangle$ to mean the
 $\langle\psi_0\vert\psi_a(t)\rangle$ is equivalent to the implemented
 autocorrelation; the distinction is purely notational.
 
+### How the MKCT memory kernel is used
+
+For one dipole direction, define the normalized connected correlation
+
+$$
+c_a(t)=\frac{C_a(t)}{C_a(0)},
+\qquad c_a(0)=1.
+$$
+
+The generalized master equation used by MKCT is
+
+$$
+\dot c_a(t)
+= \Omega_{1,a}c_a(t)
+  + \int_0^t K_{1,a}(t-\tau)c_a(\tau)\,d\tau,
+$$
+
+where $\Omega_{1,a}$ is the instantaneous frequency and $K_{1,a}(t)$ is the
+physical first-level memory kernel. Taking the Laplace transform gives
+
+$$
+\widetilde c_a(s)
+= \frac{1}{s-\Omega_{1,a}-\widetilde K_{1,a}(s)}.
+$$
+
+The code does not load or sample a separate kernel dataset. Instead, the
+Lanczos/Jacobi coefficients encode the kernel. With the sign convention used
+in `CFMKCT.c_laplace`, the first coefficient gives
+
+$$
+\Omega_{1,a}=-i\alpha_{0,a},
+$$
+
+and the remaining Jacobi tail gives
+
+$$
+\widetilde K_{1,a}(s)
+= -\cfrac{\beta_{0,a}^2}
+{s+i\alpha_{1,a}
+ + \cfrac{\beta_{1,a}^2}
+ {s+i\alpha_{2,a}
+ + \cfrac{\beta_{2,a}^2}
+ {s+i\alpha_{3,a}+\ddots}}}}.
+$$
+
+This is consistent with the paper's first continued-fraction numerator,
+
+$$
+\Delta_{1,a}
+= \Omega_{2,a}-\Omega_{1,a}^2
+= -\beta_{0,a}^2.
+$$
+
+Substitution into the generalized master equation yields the correlation used
+by the implementation:
+
+$$
+\widetilde c_a(s)
+= \cfrac{1}
+{s+i\alpha_{0,a}
+ + \cfrac{\beta_{0,a}^2}
+ {s+i\alpha_{1,a}
+ + \cfrac{\beta_{1,a}^2}
+ {s+i\alpha_{2,a}+\ddots}}}}.
+$$
+
+Consequently, the memory kernel is not an optional post-processing correction:
+it is the continued-fraction tail that determines the poles and shape of the
+correlation spectrum. Truncating the Jacobi recurrence at order $N$ terminates
+this tail and is the finite representation of the paper's closure
+$K_{N+1}(t)=0$.
+
+For `profile="lorentzian"`, the code evaluates this kernel-containing continued
+fraction directly at $s=\eta-i\omega$. For `profile="gaussian"`, it diagonalizes
+the mathematically equivalent finite Jacobi matrix and reconstructs the same
+poles and oscillator weights with Gaussian broadening. Neither route uses the
+Jackson damping kernel from KPM; that is unrelated to the MKCT memory kernel.
+
 ## 3. Jacobi continued fraction
 
 For every $\lvert\phi_a\rangle$, a Hermitian Lanczos recurrence is applied to
