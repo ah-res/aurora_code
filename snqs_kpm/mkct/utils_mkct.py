@@ -63,7 +63,7 @@ def cfmkct_autocutoff(
     omega_grid,
     broadening,
     profile="gaussian",
-    tolerance=1e-6,
+    tolerance=1e-2,
     max_cutoff=None,
 ):
     """Select ``N`` by the convergence procedure used in MKCT.pdf.
@@ -144,7 +144,7 @@ def MKCT_AS(
     broadening_eV: float = 0.136,
     n_points: int = 1000,
     profile: str = "gaussian",
-    cutoff_tolerance: float = 1e-6,
+    cutoff_tolerance: float = 1e-2,
     max_cutoff=None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute a normalized frequency-domain MKCT absorption spectrum.
