@@ -19,8 +19,43 @@ parser = argparse.ArgumentParser(
 )
 parser.add_argument(
     "--data-name",
-    default="NH3_sto3g_8_7",
-    help="Qualified molecular dataset name (default: NH3_sto3g_8_7).",
+    default=None,
+    help=(
+        "Qualified molecular dataset name. If omitted, it is built from "
+        "--mol-name, --basis, and the active-space arguments."
+    ),
+)
+parser.add_argument(
+    "--mol-name",
+    default="NH3",
+    help="Molecule name used to build the default dataset name (default: NH3).",
+)
+parser.add_argument(
+    "--basis",
+    default="sto-3g",
+    help="Basis set used to build the default dataset name (default: sto-3g).",
+)
+parser.add_argument(
+    "--active-electrons",
+    type=int,
+    default=8,
+    help="Active electrons used to build the default dataset name (default: 8).",
+)
+parser.add_argument(
+    "--active-orbitals",
+    type=int,
+    default=7,
+    help="Active spatial orbitals used to build the default dataset name (default: 7).",
+)
+parser.add_argument(
+    "--generation-backend",
+    choices=("auto", "pyscf", "psi4"),
+    default="auto",
+    help=(
+        "Molecular-data backend when generation is needed. 'auto' uses "
+        "PySCF/GPU4PySCF when CUDA is available and falls back to Psi4 "
+        "(default: auto)."
+    ),
 )
 parser.add_argument(
     "--path-root",
@@ -51,11 +86,103 @@ args = parser.parse_args()
 import matplotlib.pyplot as plt
 import numpy as np
 
+from snqs_kpm import FCI_AS, generate_mol_data, molecule_basis_name
 from snqs_kpm.mkct import MKCT_AS
 
 
 TOLERANCES = (1e-2, 1e-3, 1e-4, 1e-5, 1e-6)
 N_REPEATS = 5
+
+
+def gpu4pyscf_cuda_available() -> bool:
+    """Return whether PySCF can use GPU4PySCF on a visible CUDA device."""
+    try:
+        import cupy
+        import gpu4pyscf  # noqa: F401 - importing registers PySCF GPU hooks.
+    except (ImportError, ModuleNotFoundError):
+        return False
+    try:
+        return cupy.cuda.runtime.getDeviceCount() > 0
+    except Exception:
+        return False
+
+
+def resolve_generation_backend() -> str:
+    """Select the molecular-data backend used for automatic generation."""
+    if args.generation_backend != "auto":
+        return args.generation_backend
+    # Prefer PySCF only when GPU4PySCF can actually use CUDA; otherwise retain
+    # the established Psi4 generation path for this benchmark.
+    return "pyscf" if gpu4pyscf_cuda_available() else "psi4"
+
+
+def resolve_data_name() -> str:
+    """Use the explicit dataset stem, or build the repository-standard one."""
+    if args.data_name is not None:
+        return args.data_name
+    return molecule_basis_name(
+        args.mol_name,
+        args.basis,
+        args.active_electrons,
+        args.active_orbitals,
+        backend=resolve_generation_backend(),
+    )
+
+
+def molecular_dataset_ready(data_name: str, path_root: str, use_nqs: bool) -> bool:
+    """Return whether the saved operators needed by this benchmark are present."""
+    dataset = Path(path_root) / data_name
+    prefix = dataset / data_name
+    required_paths = [
+        prefix.with_name(f"{data_name}.hdf5"),
+        prefix.with_name(f"{data_name}_ham_sp.pkl"),
+        prefix.with_name(f"{data_name}_dip_sp_XYZ.pkl"),
+        prefix.with_name(f"{data_name}_active_space.json"),
+    ]
+    if use_nqs:
+        required_paths.extend([
+            prefix.with_name(f"{data_name}_NN_ham_sp.pkl"),
+            prefix.with_name(f"{data_name}_NN_dip_sp_XYZ.pkl"),
+            prefix.with_name(f"{data_name}_NN_psi0.npy"),
+            prefix.with_name(f"{data_name}_NN_e_gs_HSC_NOM.npy"),
+        ])
+    return all(path.is_file() for path in required_paths)
+
+
+def generate_missing_molecular_dataset(data_name: str) -> None:
+    """Generate the molecular dataset when the requested automatic stem is absent."""
+    backend = resolve_generation_backend()
+    print(f"Using {backend} for molecular-data generation.")
+    generated_name = generate_mol_data(
+        args.mol_name,
+        path_root=args.path_root,
+        basis=args.basis,
+        active_electrons=args.active_electrons,
+        active_orbitals=args.active_orbitals,
+        run_ccsd=False,
+        run_ccsd_t=False,
+        run_fci=True,
+        use_cache=True,
+        backend=backend,
+    )
+    if generated_name != data_name:
+        raise RuntimeError(
+            f"Molecular-data generation produced {generated_name}, but the "
+            f"benchmark requested {data_name}. Omit --data-name or make the "
+            "molecule, basis, active-space, and backend settings consistent."
+        )
+
+
+def ensure_molecular_dataset(data_name: str) -> None:
+    """Create missing molecular inputs before spectrum generation starts."""
+    if molecular_dataset_ready(data_name, args.path_root, args.use_nqs):
+        return
+    print(f"Molecular dataset {data_name} is unavailable; generating it now.")
+    generate_missing_molecular_dataset(data_name)
+    if not molecular_dataset_ready(data_name, args.path_root, args.use_nqs):
+        raise FileNotFoundError(
+            f"Molecular dataset {data_name} is still incomplete after generation."
+        )
 
 
 def load_saved_fci(data_name: str, path_root: str):
@@ -75,18 +202,33 @@ def load_saved_fci(data_name: str, path_root: str):
 
 
 def main() -> None:
+    data_name = resolve_data_name()
     output = args.output
     if output is None:
-        output = Path("result") / f"{args.data_name}_mkct_benchmark.csv"
+        output = Path("result") / f"{data_name}_mkct_benchmark.csv"
     plot_output = args.plot_output or output.with_suffix(".png")
 
-    fci_spectrum = load_saved_fci(args.data_name, args.path_root)
+    ensure_molecular_dataset(data_name)
+    fci_spectrum = load_saved_fci(data_name, args.path_root)
     if fci_spectrum is None:
-        raise FileNotFoundError(
-            f"Saved FCI spectrum unavailable for {args.data_name}; "
-            "the benchmark requires an FCI reference."
+        print(
+            f"Saved FCI spectrum unavailable for {data_name}; "
+            "computing the FCI reference spectrum now."
         )
-    print("Using saved FCI spectrum; no FCI calculation will be run.")
+        FCI_AS(
+            data_name,
+            XLIM=args.xlim,
+            SAVE=True,
+            path_root=args.path_root,
+            broadening_eV=args.broadening_ev,
+        )
+        fci_spectrum = load_saved_fci(data_name, args.path_root)
+        if fci_spectrum is None:
+            raise FileNotFoundError(
+                f"FCI reference spectrum for {data_name} was not saved."
+            )
+    print(f"Using dataset {data_name}.")
+    print("Using FCI reference spectrum.")
 
     # Plot one mean spectrum per tolerance while releasing the large Krylov work
     # arrays between independent benchmark repeats.
@@ -113,7 +255,7 @@ def main() -> None:
         for repeat in range(N_REPEATS):
             start = time.perf_counter()
             repeat_energy, repeat_intensity, info = MKCT_AS(
-                args.data_name,
+                data_name,
                 N_cutoff=None,
                 XLIM=args.xlim,
                 SAVE=False,
@@ -199,7 +341,7 @@ def main() -> None:
     axis.set_xlim(0.0, args.xlim)
     axis.set_xlabel("Energy (eV)")
     axis.set_ylabel("Normalized intensity (a.u.)")
-    axis.set_title(f"{args.data_name} CF-MKCT convergence benchmark")
+    axis.set_title(f"{data_name} CF-MKCT convergence benchmark")
     axis.legend(fontsize="small")
     figure.tight_layout()
     plot_output.parent.mkdir(parents=True, exist_ok=True)
