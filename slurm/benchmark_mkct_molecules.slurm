@@ -1,14 +1,19 @@
-#!/usr/bin/env bash
-#SBATCH --job-name=mkct-bench
-#SBATCH --array=0-9%2
-#SBATCH --time=24:00:00
-#SBATCH --nodes=1
-#SBATCH --ntasks=1
+#!/bin/bash
+#SBATCH --job-name=mkct_benchmark
+#SBATCH -N 1
+#SBATCH -p v100-af
+#SBATCH -q gpu 
+#SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=1
 #SBATCH --gres=gpu:1
-#SBATCH --mem=32G
-#SBATCH --output=slurm/logs/%x_%A_%a.out
-#SBATCH --error=slurm/logs/%x_%A_%a.err
+#SBATCH --output=%j.out
+#SBATCH --error=%j.err
+#SBATCH --mem=8G
+#SBATCH --array=0-7
+
+eval "$(~/miniconda3/bin/conda shell.bash hook)"
+conda activate MKCTNQS
+module load cuda/12.9
 
 set -euo pipefail
 
@@ -21,14 +26,12 @@ PYTHON="${HOME}/miniconda3/envs/MKCTNQS/bin/python"
 BENCHMARK_SPECS=(
   "H2O sto-3g 8 6"
   "NH3 sto-3g 8 7"
-  "C2 sto-3g 12 10"
-  "N2 sto-3g 8 7"
-  "O2 sto-3g 8 7"
-  "H2S sto-3g 8 7"
-  "C2H4O sto-3g 8 7"
-  "Li2CO3 sto-3g 8 7"
-  "C6H8 sto-3g 8 7"
-  "CNa2O3 sto-3g 8 7"
+  "C2 sto-3g 8 8"
+  "N2 sto-3g 10 8"
+  "O2 sto-3g 12 8"
+  "H2S sto-3g 8 9"
+  "C2H4O sto-3g 14 17"
+  "CNa2O3 sto-3g 28 34"
 )
 
 TASK_ID="${SLURM_ARRAY_TASK_ID:-0}"
