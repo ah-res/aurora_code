@@ -1,0 +1,46 @@
+Starting CF-MKCT benchmark
+molecule=O2 basis=sto-3g active_electrons=12 active_orbitals=8
+Na2CO3 is submitted as package key CNa2O3.
+generation_backend=auto
+Molecular dataset O2_sto3g_12_8_pyscf is unavailable; generating it now.
+Using pyscf for molecular-data generation.
+Saved FCI spectrum unavailable for O2_sto3g_12_8_pyscf; computing the FCI reference spectrum now.
+Using dataset O2_sto3g_12_8_pyscf.
+Using FCI reference spectrum.
+CF-MKCT selected N_cutoff = 50
+CF-MKCT selected N_cutoff = 50
+CF-MKCT selected N_cutoff = 50
+CF-MKCT selected N_cutoff = 50
+CF-MKCT selected N_cutoff = 50
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 90
+CF-MKCT selected N_cutoff = 130
+CF-MKCT selected N_cutoff = 130
+CF-MKCT selected N_cutoff = 130
+CF-MKCT selected N_cutoff = 130
+CF-MKCT selected N_cutoff = 130
+
+     tolerance |         cutoff |        repeats |  mean time (s) |   mean FCI MAE |   mean FCI max
+---------------------------------------------------------------------------------------------------------
+       1.0e-02 |             50 |              5 |          0.041 |   2.046072e-06 |   1.460432e-04
+       1.0e-03 |             90 |              5 |          0.108 |   4.827710e-13 |   3.576757e-11
+       1.0e-04 |             90 |              5 |          0.109 |   6.947625e-13 |   4.877421e-11
+       1.0e-05 |             90 |              5 |          0.108 |   5.009730e-13 |   3.795251e-11
+       1.0e-06 |            130 |              5 |          0.236 |   3.381736e-13 |   2.789202e-11
+
+Saved benchmark results to result/O2_sto3g_12_8_pyscf_mkct_benchmark.csv
+Saved benchmark spectra comparison to result/O2_sto3g_12_8_pyscf_mkct_benchmark.png
+Finished CF-MKCT benchmark for O2

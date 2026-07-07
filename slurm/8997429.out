@@ -1,0 +1,6 @@
+Starting CF-MKCT benchmark
+molecule=H2S basis=sto-3g active_electrons=8 active_orbitals=9
+Na2CO3 is submitted as package key CNa2O3.
+generation_backend=auto
+Molecular dataset H2S_sto3g_8_9_pyscf is unavailable; generating it now.
+Using pyscf for molecular-data generation.

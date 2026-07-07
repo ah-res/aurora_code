@@ -99,8 +99,25 @@ def get_geometry(molecule_name, MOLECULE_LIST=MOLECULE_LIST, verbose=True):
         print(f"Warning: {molecule_name} is not one of the molecules used in the paper" + 
                "- that's not wrong, but just know it's not recreating the published results!")
         
-    # the molecules below are not in PubChem - don't know why.
-    if molecule_name=="C2":
+    if molecule_name=="H2O":
+        geometry = [('O', [0, 0, 0]), ('H', [0.2774, 0.8929, 0.2544]), ('H', [0.6068, -0.2383, -0.7169])]
+
+    elif molecule_name=="NH3":
+        geometry = [('N', [0, 0, 0]),
+                    ('H', [-0.4417, 0.2906, 0.8711]),
+                    ('H', [0.7256, 0.6896, -0.1907]),
+                    ('H', [0.4875, -0.8701, 0.2089])]
+
+    elif molecule_name=="N2":
+        geometry = [('N', [-0.556, 0, 0]), ('N', [0.556, 0, 0])]
+
+    elif molecule_name=="O2":
+        geometry = [('O', [-0.616, 0, 0]), ('O', [0.616, 0, 0])]
+
+    elif molecule_name=="H2S":
+        geometry = [('S', [0, 0, 0]), ('H', [0.4855, 1.2232, 0.2576]), ('H', [0.8868, -0.2325, -0.9787])]
+
+    elif molecule_name=="C2":
         geometry = [('C', [0.0, 0.0, 0.0]), ('C', [0.0, 0.0, 1.26])]
 
     elif molecule_name=="CNa2O3":
@@ -110,6 +127,7 @@ def get_geometry(molecule_name, MOLECULE_LIST=MOLECULE_LIST, verbose=True):
                     ('O', [2.866, 0.75, 0.0]),
                     ('O', [3.732, -0.75, 0.0]),
                     ('C', [3.732, 0.25, 0.0])]
+
     elif molecule_name=="C2H4O":
         geometry = [('O', [4.269, 0.2915, 0.0]),
                     ('C', [2.5369, 0.2915, 0.0]),
@@ -118,23 +136,9 @@ def get_geometry(molecule_name, MOLECULE_LIST=MOLECULE_LIST, verbose=True):
                     ('H', [2.8469, 0.8285, 0.0]),
                     ('H', [2.2269, -0.2454, 0.0]),
                     ('H', [3.403, -0.8285, 0.0])]
-        
-    elif molecule_name=="C3H6":
-        geometry = [('O', [4.269, 0.2915, 0.0]),
-                    ('C', [2.5369, 0.2915, 0.0]),
-                    ('C', [3.403, -0.2085, 0.0]),
-                    ('H', [2.0, 0.6015, 0.0]),
-                    ('H', [2.8469, 0.8285, 0.0]),
-                    ('H', [2.2269, -0.2454, 0.0]),
-                    ('H', [3.403, -0.8285, 0.0])]
     else:
-        if molecule_name=="Li2O":
-            # Li2O returns a different molecule - again, don't know why.
-            molecule_name = "Lithium Oxide"
-        geometry = geometry_from_pubchem(molecule_name)
-        
+        print("Molecular Data Unavailable!")
     return geometry
-
 
 def generate_mol_data(mol_name,
                       path_root="./molecules",
