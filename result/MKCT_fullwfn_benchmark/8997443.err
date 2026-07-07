@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "/home/douwenjieLab/hexinchen5001/KPNQS/py_scripts/benchmark_mkct_convergence.py", line 354, in <module>
+    main()
+    ~~~~^^
+  File "/home/douwenjieLab/hexinchen5001/KPNQS/py_scripts/benchmark_mkct_convergence.py", line 211, in main
+    ensure_molecular_dataset(data_name)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/douwenjieLab/hexinchen5001/KPNQS/py_scripts/benchmark_mkct_convergence.py", line 181, in ensure_molecular_dataset
+    generate_missing_molecular_dataset(data_name)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/douwenjieLab/hexinchen5001/KPNQS/py_scripts/benchmark_mkct_convergence.py", line 156, in generate_missing_molecular_dataset
+    generated_name = generate_mol_data(
+        args.mol_name,
+    ...<8 lines>...
+        backend=backend,
+    )
+  File "/home/douwenjieLab/hexinchen5001/KPNQS/snqs_kpm/chem/utils_geometry.py", line 217, in generate_mol_data
+    core, active = active_space(molecule.n_electrons,
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+                                molecule.n_orbitals,
+                                ^^^^^^^^^^^^^^^^^^^^
+                                active_electrons=active_electrons,
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                active_orbitals=active_orbitals)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/douwenjieLab/hexinchen5001/KPNQS/snqs_kpm/chem/get_active_space.py", line 118, in active_space
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: The number of core (5) + active orbitals (17) cannot be greater than the total number of orbitals (19)

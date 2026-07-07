@@ -1,0 +1,6 @@
+Starting CF-MKCT benchmark
+molecule=CNa2O3 basis=sto-3g active_electrons=28 active_orbitals=34
+Na2CO3 is submitted as package key CNa2O3.
+generation_backend=auto
+Molecular dataset CNa2O3_sto3g_28_34_pyscf is unavailable; generating it now.
+Using pyscf for molecular-data generation.
