@@ -11,7 +11,8 @@ from snqs_kpm.mkct.mkctpy import CFMKCT
 
 
 HARTREE_TO_EV = 27.211386245988
-PAPER_CUTOFF_SEQUENCE = (4, 5, 6, 7, 8, 9, 10, 20, 40)
+CUTOFF_START = 10
+CUTOFF_STEP = 40
 
 
 def load_mkct_data(
@@ -93,10 +94,9 @@ def cfmkct_autocutoff(
 ):
     """Select ``N`` by the convergence procedure used in MKCT.pdf.
 
-    The paper compares the finite convergents at N=4,...,10,20,40 using mean
-    absolute spectral error and regards errors below 1e-6 as converged.  If the
-    molecular spectrum is not converged by N=40, the same hierarchy is extended
-    geometrically until the criterion is met or the Hilbert dimension is reached.
+    The finite convergents are compared by mean absolute spectral change,
+    starting at N=10 and then increasing by 40 until the criterion is met or
+    the Hilbert dimension is reached.
     """
     if not np.isfinite(tolerance) or tolerance <= 0:
         raise ValueError("cutoff tolerance must be finite and positive.")
@@ -104,14 +104,15 @@ def cfmkct_autocutoff(
     limit = dimension if max_cutoff is None else min(int(max_cutoff), dimension)
     if limit < 1:
         raise ValueError("max_cutoff must be at least 1.")
-    if limit < 4:
+    if limit < CUTOFF_START:
         candidates = [limit]
     else:
-        candidates = [order for order in PAPER_CUTOFF_SEQUENCE if order <= limit]
-        order = 80
+        # Test N=10 first, then N=50, 90, ... without geometric jumps.
+        candidates = []
+        order = CUTOFF_START
         while order < limit:
             candidates.append(order)
-            order *= 2
+            order += CUTOFF_STEP
         if candidates[-1] != limit:
             candidates.append(limit)
 
