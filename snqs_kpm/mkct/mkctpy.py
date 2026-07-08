@@ -1,6 +1,7 @@
 """Continued-fraction memory-kernel theory for absorption spectra."""
 
 from dataclasses import dataclass, field
+from math import comb
 
 import numpy as np
 import scipy.optimize as opt
@@ -99,6 +100,55 @@ class CFMKCT:
             moments[index] = np.vdot(krylov_state, following)
             previous, current = current, following
         return np.real_if_close(moments, tol=1000)
+
+    def _monomial_moments(self, krylov_state, count):
+        """Calculate raw moments m_n=<q|(H-E0)^n|q>."""
+        moments = np.empty(count, dtype=np.complex128)
+        current = krylov_state.copy()
+        for index in range(count):
+            moments[index] = np.vdot(krylov_state, current)
+            if index != count - 1:
+                current = self.H @ current - self.E0 * current
+        return np.real_if_close(moments, tol=1000)
+
+    def _scaled_power_moments(self, raw_moments, E_c, L, safety=2.0):
+        """Convert raw moments of E into moments of y=(E-E_c)/L."""
+        raw_moments = np.asarray(raw_moments, dtype=float).reshape(-1)
+        if L <= 0:
+            raise ValueError("The energy scale L must be positive.")
+        scaled = np.empty_like(raw_moments)
+        for order in range(raw_moments.size):
+            value = 0.0
+            for power in range(order + 1):
+                value += (
+                    comb(order, power)
+                    * ((-E_c) ** (order - power))
+                    * raw_moments[power]
+                )
+            scaled[order] = value / ((safety * L) ** order)
+        return scaled
+
+    def _power_to_chebyshev_moments(self, power_moments):
+        """Convert low-order scaled power moments <y^n> to <T_n(y)>."""
+        power_moments = np.asarray(power_moments, dtype=float).reshape(-1)
+        coefficients = self._chebyshev_coefficients(power_moments.size)
+        chebyshev = np.empty_like(power_moments)
+        for order, coeff in enumerate(coefficients):
+            chebyshev[order] = np.dot(coeff, power_moments[:coeff.size])
+        return chebyshev
+
+    def _scaling_from_monomial_moments(self, raw_moments):
+        """Set UCMC center and scale from m0, m1, and m2."""
+        raw_moments = np.asarray(raw_moments, dtype=float).reshape(-1)
+        if raw_moments.size < 3:
+            raise ValueError("At least three monomial moments are required.")
+        if raw_moments[0] <= self.norm_tol:
+            raise ValueError("UCMC scaling received a near-zero starting state.")
+        E_c = raw_moments[1] / raw_moments[0]
+        variance = raw_moments[2] / raw_moments[0] - E_c ** 2
+        if variance <= self.norm_tol:
+            raise ValueError("UCMC scaling variance is zero or negative.")
+        return E_c, 10.0 * np.sqrt(variance)
 
     def _continue_unit_circle_moments(self, known, total_count, L):
         """Extend bounded Chebyshev moments using the UCMC Prony step."""
@@ -205,7 +255,9 @@ class CFMKCT:
                 value += coeff_a * coeff_b * moments[i + j]
         return float(np.real(value))
 
-    def _jacobi_from_power_moments(self, power_moments, count):
+    def _jacobi_from_power_moments(
+        self, power_moments, count, allow_early_stop=False
+    ):
         """Build scaled Jacobi coefficients from scaled power moments."""
         polynomials = [np.array([1.0])]
         norms = [self._poly_inner(polynomials[0], polynomials[0], power_moments)]
@@ -235,7 +287,9 @@ class CFMKCT:
             next_poly = x_current - alpha * current_padded - beta_sq * previous_padded
             next_norm = self._poly_inner(next_poly, next_poly, power_moments)
             if next_norm <= self.norm_tol:
-                raise ValueError("UCMC moment sequence produced a nonpositive norm.")
+                if allow_early_stop and abs(next_norm) <= self.norm_tol:
+                    break
+                raise ValueError("UCMC moment sequence produced a nonpositive norm in Stieltjes propagation.")
             betas.append(np.sqrt(next_norm / norms[-1]))
             previous = current
             polynomials.append(next_poly)
@@ -244,8 +298,7 @@ class CFMKCT:
 
     def build_jacobi(self) -> tuple[list[np.ndarray], list[np.ndarray]]:
         """Lanczos"""
-        if self.UCMC and (self.UCMC_low_cutoff == None):
-            print("Unit Circle Moment Closure (UCMC) is requested but missing cutoff values, falling back to naive Lanczos method!")
+        if self.UCMC and self.UCMC_low_cutoff is None:
             self.UCMC = False
 
         if not self.phis:
@@ -283,26 +336,45 @@ class CFMKCT:
 
         for phi, weight in zip(self.phis, self.C0s):
             krylov_state = phi / np.sqrt(weight)
-            E_c = CHEBYSHEV_CENTER_EV * EV_TO_HARTREE
-            L = CHEBYSHEV_SCALE_EV * EV_TO_HARTREE
-            known = self._chebyshev_moments(krylov_state, self.UCMC_low_cutoff, E_c, L) # Convert known moments to Chebyshev Moments
-            circular = self._continue_unit_circle_moments(
-                known, 2 * self.N_cutoff, L
+            raw_moments = self._monomial_moments(
+                krylov_state, self.UCMC_low_cutoff
             )
-            scaled_power = self._unit_circle_to_power_moments(circular)
-            try:
-                moments_scaled, betas_scaled = self._jacobi_from_power_moments(
-                    scaled_power, self.N_cutoff
+            E_c, L = self._scaling_from_monomial_moments(raw_moments)
+            safety_set = 1.0
+            for _ in range(1000):
+                scaled_moments = self._scaled_power_moments(
+                    raw_moments, E_c, L, safety=safety_set
                 )
-            except ValueError:
-                # Prony tails can violate finite Hankel positivity; project the
-                # continued Chebyshev sequence onto a positive spectral measure.
-                scaled_power = self._positive_power_moments_from_circular(circular)
-                moments_scaled, betas_scaled = self._jacobi_from_power_moments(
-                    scaled_power, self.N_cutoff
-                )
-            self.moments_list.append(E_c + L * moments_scaled)
-            self.betas.append(L * betas_scaled)
+                known = self._power_to_chebyshev_moments(scaled_moments)
+                if np.max(np.abs(known)) >= 1.0 + 1e-8:
+                    safety_set *= 1.1
+                    continue
+                try:
+                    circular = self._continue_unit_circle_moments(
+                        known, 2 * self.N_cutoff, safety_set * L
+                    )
+                    scaled_power = self._unit_circle_to_power_moments(circular)
+                    try:
+                        moments_scaled, betas_scaled = self._jacobi_from_power_moments(
+                            scaled_power, self.N_cutoff
+                        )
+                    except ValueError:
+                        scaled_power = self._positive_power_moments_from_circular(
+                            circular
+                        )
+                        moments_scaled, betas_scaled = self._jacobi_from_power_moments(
+                            scaled_power, self.N_cutoff, allow_early_stop=True
+                        )
+                    break
+                except ValueError:
+                    safety_set *= 1.1
+            else:
+                raise ValueError("UCMC scaling retry limit exceeded.")
+
+            # Safety scaling widens the bounded support used by the UCMC tail.
+            scale = safety_set * L
+            self.moments_list.append(E_c + scale * moments_scaled)
+            self.betas.append(scale * betas_scaled)
         return self.moments_list, self.betas
 
     def c_laplace(self, s, direction_index: int):
