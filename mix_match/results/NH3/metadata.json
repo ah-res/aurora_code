@@ -1,0 +1,27 @@
+{
+  "molecule": "NH3",
+  "basis": "sto-3g",
+  "active_electrons": 8,
+  "active_orbitals": 7,
+  "sector_dimension": 1225,
+  "requested_roots": 250,
+  "energy_max_eV": 50.0,
+  "grid_points": 2000,
+  "broadening_eV": 0.136,
+  "backends": {
+    "pyscf": {
+      "hf_energy_hartree": -55.45479264504297,
+      "n_orbitals": 8,
+      "diagonalization_method": "scipy.sparse.linalg.eigsh_k_250",
+      "computed_roots": 250,
+      "ground_energy_hartree": -55.520964796464376
+    },
+    "psi4": {
+      "hf_energy_hartree": -55.45479264507432,
+      "n_orbitals": 8,
+      "diagonalization_method": "scipy.sparse.linalg.eigsh_k_250",
+      "computed_roots": 250,
+      "ground_energy_hartree": -55.52096479656729
+    }
+  }
+}
