@@ -1,0 +1,7 @@
+case,state,excitation_energy_hartree,weight_x,weight_y,weight_z,weight_total
+exact_basis,1,1.0,4.0,0.0,0.0,4.0
+exact_basis,2,2.0,0.0,0.25,0.0,0.25
+rotated_consistent,1,1.0,4.0,0.0,0.0,4.0
+rotated_consistent,2,2.0,0.0,0.25,0.0,0.25
+rotated_wrong_dipole_basis,1,1.0,2.1813432489286186,0.0,0.0,2.1813432489286186
+rotated_wrong_dipole_basis,2,2.0,0.0,0.21730856984119845,0.0,0.21730856984119845
