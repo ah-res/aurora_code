@@ -158,7 +158,7 @@ e_mkct, i_mkct = MKCT_AS(
     data_name,
     XLIM=50,
     SAVE=True,
-    use_nqs=args.mkct_use_nqs,
+    use_nqs=True #args.mkct_use_nqs,
 )
 spectral_timings["CF-MKCT"] = time.perf_counter() - start
 print(
