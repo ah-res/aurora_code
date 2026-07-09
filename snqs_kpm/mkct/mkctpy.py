@@ -26,7 +26,8 @@ class CFMKCT:
     N_cutoff: int
     psi0: np.ndarray
     E0: float
-    reorthogonalize: bool = True
+    # Lanczos steps per full reorthogonalization; 0 disables it, 1 matches full reorthogonalization.
+    reorthogonalize: int = 1
 
     phis: list[np.ndarray] = field(init=False, default_factory=list)
     C0s: np.ndarray = field(init=False, default_factory=lambda: np.empty(0))
@@ -58,6 +59,9 @@ class CFMKCT:
         if self.UCMC and self.UCMC_low_cutoff is not None:
             if self.UCMC_low_cutoff < 1:
                 raise ValueError("UCMC_low_cutoff must be positive.")
+        self.reorthogonalize = int(self.reorthogonalize)
+        if self.reorthogonalize < 0:
+            raise ValueError("reorthogonalize must be a nonnegative integer interval.")
 
     def build_phi(self) -> list[np.ndarray]:
         """Build centered dipole-excited states, excluding the elastic line."""
@@ -312,17 +316,24 @@ class CFMKCT:
                 q = phi / np.sqrt(weight)
                 q_previous = np.zeros_like(q)
                 beta_previous = 0.0
-                basis = []
+                basis = np.empty((self.N_cutoff, q.size), dtype=np.complex128)
                 moments = []
                 beta_values = []
-                for _ in range(self.N_cutoff):
-                    basis.append(q.copy())
+                for index in range(self.N_cutoff):
+                    basis[index] = q
                     residual = self.H @ q - self.E0 * q - beta_previous * q_previous
                     moment = float(np.real(np.vdot(q, residual)))  # n-th energy moment Ω_n = <q_n|H|q_n>
                     residual -= moment * q
-                    if self.reorthogonalize:
-                        for vector in basis:
-                            residual -= np.vdot(vector, residual) * vector
+                    if (
+                        self.reorthogonalize
+                        and (index + 1) % self.reorthogonalize == 0
+                    ):
+                        # Project against all generated Krylov vectors in one
+                        # BLAS-backed operation at the requested step interval.
+                        active_basis = basis[:index + 1]
+                        residual -= (
+                            active_basis.conj() @ residual
+                        ) @ active_basis
                     beta = float(np.linalg.norm(residual))  # coupling strength β_n = ||r_n||
                     moments.append(moment)
                     if beta <= self.norm_tol or len(moments) == self.N_cutoff:
