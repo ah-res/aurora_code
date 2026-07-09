@@ -1,0 +1,27 @@
+{
+  "molecule": "N2",
+  "basis": "sto-3g",
+  "active_electrons": 10,
+  "active_orbitals": 8,
+  "sector_dimension": 3136,
+  "requested_roots": 250,
+  "energy_max_eV": 50.0,
+  "grid_points": 2000,
+  "broadening_eV": 0.136,
+  "backends": {
+    "pyscf": {
+      "hf_energy_hartree": -107.49896754458373,
+      "n_orbitals": 10,
+      "diagonalization_method": "scipy.sparse.linalg.eigsh_k_250",
+      "computed_roots": 250,
+      "ground_energy_hartree": -107.6599161096216
+    },
+    "psi4": {
+      "hf_energy_hartree": -107.4989675446676,
+      "n_orbitals": 10,
+      "diagonalization_method": "scipy.sparse.linalg.eigsh_k_250",
+      "computed_roots": 250,
+      "ground_energy_hartree": -107.65991610986467
+    }
+  }
+}
