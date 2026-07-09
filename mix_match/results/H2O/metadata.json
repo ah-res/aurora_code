@@ -1,0 +1,27 @@
+{
+  "molecule": "H2O",
+  "basis": "sto-3g",
+  "active_electrons": 8,
+  "active_orbitals": 6,
+  "sector_dimension": 225,
+  "requested_roots": 250,
+  "energy_max_eV": 50.0,
+  "grid_points": 2000,
+  "broadening_eV": 0.136,
+  "backends": {
+    "pyscf": {
+      "hf_energy_hartree": -74.96444758277063,
+      "n_orbitals": 7,
+      "diagonalization_method": "numpy.linalg.eigh_full",
+      "computed_roots": 225,
+      "ground_energy_hartree": -75.0154535041915
+    },
+    "psi4": {
+      "hf_energy_hartree": -74.96444758281007,
+      "n_orbitals": 7,
+      "diagonalization_method": "numpy.linalg.eigh_full",
+      "computed_roots": 225,
+      "ground_energy_hartree": -75.0154535042952
+    }
+  }
+}

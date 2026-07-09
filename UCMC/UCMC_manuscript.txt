@@ -1,0 +1,426 @@
+                                                                                             Unit-Circle Moment Closure
+
+                                                                                                    Yu Su1, ∗ and Yao Wang1
+                                                                            1
+                                                                              Hefei National Research Center for Physical Sciences at the Microscale,
+                                                                           University of Science and Technology of China, Hefei, Anhui 230026, China
+                                                                                                     (Dated: June 30, 2026)
+                                                                   Moment closure is a central problem in reduced descriptions of stochastic, kinetic, and quan-
+                                                                tum dynamics, where equations for low-order observables are coupled to an unresolved hierarchy of
+                                                                higher-order moments. Existing closures usually impose a prescribed form on the distribution or
+                                                                directly truncate the hierarchy, which can become inaccurate or unstable for strongly non-Gaussian
+                                                                states. Here we introduce unit-circle moment closure, which recasts the problem as analytic con-
+arXiv:2606.28894v1 [physics.comp-ph] 27 Jun 2026
+
+
+
+
+                                                                tinuation. Raw moments are mapped to bounded unit-circle moments, whose unresolved tail is
+                                                                reconstructed by a Takagi–Prony procedure from the effective pole structure of a mapped gener-
+                                                                ating function. The resulting continuation yields stable higher-order moments without assuming a
+                                                                fixed distributional ansatz. Illustrative static and dynamical examples demonstrate accurate recon-
+                                                                struction of non-Gaussian distributions and stable evolution of moment hierarchies. Our approach
+                                                                provides a general perspective for moment closure based on analytic structure rather than direct
+                                                                truncation.
+
+
+                                                      Introduction. Moment methods provide a reduced de-            needed to obtain a finite set of hydrodynamic equa-
+                                                   scription for a continuous and nonnegative density ρ(x).         tions. A similar problem appears in radiative trans-
+                                                   Instead of dealing with the full distribution, one con-          fer and plasma physics [11], where angular or velocity
+                                                   siders a hierarchy of its moments. However, this ap-             moments determine energy densities and fluxes, while
+                                                   proach faces a basic difficulty. A finite set of moments         higher-order fluxes remain unknown. Moment hierar-
+                                                   does not, in general, determine a unique probability dis-        chies also appear in stochastic reaction networks. For
+                                                   tribution [1, 2]. For example, the truncated sequence            nonlinear reactions, the equations for mean populations
+                                                   {µ0 , · · · , µN }, where                                        depend on correlations, and the equations for correla-
+                                                                               Z                                    tions depend on higher-order fluctuations [6–9, 13, 14]. In
+                                                                           µn = xn ρ(x) dx               (1)        nonequilibrium statistical mechanics, the short-time ex-
+                                                                                                                    pansion coefficients of a correlation function are moments
+                                                                                                                    of its spectral density [15, 16]. A finite set of such mo-
+                                                   can be produced by many other different measures. The            ments contains useful information about the spectrum,
+                                                   corresponding densities share the same low-order mo-             but does not uniquely determine its full shape or long-
+                                                   ments, but may have different higher-order moments,              time dynamics. Similar hierarchical structures arise in
+                                                   tails, or peak structures. This connects moment closure          quantum many-body theory, where reduced density ma-
+                                                   to the classical truncated moment problem [1, 2]: given          trices of successive particle order are coupled through the
+                                                   a finite moment sequence, one asks whether it can arise          Bogoliubov–Born–Green–Kirkwood–Yvon (BBGKY) hi-
+                                                   from a nonnegative density and, if so, how the sequence          erarchy [12].
+                                                   may be extended to higher orders.
+                                                      The moment-closure problem adds dynamics to this                 Several methods have been developed for the moment
+                                                   ambiguity [3–11]. In a moment hierarchy, the equation            closure problem. Cumulant closure assumes that suffi-
+                                                   for lower-order moments usually depends on the higher-           ciently high connected moments vanish [6, 17]. Poly-
+                                                   order ones. Numerically evolving the equations of motion         nomial expansions approximate the density in a chosen
+                                                   therefore needs a rule for estimating {µN +1 , µN +2 , · · · }   basis [5, 18]. They are simple, but may produce os-
+                                                   from {µ0 , · · · , µN }. From this perspective, moment clo-      cillations and may violate positivity. Padé-like meth-
+                                                   sure is a structured extension of a truncated moment             ods approximate the measure by a finite sum of point
+                                                   sequence. Such an extension should preserve physical             masses [19–21]. They are closely related to Stieltjes con-
+                                                   realizability, remain numerically stable, and be simple          tinued fractions and Lanczos procedures [22]. Maximum-
+                                                   enough to compute. Moment closure is therefore more              entropy methods choose the least-biased positive density
+                                                   than a direct truncation of the hierarchy. It selects one        consistent with the
+                                                                                                                                     PNknown moments, usually in the form
+                                                   continuation from many distributions that agree with the         ρN (x) ∝ exp(− n=1 λn xn ) [2, 7]. These methods are
+                                                   known low-order moments.                                         useful, but each of them has a built-in bias. Cumulant
+                                                      Moment method is applied in many areas of physics             method is useful when the distribution is close to Gaus-
+                                                   and chemistry. In kinetic theory, velocity moments of            sian. Polynomial expansions favor polynomial densities.
+                                                   the Boltzmann equation give equations for density, flow          Padé-like methods favor discrete measures. Maximum
+                                                   velocity, pressure, and heat flux [12]. Each equation            entropy favors exponential-polynomial densities.
+                                                   depends on moments of higher order, so a closure is                In this work, we propose a different continuation
+                                                                                                                                     2
+
+                                       (a) Growth of raw moments              (b) Szegő mapping with center xc and scale L
+                   1014
+                                                                                y = (x − xc )=L;           y = 12 (u + u −1 )
+                   1011
+
+                      108
+                                                                                                           =⇒
+          |—n |
+
+
+
+                      10    5                                                               x-space
+                                                                                                              unit circle |u| = 1
+                      102
+
+                                0        5         10          15     20
+                                              moment order n
+
+                                    (c) Moment growth after mapping                    (d) Prony nodes in mapped space
+
+                                    raw: log10 |—n |                                    1
+                           10       mapped: log10 |qn |
+           log-magnitude
+
+
+
+
+                                                                                Im u
+                                                                                        0
+                            5
+
+                                                                                       −1
+                            0                                                                    |u| = 1     Prony nodes
+
+                                0        5         10          15     20                       −1           0         1
+                                              moment order n                                               Re u
+
+                                                                                                                  P
+FIG. 1. Schematic illustration of the unit-circle moment closure. Here, we demonstrate with the density ρ(x) = i αi φi (x),
+where Rφi (x) are Gaussian functions with different centers and widths, and {αi } are positive weights. (a) The raw moments
+µn = xn ρ(x) dx grow rapidly with the moment order n, making direct continuation unstable. (b) The physical variable
+is shifted and scaled as y = (x − xc )/L, and the finite interval is mapped to the unit circle through the y = (u + u−1 )/2.
+This
+R     gives the Chebyshev representation Tn (y) = (un + u−n )/2. (c) After this transformation, the mapped moments qn =
+  Tn ((x − xc )/L)ρ(x) dx remain bounded and are much better conditioned than the raw moments. (d) The tail of the mapped
+sequence is reconstructed by a Prony-type procedure. The extracted six Prony roots lie on or near the unit circle and encode
+the dominant modes used to continue the unresolved moment sequence.
+
+
+scheme, called unit-circle moment closure. The main idea                 Unit-circle moments. We now define the transformed
+is to avoid continuing the raw moments [i.e., Eq. (1)] di-             moments. Choose a center xc and a scale L, and in-
+rectly. We first map the raw moments to a bounded                      troduce the dimensionless variable y = (x − xc )/L.
+sequence of unit-circle moments by using the Szegő map-                For a density supported on, or mainly concentrated in,
+ping [23–27]. Then we reconstruct the unresolved tail of               the region |y| ≤ 1, we use the Szegő parametrization
+this new sequence as a Prony-type spectral problem [28].               [23, 24, 26, 27]
+Finally, we map the continued unit-circle moments back
+to raw moments.                                                                                  1
+                                                                                                   u + u−1 ,
+                                                                                                          
+                                                                                            y=                        |u| = 1.      (2)
+                                                                                                 2
+   This construction separates two difficulties in moment              This maps the physical interval to the unit circle. The
+problem. The Szegő mapping controls the growth of the                  corresponding polynomial basis is the Chebyshev basis,
+moment sequence. It replaces the monomial basis by                     since Tn (y) = (un + u−n )/2 on |u| = 1 is the n-th Cheby-
+bounded modes on the unit circle. The Prony step then                  shev polynomial. We therefore define the unit-circle mo-
+extracts the dominant spectral modes that can be re-                   ments as
+solved from the finite data. Thus the method does not                                                    
+                                                                                                   x − xc
+                                                                                           Z
+assume a density of a fixed form, such as a polynomial,
+                                                                                     qn ≡ Tn                ρ(x) dx.          (3)
+a finite sum of delta functions, or an exponential of a                                              L
+polynomial. Instead, it constructs a finite spectral con-
+tinuation of the moment sequence on a compact complex                  These moments are directly related to the raw moments
+domain.                                                                defined in Eq. (1). Since Tn (y) is a polynomial of degree
+                                                                                                                                  3
+
+n, qn only depends on µ0 , µ1 , · · · , µn . Thus we can write   Here Greg (u) is analytic inside the contour. By the
+                                                                 residue theorem, the contour moments have the form
+                             n
+                             X
+                      qn =         Cnk µk .                (4)                                  r
+                                                                                                X
+                             k=0                                                         qn ≃         Aα zαn .                   (7)
+                                                                                                α=1
+The coefficients {Cnk } are fixed once xc and L are chosen.
+They are obtained by expanding Tn ((x−xc )/L) in powers          The amplitudes Aα include the residues and possible fac-
+of x. Therefore, the known raw moments µ0 , · · · , µN de-       tors from the mapping. Thus the Prony form is not an
+termine the known unit-circle moments q0 , · · · , qN . The      extra empirical assumption on the raw moments. It fol-
+transformation is triangular and has a nonzero diagonal          lows from the pole representation of the mapped analytic
+part. Thus it can also be inverted order by order. After         function.
+the unit-circle moments are continued, we can map them              Equation (7) is the key reduction. The unit-circle map
+back to the original moments.                                    turns the finite moment problem into the recovery of
+   The main advantage of this representation is numerical        poles and residues of G(u). The pole locations zα are
+stability. The monomial xn strongly amplifies the tail of        the Prony nodes. The residues determine the weights
+a distribution. As a result, the raw moments may grow            Aα . If the true analytic structure contains branch cuts
+very fast with n. In contrast, |Tn (y)| ≤ 1 for |y| ≤ 1.         or other singularities, the finite pole form should be un-
+Therefore, for a normalized density mainly supported in          derstood as an effective approximation to the part that
+the mapped interval, the sequence qn behaves like Fourier        can be resolved from the known moments.
+coefficients on the unit circle. The moment continuation            We now continue the mapped moments by a Takagi–
+problem is then moved from an ill-conditioned monomial           Prony procedure [28]. The basic assumption is that the
+basis to a bounded spectral basis. In Fig. 1, we illustrate      tail of qn can be
+                                                                                 Plocally  represented by a finite exponen-
+                                                                                    M
+our strategy with a concrete example, where the den-             tial sum, qn ≃ α=1 Aα zαn . This is equivalent to the ex-
+                                                                                                                 PM
+sity is a mixture of Gaussian functions. In the panel (c)        istence of an annihilating polynomial f (z) = j=0 uj z j ,
+of Fig. 1, the raw moments grow rapidly with n, while            whose roots give the Prony nodes zα .
+the unit-circle moments remain bounded and well condi-              In the calculation, we use only the tail of the known
+tioned.                                                          sequence. We set hj = qn0 +j with n0 = N − 2M , and
+   This unit-circle representation also gives a natural          build the Hankel matrix Hab = ha+b for a, b = 0, . . . , M .
+complex-variable picture. By applying the Szegő map-             For an exact M -mode exponential tail, this matrix has a
+ping, the interval in the real-axis is represented by the        null vector corresponding to the annihilating polynomial.
+contour |u| = 1. The unit-circle moments may be viewed           With finite data, we obtain this vector from the Autonne–
+as contour moments of a mapped analytic function. This           Takagi decomposition of H. The Takagi vector with the
+is the reason why the continuation of qn can be written          smallest singular value gives the coefficients uj , and the
+as a Prony problem.                                              roots of f (z) give the nodes zα .
+   Residue representation and Takagi–Prony continua-                The amplitudes Aα are then fitted by the least-squares
+tion. With x R= xc + L cos θ, the unit-circle moments            scheme. P The unknown mapped moments are continued
+                  π
+become qn = 0 g(θ) cos(nθ) dθ with g(θ) = Lρ(xc +                as q̂n = α Aα zαn−n0 for n > N . We keep only stable
+L cos θ) sin θ. Thus qn is a cosine Fourier coefficient of       roots inside the unit disk, because modes with |zα | >
+the mapped density. By extending g(θ) evenly to [0, 2π]          1 would generate a growing mapped tail. Finally, the
+and setting u = eiθ , the same coefficient can be written        continued sequence is transformed back to raw moments
+as a unit-circle contour moment [26, 27],                        through the inverse of transformation Eq. (4).
+                          I                                         Static density reconstruction. We illustrate the unit-
+                      1                                          circle moment closure method with a three-peak proba-
+                qn =             un G(u) du.             (5)
+                     2πi |u|=1                                   bility density, expressed as
+                                                                              3
+where G(u) denotes the analytic continuation of the sym-                      X
+metrized mapped density, including the Jacobian of the               ρ(x) =         αi (2πσi2 )−1/2 exp[−(x − xi )2 /(2σi2 )],
+                                                                              i=1
+change of variables. Eq. (5) is the complex-analytic ver-
+sion of Eq. (3). It shows that qn probes the singularity         with α1 = 0.3, σ1 = 0.35, x1 = −4.8, α2 = 0.2,
+structure of G(u) inside the unit circle.                        σ2 = 0.45, x2 = 2.5, α3 = 0.5, σ3 = 0.25, x3 = 0. The
+   Suppose that the dominant structure of G(u) inside            input data are the first N + 1 raw moments, µ0 , . . . , µN .
+the unit circle is described by a finite number of simple        We compare three reconstructions in Fig. 2. The first is
+poles,                                                           the present unit-circle closure. In this case, the raw mo-
+                 r                                               mentsPare first transformed to the unit-circle moments
+                 X     Bα                                                n
+                                                                 qn = j=0 Cnj µj . The unknown tail of qn is then con-
+        G(u) ≃              + Greg (u),       |zα | < 1.   (6)
+                 α=1
+                     u − zα                                      tinued by the Takagi–Prony procedure, and the density is
+                                                                                                                          4
+
+                         N = 20 known raw moments               maximal entropy. In the scaled variable, the PN solution
+                (a)                                             has the exponential form ρ̃ME (y) = Z −1 exp( j=1 λj y j ),
+         1:25                                                   where the multipliers λj are obtained by solving the
+                      exact
+                      unit-circle closure                       dual convex problem. The density in the original vari-
+         1:00
+                      MaxEnt                                    able is then recovered as ρME (x) = ρ̃ME ((x − xc )/L)/L.
+                      Padé                                      This construction is stable and preserves positivity. Its
+         0:75
+  (x)
+
+
+
+
+                                                                drawback is that entropy maximization favors the least
+                                                                structured distribution compatible with the moments, so
+         0:50
+                                                                sharp or well separated peaks are often broadened.
+         0:25
+                                                                   The Padé reconstruction provides a different baseline.
+                                                                It treats the raw moments as defining a rational approx-
+         0:00                                                   imation to the corresponding moment or Stieltjes trans-
+                −6     −4          −2           0   2    4      form [2]. Equivalently, it replacesPthe measure by a fi-
+                                            x                   nite quadrature form, ρPadé (x) = ℓ wℓ δ(x − xℓ ), whose
+                                                                nodes and weights are determined from the Hankel struc-
+                         N = 40 known raw moments               ture of the raw moments. This approach can represent
+          0:8
+                (b)                                             localized features more directly than maximum entropy,
+                                                                but it is highly sensitive to the conditioning of the raw
+                                                                Hankel matrices.
+          0:6                                                      Figure 2 (a) exhibits the result for N = 20. The
+                                                                maximum-entropy curve is smooth but misses the nar-
+   (x)
+
+
+
+
+          0:4                                                   row peak structure. The Padé curve is affected by the
+                                                                instability of the raw moments. The unit-circle closure
+                                                                gives a more faithful reconstruction of the three peaks.
+          0:2                                                   Fig. 2 (b) shows the same comparison for N = 40. In-
+                                                                creasing the number of moments improves all methods,
+          0:0                                                   but the same trend remains. The result indicates that
+                −6     −4          −2           0   2    4      the main advantage is not simply the use of Prony con-
+                                            x                   tinuation. It is the Szegő preprocessing, which moves
+                                                                the continuation problem from the rapidly growing raw
+FIG. 2. Comparison of density reconstruction methods from       moments to the bounded unit-circle moments.
+finitely many raw moments. The target density is a three-          Moment closure for equation of motion. We consider
+peak Gaussian mixture. The black curve is the exact density.    the dynamics of an over-damped Brownian particle in a
+The unit-circle closure first transforms the raw moments to     one-dimensional double-well potential, described by the
+unit-circle moments, continues the mapped sequence by the       Langevin equation [29]
+Takagi–Prony procedure, and then reconstructs the density.
+The maximum-entropy and Padé moment-closure schemes are
+                                                                                                √
+                                                                                 ẋ = −V ′ (x) + 2Dη(t).               (8)
+applied directly to the raw moments. Panels (a) and (b)
+show the results obtained from N = 20 and N = 40 known                                          4      2
+raw moments, respectively. The raw maximum-entropy re-          Here, the √  potential V (x) = x4 − ax2 has two minima
+construction is stable but smooths the sharp peaks, while the   at x = ± a, and η(t) is a Gaussian white noise with
+Padé reconstruction is more sensitive to the ill-conditioning   ⟨η(t)⟩ = 0 and ⟨η(t)η(t′ )⟩ = δ(t − t′ ). The correspond-
+of high-order raw moments. The unit-circle closure gives a      ing Fokker–Planck equation for the probability density
+more faithful reconstruction of the multi-peak structure.       ρ(x, t) is [29]
+
+                                                                   ∂             ∂2           ∂
+                                                                      ρ(x, t) = D 2 ρ(x, t) −    [(ax − x3 )ρ(x, t)].    (9)
+reconstructed from the continued Chebyshev series. The             ∂t            ∂x           ∂x
+other two methods are standard raw-moment reconstruc-
+                                                                The corresponding moment hierarchy dynamics is given
+tions.
+                                                                by
+   The maximum-entropy reconstruction uses the orig-
+inal moment constraints directly [2]. Numerically, we                    µ̇n = Dn(n − 1)µn−2 + anµn − nµn+2 .           (10)
+first rescale the variable as y = (x − xc )/L and convert
+the raw moments µn to the scaled moments νn = ⟨y n ⟩.           In the numerical realization, we truncate the moment
+This rescaling is only for conditioning; the constraints are    hierarchy at layer N . Then the N -th moment depends
+still equivalent to the raw-moment constraints. Among           on the (N + 2)-th moment, which is unknown. We use
+all positive densities satisfying these constraints, the        the unit-circle closure to continue the moment sequence
+maximum-entropy reconstruction selects the one with             and close the equations of motion. For comparison, we
+                                                                                                                               5
+
+                       (a)        Circle moment        Exact
+                                                                     ical instability is observed over the time window shown.
+                 1:5                                                    For comparison, Fig. 3 (b) shows the cumulant clo-
+                                         t=0            t=0
+                                                                     sure method with Ncumulant = 10. Although this low-
+                                         t=1            t=1
+                                                                     order truncation can be propagated to long times, it
+                 1:0                     t = 10         t = 10
+                                                                     becomes inaccurate once the distribution develops ap-
+       (x; t)
+
+
+
+                                         t = 50         t = 50       preciable non-Gaussian and bimodal structure. Already
+                                                                     at t = 1, the cumulant reconstruction exhibits spurious
+                 0:5                                                 oscillations and a negative region, and the subsequent
+                                                                     profiles differ substantially from the reference dynamics.
+                                                                     Increasing the cumulant truncation order does not sys-
+                 0:0                                                 tematically improve the calculation: in our simulations,
+                   −4        −2       0            2             4   higher-order cumulant closures become dynamically un-
+                                      x                              stable and eventually diverge. Thus, for this strongly
+                                                                     non-Gaussian relaxation process, the unit-circle closure
+                 2:0 (b)           Cumulant            Exact
+                                                                     simultaneously provides a more accurate long-time recon-
+                                                                     struction and a substantially more stable moment evolu-
+                                          t=0           t=0
+                 1:5                                                 tion than the conventional cumulant truncation.
+                                          t=1           t=1
+                                                                        Summary. In this work, we introduce the unit-circle
+                                          t = 10        t = 10
+                 1:0                                                 moment closure scheme, a framework for extending trun-
+  (x; t)
+
+
+
+
+                                          t = 50        t = 50
+                                                                     cated moment hierarchies through analytic continua-
+                 0:5                                                 tion rather than direct truncation. The method first
+                                                                     transforms raw moments into unit-circle moments, for
+                 0:0                                                 which the rapidly growing monomial basis is replaced by
+                                                                     bounded spectral modes on the unit circle. The result-
+            −0:5                                                     ing sequence can be interpreted as contour moments of a
+               −4            −2       0            2             4   mapped analytic function. Its resolvable singular struc-
+                                      x                              ture is then represented by a finite set of effective poles,
+                                                                     whose locations and amplitudes are extracted through a
+FIG. 3. Time evolution of the probability density for the            Takagi–Prony procedure. This construction yields a sta-
+overdamped diffusion process in the double-well potential            ble recurrence relation for the unresolved moment tail
+U (x) = x4 /4 − ax2 /2, with a = 1 and D = 0.2, starting from        and permits transformation back to the original raw mo-
+the Gaussian state ρ(x, 0) ∝ exp[−(x + 1.2)2 /(2 × 0.252 )].         ments.
+Solid curves are reconstructed from the truncated moment                Several directions deserve further exploration. The
+dynamics at t = 0, 1, 10, and 50, whereas dashed curves of
+                                                                     present construction can be extended to multivariate dis-
+the corresponding colors are obtained from a direct numeri-
+cal solution of the Fokker–Planck equation. In the panel (a),        tributions by mapping higher-dimensional physical do-
+the unit-circle closure is applied to continue the moment hi-        mains to compact complex domains and developing cor-
+erarchy, while in the panel (b), the cumulant closure is used        responding multivariate spectral continuations. The unit
+for comparison.                                                      circle can also be replaced by more general closed con-
+                                                                     tours, which may provide a more flexible representation
+                                                                     for distributions with complicated support or analytic
+also apply the cumulant closure, which assumes that the              structure. It will also be interesting to apply this idea
+cumulants of order higher than N vanish.                             to quantum generating functions [30], Green’s functions
+   Figure 3 compares the closed moment dynamics with                 [25–27, 31], and correlation functions [15, 22], where a fi-
+the direct numerical solution of the Fokker–Planck equa-             nite number of moments may encode useful spectral and
+tion. The initial Gaussian packet, localized near the left           dynamical information. In practical settings, these mo-
+minimum, first relaxes within the left well and subse-               ments can be obtained from quantum-chemical calcula-
+quently transfers probability across the barrier, eventu-            tions [31], molecular dynamics simulations [32], or other
+ally approaching the symmetric bimodal stationary dis-               microscopic approaches, for example for constructing re-
+tribution. For the unit-circle closure, we retain moments            alistic spectral densities. We hope that the present work
+up to Ncircle = 30. As shown in Fig. 3 (a), the recon-               offers a broader perspective on moment closure and stim-
+structed densities remain in close agreement with the                ulates its application to more realistic problems.
+reference Fokker–Planck solution from the initial local-                Acknowledgments. Support from the National Natu-
+ized state to the long-time bimodal regime. The circle               ral Science Foundation of China (Grant Nos. 224B2305,
+moment closure correctly captures both the gradual pop-              22373091) is gratefully acknowledged. The authors are
+ulation transfer to the right well and the locations and             indebted to Lu Han, Zi-Fan Zhu, and Wenjie Dou for
+relative weights of the two stationary peaks. No dynam-              invaluable discussions.
+                                                                                                                                6
+
+                                                                   [17] R. Grima, A study of the accuracy of moment-closure ap-
+                                                                        proximations for stochastic chemical kinetics, The Jour-
+                                                                        nal of Chemical Physics 136, 154105 (2012).
+  ∗
+     suyupilemao@mail.ustc.edu.cn                                  [18] S. Blinnikov and R. Moessner, Expansions for nearly
+ [1] N. I. Akhiezer, The Classical Moment Problem and Some              gaussian distributions, Astronomy and Astrophysics Sup-
+     Related Questions in Analysis, Classics in Applied Math-           plement Series 130, 193 (1998).
+     ematics (Society for Industrial and Applied Mathematics,      [19] C. Brezinski, Padé approximations, in Computational As-
+     2020).                                                             pects of Linear Control , edited by C. Brezinski (Springer
+ [2] L. R. Mead and N. Papanicolaou, Maximum entropy                    US, Boston, MA, 2002) pp. 87–134.
+     in the problem of moments, Journal of Mathematical            [20] R. G. Gordon, Error bounds in equilibrium statistical me-
+     Physics 25, 2404 (1984).                                           chanics, Journal of Mathematical Physics 9, 655 (1968).
+ [3] C. Kuehn, Multiple Time Scale Dynamics, Applied               [21] G. Starkschall and R. G. Gordon, Improved error bounds
+     Mathematical Sciences, Vol. 191 (Springer International            for the long-range forces between atoms, The Journal of
+     Publishing, Cham, 2015).                                           Chemical Physics 54, 663 (1971).
+ [4] C. Kuehn, Moment Closure - A Brief Review (2016)              [22] W. Liu, R.-H. Bi, Y. Su, L. Xu, Z. Zhou, Y. Wang, and
+     arXiv:1505.02190 [cond-mat.stat-mech].                             W. Dou, Stable memory kernel coupling theory for quan-
+ [5] H. Grad, On the kinetic theory of rarefied gases, Com-             tum dynamics: Projection-based and continued fraction
+     munications on Pure and Applied Mathematics 2, 331                 methods, The Journal of Chemical Physics 164, 174118
+     (1949).                                                            (2026).
+ [6] C. D. Levermore, Moment closure hierarchies for kinetic       [23] B. Simon, Orthogonal Polynomials on the Unit Circle:
+     theories, Journal of Statistical Physics 83, 1021 (1996).          Part 1: Classical Theory (American Mathematial Soci-
+ [7] A. V. Rangan and D. Cai, Maximum-entropy closures for              ety, Providence, Rhode Island, 2005).
+     kinetic theories of neuronal network dynamics, Physical       [24] B. Simon, Orthogonal Polynomials on the Unit Circle:
+     Review Letters 96, 178101 (2006).                                  Part 2: Spectral Theory (American Mathematial Society,
+ [8] H. C. Öttinger, Thermodynamically admissible 13 mo-                Providence, 2013).
+     ment equations from the boltzmann equation, Physical          [25] R. N. Silver and H. Röder, Calculation of densities of
+     Review Letters 104, 120601 (2010).                                 states and spectral functions by chebyshev recursion and
+ [9] A. Ale, P. Kirk, and M. P. H. Stumpf, A general mo-                maximum entropy, Physical Review E 56, 4822 (1997).
+     ment expansion method for stochastic kinetic models,          [26] L. Zhang and E. Gull, Minimal pole representation and
+     The Journal of Chemical Physics 138, 174101 (2013).                controlled analytic continuation of matsubara response
+[10] J. Froustey, J. P. Kneller, and G. C. McLaughlin, Quan-            functions, Physical Review B 110, 035154 (2024).
+     tum maximum entropy closure for small flavor coherence,       [27] L. Zhang, A. Erpenbeck, Y. Yu, and E. Gull, Minimal
+     Physical Review D 111, 063022 (2025).                              pole representation for spectral functions, The Journal
+[11] A. Alvarez Laguna and K. Hara, High-order moment clo-              of Chemical Physics 162, 214111 (2025).
+     sure for nonmagnetized electrons in partially ionized plas-   [28] G. Beylkin and L. Monzón, On approximation of func-
+     mas, Physical Review E 113, 025207 (2026).                         tions by exponential sums, Applied and Computational
+[12] K. Huang, Statistical Mechanics (Wiley, New York, NY,              Harmonic Analysis 19, 17 (2005).
+     1987).                                                        [29] R. Zwanzig, Nonequilibrium Statistical Mechanics (Ox-
+[13] D. Schnoerr, G. Sanguinetti, and R. Grima, Comparison              ford u.a., 2010).
+     of different moment-closure approximations for stochas-       [30] Y. Gu, Group-theoretical formalism of quantum mechan-
+     tic chemical kinetics, The Journal of Chemical Physics             ics based on quantum generalization of characteristic
+     143, 185101 (2015).                                                functions, Physical Review A 32, 1310 (1985).
+[14] B. Wuyts and J. Sieber, Mean-field models of dynamics         [31] B. Ganoe and M. Head-Gordon, Doubles connected
+     on networks via moment closure: An automated proce-                moments expansion: A tractable approximate horn–
+     dure, Physical Review E 106, 054312 (2022).                        weinstein approach for quantum chemistry, Journal of
+[15] W. Liu, Y. Su, Y. Wang, and W. Dou, Memory ker-                    Chemical Theory and Computation 19, 9187 (2023).
+     nel coupling theory: Obtaining time correlation func-         [32] R.-H. Bi, W. Liu, and W. Dou, Universal structure of
+     tion from higher-order moments, Physical Review Letters            computing moments for exact quantum dynamics: Appli-
+     135, 148001 (2025).                                                cation to arbitrary system–bath couplings, The Journal
+[16] J. Florencio and O. F. De Alcantara Bonfim, Recent ad-             of Chemical Physics 162, 224106 (2025).
+     vances in the calculation of dynamical correlation func-
+     tions, Frontiers in Physics 8, 557277 (2020).
+
