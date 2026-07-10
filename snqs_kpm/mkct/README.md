@@ -17,8 +17,8 @@ Run the main workflow with NQS-backed CF-MKCT using:
 python py_scripts/main.py --mkct-use-nqs
 ```
 
-NQS-backed outputs use the suffixes `_energy_mkct_nqs.npy` and
-`_intensity_mkct_nqs.npy`, keeping them separate from exact-state CF-MKCT.
+NQS-backed outputs use the suffixes `_energy_mkct_NQS.npy` and
+`_intensity_mkct_NQS.npy`, keeping them separate from exact-state CF-MKCT.
 
 ## Convergence benchmark
 

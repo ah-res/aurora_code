@@ -1,6 +1,7 @@
 import argparse
 import csv
 import os
+import pickle
 import subprocess
 import sys
 from pathlib import Path
@@ -24,7 +25,7 @@ parser.add_argument(
 )
 parser.add_argument(
     "--basis",
-    default="sto-3g",
+    default="STO-3G",
     help="Electronic-structure basis set (default: sto-3g).",
 )
 parser.add_argument(
@@ -40,17 +41,37 @@ parser.add_argument(
     help="Number of active spatial orbitals (default: 7).",
 )
 parser.add_argument(
-    "--mkct-use-nqs",
+    "--methods",
+    nargs="+",
+    choices=["KPM-NQS", "MKCT-NQS", "MKCT", "FCI", "all"],
+    default=["all"],
+    help=(
+        "Spectral methods to run. Choices: KPM-NQS, MKCT-NQS, MKCT, FCI, "
+        "or all. Default: all."
+    ),
+)
+parser.add_argument(
+    "--retrain-nqs",
     action="store_true",
-    help="Use the trained neural quantum state for CF-MKCT.",
+    help=(
+        "Force NQS training and moment export when an NQS-backed method is "
+        "selected. By default existing NQS artifacts are reused, with automatic "
+        "training/export fallback when they are missing."
+    ),
 )
 args = parser.parse_args()
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-from snqs_kpm import active_space_tag, basis_tag, generate_mol_data
-from snqs_kpm import FCI_AS, KPM_AS, MKCT_AS
+from snqs_kpm import (
+    active_space_tag,
+    basis_tag,
+    generate_mol_data,
+    nqs_artifact_name,
+    nqs_tagged_stem,
+)
+from snqs_kpm import FCI_AS, MKCT_AS, get_spe
 
 
 # Command-line defaults preserve the original NH3/STO-3G (8e, 7o) workflow.
@@ -58,6 +79,10 @@ mol_name = args.mol_name
 basis = args.basis
 active_electrons = args.active_electrons
 active_orbitals = args.active_orbitals
+selected_methods = set(args.methods)
+if "all" in selected_methods:
+    selected_methods = {"KPM-NQS", "MKCT-NQS", "MKCT", "FCI"}
+nqs_required = bool(selected_methods & {"KPM-NQS", "MKCT-NQS"})
 # Select "pyscf" for a Psi4-independent generation path or "psi4" for the
 # retained historical backend.
 electronic_structure_backend = "pyscf"
@@ -66,10 +91,63 @@ electronic_structure_backend = "pyscf"
 device = "torch_cpu"
 SAVE_SPECTRAL_DATA = True
 
+
+def write_spectrum_csv(path, energy, intensity):
+    with open(path, "w", newline="") as file:
+        writer = csv.writer(file)
+        for row in zip(energy, intensity):
+            writer.writerow(row)
+
+
+def write_timings_csv(path, timings):
+    with open(path, "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["stage", "seconds"])
+        for stage, elapsed in timings.items():
+            writer.writerow([stage, f"{elapsed:.9f}"])
+
+
+def spectrum_difference(reference_energy, reference_intensity, energy, intensity):
+    reference_on_grid = np.interp(energy, reference_energy, reference_intensity)
+    delta = intensity - reference_on_grid
+    return {
+        "max_abs": float(np.max(np.abs(delta))),
+        "mae": float(np.mean(np.abs(delta))),
+        "rms": float(np.sqrt(np.mean(delta ** 2))),
+    }
+
+
+def existing_nqs_artifact(dataset_dir, data_name, suffix):
+    path = dataset_dir / nqs_artifact_name(data_name, suffix)
+    if path.is_file():
+        return path
+    legacy_path = dataset_dir / f"{data_name}_NN_{suffix}"
+    if legacy_path.is_file():
+        return legacy_path
+    return path
+
+
+def nqs_artifact_exists(dataset_dir, data_name, suffix):
+    return existing_nqs_artifact(dataset_dir, data_name, suffix).is_file()
+
+
+def required_nqs_artifacts(methods):
+    suffixes = {"e_gs_HSC_NOM.npy", "ham_sp.pkl"}
+    if "KPM-NQS" in methods:
+        suffixes.add("moments_XYZ.pkl")
+    if "MKCT-NQS" in methods:
+        suffixes.update({"dip_sp_XYZ.pkl", "psi0.npy"})
+    return suffixes
+
+
+def load_pickle(path):
+    with open(path, "rb") as file:
+        return pickle.load(file)
+
 data_name = generate_mol_data(
     mol_name,
     basis=basis,
-    use_cache=True,
+    use_cache=False,
     active_electrons=active_electrons,
     active_orbitals=active_orbitals,
     backend=electronic_structure_backend,
@@ -108,97 +186,229 @@ nqs_command = [
     # "-c",
     ] + arc_command + nn_command
 
-nqs = subprocess.run(nqs_command, check=True)
+workflow_timings = {}
 
-time.sleep(1)
-
-run_tag = f"{basis_tag(basis)}_{active_space_tag(active_electrons, active_orbitals)}"
-checkpoint = Path(o) / f"energy_optimizer_{run_tag}.pth"
-if not checkpoint.is_file():
-    raise FileNotFoundError(
-        f"Missing {checkpoint}. Run the NQS training cell successfully before KPM."
+if nqs_required:
+    run_tag = f"{basis_tag(basis)}_{active_space_tag(active_electrons, active_orbitals)}"
+    checkpoint = Path(o) / f"{nqs_tagged_stem(f'energy_optimizer_{run_tag}')}.pth"
+    legacy_checkpoint = Path(o) / f"energy_optimizer_{run_tag}.pth"
+    if not checkpoint.is_file() and legacy_checkpoint.is_file():
+        checkpoint = legacy_checkpoint
+    dataset_dir = Path("molecules") / data_name
+    required_artifacts = required_nqs_artifacts(selected_methods)
+    artifacts_ready = all(
+        nqs_artifact_exists(dataset_dir, data_name, suffix)
+        for suffix in required_artifacts
     )
 
-kpm_command = [
-    sys.executable,
-    "-u",
-    "-m",
-    "snqs_kpm.nqs.run_moments",
-    "-c",
-    "-NOM",
-    "0",
-    "-device",
-    device,
-] + arc_command + nn_command
+    train_nqs = args.retrain_nqs or not checkpoint.is_file()
+    if train_nqs:
+        reason = "requested" if args.retrain_nqs else "missing checkpoint"
+        print(f"Running NQS training ({reason}).")
+        start = time.perf_counter()
+        nqs = subprocess.run(nqs_command, check=True)
+        workflow_timings["NQS training"] = time.perf_counter() - start
+        print(f"NQS training time: {workflow_timings['NQS training']:.3f} s")
 
-kpm = subprocess.run(kpm_command, check=True)
+        time.sleep(1)
+        checkpoint = Path(o) / f"{nqs_tagged_stem(f'energy_optimizer_{run_tag}')}.pth"
+        if not checkpoint.is_file() and legacy_checkpoint.is_file():
+            checkpoint = legacy_checkpoint
+    else:
+        print(f"Using existing NQS checkpoint: {checkpoint}")
 
-e_gs_nqs, h_scale_nqs, n_moments_nqs = np.load(
-    f'./molecules/{data_name}/{data_name}_NN_e_gs_HSC_NOM.npy'
-)
+    if not checkpoint.is_file():
+        raise FileNotFoundError(
+            f"Missing {checkpoint}. Run the NQS training cell successfully before KPM."
+        )
+
+    kpm_command = [
+        sys.executable,
+        "-u",
+        "-m",
+        "snqs_kpm.nqs.run_moments",
+        "-c",
+        "-NOM",
+        "0",
+        "-device",
+        device,
+    ] + arc_command + nn_command
+
+    export_nqs = args.retrain_nqs or not artifacts_ready
+    if export_nqs:
+        reason = "requested" if args.retrain_nqs else "missing NQS artifacts"
+        print(f"Running NQS moment/export ({reason}).")
+        start = time.perf_counter()
+        kpm = subprocess.run(kpm_command, check=True)
+        workflow_timings["NQS moment export"] = time.perf_counter() - start
+        print(
+            "NQS moment/export time: "
+            f"{workflow_timings['NQS moment export']:.3f} s"
+        )
+    else:
+        artifact_list = ", ".join(sorted(required_artifacts))
+        print(f"Using existing NQS artifacts: {artifact_list}")
+
+    missing_artifacts = [
+        suffix for suffix in sorted(required_artifacts)
+        if not nqs_artifact_exists(dataset_dir, data_name, suffix)
+    ]
+    if missing_artifacts:
+        raise FileNotFoundError(
+            "Missing required NQS artifacts after training/export: "
+            + ", ".join(missing_artifacts)
+        )
 
 spectral_timings = {}
+spectra = {}
 
 # Measure only spectrum production; molecular generation and NQS training are
 # separate workflow stages and are not included in these method benchmarks.
-start = time.perf_counter()
-e, i = KPM_AS(data_name, XLIM=50, SAVE=True, device=device)
-spectral_timings["KPM"] = time.perf_counter() - start
-print(f"KPM spectrum production time: {spectral_timings['KPM']:.3f} s")
 
-start = time.perf_counter()
-e_fci, i_fci = FCI_AS(data_name)
-spectral_timings["FCI"] = time.perf_counter() - start
-print(f"FCI spectrum production time: {spectral_timings['FCI']:.3f} s")
+if "KPM-NQS" in selected_methods:
+    dataset_dir = Path("molecules") / data_name
+    nqs_metadata_path = existing_nqs_artifact(
+        dataset_dir, data_name, "e_gs_HSC_NOM.npy"
+    )
+    e_gs_nqs, h_scale_nqs, n_moments_nqs = np.load(nqs_metadata_path)
+    nqs_hamiltonian = load_pickle(
+        existing_nqs_artifact(dataset_dir, data_name, "ham_sp.pkl")
+    )
+    nqs_moments = load_pickle(
+        existing_nqs_artifact(dataset_dir, data_name, "moments_XYZ.pkl")
+    )
+    start = time.perf_counter()
+    spectra["KPM-NQS"] = get_spe(
+        data_name,
+        nqs_hamiltonian,
+        nqs_moments,
+        e_gs_nqs,
+        h_scale_nqs,
+        int(np.real(n_moments_nqs)),
+        XLIM=50,
+        SAVE=True,
+    )
+    spectral_timings["KPM-NQS"] = time.perf_counter() - start
+    print(f"KPM-NQS spectrum production time: {spectral_timings['KPM-NQS']:.3f} s")
 
-# CF-MKCT is an additional spectrum path; the existing KPM and FCI workflows
-# above are intentionally unchanged.
-start = time.perf_counter()
-e_mkct, i_mkct = MKCT_AS(
-    data_name,
-    XLIM=50,
-    SAVE=True,
-    use_nqs=True #args.mkct_use_nqs,
-)
-spectral_timings["CF-MKCT"] = time.perf_counter() - start
-print(
-    "CF-MKCT spectrum production time: "
-    f"{spectral_timings['CF-MKCT']:.3f} s"
-)
+if "FCI" in selected_methods:
+    start = time.perf_counter()
+    spectra["FCI"] = FCI_AS(data_name)
+    spectral_timings["FCI"] = time.perf_counter() - start
+    print(f"FCI spectrum production time: {spectral_timings['FCI']:.3f} s")
+
+if "MKCT" in selected_methods:
+    start = time.perf_counter()
+    spectra["MKCT"] = MKCT_AS(
+        data_name,
+        XLIM=50,
+        SAVE=True,
+        use_nqs=False,
+    )
+    spectral_timings["MKCT"] = time.perf_counter() - start
+    print(f"MKCT spectrum production time: {spectral_timings['MKCT']:.3f} s")
+
+if "MKCT-NQS" in selected_methods:
+    start = time.perf_counter()
+    spectra["MKCT-NQS"] = MKCT_AS(
+        data_name,
+        XLIM=50,
+        SAVE=True,
+        use_nqs=True,
+    )
+    spectral_timings["MKCT-NQS"] = time.perf_counter() - start
+    print(
+        "MKCT-NQS spectrum production time: "
+        f"{spectral_timings['MKCT-NQS']:.3f} s"
+    )
 
 print("Spectrum production benchmark:")
 for method, elapsed in spectral_timings.items():
     print(f"  {method:8s}: {elapsed:.3f} s")
 print(f"  {'Total':8s}: {sum(spectral_timings.values()):.3f} s")
 
-if not os.path.isdir(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}"):
-    os.mkdir(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}")
+print("Workflow benchmark:")
+for stage, elapsed in workflow_timings.items():
+    print(f"  {stage:18s}: {elapsed:.3f} s")
+print(f"  {'Spectrum total':18s}: {sum(spectral_timings.values()):.3f} s")
+
+mkct_nqs_difference = None
+if {"MKCT", "MKCT-NQS"}.issubset(spectra):
+    mkct_nqs_difference = spectrum_difference(
+        spectra["MKCT"][0],
+        spectra["MKCT"][1],
+        spectra["MKCT-NQS"][0],
+        spectra["MKCT-NQS"][1],
+    )
+    print("MKCT vs MKCT-NQS intensity difference:")
+    for key, value in mkct_nqs_difference.items():
+        print(f"  {key:8s}: {value:.6e}")
+
+result_dir = Path("result") / data_name
+result_dir.mkdir(parents=True, exist_ok=True)
+
+method_filename_tags = {
+    "KPM-NQS": "KPM_NQS",
+    "FCI": "FCI",
+    "MKCT": "MKCT",
+    "MKCT-NQS": "MKCT_NQS",
+}
 
 if SAVE_SPECTRAL_DATA:
-    with open(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}/{mol_name}_{basis}_{active_electrons}_{active_orbitals}_spectral_KPM.csv", "w", newline="") as file:
-        writer = csv.writer(file)
-        for row in zip(e, i):
-            writer.writerow(row)
-    with open(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}/{mol_name}_{basis}_{active_electrons}_{active_orbitals}_spectral_FCI.csv", "w", newline="") as file:
-        writer = csv.writer(file)
-        for row in zip(e_fci, i_fci):
-            writer.writerow(row)
-    mkct_method = "CFMKCT_NQS" if args.mkct_use_nqs else "CFMKCT"
-    with open(f"result/{mol_name}_{basis}_{active_electrons}_{active_orbitals}/{mol_name}_{basis}_{active_electrons}_{active_orbitals}_spectral_{mkct_method}.csv", "w", newline="") as file:
-        writer = csv.writer(file)
-        for row in zip(e_mkct, i_mkct):
-            writer.writerow(row)
+    for method, (energy, intensity) in spectra.items():
+        tag = method_filename_tags[method]
+        write_spectrum_csv(
+            result_dir / f"{data_name}_spectral_{tag}.csv",
+            energy,
+            intensity,
+        )
+    write_timings_csv(result_dir / f"{data_name}_workflow_timings.csv", {
+        **workflow_timings,
+        **spectral_timings,
+    })
+    if mkct_nqs_difference is not None:
+        with open(result_dir / f"{data_name}_mkct_nqs_comparison.csv", "w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(["metric", "value"])
+            for metric, value in mkct_nqs_difference.items():
+                writer.writerow([metric, f"{value:.12e}"])
 
-plt.figure(dpi=350)
-plt.plot(e, i, label='KPM')
-plt.plot(e_fci, i_fci, '--', label='FCI')
-mkct_label = 'CF-MKCT (NQS)' if args.mkct_use_nqs else 'CF-MKCT'
-plt.plot(e_mkct, i_mkct, ':', label=mkct_label)
-plt.xlim(0,50)
-plt.legend()
-plt.title(f"Absorption Spectrum for {mol_name} @ {basis}")
-plt.xlabel("Energy (eV)")
-plt.ylabel("Intensity (a.u.)")
-figure_name = f"{mol_name}_{run_tag}.png"
-plt.savefig(figure_name)
-print(f"FCI, CF-MKCT, and KPNQS spectra saved in {figure_name} - TERMINATED!")
+plot_styles = {
+    "KPM-NQS": ("-", "KPM-NQS"),
+    "FCI": ("--", "FCI"),
+    "MKCT": (":", "MKCT"),
+    "MKCT-NQS": ("-.", "MKCT-NQS"),
+}
+
+if spectra:
+    plt.figure(dpi=350)
+    for method, (energy, intensity) in spectra.items():
+        style, label = plot_styles[method]
+        plt.plot(energy, intensity, style, label=label)
+    plt.xlim(0,50)
+    plt.legend()
+    plt.title(f"Absorption Spectrum for {mol_name} @ {basis}")
+    plt.xlabel("Energy (eV)")
+    plt.ylabel("Intensity (a.u.)")
+    method_tag = "_".join(method_filename_tags[method] for method in spectra)
+    figure_name = result_dir / f"{data_name}_spectra_{method_tag}.png"
+    plt.savefig(figure_name)
+    print(f"Selected spectra saved in {figure_name}")
+
+if {"MKCT", "MKCT-NQS"}.issubset(spectra):
+    plt.figure(dpi=350)
+    plt.plot(spectra["MKCT"][0], spectra["MKCT"][1], label='MKCT')
+    plt.plot(
+        spectra["MKCT-NQS"][0],
+        spectra["MKCT-NQS"][1],
+        '--',
+        label='MKCT-NQS',
+    )
+    plt.xlim(0,50)
+    plt.legend()
+    plt.title(f"MKCT NQS Comparison for {mol_name} @ {basis}")
+    plt.xlabel("Energy (eV)")
+    plt.ylabel("Intensity (a.u.)")
+    mkct_figure_name = result_dir / f"{data_name}_mkct_vs_nqs_mkct.png"
+    plt.savefig(mkct_figure_name)
+    print(f"MKCT comparison plot saved in {mkct_figure_name} - TERMINATED!")

@@ -28,6 +28,7 @@ from snqs_kpm.nqs.utils.sparse_math import sparse_dense_mv
 from snqs_kpm.nqs.utils.system import mk_dir
 from snqs_kpm.nqs.optimizer.hamiltonian import PauliHamiltonian
 from snqs_kpm.nqs.optimizer.utils import LogKey, KFACOptimizer
+from snqs_kpm.filenames import nqs_tagged_stem
 
 def to_sparse_vector(data, idxs, size=None):
     if size is None:
@@ -408,6 +409,11 @@ class OptimizerBase(ABC):
             fname = os.path.join(self.save_loc, fname)
         return fname
 
+    def __legacy_nqs_checkpoint_fname(self, fname):
+        path, ext = os.path.splitext(fname)
+        if path.endswith("_NQS"):
+            return path[:-4] + ext
+        return None
 
     def save(self, fname=None, quiet=False):
         '''Save the current optimizer and all information required to load and restart optimisation.
@@ -467,6 +473,13 @@ class OptimizerBase(ABC):
         # Use the same basis-qualified name selected by the saving workflow.
         fname = fname or getattr(self, "checkpoint_name", "energy_optimizer")
         fname = self.__format_checkpoint_fname(fname)
+        legacy_fname = self.__legacy_nqs_checkpoint_fname(fname)
+        if (
+            legacy_fname is not None
+            and not os.path.isfile(fname)
+            and os.path.isfile(legacy_fname)
+        ):
+            fname = legacy_fname
         if not quiet:
             print("Loading checkpoint {}.".format(fname), end="...")
         try:
@@ -734,7 +747,13 @@ class ExactSamplingOptimizer(OptimizerBase):
             if save_freq is not None:
                 if self.n_epochs % save_freq == 0:
                     print("\t saving progress...", end="")
-                    self.save(os.path.join(self.save_loc, f"opt_{self.n_steps}steps"), quiet=True)
+                    self.save(
+                        os.path.join(
+                            self.save_loc,
+                            nqs_tagged_stem(f"opt_{self.n_steps}steps"),
+                        ),
+                        quiet=True,
+                    )
                     print("done.")
         if save_final:
             self.save(quiet=False)
@@ -942,7 +961,13 @@ class PartialSamplingOptimizer(OptimizerBase):
         self.wavefunction.model.clear_cache()
 
         if self.n_steps == 0:
-            self.save(os.path.join(self.save_loc, f"opt_{self.n_steps}steps"), quiet=False)
+            self.save(
+                os.path.join(
+                    self.save_loc,
+                    nqs_tagged_stem(f"opt_{self.n_steps}steps"),
+                ),
+                quiet=False,
+            )
 
         def get_samples(last_action=0):
             action = 0  # -1 decrease samples, 0 return samples, +1 increase samples
@@ -1060,7 +1085,13 @@ class PartialSamplingOptimizer(OptimizerBase):
             if save_freq is not None:
                 if self.n_epochs % save_freq == 0:
                     print("\t saving progress...", end="")
-                    self.save(os.path.join(self.save_loc, f"opt_{self.n_steps}steps"), quiet=True)
+                    self.save(
+                        os.path.join(
+                            self.save_loc,
+                            nqs_tagged_stem(f"opt_{self.n_steps}steps"),
+                        ),
+                        quiet=True,
+                    )
                     print("done.")
 
         if save_final:
@@ -1209,7 +1240,13 @@ class DensitySamplingOptimizer(OptimizerBase):
             if save_freq is not None:
                 if self.n_epochs % save_freq == 0:
                     print("\t saving progress...", end="")
-                    self.save(os.path.join(self.save_loc, f"opt_{self.n_steps}steps"), quiet=True)
+                    self.save(
+                        os.path.join(
+                            self.save_loc,
+                            nqs_tagged_stem(f"opt_{self.n_steps}steps"),
+                        ),
+                        quiet=True,
+                    )
                     print("done.")
 
         if save_final:

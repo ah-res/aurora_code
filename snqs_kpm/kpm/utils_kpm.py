@@ -529,8 +529,8 @@ def get_spe(mol_name, ham_sp, moments_XYZ, e_gs, HSC, N_moments,
         plt.savefig(f"./molecules/{mol_name}/{mol_name}_spe.png", format='png')
     
     if SAVE:
-        np.save(f"./molecules/{mol_name}/{mol_name}_eps_nqs.npy", x_range)
-        np.save(f"./molecules/{mol_name}/{mol_name}_inst_nqs.npy", y_smoothed)
-        np.save(f"./molecules/{mol_name}/{mol_name}_inst_nqs_raw.npy", raw_intensity)
+        np.save(f"./molecules/{mol_name}/{mol_name}_eps_NQS.npy", x_range)
+        np.save(f"./molecules/{mol_name}/{mol_name}_inst_NQS.npy", y_smoothed)
+        np.save(f"./molecules/{mol_name}/{mol_name}_inst_NQS_raw.npy", raw_intensity)
 
     return x_range, y_smoothed
