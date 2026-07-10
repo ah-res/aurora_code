@@ -11,7 +11,10 @@ from snqs_kpm.chem import (run_psi4,
                            get_H2_chains,
                            MolecularData,
                            dipole_moments,
-                           active_space)
+                           active_space,
+                           atomic_numbers,
+                           basis_sets,
+                           load_basisset)
 from snqs_kpm.transforms import get_fermion_operator, jordan_wigner
 import numpy as np
 
@@ -19,6 +22,134 @@ MOLECULE_LIST = np.array(["H2O", "NH3", "C2", "N2", "O2", "H2S", "C2H4O", "Li2CO
 
 H2_CHAINS_LIST = np.array(["H2_1", "H2_2", "H2_3", "H2_4", "H2_5","H2_6", "H2_7", "H2_8", "H2_9", "H2_10", 
                   "H2_11", "H2_12", "H2_13", "H2_14", "H2_15"])
+
+SHELL_ORBITAL_COUNTS = {
+    "S": 1,
+    "P": 3,
+    "D": 5,
+    "F": 7,
+    "G": 9,
+    "H": 11,
+    "I": 13,
+}
+
+
+def spatial_orbitals_for_shell(shell_label):
+    """Return the number of spatial orbitals represented by one basis shell."""
+    shell_label = str(shell_label).upper()
+    if not shell_label:
+        raise ValueError("Basis shell label cannot be empty.")
+    count = 0
+    for label in shell_label:
+        if label not in SHELL_ORBITAL_COUNTS:
+            raise ValueError(f"Unsupported basis shell label: {shell_label}")
+        count += SHELL_ORBITAL_COUNTS[label]
+    return count
+
+
+def count_basis_spatial_orbitals(symbols, basis):
+    """Count spatial basis orbitals for atom symbols in a supported basis."""
+    basis_key = str(basis).lower()
+    total = 0
+    for symbol in symbols:
+        if basis_key in basis_sets:
+            basis_data = basis_sets[basis_key][symbol]
+        else:
+            basis_data = load_basisset(basis, symbol)
+        total += sum(
+            spatial_orbitals_for_shell(shell)
+            for shell in basis_data["orbitals"]
+        )
+    return total
+
+
+def resolve_active_space_convention(
+    mol_name,
+    basis,
+    active_electrons=None,
+    convention="sto3g_equivalent",
+    reference_basis="sto-3g",
+    H2_CHAINS_LIST=H2_CHAINS_LIST,
+    MOLECULE_LIST=MOLECULE_LIST,
+):
+    """Resolve a conventional active-space request to integer orbital counts."""
+    if convention != "sto3g_equivalent":
+        raise ValueError("Only convention='sto3g_equivalent' is currently supported.")
+
+    if mol_name in H2_CHAINS_LIST:
+        geometry = get_H2_chains(int(mol_name[3:]))
+    else:
+        geometry = get_geometry(mol_name, MOLECULE_LIST)
+    symbols = [atom[0] for atom in geometry]
+    total_electrons = sum(atomic_numbers[symbol] for symbol in symbols)
+    if active_electrons is None:
+        resolved_active_electrons = total_electrons
+    else:
+        resolved_active_electrons = int(active_electrons)
+    if resolved_active_electrons <= 0 or resolved_active_electrons > total_electrons:
+        raise ValueError(
+            "active_electrons must be positive and cannot exceed the total "
+            f"electron count ({total_electrons})."
+        )
+    if (total_electrons - resolved_active_electrons) % 2:
+        raise ValueError("Frozen-core active electron count must leave paired core electrons.")
+
+    core_orbitals = (total_electrons - resolved_active_electrons) // 2
+    reference_total_orbitals = count_basis_spatial_orbitals(symbols, reference_basis)
+    target_total_orbitals = count_basis_spatial_orbitals(symbols, basis)
+    active_orbitals = reference_total_orbitals - core_orbitals
+    if active_orbitals <= 0:
+        raise ValueError(
+            "The resolved active space contains no active orbitals after "
+            "freezing core orbitals."
+        )
+    if active_orbitals > target_total_orbitals - core_orbitals:
+        raise ValueError(
+            "Reference-basis active orbital count exceeds the non-core orbitals "
+            "available in the target basis."
+        )
+
+    return {
+        "convention": convention,
+        "basis": basis,
+        "reference_basis": reference_basis,
+        "total_electrons": int(total_electrons),
+        "active_electrons": int(resolved_active_electrons),
+        "core_orbitals": int(core_orbitals),
+        "active_orbitals": int(active_orbitals),
+        "total_orbitals": int(target_total_orbitals),
+        "reference_total_orbitals": int(reference_total_orbitals),
+        "virtual_truncated": bool(
+            active_orbitals < target_total_orbitals - core_orbitals
+        ),
+    }
+
+
+def _resolve_generate_active_space(
+    mol_name,
+    basis,
+    active_electrons,
+    active_orbitals,
+    H2_CHAINS_LIST,
+    MOLECULE_LIST,
+):
+    if active_orbitals is None or isinstance(active_orbitals, (int, np.integer)):
+        return active_electrons, active_orbitals, None
+    if isinstance(active_orbitals, str):
+        resolved = resolve_active_space_convention(
+            mol_name,
+            basis,
+            active_electrons=active_electrons,
+            convention=active_orbitals,
+            H2_CHAINS_LIST=H2_CHAINS_LIST,
+            MOLECULE_LIST=MOLECULE_LIST,
+        )
+        return (
+            resolved["active_electrons"],
+            resolved["active_orbitals"],
+            resolved,
+        )
+    raise TypeError("active_orbitals must be None, an integer, or a convention string.")
 
 
 def _compatible_molecule_cache(path, data_name, basis, backend,
@@ -158,6 +289,16 @@ def generate_mol_data(mol_name,
     backend = str(backend).lower()
     if backend not in {"psi4", "pyscf"}:
         raise ValueError("backend must be either 'psi4' or 'pyscf'.")
+    active_electrons, active_orbitals, resolved_active_space = (
+        _resolve_generate_active_space(
+            mol_name,
+            basis,
+            active_electrons,
+            active_orbitals,
+            H2_CHAINS_LIST,
+            MOLECULE_LIST,
+        )
+    )
     
     # A basis-qualified stem prevents calculations in different bases from
     # silently overwriting or reloading one another.
@@ -283,6 +424,8 @@ def generate_mol_data(mol_name,
             math.comb(len(active), n_alpha) * math.comb(len(active), n_beta)
         ),
     }
+    if resolved_active_space is not None:
+        metadata["active_space_convention"] = resolved_active_space
     if run_ccsd and molecule.ccsd_energy is not None:
         metadata["active_ccsd_energy"] = float(molecule.ccsd_energy)
     if run_ccsd_t and hasattr(molecule, "_ccsd_t_energy"):

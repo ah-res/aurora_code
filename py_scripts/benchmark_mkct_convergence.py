@@ -86,7 +86,7 @@ args = parser.parse_args()
 import matplotlib.pyplot as plt
 import numpy as np
 
-from snqs_kpm import FCI_AS, generate_mol_data, molecule_basis_name
+from snqs_kpm import FCI_AS, generate_mol_data, molecule_basis_name, nqs_artifact_name
 from snqs_kpm.mkct import MKCT_AS
 
 
@@ -140,12 +140,15 @@ def molecular_dataset_ready(data_name: str, path_root: str, use_nqs: bool) -> bo
         prefix.with_name(f"{data_name}_active_space.json"),
     ]
     if use_nqs:
-        required_paths.extend([
-            prefix.with_name(f"{data_name}_NN_ham_sp.pkl"),
-            prefix.with_name(f"{data_name}_NN_dip_sp_XYZ.pkl"),
-            prefix.with_name(f"{data_name}_NN_psi0.npy"),
-            prefix.with_name(f"{data_name}_NN_e_gs_HSC_NOM.npy"),
-        ])
+        for suffix in (
+            "ham_sp.pkl",
+            "dip_sp_XYZ.pkl",
+            "psi0.npy",
+            "e_gs_HSC_NOM.npy",
+        ):
+            current = prefix.with_name(nqs_artifact_name(data_name, suffix))
+            legacy = prefix.with_name(f"{data_name}_NN_{suffix}")
+            required_paths.append(current if current.is_file() else legacy)
     return all(path.is_file() for path in required_paths)
 
 

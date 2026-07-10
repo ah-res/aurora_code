@@ -32,7 +32,14 @@ from .get_dipole_operator import dipole_moments
 from .get_H2_chains import get_H2_chains
 from .get_n_qubits_k_terms import get_n_qubits_k_terms
 from .pubchem import geometry_from_pubchem
-from .utils_geometry import generate_mol_data, get_geometry, MOLECULE_LIST, H2_CHAINS_LIST
-
+from .utils_geometry import (
+    count_basis_spatial_orbitals,
+    generate_mol_data,
+    get_geometry,
+    H2_CHAINS_LIST,
+    MOLECULE_LIST,
+    resolve_active_space_convention,
+    spatial_orbitals_for_shell,
+)
 
 

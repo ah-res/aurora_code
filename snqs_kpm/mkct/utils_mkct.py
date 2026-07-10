@@ -7,12 +7,24 @@ import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
+from snqs_kpm.filenames import nqs_artifact_name
 from snqs_kpm.mkct.mkctpy import CFMKCT
 
 
 HARTREE_TO_EV = 27.211386245988
 CUTOFF_START = 10
 CUTOFF_STEP = 40
+
+
+def _existing_nqs_artifact(prefix, data_name, suffix):
+    """Prefer new _NQS artifact names while keeping old _NN caches readable."""
+    path = os.path.join(os.path.dirname(prefix), nqs_artifact_name(data_name, suffix))
+    if os.path.isfile(path):
+        return path
+    legacy_path = prefix + "_NN_" + suffix
+    if os.path.isfile(legacy_path):
+        return legacy_path
+    return path
 
 
 def load_mkct_data(
@@ -27,9 +39,12 @@ def load_mkct_data(
     """
     dataset_dir = os.path.join(path_root, data_name)
     prefix = os.path.join(dataset_dir, data_name)
-    tag = "_NN" if use_nqs else ""
-    hamiltonian_path = prefix + tag + "_ham_sp.pkl"
-    dipoles_path = prefix + tag + "_dip_sp_XYZ.pkl"
+    if use_nqs:
+        hamiltonian_path = _existing_nqs_artifact(prefix, data_name, "ham_sp.pkl")
+        dipoles_path = _existing_nqs_artifact(prefix, data_name, "dip_sp_XYZ.pkl")
+    else:
+        hamiltonian_path = prefix + "_ham_sp.pkl"
+        dipoles_path = prefix + "_dip_sp_XYZ.pkl"
     for path in (hamiltonian_path, dipoles_path):
         if not os.path.isfile(path):
             raise FileNotFoundError(f"Missing CF-MKCT input: {path}")
@@ -48,8 +63,8 @@ def load_mkct_data(
         raise ValueError("CF-MKCT dipoles must match the Hamiltonian shape.")
 
     if use_nqs:
-        state_path = prefix + "_NN_psi0.npy"
-        energy_path = prefix + "_NN_e_gs_HSC_NOM.npy"
+        state_path = _existing_nqs_artifact(prefix, data_name, "psi0.npy")
+        energy_path = _existing_nqs_artifact(prefix, data_name, "e_gs_HSC_NOM.npy")
         for path in (state_path, energy_path):
             if not os.path.isfile(path):
                 raise FileNotFoundError(
@@ -89,7 +104,7 @@ def cfmkct_autocutoff(
     omega_grid,
     broadening,
     profile="gaussian",
-    tolerance=1e-2,
+    tolerance=1e-3,
     max_cutoff=None,
 ):
     """Select ``N`` by the convergence procedure used in MKCT.pdf.
@@ -255,7 +270,7 @@ def MKCT_AS(
         output_dir = os.path.join(path_root, data_name)
         if not os.path.isdir(output_dir):
             raise FileNotFoundError(f"Dataset directory does not exist: {output_dir}")
-        output_tag = "mkct_nqs" if use_nqs else "mkct"
+        output_tag = "mkct_NQS" if use_nqs else "mkct"
         np.save(
             os.path.join(output_dir, f"{data_name}_energy_{output_tag}.npy"),
             x_energy,

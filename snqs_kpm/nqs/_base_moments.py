@@ -13,7 +13,12 @@ from snqs_kpm.nqs.optimizer.energy import PartialSamplingOptimizer
 from snqs_kpm.nqs.utils.ascii import success
 from snqs_kpm.nqs.utils.get_Omega import prep_Hamiltonian
 from snqs_kpm.kpm.kpmpy import correlation_moments
-from snqs_kpm.filenames import active_space_tag, basis_tag
+from snqs_kpm.filenames import (
+    active_space_tag,
+    basis_tag,
+    nqs_artifact_name,
+    nqs_tagged_stem,
+)
 import argparse
 import matplotlib.pyplot as plt
 import math
@@ -256,7 +261,7 @@ def _run_moments(molecule_fname="molecules/H2",
             **opt_args
         )
         # Reload the checkpoint produced for this exact basis set.
-        opt.checkpoint_name = f"energy_optimizer_{run_name}"
+        opt.checkpoint_name = nqs_tagged_stem(f"energy_optimizer_{run_name}")
 
         wavefunction.train_model()
 
@@ -374,29 +379,29 @@ def _run_moments(molecule_fname="molecules/H2",
         # Save beside the loaded molecular dataset so custom path_root values
         # and backend-qualified datasets remain self-contained.
         with open(os.path.join(
-                molecule_dir, f"{mol_name}_NN_moments_XYZ.pkl"), 'wb') as f:
+                molecule_dir, nqs_artifact_name(mol_name, "moments_XYZ.pkl")), 'wb') as f:
             pickle.dump(moments_list_XYZ,f)
 
         with open(os.path.join(
-                molecule_dir, f"{mol_name}_NN_ham_sp.pkl"), 'wb') as f:
+                molecule_dir, nqs_artifact_name(mol_name, "ham_sp.pkl")), 'wb') as f:
             pickle.dump(ham_sp,f)
 
         with open(os.path.join(
-                molecule_dir, f"{mol_name}_NN_dip_sp_XYZ.pkl"), 'wb') as f:
+                molecule_dir, nqs_artifact_name(mol_name, "dip_sp_XYZ.pkl")), 'wb') as f:
             pickle.dump(dip_sp_XYZ,f)
 
         np.save(os.path.join(
-            molecule_dir, f"{mol_name}_NN_e_gs_HSC_NOM.npy"
+            molecule_dir, nqs_artifact_name(mol_name, "e_gs_HSC_NOM.npy")
         ), misc)
         # Persist the normalized NQS vector in the restricted operator basis so
         # CF-MKCT can optionally use the trained state as its initial state.
         np.save(
-            os.path.join(molecule_dir, f"{mol_name}_NN_psi0.npy"),
+            os.path.join(molecule_dir, nqs_artifact_name(mol_name, "psi0.npy")),
             psi.detach().cpu().numpy() if torch.is_tensor(psi) else np.asarray(psi),
         )
         np.save(
             os.path.join(
-                molecule_dir, f"{mol_name}_NN_dipole_expectation.npy"
+                molecule_dir, nqs_artifact_name(mol_name, "dipole_expectation.npy")
             ),
             dipole_expectations,
         )

@@ -18,14 +18,22 @@ def active_space_tag(active_electrons, active_orbitals):
 
 def molecule_basis_name(molecule_name, basis, active_electrons=None,
                         active_orbitals=None, backend="pyscf"):
-    """Build the molecule, basis, active-space, and optional backend stem."""
+    """Build the molecule, basis, active-space, and backend-qualified stem."""
     backend = str(backend).lower()
     if backend not in {"psi4", "pyscf"}:
         raise ValueError("backend must be either 'psi4' or 'pyscf'.")
-    name = (
+    return (
         f"{molecule_name}_{basis_tag(basis)}_"
-        f"{active_space_tag(active_electrons, active_orbitals)}"
+        f"{active_space_tag(active_electrons, active_orbitals)}_{backend}"
     )
-    # Preserve all historical Psi4 paths; qualify alternative backends so both
-    # datasets can coexist and cannot be silently interchanged by the cache.
-    return name if backend == "psi4" else f"{name}_{backend}"
+
+
+def nqs_artifact_name(data_name, suffix):
+    """Return the standard NQS-qualified artifact basename."""
+    return f"{data_name}_NQS_{suffix}"
+
+
+def nqs_tagged_stem(stem):
+    """Return a filename stem tagged as produced by an NQS workflow."""
+    stem = str(stem)
+    return stem if stem.endswith("_NQS") else f"{stem}_NQS"

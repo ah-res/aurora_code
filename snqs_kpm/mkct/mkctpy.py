@@ -19,6 +19,18 @@ class CFMKCT:
     The Lanczos/Jacobi coefficients are the numerically conditioned form of
     the moment continued fraction in Eqs. (21)--(23) of MKCT.pdf.  Constructing
     them without explicit power moments avoids the cancellation in Eq. (18).
+
+    Args:
+        H: Sparse electronic Hamiltonian in Hartree units.
+        dip_sp_XYZ: Directional dipole operators with the same shape as ``H``.
+        N_cutoff: Number of Lanczos/Jacobi levels to retain.
+        psi0: Ground-state wavefunction used to initialize dipole-excited states.
+        E0: Ground-state energy in Hartree.
+        reorthogonalize: Lanczos steps per full reorthogonalization.  Use ``3``
+            as the recommended speed/accuracy setting, ``1`` for a strict
+            full-reorthogonalization reference, and ``0`` to disable it.
+        UCMC_low_cutoff: Number of direct low-order moments for the UCMC closure.
+        UCMC: Use the UCMC tail closure instead of direct Lanczos propagation.
     """
 
     H: sp.csr_matrix
@@ -26,8 +38,8 @@ class CFMKCT:
     N_cutoff: int
     psi0: np.ndarray
     E0: float
-    # Lanczos steps per full reorthogonalization; 0 disables it, 1 matches full reorthogonalization.
-    reorthogonalize: int = 1
+    # Recommended interval from fixed-cutoff benchmarks; 1 remains the full reference.
+    reorthogonalize: int = 3
 
     phis: list[np.ndarray] = field(init=False, default_factory=list)
     C0s: np.ndarray = field(init=False, default_factory=lambda: np.empty(0))

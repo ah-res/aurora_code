@@ -13,7 +13,13 @@
 """
 sNQS-KPM
 """
-from snqs_kpm.filenames import active_space_tag, basis_tag, molecule_basis_name
+from snqs_kpm.filenames import (
+    active_space_tag,
+    basis_tag,
+    molecule_basis_name,
+    nqs_artifact_name,
+    nqs_tagged_stem,
+)
 
 from snqs_kpm.chem import (
     atomic_numbers,
@@ -37,6 +43,9 @@ from snqs_kpm.chem import (
     geometry_from_pubchem,
     generate_mol_data,
     get_geometry,
+    count_basis_spatial_orbitals,
+    resolve_active_space_convention,
+    spatial_orbitals_for_shell,
     MOLECULE_LIST,
     H2_CHAINS_LIST
 )

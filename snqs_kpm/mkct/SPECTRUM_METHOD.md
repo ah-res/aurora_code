@@ -20,10 +20,10 @@ or spectrum file is read.
 
 When `use_nqs=True`, CF-MKCT instead loads the matching restricted-basis files
 
-- `<data_name>_NN_ham_sp.pkl`;
-- `<data_name>_NN_dip_sp_XYZ.pkl`;
-- `<data_name>_NN_psi0.npy`;
-- `<data_name>_NN_e_gs_HSC_NOM.npy`.
+- `<data_name>_NQS_ham_sp.pkl`;
+- `<data_name>_NQS_dip_sp_XYZ.pkl`;
+- `<data_name>_NQS_psi0.npy`;
+- `<data_name>_NQS_e_gs_HSC_NOM.npy`.
 
 The first two contain the Hamiltonian and dipoles in the NQS restricted basis.
 The third contains the normalized neural quantum-state vector exported by
@@ -336,8 +336,8 @@ The first contains excitation energies in eV. The second contains the
 peak-normalized summed spectrum.
 
 With `use_nqs=True`, the corresponding filenames are
-`<data_name>_energy_mkct_nqs.npy` and
-`<data_name>_intensity_mkct_nqs.npy` so the two modes do not overwrite each
+`<data_name>_energy_mkct_NQS.npy` and
+`<data_name>_intensity_mkct_NQS.npy` so the two modes do not overwrite each
 other.
 
 ## 7. Running the calculation
