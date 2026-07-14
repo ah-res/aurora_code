@@ -63,25 +63,6 @@ parser.add_argument(
         "training/export fallback when they are missing."
     ),
 )
-parser.add_argument(
-    "--build-electron-phonon",
-    action="store_true",
-    help=(
-        "Generate an _ep dataset tag and export NQS artifacts in the "
-        "electronic x phonon product space."
-    ),
-)
-parser.add_argument(
-    "--electron-phonon-couplings",
-    help=(
-        "Path to g[i,alpha] coupling matrix for MKCT-NQS electron-phonon "
-        "export. Rows are spin-orbitals/qubits."
-    ),
-)
-parser.add_argument(
-    "--phonon-cutoffs",
-    help="Comma-separated maximum Fock occupation per phonon mode, e.g. 4,4.",
-)
 args = parser.parse_args()
 
 import matplotlib.pyplot as plt
@@ -105,19 +86,6 @@ active_orbitals = args.active_orbitals
 selected_methods = set(args.methods)
 if "all" in selected_methods:
     selected_methods = {"KPM-NQS", "MKCT-NQS", "MKCT", "FCI"}
-if args.build_electron_phonon:
-    unsupported_ep_methods = selected_methods - {"KPM-NQS", "MKCT-NQS"}
-    if unsupported_ep_methods:
-        raise ValueError(
-            "Electron-phonon workflow currently exports NQS-backed sparse "
-            "artifacts only. Select methods from KPM-NQS and MKCT-NQS; "
-            f"unsupported in EP mode: {sorted(unsupported_ep_methods)}."
-        )
-    if args.electron_phonon_couplings is None or args.phonon_cutoffs is None:
-        raise ValueError(
-            "--build-electron-phonon requires --electron-phonon-couplings "
-            "and --phonon-cutoffs."
-        )
 nqs_required = bool(selected_methods & {"KPM-NQS", "MKCT-NQS"})
 # Select "pyscf" for a Psi4-independent generation path or "psi4" for the
 # retained historical backend.
@@ -187,7 +155,6 @@ data_name = generate_mol_data(
     active_electrons=active_electrons,
     active_orbitals=active_orbitals,
     backend=electronic_structure_backend,
-    build_electron_phonon=args.build_electron_phonon,
     run_ccsd=False,
     run_ccsd_t=True,
 )
@@ -290,14 +257,6 @@ if nqs_required:
         "-device",
         device,
     ] + arc_command + nn_command
-    if args.build_electron_phonon:
-        kpm_command += [
-            "-ep",
-            "--electron_phonon_couplings",
-            args.electron_phonon_couplings,
-            "--phonon_cutoffs",
-            args.phonon_cutoffs,
-        ]
 
     export_nqs = args.retrain_nqs or not artifacts_ready
     if export_nqs:

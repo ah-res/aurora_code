@@ -694,8 +694,7 @@ def generate_mol_data(mol_name,
                       reoptimise_geometry=False,
                       generate_vibrational_data=False,
                       dft_functional=None,
-                      dft_backend="psi4",
-                      build_electron_phonon=False):
+                      dft_backend="psi4"):
     """Generate electronic data and optional DFT geometry/vibration data.
 
     For non-STO-3G bases, an integer ``active_orbitals`` is interpreted as a
@@ -706,8 +705,6 @@ def generate_mol_data(mol_name,
     vibrational analysis is requested. ``dft_backend`` selects Psi4 or PySCF
     for these operations before the selected electronic backend is run. The
     PySCF path uses GPU4PySCF automatically when it detects a working CUDA GPU.
-    ``build_electron_phonon`` currently only selects an ``_ep`` dataset tag and
-    enters a placeholder Hamiltonian branch.
     """
     backend = str(backend).lower()
     if backend not in {"psi4", "pyscf"}:
@@ -746,7 +743,6 @@ def generate_mol_data(mol_name,
         reoptimise_geometry=reoptimise_geometry,
         generate_vibrational_data=generate_vibrational_data,
         dft_backend=dft_backend,
-        build_electron_phonon=build_electron_phonon,
     )
     path = path_root + "/" + data_name
 
@@ -839,7 +835,6 @@ def generate_mol_data(mol_name,
     hamiltonian = molecule.get_molecular_hamiltonian(
         occupied_indices=core,
         active_indices=active,
-        build_electron_phonon=build_electron_phonon,
     )
     
     dipole = dipole_moments(path=path,
@@ -884,7 +879,6 @@ def generate_mol_data(mol_name,
         "core_orbitals": [int(index) for index in core],
         "active_orbitals": [int(index) for index in active],
         "active_electrons": int(n_active_electrons),
-        "electron_phonon": bool(build_electron_phonon),
         "n_alpha": int(n_alpha),
         "n_beta": int(n_beta),
         "sector_dimension": int(

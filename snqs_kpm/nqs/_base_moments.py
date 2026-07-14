@@ -19,10 +19,6 @@ from snqs_kpm.filenames import (
     nqs_artifact_name,
     nqs_tagged_stem,
 )
-from snqs_kpm.mkct.electron_phonon import (
-    extend_sparse_operators_with_electron_phonon,
-    load_coupling_matrix,
-)
 import argparse
 import matplotlib.pyplot as plt
 import math
@@ -82,10 +78,6 @@ def _run_moments(molecule_fname="molecules/H2",
          loadH=False,
          presolveH=False,
          overwrite_pauli_hamiltonian=True,
-
-         build_electron_phonon=False,
-         electron_phonon_couplings=None,
-         phonon_cutoffs=None,
 
          device="torch_cpu",
          verbose=False,
@@ -357,21 +349,6 @@ def _run_moments(molecule_fname="molecules/H2",
         for i in range(len(qubit_dipole_series)):
             dip_sp_XYZ.append(opt.pauli_hamiltonian.get_restricted_dip_series(i))
 
-        if build_electron_phonon:
-            couplings = load_coupling_matrix(electron_phonon_couplings)
-            ham_sp, dip_sp_XYZ, psi = extend_sparse_operators_with_electron_phonon(
-                ham_sp,
-                dip_sp_XYZ,
-                psi.detach().cpu().numpy() if torch.is_tensor(psi) else np.asarray(psi),
-                states.detach().cpu().numpy() if torch.is_tensor(states) else np.asarray(states),
-                couplings,
-                phonon_cutoffs,
-            )
-            print(
-                "Built electron-phonon MKCT-NQS artifacts with shape:",
-                ham_sp.shape,
-            )
-
         e_gs = np.asarray(psi).conj().T@(ham_sp@np.asarray(psi))
 
         H_SCALE = math.ceil(np.abs(e_gs))+5
@@ -480,9 +457,6 @@ def get_parser(molecule='molecules/H2',
 
                restrict_H=True,
                reset_opt=False,
-               build_electron_phonon=False,
-               electron_phonon_couplings=None,
-               phonon_cutoffs=None,
                device="torch_cpu",
                verbose=False,
                seed=-1
@@ -588,28 +562,6 @@ def get_parser(molecule='molecules/H2',
     parser.add_argument('-presolveH', default=presolve_hamiltonian, action='store_true',
                         help='Pre-solve the full Hamiltonian (if not loaded via -loadH).')
 
-    parser.add_argument(
-        '-ep', '--build_electron_phonon',
-        default=build_electron_phonon,
-        action='store_true',
-        help='Export MKCT-NQS artifacts in electronic x phonon product space.'
-    )
-
-    parser.add_argument(
-        '--electron_phonon_couplings',
-        default=electron_phonon_couplings,
-        help=(
-            'Path to g[i,alpha] coupling matrix (.npy, .npz, .json, .csv, '
-            'or whitespace-delimited text). Rows are spin-orbitals/qubits.'
-        )
-    )
-
-    parser.add_argument(
-        '--phonon_cutoffs',
-        default=phonon_cutoffs,
-        help='Comma-separated maximum Fock occupation per phonon mode, e.g. 4,4.'
-    )
-
     parser.add_argument('-n_excitations_max', nargs='?', default=n_excitations_max, type=int,
                         help='Maximum number of excitations.')
 
@@ -691,13 +643,13 @@ def run_from_parser(parser, args_list=None):
              "n_samps", "n_samps_max", "n_unq_samps_max", "n_unq_samps_min",
              "weight_by_psi", "no_mask_psi", "full_mask_psi", "n_train", "n_pretrain", "n_lut", "n_hid", "n_layer", "n_hid_phase", "n_layer_phase",
              "output_freq", "save_freq",
-             "comb_amp_phase", "no_amp_sym", "phase_sym", "single_phase", "loadH", "overwriteH", "presolveH", "build_electron_phonon", "electron_phonon_couplings", "phonon_cutoffs", "n_excitations_max",
+             "comb_amp_phase", "no_amp_sym", "phase_sym", "single_phase", "loadH", "overwriteH", "presolveH", "n_excitations_max",
              "no_restrictedH", "reset_optimizer", "device", "verbose", "seed"],
             [molecule_fname, args.hamiltonian_fname, exp_name, args.H_SCALE, args.H_CENTER, args.N_moments, args.number, args.load, args.cont, args.qubit_ordering, args.lr, args.lr_lut,
              args.n_samps, int(args.n_samps_max), int(args.n_unq_samps_max), int(args.n_unq_samps_min),
              args.weight_by_psi, args.no_mask_psi, args.full_mask_psi, args.n_train, args.n_pretrain, args.n_lut, args.n_hid, args.n_layer,
              args.n_hid_phase, args.n_layer_phase, args.output_freq, args.save_freq,
-             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.build_electron_phonon, args.electron_phonon_couplings, args.phonon_cutoffs, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.device, args.verbose, args.seed]
+             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.device, args.verbose, args.seed]
     ):
         print(f"\t{label} : {val}")
     print("")
@@ -732,9 +684,6 @@ def run_from_parser(parser, args_list=None):
          loadH=args.loadH,
          overwrite_pauli_hamiltonian=args.overwriteH,
          presolveH=args.presolveH,
-         build_electron_phonon=args.build_electron_phonon,
-         electron_phonon_couplings=args.electron_phonon_couplings,
-         phonon_cutoffs=args.phonon_cutoffs,
          n_excitations_max=n_excitations_max,
          comb_amp_phase=args.comb_amp_phase,
          use_amp_spin_sym=not args.no_amp_sym,
