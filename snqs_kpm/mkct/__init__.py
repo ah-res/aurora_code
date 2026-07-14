@@ -5,6 +5,7 @@ from .utils_mkct import (
     HARTREE_TO_EV,
     MKCT_AS,
     cfmkct_autocutoff,
+    load_mkct_elph_data,
     load_mkct_data,
 )
 
@@ -14,5 +15,6 @@ __all__ = [
     "MKCT",
     "MKCT_AS",
     "cfmkct_autocutoff",
+    "load_mkct_elph_data",
     "load_mkct_data",
 ]

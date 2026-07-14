@@ -1,0 +1,97 @@
+import json
+import pickle
+
+import numpy as np
+import scipy.sparse as sp
+
+from snqs_kpm.mkct import MKCT_AS, load_mkct_elph_data
+
+
+def _write_mkct_dataset(tmp_path, data_name):
+    dataset_dir = tmp_path / data_name
+    dataset_dir.mkdir()
+    hamiltonian = sp.diags([0.0, 1.0, 2.0, 3.0], format="csr")
+    dipole = sp.csr_matrix(
+        [
+            [0.0, 1.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+        ]
+    )
+    with (dataset_dir / f"{data_name}_ham_sp.pkl").open("wb") as handle:
+        pickle.dump(hamiltonian, handle)
+    with (dataset_dir / f"{data_name}_dip_sp_XYZ.pkl").open("wb") as handle:
+        pickle.dump([dipole], handle)
+    metadata = {
+        "active_orbitals": [0, 1],
+        "n_alpha": 1,
+        "n_beta": 1,
+        "sector_dimension": 4,
+        "electronic_structure_backend": "pyscf",
+        "operator_hf_energy": 0.0,
+    }
+    with (dataset_dir / f"{data_name}_active_space.json").open("w") as handle:
+        json.dump(metadata, handle)
+
+
+def test_load_mkct_elph_data_extends_hamiltonian_and_dipoles(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    couplings = np.full((4, 1), 0.1)
+
+    hamiltonian, dipoles, ground_state, ground_energy = load_mkct_elph_data(
+        data_name,
+        path_root=tmp_path,
+        couplings=couplings,
+        phonon_cutoffs=[1],
+    )
+
+    assert hamiltonian.shape == (8, 8)
+    assert dipoles[0].shape == (8, 8)
+    assert ground_state.shape == (8,)
+    assert np.isfinite(ground_energy)
+
+
+def test_mkct_as_uses_elph_path_when_requested(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    couplings = np.full((4, 1), 0.1)
+
+    energy, intensity, info = MKCT_AS(
+        data_name,
+        N_cutoff=2,
+        XLIM=50,
+        SAVE=False,
+        path_root=tmp_path,
+        n_points=50,
+        electron_photon_coupling=True,
+        electron_photon_couplings=couplings,
+        phonon_cutoffs=[1],
+        return_info=True,
+    )
+
+    assert energy.shape == intensity.shape == (50,)
+    assert np.isfinite(intensity).all()
+    assert info["electron_photon_coupling"] is True
+
+
+def test_mkct_as_rejects_elph_nqs(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+
+    try:
+        MKCT_AS(
+            data_name,
+            N_cutoff=1,
+            SAVE=False,
+            path_root=tmp_path,
+            electron_photon_coupling=True,
+            electron_photon_couplings=np.zeros((4, 1)),
+            phonon_cutoffs=[1],
+            use_nqs=True,
+        )
+    except NotImplementedError:
+        pass
+    else:
+        raise AssertionError("elph NQS path should raise NotImplementedError")
