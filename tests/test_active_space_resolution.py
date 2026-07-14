@@ -153,65 +153,6 @@ def test_generate_mol_data_resolves_default_active_orbital_convention(
     assert full_basis_name == "NH3_631g_8_all_pyscf"
 
 
-def test_electron_phonon_dataset_name_uses_ep_tag(monkeypatch, tmp_path):
-    captured = {}
-
-    def fake_cache(
-        path, data_name, basis, backend, requested_calculations, dft_request=None
-    ):
-        captured["path"] = path
-        captured["data_name"] = data_name
-        return True
-
-    monkeypatch.setattr(
-        utils_geometry,
-        "_compatible_molecule_cache",
-        fake_cache,
-    )
-
-    assert (
-        molecule_basis_name(
-            "NH3",
-            "6-31g",
-            8,
-            14,
-            backend="pyscf",
-            build_electron_phonon=True,
-        )
-        == "NH3_631g_8_14_pyscf_ep"
-    )
-    assert (
-        molecule_basis_name(
-            "NH3",
-            "6-31g",
-            8,
-            14,
-            backend="pyscf",
-            build_electron_phonon=True,
-            dft_functional="b3lyp",
-            reoptimise_geometry=True,
-            generate_vibrational_data=True,
-            dft_backend="pyscf",
-        )
-        == "NH3_631g_8_14_pyscf_ep_optvibpyscfb3lyp"
-    )
-
-    data_name = generate_mol_data(
-        "NH3",
-        path_root=str(tmp_path),
-        basis="6-31g",
-        active_electrons=8,
-        active_orbitals=7,
-        backend="pyscf",
-        build_electron_phonon=True,
-        use_cache=True,
-    )
-
-    assert data_name == "NH3_631g_8_14_pyscf_ep"
-    assert captured["data_name"] == "NH3_631g_8_14_pyscf_ep"
-    assert captured["path"].endswith("NH3_631g_8_14_pyscf_ep")
-
-
 def test_nh3_631g_cc_frozen_orbitals_match_converted_window():
     frozen = _active_space_frozen_orbitals(
         total_electrons=10,

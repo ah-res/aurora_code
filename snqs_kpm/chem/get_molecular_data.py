@@ -1075,7 +1075,6 @@ class MolecularData(object):
         self,
         occupied_indices=None,
         active_indices=None,
-        build_electron_phonon=False,
     ):
         """Output arrays of the second quantized Hamiltonian coefficients.
 
@@ -1084,8 +1083,6 @@ class MolecularData(object):
                 indicating which orbitals should be considered doubly occupied.
             active_indices(list): A list of spatial orbital indices indicating
                 which orbitals should be considered active.
-            build_electron_phonon(bool): Whether to include electron-phonon
-                terms. Currently this is a placeholder for future work.
 
         Returns:
             molecular_hamiltonian: An instance of the MolecularOperator class.
@@ -1115,10 +1112,6 @@ class MolecularData(object):
         molecular_hamiltonian = ops.InteractionOperator(
             constant, one_body_coefficients, 1 / 2 * two_body_coefficients
         )
-
-        if build_electron_phonon:
-            # TODO: build electron-phonon Hamiltonian terms here.
-            pass
 
         return molecular_hamiltonian
 
@@ -1227,7 +1220,6 @@ def load_molecular_hamiltonian(
     description,
     n_active_electrons=None,
     n_active_orbitals=None,
-    build_electron_phonon=False,
 ):
     """Attempt to load a molecular Hamiltonian with the given properties.
 
@@ -1244,8 +1236,6 @@ def load_molecular_hamiltonian(
             electrons desired in the active space.
         n_active_orbitals: An optional integer specifying the number of
             spatial orbitals desired in the active space.
-        build_electron_phonon: Whether to include electron-phonon terms.
-            Currently this is a placeholder for future work.
 
     Returns:
         The Hamiltonian as an InteractionOperator.
@@ -1269,5 +1259,4 @@ def load_molecular_hamiltonian(
     return molecule.get_molecular_hamiltonian(
         occupied_indices=occupied_indices,
         active_indices=active_indices,
-        build_electron_phonon=build_electron_phonon,
     )
