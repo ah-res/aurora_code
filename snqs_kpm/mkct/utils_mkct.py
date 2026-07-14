@@ -139,12 +139,44 @@ def load_mkct_elph_data(
 
 def _normalized_spectrum(mkct, omega_grid, broadening, profile):
     """Evaluate and peak-normalize one finite CF-MKCT convergent."""
+    if broadening is None:
+        result = _stick_spectrum(mkct, omega_grid)
+        intensity = np.asarray(result["isotropic"], dtype=float)
+        maximum = np.max(intensity)
+        if not np.isfinite(maximum) or maximum <= mkct.norm_tol:
+            raise ValueError("The CF-MKCT spectrum has no finite positive intensity.")
+        return result, intensity / maximum
+
     result = mkct.spectrum(omega_grid, broadening=broadening, profile=profile)
     intensity = np.asarray(result["isotropic"], dtype=float)
     maximum = np.max(intensity)
     if not np.isfinite(maximum) or maximum <= mkct.norm_tol:
         raise ValueError("The CF-MKCT spectrum has no finite positive intensity.")
     return result, intensity / maximum
+
+
+def _stick_spectrum(mkct, omega_grid):
+    """Evaluate the unbroadened CF-MKCT stick spectrum on a finite grid."""
+    omega_grid = np.asarray(omega_grid, dtype=float)
+    if omega_grid.ndim != 1 or omega_grid.size < 2:
+        raise ValueError("omega_grid must be a one-dimensional grid.")
+    if not mkct.moments_list:
+        mkct.build_jacobi()
+
+    directional = np.zeros((len(mkct.dip_sp_XYZ), omega_grid.size), dtype=float)
+    for direction_index in range(len(mkct.dip_sp_XYZ)):
+        poles, weights = mkct.poles_and_weights(direction_index)
+        for pole, weight in zip(poles, weights):
+            if weight <= 0:
+                continue
+            grid_index = int(np.argmin(np.abs(omega_grid - pole)))
+            directional[direction_index, grid_index] += 2.0 * np.pi * float(weight)
+    return {
+        "omega": omega_grid,
+        "directional": directional,
+        "isotropic": np.sum(np.maximum(directional, 0.0), axis=0),
+        "C0s": mkct.C0s,
+    }
 
 
 def cfmkct_autocutoff(
@@ -275,7 +307,7 @@ def MKCT_AS(
     """
     if XLIM <= 0:
         raise ValueError("XLIM must be positive.")
-    if broadening_eV <= 0:
+    if not electron_photon_coupling and broadening_eV <= 0:
         raise ValueError("broadening_eV must be positive.")
     if n_points < 2:
         raise ValueError("n_points must be at least 2.")
@@ -295,7 +327,7 @@ def MKCT_AS(
     # CF-MKCT operates in Hartree units; its public grid and broadening use eV.
     x_energy = np.linspace(0.0, float(XLIM), int(n_points))
     omega_grid = x_energy / HARTREE_TO_EV
-    broadening = broadening_eV / HARTREE_TO_EV
+    broadening = None if electron_photon_coupling else broadening_eV / HARTREE_TO_EV
     if N_cutoff is None:
         N_cutoff, mkct, result, intensity, history = cfmkct_autocutoff(
             ham_sp,
@@ -358,6 +390,7 @@ def MKCT_AS(
             "history": history,
             "use_nqs": bool(use_nqs),
             "electron_photon_coupling": bool(electron_photon_coupling),
+            "broadening_eV": None if electron_photon_coupling else float(broadening_eV),
         }
         return x_energy, intensity, info
     return x_energy, intensity

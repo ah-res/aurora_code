@@ -64,6 +64,7 @@ def test_mkct_as_uses_elph_path_when_requested(tmp_path):
         XLIM=50,
         SAVE=False,
         path_root=tmp_path,
+        broadening_eV=0,
         n_points=50,
         electron_photon_coupling=True,
         electron_photon_couplings=couplings,
@@ -74,6 +75,7 @@ def test_mkct_as_uses_elph_path_when_requested(tmp_path):
     assert energy.shape == intensity.shape == (50,)
     assert np.isfinite(intensity).all()
     assert info["electron_photon_coupling"] is True
+    assert info["broadening_eV"] is None
 
 
 def test_mkct_as_rejects_elph_nqs(tmp_path):
