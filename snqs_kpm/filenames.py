@@ -17,15 +17,30 @@ def active_space_tag(active_electrons, active_orbitals):
 
 
 def molecule_basis_name(molecule_name, basis, active_electrons=None,
-                        active_orbitals=None, backend="pyscf"):
+                        active_orbitals=None, backend="pyscf",
+                        dft_functional=None, reoptimise_geometry=False,
+                        generate_vibrational_data=False,
+                        dft_backend="psi4",
+                        build_electron_phonon=False):
     """Build the molecule, basis, active-space, and backend-qualified stem."""
     backend = str(backend).lower()
     if backend not in {"psi4", "pyscf"}:
         raise ValueError("backend must be either 'psi4' or 'pyscf'.")
-    return (
+    stem = (
         f"{molecule_name}_{basis_tag(basis)}_"
         f"{active_space_tag(active_electrons, active_orbitals)}_{backend}"
     )
+    if build_electron_phonon:
+        stem += "_ep"
+    if dft_functional is not None:
+        dft_backend = str(dft_backend).lower()
+        if dft_backend not in {"psi4", "pyscf"}:
+            raise ValueError("dft_backend must be either 'psi4' or 'pyscf'.")
+        operation = "optvib" if reoptimise_geometry and generate_vibrational_data else (
+            "opt" if reoptimise_geometry else "vib"
+        )
+        stem += f"_{operation}{dft_backend}{basis_tag(dft_functional)}"
+    return stem
 
 
 def nqs_artifact_name(data_name, suffix):

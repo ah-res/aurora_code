@@ -14,6 +14,7 @@
 import os
 import uuid
 import shutil
+import json
 import numpy
 import h5py
 
@@ -446,6 +447,10 @@ class MolecularData(object):
         ccsd_double_amps: Numpy array holding double amplitudes
         general_calculations: A dictionary storing general calculation results
             for this system annotated by the key.
+        geometry_optimization: Optional dictionary describing the DFT method,
+            optimized geometry, and optimization energy.
+        vibrational_data: Optional dictionary containing harmonic frequencies,
+            normal modes, intensities, and related vibrational properties.
     """
 
     def __init__(
@@ -562,6 +567,10 @@ class MolecularData(object):
 
         # General calculation results
         self.general_calculations = {}
+
+        # Optional DFT geometry and harmonic-vibration results.
+        self.geometry_optimization = None
+        self.vibrational_data = None
 
         # Initialize attributes that will be loaded only upon demand
         self.init_lazy_properties()
@@ -842,6 +851,18 @@ class MolecularData(object):
                     else False
                 ),
             )
+            # JSON keeps the optional nested vibration schema extensible while
+            # retaining a single self-contained molecular HDF5 artifact.
+            f.create_dataset(
+                "geometry_optimization",
+                data=numpy.bytes_(json.dumps(self.geometry_optimization))
+                if self.geometry_optimization is not None else False,
+            )
+            f.create_dataset(
+                "vibrational_data",
+                data=numpy.bytes_(json.dumps(self.vibrational_data))
+                if self.vibrational_data is not None else False,
+            )
 
         # Remove old file first for compatibility with systems that don't allow
         # rename replacement.  Catching OSError for when file does not exist
@@ -948,6 +969,23 @@ class MolecularData(object):
                 # bad user generated file
                 self.general_calculations = None  # pragma: nocover
 
+            self.geometry_optimization = self._load_json_dataset(
+                f, "geometry_optimization"
+            )
+            self.vibrational_data = self._load_json_dataset(
+                f, "vibrational_data"
+            )
+
+    @staticmethod
+    def _load_json_dataset(hdf5_file, name):
+        """Load an optional JSON object from a molecular HDF5 file."""
+        if name not in hdf5_file:
+            return None
+        value = hdf5_file[name][...]
+        if value.dtype.num == 0:
+            return None
+        return json.loads(value.tobytes().decode("utf-8"))
+
     def get_from_file(self, property_name):
         """Helper routine to re-open HDF5 file and pull out single property
 
@@ -1033,7 +1071,12 @@ class MolecularData(object):
             one_body_integrals, two_body_integrals, occupied_indices, active_indices
         )
 
-    def get_molecular_hamiltonian(self, occupied_indices=None, active_indices=None):
+    def get_molecular_hamiltonian(
+        self,
+        occupied_indices=None,
+        active_indices=None,
+        build_electron_phonon=False,
+    ):
         """Output arrays of the second quantized Hamiltonian coefficients.
 
         Args:
@@ -1041,6 +1084,8 @@ class MolecularData(object):
                 indicating which orbitals should be considered doubly occupied.
             active_indices(list): A list of spatial orbital indices indicating
                 which orbitals should be considered active.
+            build_electron_phonon(bool): Whether to include electron-phonon
+                terms. Currently this is a placeholder for future work.
 
         Returns:
             molecular_hamiltonian: An instance of the MolecularOperator class.
@@ -1070,6 +1115,10 @@ class MolecularData(object):
         molecular_hamiltonian = ops.InteractionOperator(
             constant, one_body_coefficients, 1 / 2 * two_body_coefficients
         )
+
+        if build_electron_phonon:
+            # TODO: build electron-phonon Hamiltonian terms here.
+            pass
 
         return molecular_hamiltonian
 
@@ -1172,7 +1221,13 @@ class MolecularData(object):
 
 
 def load_molecular_hamiltonian(
-    geometry, basis, multiplicity, description, n_active_electrons=None, n_active_orbitals=None
+    geometry,
+    basis,
+    multiplicity,
+    description,
+    n_active_electrons=None,
+    n_active_orbitals=None,
+    build_electron_phonon=False,
 ):
     """Attempt to load a molecular Hamiltonian with the given properties.
 
@@ -1189,6 +1244,8 @@ def load_molecular_hamiltonian(
             electrons desired in the active space.
         n_active_orbitals: An optional integer specifying the number of
             spatial orbitals desired in the active space.
+        build_electron_phonon: Whether to include electron-phonon terms.
+            Currently this is a placeholder for future work.
 
     Returns:
         The Hamiltonian as an InteractionOperator.
@@ -1210,5 +1267,7 @@ def load_molecular_hamiltonian(
         active_indices = list(range(n_core_orbitals, n_core_orbitals + n_active_orbitals))
 
     return molecule.get_molecular_hamiltonian(
-        occupied_indices=occupied_indices, active_indices=active_indices
+        occupied_indices=occupied_indices,
+        active_indices=active_indices,
+        build_electron_phonon=build_electron_phonon,
     )

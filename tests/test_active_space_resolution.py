@@ -3,10 +3,12 @@ import pytest
 from snqs_kpm import (
     count_basis_spatial_orbitals,
     generate_mol_data,
+    molecule_basis_name,
     resolve_active_space_convention,
     spatial_orbitals_for_shell,
 )
 import snqs_kpm.chem.utils_geometry as utils_geometry
+from snqs_kpm.chem._run_pyscf import _active_space_frozen_orbitals
 
 
 @pytest.mark.parametrize(
@@ -34,6 +36,18 @@ def test_count_basis_spatial_orbitals_for_supported_package_bases():
     assert count_basis_spatial_orbitals(["N", "H", "H", "H"], "6-31g") == 15
 
 
+def test_count_basis_spatial_orbitals_falls_back_for_sulfur():
+    from pyscf import gto
+
+    symbols = ["S", "H", "H"]
+    geometry = [
+        (symbol, [index * 2.0, 0.0, 0.0])
+        for index, symbol in enumerate(symbols)
+    ]
+    expected = gto.M(atom=geometry, basis="sto-3g", verbose=0).nao_nr()
+    assert count_basis_spatial_orbitals(symbols, "sto-3g") == expected
+
+
 def test_sto3g_equivalent_resolution_for_h2o_and_nh3():
     h2o = resolve_active_space_convention(
         "H2O", "sto-3g", active_electrons=8
@@ -47,17 +61,48 @@ def test_sto3g_equivalent_resolution_for_h2o_and_nh3():
     nh3_631g = resolve_active_space_convention(
         "NH3", "6-31g", active_electrons=8
     )
-    assert nh3_631g["active_orbitals"] == 7
+    assert nh3_631g["active_orbitals"] == 14
     assert nh3_631g["total_orbitals"] == 15
     assert nh3_631g["reference_total_orbitals"] == 8
     assert nh3_631g["core_orbitals"] == 1
-    assert nh3_631g["virtual_truncated"] is True
+    assert nh3_631g["virtual_truncated"] is False
+
+    nh3_631g_from_7o_label = resolve_active_space_convention(
+        "NH3", "6-31g", active_electrons=8, reference_active_orbitals=7
+    )
+    assert nh3_631g_from_7o_label["active_orbitals"] == 14
+    assert nh3_631g_from_7o_label["reference_active_orbitals"] == 7
 
 
-def test_generate_mol_data_resolves_active_orbital_convention(monkeypatch, tmp_path):
+@pytest.mark.parametrize("basis", ["sto-3g", "6-31g", "6-311g", "cc-pvdz"])
+def test_nh3_sto3g_equivalent_resolution_for_package_bases(basis):
+    resolved = resolve_active_space_convention(
+        "NH3", basis, active_electrons=8
+    )
+    assert resolved["active_electrons"] == 8
+    assert resolved["active_orbitals"] == resolved["total_orbitals"] - 1
+    assert resolved["total_orbitals"] >= 8
+
+
+def test_sto3g_equivalent_resolution_uses_basis_parser_for_h2s_ccpvdz():
+    resolved = resolve_active_space_convention(
+        "H2S", "cc-pvdz", active_electrons=8
+    )
+    assert resolved["active_electrons"] == 8
+    assert resolved["reference_total_orbitals"] == 11
+    assert resolved["active_orbitals"] == resolved["total_orbitals"] - 5
+    assert resolved["total_orbitals"] > resolved["reference_total_orbitals"]
+    assert resolved["virtual_truncated"] is False
+
+
+def test_generate_mol_data_resolves_default_active_orbital_convention(
+    monkeypatch, tmp_path
+):
     captured = {}
 
-    def fake_cache(path, data_name, basis, backend, requested_calculations):
+    def fake_cache(
+        path, data_name, basis, backend, requested_calculations, dft_request=None
+    ):
         captured["path"] = path
         captured["data_name"] = data_name
         captured["basis"] = basis
@@ -76,12 +121,102 @@ def test_generate_mol_data_resolves_active_orbital_convention(monkeypatch, tmp_p
         path_root=str(tmp_path),
         basis="6-31g",
         active_electrons=8,
-        active_orbitals="sto3g_equivalent",
         backend="pyscf",
         use_cache=True,
     )
 
-    assert data_name == "NH3_631g_8_7_pyscf"
-    assert captured["data_name"] == "NH3_631g_8_7_pyscf"
+    assert data_name == "NH3_631g_8_14_pyscf"
+    assert captured["data_name"] == "NH3_631g_8_14_pyscf"
     assert captured["basis"] == "6-31g"
     assert captured["backend"] == "pyscf"
+
+    explicit_reference_name = generate_mol_data(
+        "NH3",
+        path_root=str(tmp_path),
+        basis="6-31g",
+        active_electrons=8,
+        active_orbitals=7,
+        backend="pyscf",
+        use_cache=True,
+    )
+    assert explicit_reference_name == "NH3_631g_8_14_pyscf"
+
+    full_basis_name = generate_mol_data(
+        "NH3",
+        path_root=str(tmp_path),
+        basis="6-31g",
+        active_electrons=8,
+        active_orbitals=None,
+        backend="pyscf",
+        use_cache=True,
+    )
+    assert full_basis_name == "NH3_631g_8_all_pyscf"
+
+
+def test_electron_phonon_dataset_name_uses_ep_tag(monkeypatch, tmp_path):
+    captured = {}
+
+    def fake_cache(
+        path, data_name, basis, backend, requested_calculations, dft_request=None
+    ):
+        captured["path"] = path
+        captured["data_name"] = data_name
+        return True
+
+    monkeypatch.setattr(
+        utils_geometry,
+        "_compatible_molecule_cache",
+        fake_cache,
+    )
+
+    assert (
+        molecule_basis_name(
+            "NH3",
+            "6-31g",
+            8,
+            14,
+            backend="pyscf",
+            build_electron_phonon=True,
+        )
+        == "NH3_631g_8_14_pyscf_ep"
+    )
+    assert (
+        molecule_basis_name(
+            "NH3",
+            "6-31g",
+            8,
+            14,
+            backend="pyscf",
+            build_electron_phonon=True,
+            dft_functional="b3lyp",
+            reoptimise_geometry=True,
+            generate_vibrational_data=True,
+            dft_backend="pyscf",
+        )
+        == "NH3_631g_8_14_pyscf_ep_optvibpyscfb3lyp"
+    )
+
+    data_name = generate_mol_data(
+        "NH3",
+        path_root=str(tmp_path),
+        basis="6-31g",
+        active_electrons=8,
+        active_orbitals=7,
+        backend="pyscf",
+        build_electron_phonon=True,
+        use_cache=True,
+    )
+
+    assert data_name == "NH3_631g_8_14_pyscf_ep"
+    assert captured["data_name"] == "NH3_631g_8_14_pyscf_ep"
+    assert captured["path"].endswith("NH3_631g_8_14_pyscf_ep")
+
+
+def test_nh3_631g_cc_frozen_orbitals_match_converted_window():
+    frozen = _active_space_frozen_orbitals(
+        total_electrons=10,
+        total_orbitals=15,
+        active_electrons=8,
+        active_orbitals=14,
+    )
+    assert frozen == [0]

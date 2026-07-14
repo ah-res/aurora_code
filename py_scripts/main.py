@@ -1,5 +1,6 @@
 import argparse
 import csv
+import json
 import os
 import pickle
 import subprocess
@@ -25,7 +26,7 @@ parser.add_argument(
 )
 parser.add_argument(
     "--basis",
-    default="STO-3G",
+    default="sto-3g",
     help="Electronic-structure basis set (default: sto-3g).",
 )
 parser.add_argument(
@@ -38,7 +39,10 @@ parser.add_argument(
     "--active-orbitals",
     type=int,
     default=7,
-    help="Number of active spatial orbitals (default: 7).",
+    help=(
+        "STO-3G reference active spatial orbitals; converted automatically "
+        "for larger target bases (default: 7)."
+    ),
 )
 parser.add_argument(
     "--methods",
@@ -58,6 +62,25 @@ parser.add_argument(
         "selected. By default existing NQS artifacts are reused, with automatic "
         "training/export fallback when they are missing."
     ),
+)
+parser.add_argument(
+    "--build-electron-phonon",
+    action="store_true",
+    help=(
+        "Generate an _ep dataset tag and export NQS artifacts in the "
+        "electronic x phonon product space."
+    ),
+)
+parser.add_argument(
+    "--electron-phonon-couplings",
+    help=(
+        "Path to g[i,alpha] coupling matrix for MKCT-NQS electron-phonon "
+        "export. Rows are spin-orbitals/qubits."
+    ),
+)
+parser.add_argument(
+    "--phonon-cutoffs",
+    help="Comma-separated maximum Fock occupation per phonon mode, e.g. 4,4.",
 )
 args = parser.parse_args()
 
@@ -82,6 +105,19 @@ active_orbitals = args.active_orbitals
 selected_methods = set(args.methods)
 if "all" in selected_methods:
     selected_methods = {"KPM-NQS", "MKCT-NQS", "MKCT", "FCI"}
+if args.build_electron_phonon:
+    unsupported_ep_methods = selected_methods - {"KPM-NQS", "MKCT-NQS"}
+    if unsupported_ep_methods:
+        raise ValueError(
+            "Electron-phonon workflow currently exports NQS-backed sparse "
+            "artifacts only. Select methods from KPM-NQS and MKCT-NQS; "
+            f"unsupported in EP mode: {sorted(unsupported_ep_methods)}."
+        )
+    if args.electron_phonon_couplings is None or args.phonon_cutoffs is None:
+        raise ValueError(
+            "--build-electron-phonon requires --electron-phonon-couplings "
+            "and --phonon-cutoffs."
+        )
 nqs_required = bool(selected_methods & {"KPM-NQS", "MKCT-NQS"})
 # Select "pyscf" for a Psi4-independent generation path or "psi4" for the
 # retained historical backend.
@@ -151,9 +187,27 @@ data_name = generate_mol_data(
     active_electrons=active_electrons,
     active_orbitals=active_orbitals,
     backend=electronic_structure_backend,
+    build_electron_phonon=args.build_electron_phonon,
     run_ccsd=False,
     run_ccsd_t=True,
 )
+active_space_metadata_path = (
+    Path("molecules") / data_name / f"{data_name}_active_space.json"
+)
+with open(active_space_metadata_path) as metadata_file:
+    active_space_metadata = json.load(metadata_file)
+resolved_active_electrons = int(active_space_metadata["active_electrons"])
+resolved_active_orbitals = len(active_space_metadata["active_orbitals"])
+if (
+    resolved_active_electrons != active_electrons
+    or resolved_active_orbitals != active_orbitals
+):
+    print(
+        "Resolved active space: "
+        f"{active_electrons}e/{active_orbitals}o reference label -> "
+        f"{resolved_active_electrons}e/{resolved_active_orbitals}o "
+        f"for {basis}."
+    )
 
 n_layer = 1
 n_hid = 64
@@ -189,7 +243,10 @@ nqs_command = [
 workflow_timings = {}
 
 if nqs_required:
-    run_tag = f"{basis_tag(basis)}_{active_space_tag(active_electrons, active_orbitals)}"
+    run_tag = (
+        f"{basis_tag(basis)}_"
+        f"{active_space_tag(resolved_active_electrons, resolved_active_orbitals)}"
+    )
     checkpoint = Path(o) / f"{nqs_tagged_stem(f'energy_optimizer_{run_tag}')}.pth"
     legacy_checkpoint = Path(o) / f"energy_optimizer_{run_tag}.pth"
     if not checkpoint.is_file() and legacy_checkpoint.is_file():
@@ -233,6 +290,14 @@ if nqs_required:
         "-device",
         device,
     ] + arc_command + nn_command
+    if args.build_electron_phonon:
+        kpm_command += [
+            "-ep",
+            "--electron_phonon_couplings",
+            args.electron_phonon_couplings,
+            "--phonon_cutoffs",
+            args.phonon_cutoffs,
+        ]
 
     export_nqs = args.retrain_nqs or not artifacts_ready
     if export_nqs:

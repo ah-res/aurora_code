@@ -73,6 +73,20 @@ def load_molecule(fname, hamiltonian_fname=None,
         print('\tCCSD energy of {} Hartree.'.format(molecule.ccsd_energy))
         print('\tCCSD(T) energy of {} Hartree.'.format(molecule.ccsd_t_energy))
         print('\tFCI energy of {} Hartree.'.format(molecule.fci_energy))
+        if molecule.vibrational_data is not None:
+            accelerator = (
+                "GPU" if molecule.vibrational_data.get("gpu_accelerated")
+                else "CPU"
+            )
+            print(
+                '\t{} harmonic vibrational modes at {}/{} using {} ({}).'.format(
+                    len(molecule.vibrational_data["frequencies_cm1"]),
+                    molecule.vibrational_data["functional"],
+                    molecule.vibrational_data["basis"],
+                    molecule.vibrational_data["backend"],
+                    accelerator,
+                )
+            )
 
         print(f"\nHamiltonian for {fname}.hdf5 has:")
         # # display(qubit_hamiltonian)
