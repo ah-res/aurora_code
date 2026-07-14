@@ -382,16 +382,19 @@ def run_psi4(
     # CCSD
     # ------------------------------------------------------------------
     if run_ccsd:
-        if active_electrons is not None and active_orbitals is not None:
-            n_core = (molecule.n_electrons - active_electrons) // 2
-            if active_orbitals != molecule.n_orbitals - n_core:
-                raise NotImplementedError(
-                    "Psi4 active CCSD references with truncated virtual orbitals "
-                    "are not implemented."
-                )
-        ccsd_options = {"qc_module": "ccenergy"}
-        if active_electrons is not None:
-            ccsd_options["freeze_core"] = True
+        n_core = 0 if active_electrons is None else (
+            molecule.n_electrons - active_electrons
+        ) // 2
+        n_external = 0 if active_orbitals is None else (
+            molecule.n_orbitals - n_core - active_orbitals
+        )
+        # Explicit occupied/unoccupied counts make the CC reference use the
+        # same contiguous active MO window as the generated Hamiltonian.
+        ccsd_options = {
+            "qc_module": "ccenergy",
+            "num_frozen_docc": n_core,
+            "num_frozen_uocc": n_external,
+        }
         ccsd_energy = run_energy(
             "ccsd",
             "ccsd_energy",
@@ -403,16 +406,17 @@ def run_psi4(
             print(f"CCSD energy: {ccsd_energy}")
 
     if run_ccsd_t:
-        if active_electrons is not None and active_orbitals is not None:
-            n_core = (molecule.n_electrons - active_electrons) // 2
-            if active_orbitals != molecule.n_orbitals - n_core:
-                raise NotImplementedError(
-                    "Psi4 active CCSD(T) references with truncated virtual "
-                    "orbitals are not implemented."
-                )
-        ccsd_t_options = {"qc_module": "ccenergy"}
-        if active_electrons is not None:
-            ccsd_t_options["freeze_core"] = True
+        n_core = 0 if active_electrons is None else (
+            molecule.n_electrons - active_electrons
+        ) // 2
+        n_external = 0 if active_orbitals is None else (
+            molecule.n_orbitals - n_core - active_orbitals
+        )
+        ccsd_t_options = {
+            "qc_module": "ccenergy",
+            "num_frozen_docc": n_core,
+            "num_frozen_uocc": n_external,
+        }
         ccsd_t_energy = run_energy(
             "ccsd(t)",
             "_ccsd_t_energy",

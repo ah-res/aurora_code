@@ -4,7 +4,7 @@ import json
 import math
 import warnings
 import h5py
-from snqs_kpm.filenames import molecule_basis_name
+from snqs_kpm.filenames import basis_tag, molecule_basis_name
 from snqs_kpm.chem import (run_psi4,
                            run_pyscf,
                            geometry_from_pubchem,
@@ -13,8 +13,7 @@ from snqs_kpm.chem import (run_psi4,
                            dipole_moments,
                            active_space,
                            atomic_numbers,
-                           basis_sets,
-                           load_basisset)
+                           basis_sets)
 from snqs_kpm.transforms import get_fermion_operator, jordan_wigner
 import numpy as np
 
@@ -52,14 +51,22 @@ def count_basis_spatial_orbitals(symbols, basis):
     basis_key = str(basis).lower()
     total = 0
     for symbol in symbols:
-        if basis_key in basis_sets:
+        if basis_key in basis_sets and symbol in basis_sets[basis_key]:
             basis_data = basis_sets[basis_key][symbol]
-        else:
-            basis_data = load_basisset(basis, symbol)
-        total += sum(
-            spatial_orbitals_for_shell(shell)
-            for shell in basis_data["orbitals"]
-        )
+            total += sum(
+                spatial_orbitals_for_shell(shell)
+                for shell in basis_data["orbitals"]
+            )
+            continue
+
+        # The embedded tables cover H--Ne. PySCF's parsed basis representation
+        # supplies heavier elements used by the package without string parsing.
+        from pyscf import gto
+
+        for contracted_shell in gto.basis.load(basis, symbol):
+            angular_momentum = int(contracted_shell[0])
+            contraction_count = len(contracted_shell[1]) - 1
+            total += (2 * angular_momentum + 1) * contraction_count
     return total
 
 
@@ -67,6 +74,7 @@ def resolve_active_space_convention(
     mol_name,
     basis,
     active_electrons=None,
+    reference_active_orbitals=None,
     convention="sto3g_equivalent",
     reference_basis="sto-3g",
     H2_CHAINS_LIST=H2_CHAINS_LIST,
@@ -97,7 +105,25 @@ def resolve_active_space_convention(
     core_orbitals = (total_electrons - resolved_active_electrons) // 2
     reference_total_orbitals = count_basis_spatial_orbitals(symbols, reference_basis)
     target_total_orbitals = count_basis_spatial_orbitals(symbols, basis)
-    active_orbitals = reference_total_orbitals - core_orbitals
+    if reference_active_orbitals is None:
+        reference_active_orbitals = reference_total_orbitals - core_orbitals
+    else:
+        reference_active_orbitals = int(reference_active_orbitals)
+    if reference_active_orbitals <= 0:
+        raise ValueError("Reference active orbital count must be positive.")
+    if reference_active_orbitals > reference_total_orbitals - core_orbitals:
+        raise ValueError(
+            "Reference active orbital count exceeds the non-core orbitals "
+            "available in the reference basis."
+        )
+
+    # Preserve the STO-3G active-space label by carrying over how many external
+    # reference-basis virtual orbitals were excluded, then apply that cutoff in
+    # the larger target basis.
+    external_orbitals = (
+        reference_total_orbitals - core_orbitals - reference_active_orbitals
+    )
+    active_orbitals = target_total_orbitals - core_orbitals - external_orbitals
     if active_orbitals <= 0:
         raise ValueError(
             "The resolved active space contains no active orbitals after "
@@ -116,6 +142,8 @@ def resolve_active_space_convention(
         "total_electrons": int(total_electrons),
         "active_electrons": int(resolved_active_electrons),
         "core_orbitals": int(core_orbitals),
+        "reference_active_orbitals": int(reference_active_orbitals),
+        "external_orbitals": int(external_orbitals),
         "active_orbitals": int(active_orbitals),
         "total_orbitals": int(target_total_orbitals),
         "reference_total_orbitals": int(reference_total_orbitals),
@@ -133,8 +161,24 @@ def _resolve_generate_active_space(
     H2_CHAINS_LIST,
     MOLECULE_LIST,
 ):
-    if active_orbitals is None or isinstance(active_orbitals, (int, np.integer)):
+    if active_orbitals is None:
         return active_electrons, active_orbitals, None
+    if isinstance(active_orbitals, (int, np.integer)):
+        if basis_tag(basis) == basis_tag("sto-3g"):
+            return active_electrons, active_orbitals, None
+        resolved = resolve_active_space_convention(
+            mol_name,
+            basis,
+            active_electrons=active_electrons,
+            reference_active_orbitals=active_orbitals,
+            H2_CHAINS_LIST=H2_CHAINS_LIST,
+            MOLECULE_LIST=MOLECULE_LIST,
+        )
+        return (
+            resolved["active_electrons"],
+            resolved["active_orbitals"],
+            resolved,
+        )
     if isinstance(active_orbitals, str):
         resolved = resolve_active_space_convention(
             mol_name,
@@ -153,7 +197,7 @@ def _resolve_generate_active_space(
 
 
 def _compatible_molecule_cache(path, data_name, basis, backend,
-                               requested_calculations):
+                               requested_calculations, dft_request=None):
     """Return whether a complete cache matches the requested calculation."""
     required_paths = [
         os.path.join(path, f"{data_name}.hdf5"),
@@ -184,6 +228,26 @@ def _compatible_molecule_cache(path, data_name, basis, backend,
     # Metadata written before backend selection was introduced is Psi4 data.
     if str(metadata.get("electronic_structure_backend", "psi4")).lower() != backend:
         return False
+    if dft_request is not None:
+        stored_dft = metadata.get("dft_calculation", {})
+        if stored_dft.get("backend", "psi4").lower() != dft_request["backend"]:
+            return False
+        if (
+            stored_dft.get("functional", "").lower()
+            != dft_request["functional"].lower()
+        ):
+            return False
+        if (
+            dft_request["reoptimise_geometry"]
+            and not stored_dft.get("geometry_optimised")
+        ):
+            return False
+        if (
+            dft_request["generate_vibrational_data"]
+            and not stored_dft.get("vibrational_data_generated")
+        ):
+            return False
+
     def has_finite_result(value):
         value = np.asarray(value)
         return (
@@ -192,6 +256,8 @@ def _compatible_molecule_cache(path, data_name, basis, backend,
             and np.isfinite(value).all()
         )
 
+    stored_geometry_optimization = None
+    stored_vibrational_data = None
     try:
         with h5py.File(required_paths[0], "r") as molecule_file:
             stored_results = {
@@ -207,8 +273,48 @@ def _compatible_molecule_cache(path, data_name, basis, backend,
                     "fci": "fci_energy",
                 }.items()
             }
+            if "vibrational_data" in molecule_file:
+                vibration_value = molecule_file["vibrational_data"][...]
+                if vibration_value.dtype.num != 0:
+                    stored_vibrational_data = json.loads(
+                        vibration_value.tobytes().decode("utf-8")
+                    )
+            if "geometry_optimization" in molecule_file:
+                optimization_value = molecule_file["geometry_optimization"][...]
+                if optimization_value.dtype.num != 0:
+                    stored_geometry_optimization = json.loads(
+                        optimization_value.tobytes().decode("utf-8")
+                    )
     except (OSError, KeyError, ValueError):
         return False
+
+    if dft_request is not None:
+        if dft_request["reoptimise_geometry"]:
+            if not isinstance(stored_geometry_optimization, dict):
+                return False
+            optimized_geometry = stored_geometry_optimization.get(
+                "geometry_angstrom"
+            )
+            if optimized_geometry is None:
+                return False
+            try:
+                optimized_coordinates = np.asarray(
+                    [atom[1] for atom in optimized_geometry], dtype=float
+                )
+            except (TypeError, ValueError, IndexError):
+                return False
+            if not np.isfinite(optimized_coordinates).all():
+                return False
+        if dft_request["generate_vibrational_data"]:
+            if not isinstance(stored_vibrational_data, dict):
+                return False
+            frequencies = stored_vibrational_data.get("frequencies_cm1")
+            try:
+                frequencies = np.asarray(frequencies, dtype=float)
+            except (TypeError, ValueError):
+                return False
+            if not np.isfinite(frequencies).all():
+                return False
 
     # Active-space references supersede full-space HDF5 values where present.
     stored_results["ccsd"] = metadata.get(
@@ -223,6 +329,305 @@ def _compatible_molecule_cache(path, data_name, basis, backend,
         if requested and not has_finite_result(stored_results.get(method)):
             return False
     return True
+
+
+def _signed_frequencies(frequencies):
+    """Represent complex imaginary frequencies as negative real values."""
+    frequencies = np.asarray(frequencies, dtype=complex)
+    imaginary = np.abs(frequencies.imag) > np.abs(frequencies.real)
+    signed = frequencies.real.copy()
+    signed[imaginary] = -np.abs(frequencies.imag[imaginary])
+    return signed, imaginary
+
+
+def _run_psi4_dft_geometry_and_vibrations(
+    geometry,
+    basis,
+    functional,
+    reoptimise_geometry,
+    generate_vibrational_data,
+    charge=0,
+    multiplicity=1,
+):
+    """Run optional Psi4 DFT geometry optimization and harmonic analysis."""
+    import psi4
+
+    from snqs_kpm.chem._run_psi4 import create_geometry_string
+
+    method = f"{functional}/{basis}"
+    psi4.set_options({
+        "basis": basis,
+        "scf_type": "df",
+        "e_convergence": 1e-10,
+        "d_convergence": 1e-8,
+    })
+    psi4_molecule = psi4.geometry(create_geometry_string(geometry))
+    psi4_molecule.set_molecular_charge(charge)
+    psi4_molecule.set_multiplicity(multiplicity)
+
+    optimization_data = None
+    if reoptimise_geometry:
+        optimization_energy, optimization_wfn = psi4.optimize(
+            method, molecule=psi4_molecule, return_wfn=True
+        )
+        psi4_molecule = optimization_wfn.molecule()
+        coordinates = (
+            np.asarray(psi4_molecule.geometry()) * psi4.constants.bohr2angstroms
+        )
+        geometry = [
+            (psi4_molecule.symbol(index), coordinates[index].tolist())
+            for index in range(psi4_molecule.natom())
+        ]
+        optimization_data = {
+            "backend": "psi4",
+            "functional": str(functional),
+            "basis": str(basis),
+            "energy_hartree": float(optimization_energy),
+            "gpu_accelerated": False,
+            "geometry_angstrom": [
+                [symbol, list(atom_coordinates)]
+                for symbol, atom_coordinates in geometry
+            ],
+        }
+
+    vibrational_data = None
+    if generate_vibrational_data:
+        frequency_energy, frequency_wfn = psi4.frequency(
+            method, molecule=psi4_molecule, return_wfn=True
+        )
+        analysis = frequency_wfn.frequency_analysis
+        frequencies, imaginary = _signed_frequencies(analysis["omega"].data)
+        normal_modes = np.asarray(analysis["x"].data)
+        # Psi4 stores modes in columns; expose one (atom, xyz) array per mode.
+        normal_modes = normal_modes.T.reshape((-1, len(geometry), 3))
+        if "TRV" in analysis:
+            mode_types = np.asarray(analysis["TRV"].data).astype(str)
+            vibration_mask = mode_types == "V"
+            frequencies = frequencies[vibration_mask]
+            imaginary = imaginary[vibration_mask]
+            normal_modes = normal_modes[vibration_mask]
+        vibrational_data = {
+            "backend": "psi4",
+            "functional": str(functional),
+            "basis": str(basis),
+            "energy_hartree": float(frequency_energy),
+            "gpu_accelerated": False,
+            "frequencies_cm1": frequencies.tolist(),
+            "imaginary_modes": imaginary.tolist(),
+            "normal_modes": normal_modes.tolist(),
+            "normal_mode_units": analysis["x"].units,
+            "zero_point_energy_hartree": float(
+                np.sum(frequencies[~imaginary])
+                / (2 * psi4.constants.hartree2wavenumbers)
+            ),
+        }
+        if "IR_intensity" in analysis:
+            intensities = np.asarray(
+                analysis["IR_intensity"].data, dtype=float
+            )
+            if "TRV" in analysis:
+                intensities = intensities[vibration_mask]
+            vibrational_data["ir_intensities_km_mol"] = intensities.tolist()
+        mode_properties = {
+            "mu": "reduced_masses_amu",
+            "k": "force_constants_mdyne_angstrom",
+            "degeneracy": "degeneracies",
+            "gamma": "irreducible_representations",
+        }
+        for analysis_key, output_key in mode_properties.items():
+            if analysis_key in analysis:
+                values = np.asarray(analysis[analysis_key].data)
+                if "TRV" in analysis:
+                    values = values[vibration_mask]
+                vibrational_data[output_key] = values.tolist()
+
+    return geometry, optimization_data, vibrational_data
+
+
+def _build_pyscf_dft_method(molecule, functional, use_gpu):
+    """Build a density-fitted PySCF DFT method, optionally on a CUDA GPU."""
+    from pyscf import dft
+
+    method_class = dft.UKS if molecule.spin else dft.RKS
+    cpu_method = method_class(molecule)
+    cpu_method.xc = str(functional)
+    cpu_method.conv_tol = 1e-10
+    cpu_method.verbose = 0
+    cpu_method = cpu_method.density_fit()
+    if use_gpu:
+        try:
+            return cpu_method.to_gpu(), True
+        except Exception as error:
+            warnings.warn(
+                f"GPU4PySCF DFT setup failed; using CPU PySCF: {error}",
+                RuntimeWarning,
+            )
+    return cpu_method, False
+
+
+def _run_pyscf_dft_geometry_and_vibrations(
+    geometry,
+    basis,
+    functional,
+    reoptimise_geometry,
+    generate_vibrational_data,
+    charge=0,
+    multiplicity=1,
+):
+    """Run PySCF DFT geometry optimization and harmonic analysis."""
+    from pyscf import gto
+    from pyscf.data import nist
+    from pyscf.hessian import thermo
+
+    from snqs_kpm.chem._run_pyscf import _gpu4pyscf_is_available
+
+    pyscf_molecule = gto.M(
+        atom=geometry,
+        basis=basis,
+        spin=multiplicity - 1,
+        charge=charge,
+        unit="Angstrom",
+        symmetry=False,
+        verbose=0,
+    )
+    use_gpu = _gpu4pyscf_is_available()
+    optimization_used_gpu = False
+
+    if reoptimise_geometry:
+        try:
+            from pyscf.geomopt.geometric_solver import optimize
+        except ImportError as error:
+            raise ImportError(
+                "PySCF geometry optimization requires geomeTRIC; install "
+                "the 'geometric' package or update the KPNQS environment."
+            ) from error
+
+        optimization_method, optimization_used_gpu = _build_pyscf_dft_method(
+            pyscf_molecule, functional, use_gpu
+        )
+        try:
+            pyscf_molecule = optimize(optimization_method)
+        except Exception as error:
+            if not optimization_used_gpu:
+                raise
+            warnings.warn(
+                f"GPU4PySCF geometry optimization failed; retrying on CPU: {error}",
+                RuntimeWarning,
+            )
+            optimization_method, optimization_used_gpu = _build_pyscf_dft_method(
+                pyscf_molecule, functional, False
+            )
+            pyscf_molecule = optimize(optimization_method)
+
+    dft_method, calculation_used_gpu = _build_pyscf_dft_method(
+        pyscf_molecule, functional, use_gpu
+    )
+    hessian = None
+    try:
+        dft_method.kernel()
+        if not dft_method.converged:
+            raise RuntimeError("The PySCF DFT calculation did not converge.")
+        if generate_vibrational_data:
+            hessian = dft_method.Hessian().kernel()
+    except Exception as error:
+        if not calculation_used_gpu:
+            raise
+        warnings.warn(
+            f"GPU4PySCF DFT derivatives failed; retrying on CPU: {error}",
+            RuntimeWarning,
+        )
+        dft_method, calculation_used_gpu = _build_pyscf_dft_method(
+            pyscf_molecule, functional, False
+        )
+        dft_method.kernel()
+        if not dft_method.converged:
+            raise RuntimeError("The PySCF DFT calculation did not converge.")
+        if generate_vibrational_data:
+            hessian = dft_method.Hessian().kernel()
+
+    coordinates = pyscf_molecule.atom_coords(unit="Angstrom")
+    geometry = [
+        (pyscf_molecule.atom_symbol(index), coordinates[index].tolist())
+        for index in range(pyscf_molecule.natm)
+    ]
+    optimization_data = None
+    if reoptimise_geometry:
+        optimization_data = {
+            "backend": "pyscf",
+            "functional": str(functional),
+            "basis": str(basis),
+            "energy_hartree": float(dft_method.e_tot),
+            "gpu_accelerated": bool(optimization_used_gpu),
+            "geometry_angstrom": [
+                [symbol, list(atom_coordinates)]
+                for symbol, atom_coordinates in geometry
+            ],
+        }
+
+    vibrational_data = None
+    if generate_vibrational_data:
+        # GPU4PySCF Hessians are CuPy arrays; only the small completed Hessian
+        # is transferred before PySCF's CPU harmonic-analysis utility runs.
+        if hasattr(hessian, "get"):
+            hessian = hessian.get()
+        analysis = thermo.harmonic_analysis(pyscf_molecule, hessian)
+        frequencies, imaginary = _signed_frequencies(
+            analysis["freq_wavenumber"]
+        )
+        vibrational_data = {
+            "backend": "pyscf",
+            "functional": str(functional),
+            "basis": str(basis),
+            "energy_hartree": float(dft_method.e_tot),
+            "gpu_accelerated": bool(calculation_used_gpu),
+            "frequencies_cm1": frequencies.tolist(),
+            "imaginary_modes": imaginary.tolist(),
+            "normal_modes": np.asarray(
+                analysis["norm_mode"], dtype=float
+            ).tolist(),
+            "normal_mode_units": "normalized_cartesian",
+            "zero_point_energy_hartree": float(
+                np.sum(frequencies[~imaginary])
+                / (2 * nist.HARTREE2WAVENUMBER)
+            ),
+            "reduced_masses_amu": np.asarray(
+                analysis["reduced_mass"], dtype=float
+            ).tolist(),
+            "force_constants_mdyne_angstrom": np.asarray(
+                analysis["force_const_dyne"], dtype=float
+            ).tolist(),
+        }
+
+    return geometry, optimization_data, vibrational_data
+
+
+def _run_dft_geometry_and_vibrations(
+    geometry,
+    basis,
+    functional,
+    reoptimise_geometry,
+    generate_vibrational_data,
+    dft_backend="psi4",
+    charge=0,
+    multiplicity=1,
+):
+    """Dispatch optional DFT geometry and vibration work to a backend."""
+    runners = {
+        "psi4": _run_psi4_dft_geometry_and_vibrations,
+        "pyscf": _run_pyscf_dft_geometry_and_vibrations,
+    }
+    dft_backend = str(dft_backend).lower()
+    if dft_backend not in runners:
+        raise ValueError("dft_backend must be either 'psi4' or 'pyscf'.")
+    return runners[dft_backend](
+        geometry,
+        basis,
+        functional,
+        reoptimise_geometry,
+        generate_vibrational_data,
+        charge=charge,
+        multiplicity=multiplicity,
+    )
 
 
 def get_geometry(molecule_name, MOLECULE_LIST=MOLECULE_LIST, verbose=True):
@@ -277,7 +682,7 @@ def generate_mol_data(mol_name,
                       MOLECULE_LIST=MOLECULE_LIST,
                       basis='sto-3g',
                       active_electrons=None,
-                      active_orbitals=None,
+                      active_orbitals="sto3g_equivalent",
                       run_scf=True, 
                       run_mp2=False, 
                       run_cisd=False, 
@@ -285,10 +690,43 @@ def generate_mol_data(mol_name,
                       run_ccsd_t=False,
                       run_fci=True,
                       use_cache=True,
-                      backend="pyscf"):
+                      backend="pyscf",
+                      reoptimise_geometry=False,
+                      generate_vibrational_data=False,
+                      dft_functional=None,
+                      dft_backend="psi4",
+                      build_electron_phonon=False):
+    """Generate electronic data and optional DFT geometry/vibration data.
+
+    For non-STO-3G bases, an integer ``active_orbitals`` is interpreted as a
+    STO-3G reference active-space label and converted to the target basis. Pass
+    ``active_orbitals=None`` to keep every orbital in the requested basis.
+
+    ``dft_functional`` is required when geometry optimization or harmonic
+    vibrational analysis is requested. ``dft_backend`` selects Psi4 or PySCF
+    for these operations before the selected electronic backend is run. The
+    PySCF path uses GPU4PySCF automatically when it detects a working CUDA GPU.
+    ``build_electron_phonon`` currently only selects an ``_ep`` dataset tag and
+    enters a placeholder Hamiltonian branch.
+    """
     backend = str(backend).lower()
     if backend not in {"psi4", "pyscf"}:
         raise ValueError("backend must be either 'psi4' or 'pyscf'.")
+    dft_backend = str(dft_backend).lower()
+    if dft_backend not in {"psi4", "pyscf"}:
+        raise ValueError("dft_backend must be either 'psi4' or 'pyscf'.")
+    if (reoptimise_geometry or generate_vibrational_data) and not dft_functional:
+        raise ValueError(
+            "dft_functional must be specified when requesting geometry "
+            "optimization or vibrational data."
+        )
+    if dft_functional is not None and not (
+        reoptimise_geometry or generate_vibrational_data
+    ):
+        raise ValueError(
+            "dft_functional was specified without requesting geometry "
+            "optimization or vibrational data."
+        )
     active_electrons, active_orbitals, resolved_active_space = (
         _resolve_generate_active_space(
             mol_name,
@@ -303,7 +741,12 @@ def generate_mol_data(mol_name,
     # A basis-qualified stem prevents calculations in different bases from
     # silently overwriting or reloading one another.
     data_name = molecule_basis_name(
-        mol_name, basis, active_electrons, active_orbitals, backend=backend
+        mol_name, basis, active_electrons, active_orbitals, backend=backend,
+        dft_functional=dft_functional,
+        reoptimise_geometry=reoptimise_geometry,
+        generate_vibrational_data=generate_vibrational_data,
+        dft_backend=dft_backend,
+        build_electron_phonon=build_electron_phonon,
     )
     path = path_root + "/" + data_name
 
@@ -315,8 +758,14 @@ def generate_mol_data(mol_name,
         "ccsd_t": run_ccsd_t,
         "fci": run_fci,
     }
+    dft_request = None if dft_functional is None else {
+        "backend": dft_backend,
+        "functional": str(dft_functional),
+        "reoptimise_geometry": bool(reoptimise_geometry),
+        "generate_vibrational_data": bool(generate_vibrational_data),
+    }
     if use_cache and _compatible_molecule_cache(
-        path, data_name, basis, backend, requested_calculations,
+        path, data_name, basis, backend, requested_calculations, dft_request,
     ):
         print(f"Using cached molecular data from {path}")
         return data_name
@@ -330,6 +779,20 @@ def generate_mol_data(mol_name,
         geometry = get_H2_chains(int(mol_name[3:]))
     else:
         geometry = get_geometry(mol_name,MOLECULE_LIST)
+
+    geometry_optimization = None
+    vibrational_data = None
+    if dft_request is not None:
+        geometry, geometry_optimization, vibrational_data = (
+            _run_dft_geometry_and_vibrations(
+                geometry,
+                basis,
+                dft_functional,
+                reoptimise_geometry,
+                generate_vibrational_data,
+                dft_backend=dft_backend,
+            )
+        )
 
     symbols = [atom[0] for atom in geometry]
     coordinates = np.array([atom[1] for atom in geometry])
@@ -373,8 +836,11 @@ def generate_mol_data(mol_name,
     
     molecule.n_qubits = len(active) * 2
     
-    hamiltonian = molecule.get_molecular_hamiltonian(occupied_indices=core,
-                                                     active_indices=active)
+    hamiltonian = molecule.get_molecular_hamiltonian(
+        occupied_indices=core,
+        active_indices=active,
+        build_electron_phonon=build_electron_phonon,
+    )
     
     dipole = dipole_moments(path=path,
                             symbols=molecule.symbols, 
@@ -418,12 +884,21 @@ def generate_mol_data(mol_name,
         "core_orbitals": [int(index) for index in core],
         "active_orbitals": [int(index) for index in active],
         "active_electrons": int(n_active_electrons),
+        "electron_phonon": bool(build_electron_phonon),
         "n_alpha": int(n_alpha),
         "n_beta": int(n_beta),
         "sector_dimension": int(
             math.comb(len(active), n_alpha) * math.comb(len(active), n_beta)
         ),
     }
+    if dft_request is not None:
+        metadata["dft_calculation"] = {
+            "backend": dft_backend,
+            "functional": str(dft_functional),
+            "basis": str(basis),
+            "geometry_optimised": bool(reoptimise_geometry),
+            "vibrational_data_generated": bool(generate_vibrational_data),
+        }
     if resolved_active_space is not None:
         metadata["active_space_convention"] = resolved_active_space
     if run_ccsd and molecule.ccsd_energy is not None:
@@ -528,5 +1003,7 @@ def generate_mol_data(mol_name,
     # Once the core is integrated out, this must describe the active problem;
     # the original total remains available in the active-space metadata.
     molecule.n_electrons = n_active_electrons
+    molecule.geometry_optimization = geometry_optimization
+    molecule.vibrational_data = vibrational_data
     molecule.save()
     return data_name

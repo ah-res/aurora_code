@@ -132,6 +132,20 @@ def compute_integrals(pyscf_molecule, pyscf_scf):
     return one_electron_integrals, two_electron_integrals
 
 
+def _active_space_frozen_orbitals(
+        total_electrons, total_orbitals, active_electrons, active_orbitals):
+    """Return core and external orbital indices excluded from CC amplitudes."""
+    n_core = 0 if active_electrons is None else (
+        total_electrons - active_electrons
+    ) // 2
+    active_stop = total_orbitals if active_orbitals is None else (
+        n_core + active_orbitals
+    )
+    # PySCF accepts occupied and virtual indices together in ``frozen``.
+    frozen = list(range(n_core)) + list(range(active_stop, total_orbitals))
+    return frozen or None
+
+
 def run_pyscf(molecule,
               run_scf=True,
               run_mp2=False,
@@ -240,16 +254,13 @@ def run_pyscf(molecule,
 
     # Run CCSD.
     if run_ccsd or run_ccsd_t:
-        n_core = 0 if active_electrons is None else (
-            molecule.n_electrons - active_electrons
-        ) // 2
-        if (active_orbitals is not None
-                and active_orbitals != molecule.n_orbitals - n_core):
-            raise NotImplementedError(
-                "PySCF active CCSD references with truncated virtual orbitals "
-                "are not implemented."
-            )
-        pyscf_ccsd = cc.CCSD(pyscf_scf, frozen=n_core or None)
+        frozen_orbitals = _active_space_frozen_orbitals(
+            molecule.n_electrons,
+            molecule.n_orbitals,
+            active_electrons,
+            active_orbitals,
+        )
+        pyscf_ccsd = cc.CCSD(pyscf_scf, frozen=frozen_orbitals)
         pyscf_ccsd.verbose = 0
         if use_gpu4pyscf:
             pyscf_ccsd, _ = _run_gpu4pyscf(pyscf_ccsd, "CCSD")
