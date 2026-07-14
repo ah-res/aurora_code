@@ -1,0 +1,283 @@
+import json
+import pickle
+
+import h5py
+import numpy as np
+import scipy.sparse as sp
+
+from snqs_kpm.elph import (
+    build_conventional_electron_phonon_hamiltonian,
+    build_electron_phonon_hamiltonian,
+    calculate_pyscf_eph_couplings,
+    load_active_space_states,
+    load_electronic_hamiltonian,
+    load_vibrational_modes,
+    parse_phonon_cutoffs,
+    phonon_displacement,
+)
+
+
+def _write_dataset(tmp_path, data_name, hamiltonian, vibrational_data):
+    dataset_dir = tmp_path / data_name
+    dataset_dir.mkdir()
+    with (dataset_dir / f"{data_name}_ham_sp.pkl").open("wb") as handle:
+        pickle.dump(hamiltonian, handle)
+    with h5py.File(dataset_dir / f"{data_name}.hdf5", "w") as handle:
+        geometry = handle.create_group("geometry")
+        geometry.create_dataset(
+            "atoms",
+            data=[np.bytes_("H"), np.bytes_("H")],
+        )
+        geometry.create_dataset(
+            "positions",
+            data=np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 0.7414]]),
+        )
+        handle.create_dataset("basis", data=np.bytes_("sto-3g"))
+        handle.create_dataset("charge", data=0)
+        handle.create_dataset("multiplicity", data=1)
+        handle.create_dataset("canonical_orbitals", data=np.eye(2))
+        handle.create_dataset("orbital_energies", data=np.array([-0.5, 0.2]))
+        handle.create_dataset(
+            "vibrational_data",
+            data=np.bytes_(json.dumps(vibrational_data)),
+        )
+    active_space_metadata = {
+        "active_orbitals": [0, 1],
+        "n_alpha": 1,
+        "n_beta": 1,
+        "sector_dimension": hamiltonian.shape[0],
+        "electronic_structure_backend": "pyscf",
+        "operator_hf_energy": -1.0,
+    }
+    with (dataset_dir / f"{data_name}_active_space.json").open("w") as handle:
+        json.dump(active_space_metadata, handle)
+    return dataset_dir
+
+
+def test_load_electronic_hamiltonian_and_vibrational_modes(tmp_path):
+    data_name = "toy"
+    hamiltonian = sp.csr_matrix([[0.0, 0.1], [0.1, 1.0]])
+    vibrational_data = {
+        "frequencies_cm1": [1000.0],
+        "normal_modes": [[[1.0, 0.0, 0.0]]],
+    }
+    _write_dataset(tmp_path, data_name, hamiltonian, vibrational_data)
+
+    loaded_hamiltonian = load_electronic_hamiltonian(
+        data_name, path_root=tmp_path
+    )
+    loaded_modes = load_vibrational_modes(data_name, path_root=tmp_path)
+
+    np.testing.assert_allclose(loaded_hamiltonian.toarray(), hamiltonian.toarray())
+    assert loaded_modes == vibrational_data
+
+
+def test_build_conventional_electron_phonon_hamiltonian_matches_dense_reference():
+    electron_energies = np.array([0.0, 5.0])
+    electronic_hamiltonian = sp.diags(electron_energies, format="csr")
+    states = np.array([[1, 0], [0, 1]])
+    couplings = np.array([[0.3], [1.2]])
+    cutoff = 2
+
+    hamiltonian = build_conventional_electron_phonon_hamiltonian(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        [cutoff],
+    )
+
+    displacement = phonon_displacement(cutoff).toarray()
+    expected = sp.block_diag(
+        [
+            sp.csr_matrix(
+                electron_energies[0] * np.eye(cutoff + 1)
+                + couplings[0, 0] * displacement
+            ),
+            sp.csr_matrix(
+                electron_energies[1] * np.eye(cutoff + 1)
+                + couplings[1, 0] * displacement
+            ),
+        ],
+        format="csr",
+    ).toarray()
+
+    np.testing.assert_allclose(hamiltonian.toarray(), expected)
+
+
+def test_multimode_dimensions_and_cutoff_parsing():
+    hamiltonian = sp.identity(2, format="csr")
+    states = np.array([[1, 0], [0, 1]])
+    couplings = np.array([[0.1, 0.2], [0.3, 0.4]])
+
+    elph_hamiltonian = build_conventional_electron_phonon_hamiltonian(
+        hamiltonian,
+        states,
+        couplings,
+        parse_phonon_cutoffs("1,2", n_modes=2),
+    )
+
+    assert elph_hamiltonian.shape == (12, 12)
+
+
+def test_dataset_builder_loads_hamiltonian_and_active_space_states(tmp_path):
+    data_name = "toy"
+    hamiltonian = sp.identity(4, format="csr")
+    _write_dataset(
+        tmp_path,
+        data_name,
+        hamiltonian,
+        {"frequencies_cm1": [1000.0]},
+    )
+
+    states = load_active_space_states(data_name, path_root=tmp_path)
+    couplings = np.zeros((states.shape[1], 1))
+    elph_hamiltonian = build_electron_phonon_hamiltonian(
+        data_name,
+        couplings,
+        [1],
+        path_root=tmp_path,
+    )
+
+    assert states.shape == (4, 4)
+    assert np.all(states[:, 0::2].sum(axis=1) == 1)
+    assert np.all(states[:, 1::2].sum(axis=1) == 1)
+    assert elph_hamiltonian.shape == (8, 8)
+
+
+def test_dataset_builder_calculates_pyscf_eph_couplings_when_none(
+    monkeypatch, tmp_path
+):
+    import pyscf.eph
+
+    class FakeEPH:
+        def __init__(self, mf):
+            self.mf = mf
+
+        def kernel(self, mo_rep=False):
+            assert mo_rep is True
+            matrix = np.array(
+                [
+                    [[0.1, 9.0], [9.0, 0.2]],
+                    [[0.3, 8.0], [8.0, 0.4]],
+                ]
+            )
+            return matrix, np.array([0.01, 0.02])
+
+    monkeypatch.setattr(pyscf.eph, "EPH", FakeEPH)
+
+    data_name = "toy"
+    _write_dataset(
+        tmp_path,
+        data_name,
+        sp.identity(4, format="csr"),
+        {"frequencies_cm1": [1000.0]},
+    )
+
+    couplings = calculate_pyscf_eph_couplings(data_name, path_root=tmp_path)
+    hamiltonian = build_electron_phonon_hamiltonian(
+        data_name,
+        phonon_cutoffs=[1, 1],
+        path_root=tmp_path,
+    )
+
+    np.testing.assert_allclose(
+        couplings,
+        np.array(
+            [
+                [0.1, 0.3],
+                [0.1, 0.3],
+                [0.2, 0.4],
+                [0.2, 0.4],
+            ]
+        ),
+    )
+    assert hamiltonian.shape == (16, 16)
+
+
+def test_psi4_dataset_is_rejected(tmp_path):
+    data_name = "toy"
+    _write_dataset(
+        tmp_path,
+        data_name,
+        sp.identity(4, format="csr"),
+        {"frequencies_cm1": [1000.0], "backend": "pyscf"},
+    )
+    metadata_path = tmp_path / data_name / f"{data_name}_active_space.json"
+    metadata = json.loads(metadata_path.read_text())
+    metadata["electronic_structure_backend"] = "psi4"
+    metadata_path.write_text(json.dumps(metadata))
+
+    for loader in (
+        load_electronic_hamiltonian,
+        load_vibrational_modes,
+        load_active_space_states,
+        calculate_pyscf_eph_couplings,
+    ):
+        try:
+            loader(data_name, path_root=tmp_path)
+        except ValueError as error:
+            assert "backend='pyscf'" in str(error)
+        else:
+            raise AssertionError("Psi4 dataset should be rejected")
+
+
+def test_psi4_vibrational_modes_are_rejected(tmp_path):
+    data_name = "toy"
+    _write_dataset(
+        tmp_path,
+        data_name,
+        sp.identity(4, format="csr"),
+        {"frequencies_cm1": [1000.0], "backend": "psi4"},
+    )
+
+    for loader in (load_vibrational_modes, calculate_pyscf_eph_couplings):
+        try:
+            loader(data_name, path_root=tmp_path)
+        except ValueError as error:
+            assert "Psi4-generated vibrational inputs" in str(error)
+        else:
+            raise AssertionError("Psi4 vibrational data should be rejected")
+
+
+def test_nqs_true_raises_not_implemented(tmp_path):
+    data_name = "toy"
+    _write_dataset(
+        tmp_path,
+        data_name,
+        sp.identity(1, format="csr"),
+        {"frequencies_cm1": [1000.0]},
+    )
+
+    for loader in (load_electronic_hamiltonian, load_vibrational_modes):
+        try:
+            loader(data_name, path_root=tmp_path, nqs=True)
+        except NotImplementedError:
+            pass
+        else:
+            raise AssertionError("nqs=True should raise NotImplementedError")
+
+    try:
+        build_electron_phonon_hamiltonian(
+            data_name,
+            np.array([[0.1]]),
+            [1],
+            path_root=tmp_path,
+            nqs=True,
+        )
+    except NotImplementedError:
+        pass
+    else:
+        raise AssertionError("nqs=True should raise NotImplementedError")
+
+    try:
+        build_conventional_electron_phonon_hamiltonian(
+            sp.identity(1, format="csr"),
+            np.array([[1]]),
+            np.array([[0.1]]),
+            [1],
+            nqs=True,
+        )
+    except NotImplementedError:
+        pass
+    else:
+        raise AssertionError("nqs=True should raise NotImplementedError")

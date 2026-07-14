@@ -7,6 +7,7 @@ import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
+from snqs_kpm.elph import build_electron_phonon_hamiltonian
 from snqs_kpm.filenames import nqs_artifact_name
 from snqs_kpm.mkct.mkctpy import CFMKCT
 
@@ -27,16 +28,11 @@ def _existing_nqs_artifact(prefix, data_name, suffix):
     return path
 
 
-def load_mkct_data(
+def _load_mkct_operators(
     data_name: str,
     path_root: str = "./molecules",
     use_nqs: bool = False,
 ):
-    """Load CF-MKCT operators and its selected exact or neural state.
-
-    The default path solves the sparse ground state independently. The NQS path
-    loads the matching state, energy, Hamiltonian, and dipoles exported by NQS.
-    """
     dataset_dir = os.path.join(path_root, data_name)
     prefix = os.path.join(dataset_dir, data_name)
     if use_nqs:
@@ -61,6 +57,24 @@ def load_mkct_data(
     if not dipoles or any(operator.shape != hamiltonian.shape
                            for operator in dipoles):
         raise ValueError("CF-MKCT dipoles must match the Hamiltonian shape.")
+    return hamiltonian, dipoles
+
+
+def load_mkct_data(
+    data_name: str,
+    path_root: str = "./molecules",
+    use_nqs: bool = False,
+):
+    """Load CF-MKCT operators and its selected exact or neural state.
+
+    The default path solves the sparse ground state independently. The NQS path
+    loads the matching state, energy, Hamiltonian, and dipoles exported by NQS.
+    """
+    dataset_dir = os.path.join(path_root, data_name)
+    prefix = os.path.join(dataset_dir, data_name)
+    hamiltonian, dipoles = _load_mkct_operators(
+        data_name, path_root=path_root, use_nqs=use_nqs
+    )
 
     if use_nqs:
         state_path = _existing_nqs_artifact(prefix, data_name, "psi0.npy")
@@ -82,6 +96,43 @@ def load_mkct_data(
         return hamiltonian, dipoles, ground_state, float(np.real(metadata[0]))
 
     # Solve the ground state inside the standalone zero-temperature CF-MKCT path.
+    energies, states = spla.eigsh(hamiltonian, k=1, which="SA")
+    return hamiltonian, dipoles, states[:, 0], energies[0].item()
+
+
+def load_mkct_elph_data(
+    data_name: str,
+    path_root: str = "./molecules",
+    couplings=None,
+    phonon_cutoffs=1,
+    use_nqs: bool = False,
+):
+    """Load electronic data, build elph Hamiltonian, and extend dipoles."""
+    if use_nqs:
+        raise NotImplementedError("NQS electron-phonon coupling is not implemented.")
+    electronic_hamiltonian, electronic_dipoles = _load_mkct_operators(
+        data_name, path_root=path_root, use_nqs=False
+    )
+    hamiltonian = build_electron_phonon_hamiltonian(
+        data_name,
+        couplings=couplings,
+        phonon_cutoffs=phonon_cutoffs,
+        path_root=path_root,
+        nqs=False,
+    )
+    if hamiltonian.shape[0] % electronic_hamiltonian.shape[0] != 0:
+        raise ValueError("Coupled Hamiltonian dimension is inconsistent.")
+    phonon_dimension = hamiltonian.shape[0] // electronic_hamiltonian.shape[0]
+    phonon_identity = sp.identity(
+        phonon_dimension, dtype=np.complex128, format="csr"
+    )
+    dipoles = [
+        sp.kron(dipole, phonon_identity, format="csr")
+        for dipole in electronic_dipoles
+    ]
+    if any(dipole.shape != hamiltonian.shape for dipole in dipoles):
+        raise ValueError("Elph-extended dipoles must match the Hamiltonian shape.")
+
     energies, states = spla.eigsh(hamiltonian, k=1, which="SA")
     return hamiltonian, dipoles, states[:, 0], energies[0].item()
 
@@ -189,6 +240,9 @@ def MKCT_AS(
     max_cutoff=None,
     use_nqs: bool = False,
     return_info: bool = False,
+    electron_photon_coupling: bool = False,
+    electron_photon_couplings=None,
+    phonon_cutoffs=1,
 ):
     """Compute a normalized frequency-domain MKCT absorption spectrum.
 
@@ -209,6 +263,12 @@ def MKCT_AS(
         use_nqs: Use the exported neural quantum state and its restricted
             operators instead of solving the sparse ground-state eigenproblem.
         return_info: Return cutoff metadata as a third result when true.
+        electron_photon_coupling: Build an electron-phonon product-space
+            Hamiltonian with ``snqs_kpm.elph`` when true. The misspelled
+            argument name is retained for API compatibility with the request.
+        electron_photon_couplings: Optional explicit ``g[i, alpha]`` matrix.
+            If omitted, ``snqs_kpm.elph`` calculates it with ``pyscf.eph``.
+        phonon_cutoffs: Per-mode maximum Fock occupation for the elph space.
 
     Returns:
         The excitation-energy grid in eV and peak-normalized isotropic spectrum.
@@ -220,9 +280,18 @@ def MKCT_AS(
     if n_points < 2:
         raise ValueError("n_points must be at least 2.")
 
-    ham_sp, dip_sp_XYZ, psi0, e_gs = load_mkct_data(
-        data_name, path_root=path_root, use_nqs=use_nqs
-    )
+    if electron_photon_coupling:
+        ham_sp, dip_sp_XYZ, psi0, e_gs = load_mkct_elph_data(
+            data_name,
+            path_root=path_root,
+            couplings=electron_photon_couplings,
+            phonon_cutoffs=phonon_cutoffs,
+            use_nqs=use_nqs,
+        )
+    else:
+        ham_sp, dip_sp_XYZ, psi0, e_gs = load_mkct_data(
+            data_name, path_root=path_root, use_nqs=use_nqs
+        )
     # CF-MKCT operates in Hartree units; its public grid and broadening use eV.
     x_energy = np.linspace(0.0, float(XLIM), int(n_points))
     omega_grid = x_energy / HARTREE_TO_EV
@@ -270,7 +339,9 @@ def MKCT_AS(
         output_dir = os.path.join(path_root, data_name)
         if not os.path.isdir(output_dir):
             raise FileNotFoundError(f"Dataset directory does not exist: {output_dir}")
-        output_tag = "mkct_NQS" if use_nqs else "mkct"
+        output_tag = "mkct_elph" if electron_photon_coupling else (
+            "mkct_NQS" if use_nqs else "mkct"
+        )
         np.save(
             os.path.join(output_dir, f"{data_name}_energy_{output_tag}.npy"),
             x_energy,
@@ -286,6 +357,7 @@ def MKCT_AS(
             "cutoff_tolerance": float(cutoff_tolerance),
             "history": history,
             "use_nqs": bool(use_nqs),
+            "electron_photon_coupling": bool(electron_photon_coupling),
         }
         return x_energy, intensity, info
     return x_energy, intensity
