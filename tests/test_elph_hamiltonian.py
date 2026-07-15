@@ -116,6 +116,7 @@ def test_multimode_dimensions_and_cutoff_parsing():
         parse_phonon_cutoffs("1,2", n_modes=2),
     )
 
+    assert parse_phonon_cutoffs("1", n_modes=2) == (1, 1)
     assert elph_hamiltonian.shape == (12, 12)
 
 
