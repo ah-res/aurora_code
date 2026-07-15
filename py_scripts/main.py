@@ -73,7 +73,7 @@ parser.add_argument(
 parser.add_argument(
     "--elph-eigsh-tol",
     type=float,
-    default=1e-6,
+    default=1e-10,
     help="ARPACK tolerance for the MKCT-ELPH ground-state solve (default: 1e-6).",
 )
 parser.add_argument(
