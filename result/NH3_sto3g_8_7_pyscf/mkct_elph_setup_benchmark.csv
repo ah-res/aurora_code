@@ -1,0 +1,7 @@
+stage,seconds,dim,nnz,bytes,dipoles,states,couplings
+load electronic MKCT data,0.004456575959920883,1225,229945,4.39 MiB,3,,
+reconstruct active states,0.12566184892784804,,,,,"(1225, 14)",
+calculate pyscf.eph g,0.28109013801440597,,,,,,"(14, 6)"
+build elph Hamiltonian,14.577416119980626,78400,15186880,289.97 MiB,,,
+expand dipoles,0.3953488089609891,,5880000,113.05 MiB,3,,
+total,15.384431619080715,,,,,,

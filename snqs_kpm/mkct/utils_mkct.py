@@ -100,6 +100,20 @@ def load_mkct_data(
     return hamiltonian, dipoles, states[:, 0], energies[0].item()
 
 
+def _electron_phonon_ground_guess(electronic_hamiltonian, phonon_dimension):
+    """Build an electronic-ground-state times phonon-vacuum eigsh guess."""
+    electronic_energies, electronic_states = spla.eigsh(
+        electronic_hamiltonian, k=1, which="SA"
+    )
+    phonon_vacuum = np.zeros(int(phonon_dimension), dtype=np.complex128)
+    phonon_vacuum[0] = 1.0
+    guess = np.kron(electronic_states[:, 0], phonon_vacuum)
+    norm = np.linalg.norm(guess)
+    if norm == 0:
+        raise ValueError("Electron-phonon ground-state initial guess is zero.")
+    return guess / norm, electronic_energies[0].item()
+
+
 def load_mkct_elph_data(
     data_name: str,
     path_root: str = "./molecules",
@@ -133,7 +147,11 @@ def load_mkct_elph_data(
     if any(dipole.shape != hamiltonian.shape for dipole in dipoles):
         raise ValueError("Elph-extended dipoles must match the Hamiltonian shape.")
 
-    energies, states = spla.eigsh(hamiltonian, k=1, which="SA")
+    # Warm-start ARPACK from |electronic ground state> ⊗ |phonon vacuum>.
+    initial_state, _ = _electron_phonon_ground_guess(
+        electronic_hamiltonian, phonon_dimension
+    )
+    energies, states = spla.eigsh(hamiltonian, k=1, which="SA", v0=initial_state)
     return hamiltonian, dipoles, states[:, 0], energies[0].item()
 
 

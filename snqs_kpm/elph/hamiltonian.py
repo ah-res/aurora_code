@@ -219,6 +219,9 @@ def parse_phonon_cutoffs(cutoffs, n_modes=None):
         raise ValueError("phonon cutoffs are required.")
     if isinstance(cutoffs, str):
         values = [int(value.strip()) for value in cutoffs.split(",") if value.strip()]
+        # CLI callers pass a string; keep single-value input equivalent to an int.
+        if n_modes is not None and len(values) == 1:
+            values = values * int(n_modes)
     elif np.isscalar(cutoffs):
         values = [int(cutoffs)] if n_modes is None else [int(cutoffs)] * int(n_modes)
     else:
