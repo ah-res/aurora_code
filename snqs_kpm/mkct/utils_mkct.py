@@ -2,6 +2,7 @@
 
 import os
 import pickle
+import time
 
 import numpy as np
 import scipy.sparse as sp
@@ -120,6 +121,8 @@ def load_mkct_elph_data(
     couplings=None,
     phonon_cutoffs=1,
     use_nqs: bool = False,
+    eigsh_tol: float = 1e-6,
+    eigsh_maxiter: int | None = 1000,
 ):
     """Load electronic data, build elph Hamiltonian, and extend dipoles."""
     if use_nqs:
@@ -151,7 +154,25 @@ def load_mkct_elph_data(
     initial_state, _ = _electron_phonon_ground_guess(
         electronic_hamiltonian, phonon_dimension
     )
-    energies, states = spla.eigsh(hamiltonian, k=1, which="SA", v0=initial_state)
+    started = time.perf_counter()
+    print(
+        "Solving MKCT-ELPH ground state "
+        f"(dim={hamiltonian.shape[0]}, tol={eigsh_tol}, "
+        f"maxiter={eigsh_maxiter})..."
+    )
+    energies, states = spla.eigsh(
+        hamiltonian,
+        k=1,
+        which="SA",
+        v0=initial_state,
+        tol=eigsh_tol,
+        maxiter=eigsh_maxiter,
+    )
+    print(
+        "MKCT-ELPH ground state solved "
+        f"in {time.perf_counter() - started:.3f} s; "
+        f"E0 = {energies[0].item():.12f}"
+    )
     return hamiltonian, dipoles, states[:, 0], energies[0].item()
 
 
@@ -293,6 +314,8 @@ def MKCT_AS(
     electron_phonon_coupling: bool = False,
     electron_phonon_couplings=None,
     phonon_cutoffs=1,
+    elph_eigsh_tol: float = 1e-6,
+    elph_eigsh_maxiter: int | None = 1000,
 ):
     """Compute a normalized frequency-domain MKCT absorption spectrum.
 
@@ -318,6 +341,8 @@ def MKCT_AS(
         electron_phonon_couplings: Optional explicit ``g[i, alpha]`` matrix.
             If omitted, ``snqs_kpm.elph`` calculates it with ``pyscf.eph``.
         phonon_cutoffs: Per-mode maximum Fock occupation for the elph space.
+        elph_eigsh_tol: ARPACK tolerance for the coupled elph ground state.
+        elph_eigsh_maxiter: ARPACK iteration cap for the elph ground state.
 
     Returns:
         The excitation-energy grid in eV and peak-normalized isotropic spectrum.
@@ -336,6 +361,8 @@ def MKCT_AS(
             couplings=electron_phonon_couplings,
             phonon_cutoffs=phonon_cutoffs,
             use_nqs=use_nqs,
+            eigsh_tol=elph_eigsh_tol,
+            eigsh_maxiter=elph_eigsh_maxiter,
         )
     else:
         ham_sp, dip_sp_XYZ, psi0, e_gs = load_mkct_data(
@@ -408,6 +435,12 @@ def MKCT_AS(
             "use_nqs": bool(use_nqs),
             "electron_phonon_coupling": bool(electron_phonon_coupling),
             "broadening_eV": None if electron_phonon_coupling else float(broadening_eV),
+            "elph_eigsh_tol": (
+                float(elph_eigsh_tol) if electron_phonon_coupling else None
+            ),
+            "elph_eigsh_maxiter": (
+                None if not electron_phonon_coupling else elph_eigsh_maxiter
+            ),
         }
         return x_energy, intensity, info
     return x_energy, intensity

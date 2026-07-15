@@ -71,6 +71,21 @@ parser.add_argument(
     ),
 )
 parser.add_argument(
+    "--elph-eigsh-tol",
+    type=float,
+    default=1e-6,
+    help="ARPACK tolerance for the MKCT-ELPH ground-state solve (default: 1e-6).",
+)
+parser.add_argument(
+    "--elph-eigsh-maxiter",
+    type=int,
+    default=1000,
+    help=(
+        "ARPACK iteration cap for the MKCT-ELPH ground-state solve "
+        "(default: 1000)."
+    ),
+)
+parser.add_argument(
     "--retrain-nqs",
     action="store_true",
     help=(
@@ -370,6 +385,8 @@ if "MKCT-ELPH" in selected_methods:
         electron_phonon_coupling=True,
         electron_phonon_couplings=electron_phonon_couplings,
         phonon_cutoffs=args.phonon_cutoffs,
+        elph_eigsh_tol=args.elph_eigsh_tol,
+        elph_eigsh_maxiter=args.elph_eigsh_maxiter,
     )
     spectral_timings["MKCT-ELPH"] = time.perf_counter() - start
     print(

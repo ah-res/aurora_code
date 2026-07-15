@@ -69,6 +69,8 @@ def test_mkct_as_uses_elph_path_when_requested(tmp_path):
         electron_phonon_coupling=True,
         electron_phonon_couplings=couplings,
         phonon_cutoffs=[1],
+        elph_eigsh_tol=1e-5,
+        elph_eigsh_maxiter=123,
         return_info=True,
     )
 
@@ -76,6 +78,8 @@ def test_mkct_as_uses_elph_path_when_requested(tmp_path):
     assert np.isfinite(intensity).all()
     assert info["electron_phonon_coupling"] is True
     assert info["broadening_eV"] is None
+    assert info["elph_eigsh_tol"] == 1e-5
+    assert info["elph_eigsh_maxiter"] == 123
 
 
 def test_mkct_as_rejects_elph_nqs(tmp_path):
