@@ -86,6 +86,24 @@ parser.add_argument(
     ),
 )
 parser.add_argument(
+    "--elph-temperature-k",
+    type=float,
+    default=298.15,
+    help=(
+        "Temperature used to thermally select MKCT-ELPH vibrational modes "
+        "(default: 298.15)."
+    ),
+)
+parser.add_argument(
+    "--elph-mode-boltzmann-cutoff",
+    type=float,
+    default=0.01,
+    help=(
+        "Keep MKCT-ELPH modes with exp(-omega/kBT) at least this value "
+        "(default: 0.01, i.e. 1%% of the vibrational ground-state coefficient)."
+    ),
+)
+parser.add_argument(
     "--retrain-nqs",
     action="store_true",
     help=(
@@ -107,6 +125,10 @@ from snqs_kpm import (
     nqs_tagged_stem,
 )
 from snqs_kpm import FCI_AS, MKCT_AS, get_spe
+from snqs_kpm.elph import (
+    calculate_pyscf_eph_couplings_and_frequencies,
+    select_thermally_populated_modes,
+)
 
 
 # Command-line defaults preserve the original NH3/STO-3G (8e, 7o) workflow.
@@ -187,6 +209,43 @@ def load_electron_phonon_couplings(path):
     if couplings.ndim != 2:
         raise ValueError("electron-phonon couplings must be a 2D array.")
     return couplings
+
+
+def prepare_mkct_elph_modes(data_name):
+    calculated_couplings, frequencies_hartree = (
+        calculate_pyscf_eph_couplings_and_frequencies(data_name)
+    )
+    explicit_couplings = load_electron_phonon_couplings(
+        args.electron_phonon_couplings
+    )
+    couplings = calculated_couplings if explicit_couplings is None else explicit_couplings
+    if couplings.shape[1] != frequencies_hartree.size:
+        raise ValueError(
+            "Explicit electron-phonon couplings must include one column per "
+            "PySCF vibrational mode when thermal mode filtering is enabled."
+        )
+    filtered_couplings, filtered_cutoffs, selected_modes, coefficients = (
+        select_thermally_populated_modes(
+            couplings,
+            frequencies_hartree,
+            args.phonon_cutoffs,
+            temperature_k=args.elph_temperature_k,
+            boltzmann_cutoff=args.elph_mode_boltzmann_cutoff,
+        )
+    )
+    print(
+        "MKCT-ELPH thermal mode filter: "
+        f"selected {selected_modes.size}/{frequencies_hartree.size} modes "
+        f"at T={args.elph_temperature_k:g} K with cutoff "
+        f"{args.elph_mode_boltzmann_cutoff:g}."
+    )
+    for mode_index, coefficient in enumerate(coefficients):
+        status = "keep" if mode_index in set(selected_modes.tolist()) else "drop"
+        print(
+            f"  mode {mode_index}: omega={frequencies_hartree[mode_index]:.8e} Eh, "
+            f"boltzmann={coefficient:.8e}, {status}"
+        )
+    return filtered_couplings, filtered_cutoffs
 
 data_name = generate_mol_data(
     mol_name,
@@ -373,9 +432,7 @@ if "MKCT" in selected_methods:
     print(f"MKCT spectrum production time: {spectral_timings['MKCT']:.3f} s")
 
 if "MKCT-ELPH" in selected_methods:
-    electron_phonon_couplings = load_electron_phonon_couplings(
-        args.electron_phonon_couplings
-    )
+    electron_phonon_couplings, phonon_cutoffs = prepare_mkct_elph_modes(data_name)
     start = time.perf_counter()
     spectra["MKCT-ELPH"] = MKCT_AS(
         data_name,
@@ -384,7 +441,7 @@ if "MKCT-ELPH" in selected_methods:
         use_nqs=False,
         electron_phonon_coupling=True,
         electron_phonon_couplings=electron_phonon_couplings,
-        phonon_cutoffs=args.phonon_cutoffs,
+        phonon_cutoffs=phonon_cutoffs,
         elph_eigsh_tol=args.elph_eigsh_tol,
         elph_eigsh_maxiter=args.elph_eigsh_maxiter,
     )
