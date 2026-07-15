@@ -9,11 +9,13 @@ from snqs_kpm.elph import (
     build_conventional_electron_phonon_hamiltonian,
     build_electron_phonon_hamiltonian,
     calculate_pyscf_eph_couplings,
+    calculate_pyscf_eph_couplings_and_frequencies,
     load_active_space_states,
     load_electronic_hamiltonian,
     load_vibrational_modes,
     parse_phonon_cutoffs,
     phonon_displacement,
+    select_thermally_populated_modes,
 )
 
 
@@ -175,6 +177,9 @@ def test_dataset_builder_calculates_pyscf_eph_couplings_when_none(
     )
 
     couplings = calculate_pyscf_eph_couplings(data_name, path_root=tmp_path)
+    couplings_with_freq, frequencies = calculate_pyscf_eph_couplings_and_frequencies(
+        data_name, path_root=tmp_path
+    )
     hamiltonian = build_electron_phonon_hamiltonian(
         data_name,
         phonon_cutoffs=[1, 1],
@@ -192,7 +197,43 @@ def test_dataset_builder_calculates_pyscf_eph_couplings_when_none(
             ]
         ),
     )
+    np.testing.assert_allclose(couplings_with_freq, couplings)
+    np.testing.assert_allclose(frequencies, np.array([0.01, 0.02]))
     assert hamiltonian.shape == (16, 16)
+
+
+def test_select_thermally_populated_modes_filters_by_frequency_only():
+    couplings = np.arange(12, dtype=float).reshape(4, 3)
+    frequencies = np.array([0.0001, 0.01, 0.1])
+
+    filtered, cutoffs, selected, coefficients = select_thermally_populated_modes(
+        couplings,
+        frequencies,
+        phonon_cutoffs="1",
+        temperature_k=300.0,
+        boltzmann_cutoff=0.01,
+    )
+
+    np.testing.assert_allclose(filtered, couplings[:, :1])
+    assert cutoffs == (1,)
+    np.testing.assert_array_equal(selected, np.array([0]))
+    assert coefficients[0] > 0.01
+    assert coefficients[1] < 0.01
+
+
+def test_select_thermally_populated_modes_can_select_none():
+    filtered, cutoffs, selected, coefficients = select_thermally_populated_modes(
+        np.ones((2, 2)),
+        np.array([0.1, 0.2]),
+        phonon_cutoffs=[1, 1],
+        temperature_k=300.0,
+        boltzmann_cutoff=0.01,
+    )
+
+    assert filtered.shape == (2, 0)
+    assert cutoffs == ()
+    assert selected.size == 0
+    assert np.all(coefficients < 0.01)
 
 
 def test_psi4_dataset_is_rejected(tmp_path):

@@ -77,6 +77,16 @@ parser.add_argument(
     help="Temperature for Boltzmann weights in Kelvin (default: 298.15).",
 )
 parser.add_argument(
+    "--boltzmann-cutoff",
+    type=float,
+    default=0.01,
+    help=(
+        "Keep printed eigenstates and ELPH vibrational modes with Boltzmann "
+        "coefficient at least this value relative to their ground state "
+        "(default: 0.01, i.e. 1%%)."
+    ),
+)
+parser.add_argument(
     "--skip-electronic",
     action="store_true",
     help="Only solve the electron-phonon Hamiltonian.",
@@ -115,21 +125,80 @@ def boltzmann_coefficients(values, temperature_k):
     return coefficients, probabilities
 
 
-def print_values(label, values, temperature_k):
+def print_values(label, values, temperature_k, boltzmann_cutoff):
+    if not 0 <= boltzmann_cutoff <= 1:
+        raise ValueError("boltzmann-cutoff must be between 0 and 1.")
     reference = values[0]
     coefficients, probabilities = boltzmann_coefficients(values, temperature_k)
+    selected = coefficients >= boltzmann_cutoff
     print(label)
     print(
         "index, energy_hartree, delta_hartree, delta_eV, "
-        "boltzmann_coeff_GS_1, boltzmann_probability_printed"
+        "boltzmann_coeff_GS_1, boltzmann_probability_printed, selected"
     )
     for index, value in enumerate(values):
         delta = value - reference
         print(
             f"{index:2d}, {value: .12f}, {delta: .12e}, "
             f"{delta * HARTREE_TO_EV: .12e}, "
-            f"{coefficients[index]: .12e}, {probabilities[index]: .12e}"
+            f"{coefficients[index]: .12e}, {probabilities[index]: .12e}, "
+            f"{bool(selected[index])}"
         )
+    selected_indices = np.flatnonzero(selected)
+    print(
+        f"Selected {selected_indices.size}/{values.size} printed states with "
+        f"Boltzmann coefficient >= {boltzmann_cutoff:g}: "
+        f"{selected_indices.tolist()}"
+    )
+
+
+def load_and_filter_elph_modes(args):
+    from snqs_kpm.elph import (
+        calculate_pyscf_eph_couplings_and_frequencies,
+        select_thermally_populated_modes,
+    )
+
+    calculated_couplings, frequencies_hartree = (
+        calculate_pyscf_eph_couplings_and_frequencies(
+            args.data_name, path_root=args.path_root
+        )
+    )
+    explicit_couplings = None
+    if args.electron_phonon_couplings is not None:
+        explicit_couplings = np.asarray(
+            np.load(args.electron_phonon_couplings), dtype=float
+        )
+        if explicit_couplings.ndim != 2:
+            raise ValueError("electron-phonon couplings must be a 2D array.")
+        if explicit_couplings.shape[1] != frequencies_hartree.size:
+            raise ValueError(
+                "Explicit electron-phonon couplings must include one column per "
+                "PySCF vibrational mode when thermal mode filtering is enabled."
+            )
+
+    couplings = calculated_couplings if explicit_couplings is None else explicit_couplings
+    filtered_couplings, filtered_cutoffs, selected_modes, coefficients = (
+        select_thermally_populated_modes(
+            couplings,
+            frequencies_hartree,
+            args.phonon_cutoffs,
+            temperature_k=args.temperature_k,
+            boltzmann_cutoff=args.boltzmann_cutoff,
+        )
+    )
+    print(
+        "ELPH thermal mode filter: "
+        f"selected {selected_modes.size}/{frequencies_hartree.size} modes "
+        f"at T={args.temperature_k:g} K with cutoff {args.boltzmann_cutoff:g}."
+    )
+    selected_set = set(selected_modes.tolist())
+    for mode_index, coefficient in enumerate(coefficients):
+        status = "keep" if mode_index in selected_set else "drop"
+        print(
+            f"  mode {mode_index}: omega={frequencies_hartree[mode_index]:.8e} Eh, "
+            f"boltzmann={coefficient:.8e}, {status}"
+        )
+    return filtered_couplings, filtered_cutoffs
 
 
 def main():
@@ -142,12 +211,6 @@ def main():
         _electron_phonon_ground_guess,
         _load_mkct_operators,
     )
-
-    couplings = None
-    if args.electron_phonon_couplings is not None:
-        couplings = np.asarray(np.load(args.electron_phonon_couplings), dtype=float)
-        if couplings.ndim != 2:
-            raise ValueError("electron-phonon couplings must be a 2D array.")
 
     electronic_hamiltonian, _ = _load_mkct_operators(
         args.data_name, path_root=args.path_root, use_nqs=False
@@ -171,14 +234,16 @@ def main():
             "Electronic Hamiltonian eigenvalues",
             electronic_values,
             args.temperature_k,
+            args.boltzmann_cutoff,
         )
 
     if not args.skip_elph:
+        couplings, phonon_cutoffs = load_and_filter_elph_modes(args)
         started = time.perf_counter()
         elph_hamiltonian = build_electron_phonon_hamiltonian(
             args.data_name,
             couplings=couplings,
-            phonon_cutoffs=args.phonon_cutoffs,
+            phonon_cutoffs=phonon_cutoffs,
             path_root=args.path_root,
         )
         print(
@@ -204,6 +269,7 @@ def main():
             "Electron-phonon Hamiltonian eigenvalues",
             elph_values,
             args.temperature_k,
+            args.boltzmann_cutoff,
         )
 
 
