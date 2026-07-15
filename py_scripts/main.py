@@ -387,6 +387,7 @@ if "MKCT-ELPH" in selected_methods:
         phonon_cutoffs=args.phonon_cutoffs,
         elph_eigsh_tol=args.elph_eigsh_tol,
         elph_eigsh_maxiter=args.elph_eigsh_maxiter,
+        N_cutoff=90
     )
     spectral_timings["MKCT-ELPH"] = time.perf_counter() - start
     print(
