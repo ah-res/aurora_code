@@ -47,11 +47,27 @@ parser.add_argument(
 parser.add_argument(
     "--methods",
     nargs="+",
-    choices=["KPM-NQS", "MKCT-NQS", "MKCT", "FCI", "all"],
+    choices=["KPM-NQS", "MKCT-NQS", "MKCT", "MKCT-ELPH", "FCI", "all"],
     default=["all"],
     help=(
-        "Spectral methods to run. Choices: KPM-NQS, MKCT-NQS, MKCT, FCI, "
-        "or all. Default: all."
+        "Spectral methods to run. Choices: KPM-NQS, MKCT-NQS, MKCT, "
+        "MKCT-ELPH, FCI, or all. Default: all."
+    ),
+)
+parser.add_argument(
+    "--phonon-cutoffs",
+    default="1",
+    help=(
+        "Per-mode phonon Fock cutoffs for MKCT-ELPH. Use an integer for all "
+        "modes or a comma-separated list such as 1,1,2 (default: 1)."
+    ),
+)
+parser.add_argument(
+    "--electron-phonon-couplings",
+    default=None,
+    help=(
+        "Optional .npy file containing the explicit g[i, alpha] coupling matrix "
+        "for MKCT-ELPH. If omitted, couplings are calculated with pyscf.eph."
     ),
 )
 parser.add_argument(
@@ -147,6 +163,15 @@ def required_nqs_artifacts(methods):
 def load_pickle(path):
     with open(path, "rb") as file:
         return pickle.load(file)
+
+
+def load_electron_phonon_couplings(path):
+    if path is None:
+        return None
+    couplings = np.load(path)
+    if couplings.ndim != 2:
+        raise ValueError("electron-phonon couplings must be a 2D array.")
+    return couplings
 
 data_name = generate_mol_data(
     mol_name,
@@ -332,6 +357,26 @@ if "MKCT" in selected_methods:
     spectral_timings["MKCT"] = time.perf_counter() - start
     print(f"MKCT spectrum production time: {spectral_timings['MKCT']:.3f} s")
 
+if "MKCT-ELPH" in selected_methods:
+    electron_phonon_couplings = load_electron_phonon_couplings(
+        args.electron_phonon_couplings
+    )
+    start = time.perf_counter()
+    spectra["MKCT-ELPH"] = MKCT_AS(
+        data_name,
+        XLIM=50,
+        SAVE=True,
+        use_nqs=False,
+        electron_phonon_coupling=True,
+        electron_phonon_couplings=electron_phonon_couplings,
+        phonon_cutoffs=args.phonon_cutoffs,
+    )
+    spectral_timings["MKCT-ELPH"] = time.perf_counter() - start
+    print(
+        "MKCT-ELPH spectrum production time: "
+        f"{spectral_timings['MKCT-ELPH']:.3f} s"
+    )
+
 if "MKCT-NQS" in selected_methods:
     start = time.perf_counter()
     spectra["MKCT-NQS"] = MKCT_AS(
@@ -375,6 +420,7 @@ method_filename_tags = {
     "KPM-NQS": "KPM_NQS",
     "FCI": "FCI",
     "MKCT": "MKCT",
+    "MKCT-ELPH": "MKCT_ELPH",
     "MKCT-NQS": "MKCT_NQS",
 }
 
@@ -401,6 +447,7 @@ plot_styles = {
     "KPM-NQS": ("-", "KPM-NQS"),
     "FCI": ("--", "FCI"),
     "MKCT": (":", "MKCT"),
+    "MKCT-ELPH": ("-", "MKCT-ELPH"),
     "MKCT-NQS": ("-.", "MKCT-NQS"),
 }
 
