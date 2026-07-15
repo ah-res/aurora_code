@@ -81,9 +81,17 @@ parser.add_argument(
     type=float,
     default=0.01,
     help=(
-        "Keep printed eigenstates and ELPH vibrational modes with Boltzmann "
-        "coefficient at least this value relative to their ground state "
-        "(default: 0.01, i.e. 1%%)."
+        "Mark printed eigenstates with Boltzmann coefficient at least this "
+        "value relative to their ground state (default: 0.01, i.e. 1%%)."
+    ),
+)
+parser.add_argument(
+    "--elph-mode-hr-cutoff",
+    type=float,
+    default=0.01,
+    help=(
+        "Discard at most this fraction of cumulative Huang-Rhys weight for "
+        "ELPH mode selection (default: 0.01)."
     ),
 )
 parser.add_argument(
@@ -155,7 +163,7 @@ def print_values(label, values, temperature_k, boltzmann_cutoff):
 def load_and_filter_elph_modes(args):
     from snqs_kpm.elph import (
         calculate_pyscf_eph_couplings_and_frequencies,
-        select_thermally_populated_modes,
+        select_huang_rhys_modes_for_couplings,
     )
 
     calculated_couplings, frequencies_hartree = (
@@ -173,30 +181,28 @@ def load_and_filter_elph_modes(args):
         if explicit_couplings.shape[1] != frequencies_hartree.size:
             raise ValueError(
                 "Explicit electron-phonon couplings must include one column per "
-                "PySCF vibrational mode when thermal mode filtering is enabled."
+                "PySCF vibrational mode when Huang-Rhys mode filtering is enabled."
             )
 
     couplings = calculated_couplings if explicit_couplings is None else explicit_couplings
-    filtered_couplings, filtered_cutoffs, selected_modes, coefficients = (
-        select_thermally_populated_modes(
+    filtered_couplings, filtered_cutoffs, selected_modes, mode_g, s_all = (
+        select_huang_rhys_modes_for_couplings(
             couplings,
             frequencies_hartree,
             args.phonon_cutoffs,
-            temperature_k=args.temperature_k,
-            boltzmann_cutoff=args.boltzmann_cutoff,
+            cutoff=args.elph_mode_hr_cutoff,
         )
     )
     print(
-        "ELPH thermal mode filter: "
-        f"selected {selected_modes.size}/{frequencies_hartree.size} modes "
-        f"at T={args.temperature_k:g} K with cutoff {args.boltzmann_cutoff:g}."
+        "ELPH Huang-Rhys mode filter: "
+        f"selected {selected_modes.size}/{frequencies_hartree.size} modes."
     )
     selected_set = set(selected_modes.tolist())
-    for mode_index, coefficient in enumerate(coefficients):
+    for mode_index, s_value in enumerate(s_all):
         status = "keep" if mode_index in selected_set else "drop"
         print(
             f"  mode {mode_index}: omega={frequencies_hartree[mode_index]:.8e} Eh, "
-            f"boltzmann={coefficient:.8e}, {status}"
+            f"g_rms={mode_g[mode_index]:.8e} Eh, S={s_value:.8e}, {status}"
         )
     return filtered_couplings, filtered_cutoffs
 

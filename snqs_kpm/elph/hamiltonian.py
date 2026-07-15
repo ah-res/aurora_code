@@ -10,8 +10,6 @@ import h5py
 import numpy as np
 import scipy.sparse as sp
 
-KB_HARTREE_PER_K = 3.166811563e-6
-
 
 def _reject_nqs(nqs):
     if nqs:
@@ -258,18 +256,57 @@ def parse_phonon_cutoffs(cutoffs, n_modes=None):
     return tuple(values)
 
 
-def select_thermally_populated_modes(
+def select_modes_huang_rhys(omega, g, cutoff=0.01):
+    """Select modes by cumulative Huang-Rhys factor."""
+    omega = np.asarray(omega, dtype=float).reshape(-1)
+    g = np.asarray(g, dtype=float).reshape(-1)
+    if omega.shape != g.shape:
+        raise ValueError("omega and g must have the same shape.")
+    if np.any(omega <= 0):
+        raise ValueError("omega values must be positive vibrational energies.")
+    if not 0 <= cutoff <= 1:
+        raise ValueError("cutoff must be between 0 and 1.")
+
+    s_all = g ** 2 / (2.0 * omega ** 3)
+    order = np.argsort(s_all)[::-1]
+    total_s = float(np.sum(s_all))
+    target = (1.0 - cutoff) * total_s
+    selected = np.zeros(omega.size, dtype=bool)
+    cumulative = 0.0
+    for mode_index in order:
+        if total_s <= 0.0:
+            break
+        selected[mode_index] = True
+        cumulative += float(s_all[mode_index])
+        if cumulative >= target:
+            break
+
+    print(
+        "Huang-Rhys mode selection "
+        f"(cutoff={cutoff:g}, total_S={total_s:.8e}, target={target:.8e})"
+    )
+    print("mode, frequency_cm^-1, g_hartree, S, cumulative_S, status")
+    cumulative = 0.0
+    for mode_index in order:
+        cumulative += float(s_all[mode_index])
+        frequency_cm1 = omega[mode_index] * 219474.6313705
+        status = "KEPT" if selected[mode_index] else "DISCARDED"
+        print(
+            f"{mode_index}, {frequency_cm1:.8f}, {g[mode_index]:.12e}, "
+            f"{s_all[mode_index]:.12e}, {cumulative:.12e}, {status}"
+        )
+
+    selected_indices = np.flatnonzero(selected)
+    return selected_indices, omega[selected], g[selected], s_all
+
+
+def select_huang_rhys_modes_for_couplings(
     couplings,
     frequencies_hartree,
     phonon_cutoffs,
-    temperature_k=298.15,
-    boltzmann_cutoff=0.01,
+    cutoff=0.01,
 ):
-    """Filter phonon modes by ``exp(-omega/kBT)`` relative to the vacuum."""
-    if temperature_k <= 0:
-        raise ValueError("temperature_k must be positive.")
-    if not 0 <= boltzmann_cutoff <= 1:
-        raise ValueError("boltzmann_cutoff must be between 0 and 1.")
+    """Filter coupling columns by cumulative Huang-Rhys factor."""
     couplings = np.asarray(couplings, dtype=float)
     if couplings.ndim != 2:
         raise ValueError("couplings must be a 2D matrix.")
@@ -283,15 +320,16 @@ def select_thermally_populated_modes(
         parse_phonon_cutoffs(phonon_cutoffs, n_modes=couplings.shape[1]),
         dtype=int,
     )
-    coefficients = np.exp(
-        -frequencies_hartree / (KB_HARTREE_PER_K * temperature_k)
+    mode_g = np.sqrt(np.mean(couplings ** 2, axis=0))
+    selected, _, _, s_all = select_modes_huang_rhys(
+        frequencies_hartree, mode_g, cutoff=cutoff
     )
-    selected = coefficients >= boltzmann_cutoff
     return (
         couplings[:, selected],
         tuple(int(value) for value in cutoffs[selected]),
-        np.flatnonzero(selected),
-        coefficients,
+        selected,
+        mode_g,
+        s_all,
     )
 
 
