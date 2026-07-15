@@ -10,6 +10,8 @@ import h5py
 import numpy as np
 import scipy.sparse as sp
 
+KB_HARTREE_PER_K = 3.166811563e-6
+
 
 def _reject_nqs(nqs):
     if nqs:
@@ -168,8 +170,7 @@ def _load_molecular_scf_data(data_name, path_root):
     return geometry, basis, charge, multiplicity, mo_coeff, mo_energy
 
 
-def calculate_pyscf_eph_couplings(data_name, path_root="./molecules", nqs=False):
-    """Calculate diagonal active-space ``g[i, alpha]`` with ``pyscf.eph``."""
+def _calculate_pyscf_eph_matrix(data_name, path_root, nqs):
     _reject_nqs(nqs)
     metadata = _require_pyscf_dataset(data_name, path_root)
     _reject_psi4_vibrational_metadata(data_name, path_root)
@@ -199,8 +200,11 @@ def calculate_pyscf_eph_couplings(data_name, path_root="./molecules", nqs=False)
     mf.e_tot = metadata.get("operator_hf_energy")
     mf.converged = True
 
-    eph_matrix, _ = eph.EPH(mf).kernel(mo_rep=True)
-    eph_matrix = np.asarray(eph_matrix)
+    eph_matrix, frequencies_hartree = eph.EPH(mf).kernel(mo_rep=True)
+    return metadata, np.asarray(eph_matrix), np.asarray(frequencies_hartree)
+
+
+def _active_diagonal_eph_couplings(metadata, eph_matrix):
     active_orbitals = [int(index) for index in metadata["active_orbitals"]]
     active_diagonal = eph_matrix[:, active_orbitals, active_orbitals]
     if np.max(np.abs(active_diagonal.imag), initial=0.0) > 1e-8:
@@ -210,6 +214,25 @@ def calculate_pyscf_eph_couplings(data_name, path_root="./molecules", nqs=False)
     couplings = np.empty((2 * len(active_orbitals), active_diagonal.shape[0]))
     couplings[0::2, :] = active_diagonal.T
     couplings[1::2, :] = active_diagonal.T
+    return couplings
+
+
+def calculate_pyscf_eph_couplings_and_frequencies(
+    data_name, path_root="./molecules", nqs=False
+):
+    """Calculate active-space ``g[i, alpha]`` and mode frequencies in Hartree."""
+    metadata, eph_matrix, frequencies_hartree = _calculate_pyscf_eph_matrix(
+        data_name, path_root, nqs
+    )
+    couplings = _active_diagonal_eph_couplings(metadata, eph_matrix)
+    return couplings, frequencies_hartree
+
+
+def calculate_pyscf_eph_couplings(data_name, path_root="./molecules", nqs=False):
+    """Calculate diagonal active-space ``g[i, alpha]`` with ``pyscf.eph``."""
+    couplings, _ = calculate_pyscf_eph_couplings_and_frequencies(
+        data_name, path_root=path_root, nqs=nqs
+    )
     return couplings
 
 
@@ -233,6 +256,43 @@ def parse_phonon_cutoffs(cutoffs, n_modes=None):
     if any(value < 0 for value in values):
         raise ValueError("phonon cutoffs must be non-negative.")
     return tuple(values)
+
+
+def select_thermally_populated_modes(
+    couplings,
+    frequencies_hartree,
+    phonon_cutoffs,
+    temperature_k=298.15,
+    boltzmann_cutoff=0.01,
+):
+    """Filter phonon modes by ``exp(-omega/kBT)`` relative to the vacuum."""
+    if temperature_k <= 0:
+        raise ValueError("temperature_k must be positive.")
+    if not 0 <= boltzmann_cutoff <= 1:
+        raise ValueError("boltzmann_cutoff must be between 0 and 1.")
+    couplings = np.asarray(couplings, dtype=float)
+    if couplings.ndim != 2:
+        raise ValueError("couplings must be a 2D matrix.")
+    frequencies_hartree = np.asarray(frequencies_hartree, dtype=float).reshape(-1)
+    if frequencies_hartree.size != couplings.shape[1]:
+        raise ValueError(
+            "Number of frequencies must match the number of coupling modes."
+        )
+
+    cutoffs = np.asarray(
+        parse_phonon_cutoffs(phonon_cutoffs, n_modes=couplings.shape[1]),
+        dtype=int,
+    )
+    coefficients = np.exp(
+        -frequencies_hartree / (KB_HARTREE_PER_K * temperature_k)
+    )
+    selected = coefficients >= boltzmann_cutoff
+    return (
+        couplings[:, selected],
+        tuple(int(value) for value in cutoffs[selected]),
+        np.flatnonzero(selected),
+        coefficients,
+    )
 
 
 def phonon_displacement(cutoff):
