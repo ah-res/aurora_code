@@ -11,7 +11,8 @@ from .hamiltonian import (
     occupation_matrix,
     parse_phonon_cutoffs,
     phonon_displacement,
-    select_thermally_populated_modes,
+    select_huang_rhys_modes_for_couplings,
+    select_modes_huang_rhys,
 )
 
 __all__ = [
@@ -25,5 +26,6 @@ __all__ = [
     "occupation_matrix",
     "parse_phonon_cutoffs",
     "phonon_displacement",
-    "select_thermally_populated_modes",
+    "select_huang_rhys_modes_for_couplings",
+    "select_modes_huang_rhys",
 ]

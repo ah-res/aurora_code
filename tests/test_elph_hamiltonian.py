@@ -15,7 +15,8 @@ from snqs_kpm.elph import (
     load_vibrational_modes,
     parse_phonon_cutoffs,
     phonon_displacement,
-    select_thermally_populated_modes,
+    select_huang_rhys_modes_for_couplings,
+    select_modes_huang_rhys,
 )
 
 
@@ -202,38 +203,44 @@ def test_dataset_builder_calculates_pyscf_eph_couplings_when_none(
     assert hamiltonian.shape == (16, 16)
 
 
-def test_select_thermally_populated_modes_filters_by_frequency_only():
-    couplings = np.arange(12, dtype=float).reshape(4, 3)
-    frequencies = np.array([0.0001, 0.01, 0.1])
+def test_select_modes_huang_rhys_keeps_cumulative_weight(capsys):
+    omega = np.array([0.1, 0.2, 0.4])
+    g = np.array([0.1, 0.1, 0.1])
 
-    filtered, cutoffs, selected, coefficients = select_thermally_populated_modes(
-        couplings,
-        frequencies,
-        phonon_cutoffs="1",
-        temperature_k=300.0,
-        boltzmann_cutoff=0.01,
+    selected, omega_selected, g_selected, s_all = select_modes_huang_rhys(
+        omega, g, cutoff=0.01
+    )
+
+    np.testing.assert_array_equal(selected, np.array([0, 1, 2]))
+    np.testing.assert_allclose(omega_selected, omega)
+    np.testing.assert_allclose(g_selected, g)
+    np.testing.assert_allclose(s_all, g ** 2 / (2.0 * omega ** 3))
+    assert "KEPT" in capsys.readouterr().out
+
+
+def test_select_huang_rhys_modes_for_couplings_filters_columns():
+    couplings = np.array(
+        [
+            [0.3, 0.01, 0.01],
+            [0.3, 0.01, 0.01],
+        ]
+    )
+    frequencies = np.array([0.1, 0.2, 0.4])
+
+    filtered, cutoffs, selected, mode_g, s_all = (
+        select_huang_rhys_modes_for_couplings(
+            couplings,
+            frequencies,
+            phonon_cutoffs="1",
+            cutoff=0.01,
+        )
     )
 
     np.testing.assert_allclose(filtered, couplings[:, :1])
     assert cutoffs == (1,)
     np.testing.assert_array_equal(selected, np.array([0]))
-    assert coefficients[0] > 0.01
-    assert coefficients[1] < 0.01
-
-
-def test_select_thermally_populated_modes_can_select_none():
-    filtered, cutoffs, selected, coefficients = select_thermally_populated_modes(
-        np.ones((2, 2)),
-        np.array([0.1, 0.2]),
-        phonon_cutoffs=[1, 1],
-        temperature_k=300.0,
-        boltzmann_cutoff=0.01,
-    )
-
-    assert filtered.shape == (2, 0)
-    assert cutoffs == ()
-    assert selected.size == 0
-    assert np.all(coefficients < 0.01)
+    np.testing.assert_allclose(mode_g, np.sqrt(np.mean(couplings ** 2, axis=0)))
+    assert s_all[0] > 0.99 * np.sum(s_all)
 
 
 def test_psi4_dataset_is_rejected(tmp_path):
