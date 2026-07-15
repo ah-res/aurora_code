@@ -66,15 +66,15 @@ def test_mkct_as_uses_elph_path_when_requested(tmp_path):
         path_root=tmp_path,
         broadening_eV=0,
         n_points=50,
-        electron_photon_coupling=True,
-        electron_photon_couplings=couplings,
+        electron_phonon_coupling=True,
+        electron_phonon_couplings=couplings,
         phonon_cutoffs=[1],
         return_info=True,
     )
 
     assert energy.shape == intensity.shape == (50,)
     assert np.isfinite(intensity).all()
-    assert info["electron_photon_coupling"] is True
+    assert info["electron_phonon_coupling"] is True
     assert info["broadening_eV"] is None
 
 
@@ -88,8 +88,8 @@ def test_mkct_as_rejects_elph_nqs(tmp_path):
             N_cutoff=1,
             SAVE=False,
             path_root=tmp_path,
-            electron_photon_coupling=True,
-            electron_photon_couplings=np.zeros((4, 1)),
+            electron_phonon_coupling=True,
+            electron_phonon_couplings=np.zeros((4, 1)),
             phonon_cutoffs=[1],
             use_nqs=True,
         )

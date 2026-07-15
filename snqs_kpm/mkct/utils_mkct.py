@@ -272,8 +272,8 @@ def MKCT_AS(
     max_cutoff=None,
     use_nqs: bool = False,
     return_info: bool = False,
-    electron_photon_coupling: bool = False,
-    electron_photon_couplings=None,
+    electron_phonon_coupling: bool = False,
+    electron_phonon_couplings=None,
     phonon_cutoffs=1,
 ):
     """Compute a normalized frequency-domain MKCT absorption spectrum.
@@ -295,10 +295,9 @@ def MKCT_AS(
         use_nqs: Use the exported neural quantum state and its restricted
             operators instead of solving the sparse ground-state eigenproblem.
         return_info: Return cutoff metadata as a third result when true.
-        electron_photon_coupling: Build an electron-phonon product-space
-            Hamiltonian with ``snqs_kpm.elph`` when true. The misspelled
-            argument name is retained for API compatibility with the request.
-        electron_photon_couplings: Optional explicit ``g[i, alpha]`` matrix.
+        electron_phonon_coupling: Build an electron-phonon product-space
+            Hamiltonian with ``snqs_kpm.elph`` when true.
+        electron_phonon_couplings: Optional explicit ``g[i, alpha]`` matrix.
             If omitted, ``snqs_kpm.elph`` calculates it with ``pyscf.eph``.
         phonon_cutoffs: Per-mode maximum Fock occupation for the elph space.
 
@@ -307,16 +306,16 @@ def MKCT_AS(
     """
     if XLIM <= 0:
         raise ValueError("XLIM must be positive.")
-    if not electron_photon_coupling and broadening_eV <= 0:
+    if not electron_phonon_coupling and broadening_eV <= 0:
         raise ValueError("broadening_eV must be positive.")
     if n_points < 2:
         raise ValueError("n_points must be at least 2.")
 
-    if electron_photon_coupling:
+    if electron_phonon_coupling:
         ham_sp, dip_sp_XYZ, psi0, e_gs = load_mkct_elph_data(
             data_name,
             path_root=path_root,
-            couplings=electron_photon_couplings,
+            couplings=electron_phonon_couplings,
             phonon_cutoffs=phonon_cutoffs,
             use_nqs=use_nqs,
         )
@@ -327,7 +326,7 @@ def MKCT_AS(
     # CF-MKCT operates in Hartree units; its public grid and broadening use eV.
     x_energy = np.linspace(0.0, float(XLIM), int(n_points))
     omega_grid = x_energy / HARTREE_TO_EV
-    broadening = None if electron_photon_coupling else broadening_eV / HARTREE_TO_EV
+    broadening = None if electron_phonon_coupling else broadening_eV / HARTREE_TO_EV
     if N_cutoff is None:
         N_cutoff, mkct, result, intensity, history = cfmkct_autocutoff(
             ham_sp,
@@ -371,7 +370,7 @@ def MKCT_AS(
         output_dir = os.path.join(path_root, data_name)
         if not os.path.isdir(output_dir):
             raise FileNotFoundError(f"Dataset directory does not exist: {output_dir}")
-        output_tag = "mkct_elph" if electron_photon_coupling else (
+        output_tag = "mkct_elph" if electron_phonon_coupling else (
             "mkct_NQS" if use_nqs else "mkct"
         )
         np.save(
@@ -389,8 +388,8 @@ def MKCT_AS(
             "cutoff_tolerance": float(cutoff_tolerance),
             "history": history,
             "use_nqs": bool(use_nqs),
-            "electron_photon_coupling": bool(electron_photon_coupling),
-            "broadening_eV": None if electron_photon_coupling else float(broadening_eV),
+            "electron_phonon_coupling": bool(electron_phonon_coupling),
+            "broadening_eV": None if electron_phonon_coupling else float(broadening_eV),
         }
         return x_energy, intensity, info
     return x_energy, intensity
