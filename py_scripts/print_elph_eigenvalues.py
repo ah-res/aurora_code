@@ -61,7 +61,7 @@ parser.add_argument(
 parser.add_argument(
     "--eigsh-tol",
     type=float,
-    default=1e-6,
+    default=1e-10,
     help="ARPACK eigsh tolerance (default: 1e-6).",
 )
 parser.add_argument(
