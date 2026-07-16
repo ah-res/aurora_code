@@ -423,7 +423,7 @@ if "MKCT" in selected_methods:
 if "MKCT-ELPH" in selected_methods:
     electron_phonon_couplings, phonon_cutoffs = prepare_mkct_elph_modes(data_name)
     start = time.perf_counter()
-    spectra["MKCT-ELPH"] = MKCT_AS(
+    energy, intensity, mkct_elph_info = MKCT_AS(
         data_name,
         XLIM=50,
         SAVE=True,
@@ -433,9 +433,12 @@ if "MKCT-ELPH" in selected_methods:
         phonon_cutoffs=phonon_cutoffs,
         elph_eigsh_tol=args.elph_eigsh_tol,
         elph_eigsh_maxiter=args.elph_eigsh_maxiter,
-        N_cutoff=90
+        N_cutoff=90,
+        return_info=True,
     )
+    spectra["MKCT-ELPH"] = (energy, intensity)
     spectral_timings["MKCT-ELPH"] = time.perf_counter() - start
+    print(f"MKCT-ELPH N_cutoff/moments used: {mkct_elph_info['N_cutoff']}")
     print(
         "MKCT-ELPH spectrum production time: "
         f"{spectral_timings['MKCT-ELPH']:.3f} s"
