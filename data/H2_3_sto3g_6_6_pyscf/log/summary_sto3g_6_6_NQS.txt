@@ -1,0 +1,24 @@
+Lowest energy obtained in single step:
+	Minimum VMC energy : 0.00000 Hartree
+	Minimum local energy : -3.22215 Hartree
+
+Using sliding ave. of 25 steps:
+	Minimum VMC energy : 0.00000 Hartree
+	Minimum local energy : -3.22215 Hartree
+
+FCI subspace (240 samps) : -3.22229 Hartree
+400/400 (100.00%) of basis elements sampled at least once.
+
+VMC-----
+	Below Hartree-Fock (-3.13553 Hartree) : True
+	Below CCSD (-3.23568 Hartree) : False
+	Below FCI (-3.23607 Hartree) : False
+	Not reaching chemical accuracy...
+		NAQS energy : -3.22215 >= -3.23447
+
+VMC+FCI-----
+	Below Hartree-Fock (-3.13553 Hartree) : True
+	Below CCSD (-3.23568 Hartree) : False
+	Below FCI (-3.23607 Hartree) : False
+	Not reaching chemical accuracy...
+		NAQS energy : -3.22229 >= -3.23447
