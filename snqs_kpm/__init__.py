@@ -66,10 +66,28 @@ def _max_gpu_memory_gib():
 
 
 def _xla_memory_fraction(max_gpu_memory_gib):
-    # Keep a Torch/CuPy working margin while scaling the XLA cap to the card.
-    reserved_gib = min(max_gpu_memory_gib * 0.5, 12.0)
+    strategy = os.environ.get(
+        "SNQS_KPM_GPU_MEMORY_STRATEGY", "aggressive"
+    ).strip().lower()
+    reserve_by_strategy = {
+        "conservative": (0.50, 12.0, 0.85, 0.25),
+        "balanced": (0.33, 10.0, 0.88, 0.45),
+        "aggressive": (0.25, 8.0, 0.90, 0.60),
+    }
+    reserve_fraction, reserve_cap, max_fraction, min_fraction = (
+        reserve_by_strategy.get(strategy, reserve_by_strategy["aggressive"])
+    )
+    # Reserve memory for Torch/CuPy while scaling XLA's cap to the visible GPU.
+    reserved_gib = min(max_gpu_memory_gib * reserve_fraction, reserve_cap)
     usable_fraction = (max_gpu_memory_gib - reserved_gib) / max_gpu_memory_gib
-    return min(0.85, max(0.25, usable_fraction))
+    return min(max_fraction, max(min_fraction, usable_fraction))
+
+
+def _xla_preallocate_default():
+    strategy = os.environ.get(
+        "SNQS_KPM_GPU_MEMORY_STRATEGY", "aggressive"
+    ).strip().lower()
+    return "true" if strategy == "aggressive" else "false"
 
 
 # Set before any package-level JAX imports so mixed Torch/JAX CUDA workflows size
@@ -80,7 +98,7 @@ if _max_memory_gib is not None:
         "XLA_PYTHON_CLIENT_MEM_FRACTION",
         f"{_xla_memory_fraction(_max_memory_gib):.2f}",
     )
-os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", _xla_preallocate_default())
 
 from snqs_kpm.filenames import (
     active_space_tag,
