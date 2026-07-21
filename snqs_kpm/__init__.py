@@ -13,6 +13,75 @@
 """
 sNQS-KPM
 """
+import os
+import subprocess
+
+
+def _visible_cuda_device_indices():
+    visible = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if not visible or visible == "-1":
+        return None
+    indices = []
+    for device_id in visible.split(","):
+        device_id = device_id.strip()
+        if not device_id:
+            continue
+        try:
+            indices.append(int(device_id))
+        except ValueError:
+            return None
+    return indices
+
+
+def _max_gpu_memory_gib():
+    try:
+        result = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-gpu=memory.total",
+                "--format=csv,noheader,nounits",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (FileNotFoundError, subprocess.CalledProcessError, OSError):
+        return None
+
+    totals_mib = [
+        int(line.strip())
+        for line in result.stdout.splitlines()
+        if line.strip().isdigit()
+    ]
+    visible_indices = _visible_cuda_device_indices()
+    if visible_indices is not None:
+        totals_mib = [
+            totals_mib[index]
+            for index in visible_indices
+            if 0 <= index < len(totals_mib)
+        ]
+    if not totals_mib:
+        return None
+    return max(totals_mib) / 1024
+
+
+def _xla_memory_fraction(max_gpu_memory_gib):
+    # Keep a Torch/CuPy working margin while scaling the XLA cap to the card.
+    reserved_gib = min(max_gpu_memory_gib * 0.5, 12.0)
+    usable_fraction = (max_gpu_memory_gib - reserved_gib) / max_gpu_memory_gib
+    return min(0.85, max(0.25, usable_fraction))
+
+
+# Set before any package-level JAX imports so mixed Torch/JAX CUDA workflows size
+# XLA's allocator from the detected GPU instead of assuming V100-era headroom.
+_max_memory_gib = _max_gpu_memory_gib()
+if _max_memory_gib is not None:
+    os.environ.setdefault(
+        "XLA_PYTHON_CLIENT_MEM_FRACTION",
+        f"{_xla_memory_fraction(_max_memory_gib):.2f}",
+    )
+os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+
 from snqs_kpm.filenames import (
     active_space_tag,
     basis_tag,
