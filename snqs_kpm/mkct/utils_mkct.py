@@ -15,7 +15,7 @@ from snqs_kpm.mkct.mkctpy import CFMKCT
 
 HARTREE_TO_EV = 27.211386245988
 CUTOFF_START = 10
-CUTOFF_STEP = 40
+CUTOFF_STEP = 20
 
 
 def _existing_nqs_artifact(prefix, data_name, suffix):
@@ -232,7 +232,7 @@ def cfmkct_autocutoff(
     """Select ``N`` by the convergence procedure used in MKCT.pdf.
 
     The finite convergents are compared by mean absolute spectral change,
-    starting at N=10 and then increasing by 40 until the criterion is met or
+    starting at N=10 and then increasing by 20 until the criterion is met or
     the Hilbert dimension is reached.
     """
     if not np.isfinite(tolerance) or tolerance <= 0:
@@ -244,7 +244,7 @@ def cfmkct_autocutoff(
     if limit < CUTOFF_START:
         candidates = [limit]
     else:
-        # Test N=10 first, then N=50, 90, ... without geometric jumps.
+        # Test N=10 first, then N=30, 50, ... without geometric jumps.
         candidates = []
         order = CUTOFF_START
         while order < limit:

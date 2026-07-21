@@ -52,13 +52,11 @@ The class supports two evaluations:
   isolate the CF truncation error rather than a lineshape convention.
 
 `MKCT` remains an alias for `CFMKCT` for compatibility. When `N_cutoff=None`,
-`MKCT_AS` now determines the hierarchy depth from the convergence study in the
-paper. It tests `N = 4, 5, 6, 7, 8, 9, 10, 20, 40` and compares successive
-normalized spectra using mean absolute change. The first change below `1e-6`
-is accepted. If `N=40` is insufficient, the sequence continues geometrically
-(`80, 160, 320, ...`) up to the Hilbert dimension. This extension is needed for
-the denser molecular spectrum; the paper's spin-boson example converges near
-`N=8`. The finite hierarchy uses the paper's closure `K_(N+1)=0`.
+`MKCT_AS` determines the hierarchy depth with a linear convergence scan. It tests
+`N = 10, 30, 50, 70, ...` and compares successive normalized spectra using mean
+absolute change. The first change below the requested `cutoff_tolerance` is
+accepted. The scan continues up to the Hilbert dimension or `max_cutoff`. The
+finite hierarchy uses the paper's closure `K_(N+1)=0`.
 
 An explicit `N_cutoff` still bypasses automatic selection. The convergence
 threshold can be changed with `cutoff_tolerance`, and `max_cutoff` can impose a
