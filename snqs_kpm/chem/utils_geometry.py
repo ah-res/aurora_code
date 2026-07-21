@@ -85,7 +85,8 @@ def resolve_active_space_convention(
         raise ValueError("Only convention='sto3g_equivalent' is currently supported.")
 
     if mol_name in H2_CHAINS_LIST:
-        geometry = get_H2_chains(int(mol_name[3:]))
+        print(f"Generating structure for (H2)_{int(mol_name[3:]) * 2}")
+        geometry = get_H2_chains(int(mol_name[3:]) * 2)
     else:
         geometry = get_geometry(mol_name, MOLECULE_LIST)
     symbols = [atom[0] for atom in geometry]
@@ -787,7 +788,7 @@ def generate_mol_data(mol_name,
         pass
 
     if mol_name in H2_CHAINS_LIST:
-        geometry = get_H2_chains(int(mol_name[3:]))
+        geometry = get_H2_chains(int(mol_name[3:]) * 2)
     else:
         geometry = get_geometry(mol_name,MOLECULE_LIST)
 
