@@ -268,10 +268,10 @@ spectrum is $\operatorname{Re}[C_{0,a}C_a(s)]$.
 ## 4. Automatic hierarchy cutoff
 
 An explicit `N_cutoff` uses exactly that many Lanczos/Jacobi levels. When
-`N_cutoff=None`, the implementation follows the convergence study in the paper:
+`N_cutoff=None`, the implementation uses a linear convergence scan:
 
 $$
-N \in \{4,5,6,7,8,9,10,20,40\}.
+N \in \{10,30,50,70,\ldots\}.
 $$
 
 Each finite convergent is reconstructed on the requested energy grid and
@@ -283,13 +283,11 @@ $$
 < 10^{-6}.
 $$
 
-is selected. The $10^{-6}$ threshold is the accuracy level used in the paper's
-CF-MKCT convergence discussion. Molecular spectra can require more levels than
-the spin-boson example, so an unconverged sequence continues as
-`80, 160, 320, ...`, bounded by the Hilbert-space dimension or `max_cutoff`.
+is selected. The scan is bounded by the Hilbert-space dimension or `max_cutoff`.
 The finite hierarchy corresponds to the paper's closure $K_{N+1}=0$.
 
-For `NH3_sto3g_8_7`, the default tolerance selects `N_cutoff=320`.
+For `NH3_sto3g_8_7`, the selected cutoff depends on the current tolerance,
+broadening, and reference state.
 
 ## 5. Spectrum reconstruction
 
