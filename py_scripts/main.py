@@ -103,6 +103,11 @@ parser.add_argument(
         "training/export fallback when they are missing."
     ),
 )
+parser.add_argument(
+    "--spectral-convergence",
+    type=float,
+    default=0.001
+)
 args = parser.parse_args()
 
 import matplotlib.pyplot as plt
@@ -127,6 +132,7 @@ mol_name = args.mol_name
 basis = args.basis
 active_electrons = args.active_electrons
 active_orbitals = args.active_orbitals
+convergence_tol = args.spectral_convergence
 selected_methods = set(args.methods)
 if "all" in selected_methods:
     selected_methods = {"KPM-NQS", "MKCT-NQS", "MKCT", "FCI"}
@@ -239,7 +245,7 @@ def prepare_mkct_elph_modes(data_name):
 data_name = generate_mol_data(
     mol_name,
     basis=basis,
-    use_cache=False,
+    use_cache=True,
     active_electrons=active_electrons,
     active_orbitals=active_orbitals,
     backend=electronic_structure_backend,
@@ -416,6 +422,7 @@ if "MKCT" in selected_methods:
         XLIM=50,
         SAVE=True,
         use_nqs=False,
+        cutoff_tolerance=convergence_tol
     )
     spectral_timings["MKCT"] = time.perf_counter() - start
     print(f"MKCT spectrum production time: {spectral_timings['MKCT']:.3f} s")
@@ -433,7 +440,8 @@ if "MKCT-ELPH" in selected_methods:
         phonon_cutoffs=phonon_cutoffs,
         elph_eigsh_tol=args.elph_eigsh_tol,
         elph_eigsh_maxiter=args.elph_eigsh_maxiter,
-        N_cutoff=None
+        N_cutoff=None,
+        cutoff_tolerance=convergence_tol
     )
     spectra["MKCT-ELPH"] = (energy, intensity)
     spectral_timings["MKCT-ELPH"] = time.perf_counter() - start
@@ -450,6 +458,7 @@ if "MKCT-NQS" in selected_methods:
         XLIM=50,
         SAVE=True,
         use_nqs=True,
+        cutoff_tolerance=convergence_tol
     )
     spectral_timings["MKCT-NQS"] = time.perf_counter() - start
     print(
@@ -494,16 +503,16 @@ if SAVE_SPECTRAL_DATA:
     for method, (energy, intensity) in spectra.items():
         tag = method_filename_tags[method]
         write_spectrum_csv(
-            result_dir / f"{data_name}_spectral_{tag}.csv",
+            result_dir / f"{data_name}_spectral_{tag}_{convergence_tol}.csv",
             energy,
             intensity,
         )
-    write_timings_csv(result_dir / f"{data_name}_workflow_timings.csv", {
+    write_timings_csv(result_dir / f"{data_name}_workflow_timings_{convergence_tol}.csv", {
         **workflow_timings,
         **spectral_timings,
     })
     if mkct_nqs_difference is not None:
-        with open(result_dir / f"{data_name}_mkct_nqs_comparison.csv", "w", newline="") as file:
+        with open(result_dir / f"{data_name}_mkct_nqs_comparison_{convergence_tol}.csv", "w", newline="") as file:
             writer = csv.writer(file)
             writer.writerow(["metric", "value"])
             for metric, value in mkct_nqs_difference.items():
@@ -528,7 +537,7 @@ if spectra:
     plt.xlabel("Energy (eV)")
     plt.ylabel("Intensity (a.u.)")
     method_tag = "_".join(method_filename_tags[method] for method in spectra)
-    figure_name = result_dir / f"{data_name}_spectra_{method_tag}.png"
+    figure_name = result_dir / f"{data_name}_spectra_{method_tag}_{convergence_tol}.png"
     plt.savefig(figure_name)
     print(f"Selected spectra saved in {figure_name}")
 
@@ -546,6 +555,6 @@ if {"MKCT", "MKCT-NQS"}.issubset(spectra):
     plt.title(f"MKCT NQS Comparison for {mol_name} @ {basis}")
     plt.xlabel("Energy (eV)")
     plt.ylabel("Intensity (a.u.)")
-    mkct_figure_name = result_dir / f"{data_name}_mkct_vs_nqs_mkct.png"
+    mkct_figure_name = result_dir / f"{data_name}_mkct_vs_nqs_mkct_tol_{convergence_tol}.png"
     plt.savefig(mkct_figure_name)
     print(f"MKCT comparison plot saved in {mkct_figure_name} - TERMINATED!")

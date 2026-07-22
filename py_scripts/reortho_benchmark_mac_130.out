@@ -1,0 +1,17 @@
+Using requested cutoff=130; default benchmark cutoff is 90.
+Benchmarking H2O_sto3g_8_6_pyscf with N_cutoff=130
+Traceback (most recent call last):
+  File "/Users/alan/KPNQS/py_scripts/benchmark_mkct_reorthogonalization_interval.py", line 243, in <module>
+    main()
+  File "/Users/alan/KPNQS/py_scripts/benchmark_mkct_reorthogonalization_interval.py", line 218, in main
+    dataset_summary, dataset_orthogonality = benchmark_dataset(args, data_name)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alan/KPNQS/py_scripts/benchmark_mkct_reorthogonalization_interval.py", line 115, in benchmark_dataset
+    hamiltonian, dipoles, ground_state, ground_energy = load_mkct_data(data_name)
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alan/KPNQS/snqs_kpm/mkct/utils_mkct.py", line 76, in load_mkct_data
+    hamiltonian, dipoles = _load_mkct_operators(
+                           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alan/KPNQS/snqs_kpm/mkct/utils_mkct.py", line 47, in _load_mkct_operators
+    raise FileNotFoundError(f"Missing CF-MKCT input: {path}")
+FileNotFoundError: Missing CF-MKCT input: ./molecules/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_ham_sp.pkl

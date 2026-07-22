@@ -19,6 +19,6 @@ VMC-----
 VMC+FCI-----
 	Below Hartree-Fock (-2.09855 Hartree) : True
 	Below CCSD (-2.16638 Hartree) : True
-	Below FCI (-2.16639 Hartree) : True
+	Below FCI (-2.16639 Hartree) : False
 	Chemical accuracy achieved!
 		NAQS energy : -2.16639 < -2.16479

@@ -112,7 +112,7 @@ def run_interval(
 
 
 def benchmark_dataset(args, data_name: str):
-    hamiltonian, dipoles, ground_state, ground_energy = load_mkct_data(data_name)
+    hamiltonian, dipoles, ground_state, ground_energy = load_mkct_data(data_name, path_root="../molecules")
     omega_grid_ev = np.linspace(0.0, args.energy_max_eV, args.grid_points)
     omega_grid = omega_grid_ev / HARTREE_TO_EV
     broadening = args.broadening_eV / HARTREE_TO_EV
@@ -187,7 +187,7 @@ def main() -> None:
     parser.add_argument(
         "--reorthogonalize",
         type=parse_intervals,
-        default=parse_intervals("1,2,3,5,10,15,30,45,90,0"),
+        default=parse_intervals("1,2,3,4,5,10,15,30,45,90,0"),
         help="Comma-separated steps per reorthogonalization; 0 disables it.",
     )
     parser.add_argument("--broadening-eV", type=float, default=0.136)
@@ -205,8 +205,8 @@ def main() -> None:
         print(f"Using requested cutoff={args.cutoff}; default benchmark cutoff is 90.")
 
     data_names = args.data_name or [
-        "H2O_sto3g_8_6",
-        "NH3_sto3g_8_7",
+        "H2O_sto3g_8_6_pyscf",
+        "NH3_sto3g_8_7_pyscf",
         "N2_sto3g_10_8_pyscf",
     ]
     args.output_dir.mkdir(parents=True, exist_ok=True)
