@@ -39,7 +39,7 @@ class CFMKCT:
     psi0: np.ndarray
     E0: float
     # Recommended interval from fixed-cutoff benchmarks; 1 remains the full reference.
-    reorthogonalize: int = 3
+    reorthogonalize: int = 1
 
     phis: list[np.ndarray] = field(init=False, default_factory=list)
     C0s: np.ndarray = field(init=False, default_factory=lambda: np.empty(0))
