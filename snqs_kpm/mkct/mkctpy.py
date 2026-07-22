@@ -17,8 +17,7 @@ class CFMKCT:
     """Zero-temperature CF-MKCT using a Hermitian Jacobi recurrence.
 
     The Lanczos/Jacobi coefficients are the numerically conditioned form of
-    the moment continued fraction in Eqs. (21)--(23) of MKCT.pdf.  Constructing
-    them without explicit power moments avoids the cancellation in Eq. (18).
+    the moment continued fraction.
 
     Args:
         H: Sparse electronic Hamiltonian in Hartree units.
