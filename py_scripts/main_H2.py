@@ -276,7 +276,7 @@ m = "./molecules/" + data_name
 
 arc_command = [
     "-o", o,
-    "-m", m,"-single_phase",
+    "-m", m,#"-single_phase",
     "-n", "1",    
     "-output_freq", "25",
     "-save_freq", "-1",]
