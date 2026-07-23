@@ -180,6 +180,230 @@ def write_trials_csv(path, records):
             writer.writerow(row)
 
 
+def _finite_float(value):
+    if value is None:
+        return None
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return value if np.isfinite(value) else None
+
+
+def _flatten_trial_record(record):
+    candidate = record.get("candidate", {})
+    return {
+        "trial_index": record.get("trial_index"),
+        "status": record.get("status"),
+        "loss": _finite_float(record.get("loss")),
+        "evaluated_mean_energy": _finite_float(record.get("evaluated_mean_energy")),
+        "evaluated_energy_standard_error": _finite_float(record.get("evaluated_energy_standard_error")),
+        "local_energy_variance": _finite_float(record.get("local_energy_variance")),
+        "minimum_training_energy": _finite_float(record.get("minimum_training_energy")),
+        "final_training_energy": _finite_float(record.get("final_training_energy")),
+        "repeat_loss_std": _finite_float(record.get("repeat_loss_std")),
+        "lr": _finite_float(candidate.get("lr")),
+        "lr_lut": _finite_float(candidate.get("lr_lut")),
+        "reset_optimizer": candidate.get("reset_optimizer"),
+        "noise_scale": _finite_float(candidate.get("noise_scale")),
+        "probe_epochs": candidate.get("probe_epochs"),
+    }
+
+
+def _format_report_value(value):
+    if value is None:
+        return "N/A"
+    if isinstance(value, bool):
+        return str(value)
+    if isinstance(value, float):
+        return f"{value:.6g}"
+    return str(value)
+
+
+def _safe_series(rows, key):
+    x, y = [], []
+    for row in rows:
+        value = row.get(key)
+        trial_index = row.get("trial_index")
+        if value is not None and trial_index is not None:
+            x.append(int(trial_index))
+            y.append(float(value))
+    return np.asarray(x), np.asarray(y)
+
+
+def _add_empty_axis(ax, message):
+    ax.axis("off")
+    ax.text(0.5, 0.5, message, ha="center", va="center", fontsize=11)
+
+
+def write_summary_pdf(path, records, summary, args):
+    """Write a compact PDF report for the current Nevergrad trial records."""
+    if path is None:
+        return None
+
+    import matplotlib.pyplot as plt
+    from matplotlib.backends.backend_pdf import PdfPages
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = [_flatten_trial_record(record) for record in records]
+    ranked = sorted(
+        rows,
+        key=lambda row: row["loss"] if row["loss"] is not None else FAILED_TRIAL_LOSS,
+    )
+    best = summary.get("best") if summary else None
+    best_candidate = best.get("candidate", {}) if best else {}
+
+    with PdfPages(path) as pdf:
+        fig, ax = plt.subplots(figsize=(11, 8.5))
+        ax.axis("off")
+        lines = [
+            "Nevergrad NQS Trial Summary",
+            "",
+            f"Molecule: {args.molecule}",
+            f"Base checkpoint: {args.base_checkpoint}",
+            f"Output: {args.out}",
+            f"Optimizer: {args.optimizer}",
+            f"Budget: {args.budget}",
+            f"Completed trials: {len(records)}",
+            f"Successful trials: {sum(row['status'] == 'success' for row in rows)}",
+            f"Failed trials: {sum(row['status'] != 'success' for row in rows)}",
+            f"Base seed: {args.base_seed}",
+            f"Repeats per candidate: {args.repeats_per_candidate}",
+            f"Uncertainty weight: {args.uncertainty_weight}",
+            "",
+            "Best candidate:",
+            f"  loss: {_format_report_value(best.get('loss') if best else None)}",
+            f"  evaluated energy: {_format_report_value(best.get('evaluated_mean_energy') if best else None)}",
+            f"  lr: {_format_report_value(best_candidate.get('lr'))}",
+            f"  lr_lut: {_format_report_value(best_candidate.get('lr_lut'))}",
+            f"  reset optimizer: {_format_report_value(best_candidate.get('reset_optimizer'))}",
+            f"  noise scale: {_format_report_value(best_candidate.get('noise_scale'))}",
+            f"  probe epochs: {_format_report_value(best_candidate.get('probe_epochs'))}",
+        ]
+        ax.text(
+            0.03,
+            0.97,
+            "\n".join(lines),
+            va="top",
+            ha="left",
+            family="monospace",
+            fontsize=10,
+        )
+        pdf.savefig(fig, bbox_inches="tight")
+        plt.close(fig)
+
+        fig, ax = plt.subplots(figsize=(11, 8.5))
+        ax.axis("off")
+        table_rows = []
+        for row in ranked[:35]:
+            table_rows.append(
+                [
+                    _format_report_value(row["trial_index"]),
+                    _format_report_value(row["status"]),
+                    _format_report_value(row["loss"]),
+                    _format_report_value(row["evaluated_mean_energy"]),
+                    _format_report_value(row["evaluated_energy_standard_error"]),
+                    _format_report_value(row["local_energy_variance"]),
+                    _format_report_value(row["minimum_training_energy"]),
+                    _format_report_value(row["final_training_energy"]),
+                    _format_report_value(row["lr"]),
+                    _format_report_value(row["lr_lut"]),
+                    _format_report_value(row["reset_optimizer"]),
+                    _format_report_value(row["noise_scale"]),
+                    _format_report_value(row["probe_epochs"]),
+                ]
+            )
+        if table_rows:
+            table = ax.table(
+                cellText=table_rows,
+                colLabels=[
+                    "trial",
+                    "status",
+                    "loss",
+                    "eval E",
+                    "stderr",
+                    "var",
+                    "min train",
+                    "final train",
+                    "lr",
+                    "lr_lut",
+                    "reset",
+                    "noise",
+                    "epochs",
+                ],
+                loc="center",
+                cellLoc="center",
+            )
+            table.auto_set_font_size(False)
+            table.set_fontsize(6)
+            table.scale(1, 1.25)
+            ax.set_title("Ranked trials", fontsize=12, pad=12)
+        else:
+            _add_empty_axis(ax, "No trials recorded yet.")
+        pdf.savefig(fig, bbox_inches="tight")
+        plt.close(fig)
+
+        fig, axes = plt.subplots(3, 2, figsize=(11, 8.5), constrained_layout=True)
+        axes = axes.ravel()
+        plot_specs = [
+            ("loss", "Loss", False),
+            ("evaluated_mean_energy", "Evaluated energy", False),
+            ("final_training_energy", "Final training energy", False),
+            ("minimum_training_energy", "Minimum training energy", False),
+            ("local_energy_variance", "Local-energy variance", True),
+            ("lr", "Main learning rate", True),
+        ]
+        for ax, (key, title, log_y) in zip(axes, plot_specs):
+            x, y = _safe_series(rows, key)
+            if len(x):
+                ax.plot(x, y, marker="o", linewidth=1)
+                if log_y and np.all(y > 0):
+                    ax.set_yscale("log")
+                ax.set_xlabel("Trial")
+                ax.set_ylabel(title)
+                ax.set_title(title)
+            else:
+                _add_empty_axis(ax, f"No finite {title.lower()} values.")
+        pdf.savefig(fig, bbox_inches="tight")
+        plt.close(fig)
+
+        fig, axes = plt.subplots(2, 2, figsize=(11, 8.5), constrained_layout=True)
+        axes = axes.ravel()
+        x, y = _safe_series(rows, "evaluated_mean_energy")
+        _, yerr = _safe_series(rows, "evaluated_energy_standard_error")
+        if len(x):
+            if len(yerr) == len(y):
+                axes[0].errorbar(x, y, yerr=yerr, marker="o", linewidth=1, capsize=3)
+            else:
+                axes[0].plot(x, y, marker="o", linewidth=1)
+            axes[0].set_title("Evaluated energy with stderr")
+            axes[0].set_xlabel("Trial")
+            axes[0].set_ylabel("Energy")
+        else:
+            _add_empty_axis(axes[0], "No evaluated energies.")
+
+        for ax, key, title, log_y in [
+            (axes[1], "lr_lut", "LUT learning rate", True),
+            (axes[2], "noise_scale", "Perturbation scale", True),
+            (axes[3], "probe_epochs", "Probe epochs", False),
+        ]:
+            x, y = _safe_series(rows, key)
+            if len(x):
+                ax.plot(x, y, marker="o", linewidth=1)
+                if log_y and np.all(y > 0):
+                    ax.set_yscale("log")
+                ax.set_title(title)
+                ax.set_xlabel("Trial")
+                ax.set_ylabel(title)
+            else:
+                _add_empty_axis(ax, f"No finite {title.lower()} values.")
+        pdf.savefig(fig, bbox_inches="tight")
+        plt.close(fig)
+
+    return str(path)
+
+
 def import_nevergrad():
     try:
         import nevergrad as ng
@@ -204,6 +428,16 @@ def build_arg_parser():
     parser.add_argument("--repeats-per-candidate", type=int, default=1)
     parser.add_argument("--uncertainty-weight", type=float, default=0.0)
     parser.add_argument("--out", default="nevergrad_search")
+    parser.add_argument(
+        "--report-pdf",
+        default=None,
+        help="Path for the Nevergrad trial summary PDF. Defaults to <out>/summary.pdf.",
+    )
+    parser.add_argument(
+        "--no-report-pdf",
+        action="store_true",
+        help="Disable Nevergrad trial summary PDF generation.",
+    )
 
     parser.add_argument("-m", "--molecule", required=True)
     parser.add_argument("-hf", "--hamiltonian-fname", default=None)
@@ -578,6 +812,12 @@ def run_search(args):
     ng = import_nevergrad()
     args.base_checkpoint = Path(args.base_checkpoint).resolve()
     args.out = Path(args.out)
+    if args.no_report_pdf:
+        args.report_pdf = None
+    elif args.report_pdf is None:
+        args.report_pdf = args.out / "summary.pdf"
+    else:
+        args.report_pdf = Path(args.report_pdf)
     args.out.mkdir(parents=True, exist_ok=True)
     write_json(
         args.out / "search_config.json",
@@ -585,6 +825,7 @@ def run_search(args):
             **vars(args),
             "base_checkpoint": str(args.base_checkpoint),
             "out": str(args.out),
+            "report_pdf": str(args.report_pdf) if args.report_pdf is not None else None,
         },
     )
 
@@ -615,6 +856,14 @@ def run_search(args):
             f"status={metrics.get('status')} candidate={candidate}"
         )
         write_trials_csv(args.out / "trials.csv", records)
+        partial_summary = {
+            "best": select_best_trial(records),
+            "num_trials": len(records),
+            "num_successful": sum(record.get("status") == "success" for record in records),
+            "failed_trial_loss": FAILED_TRIAL_LOSS,
+        }
+        if args.report_pdf is not None:
+            write_summary_pdf(args.report_pdf, records, partial_summary, args)
 
     best = select_best_trial(records)
     summary = {
@@ -634,6 +883,9 @@ def run_search(args):
         summary["continue_command"] = continue_command(args, best)
     write_json(args.out / "summary.json", summary)
     write_trials_csv(args.out / "trials.csv", records)
+    if args.report_pdf is not None:
+        summary["report_pdf"] = write_summary_pdf(args.report_pdf, records, summary, args)
+        write_json(args.out / "summary.json", summary)
 
     ranked = sorted(records, key=lambda record: record.get("loss", FAILED_TRIAL_LOSS))
     print("\nRanked candidates:")
