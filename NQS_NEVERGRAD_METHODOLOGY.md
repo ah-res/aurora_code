@@ -1,43 +1,127 @@
 # Methodology: Neural Quantum State Training and Nevergrad Recovery Search
 
-## Overview
+## 1. Computational Objective
 
-This workflow uses a neural quantum state (NQS) as a compact variational ansatz
-for the molecular electronic ground state. The NQS parameters are trained with
-the existing variational Monte Carlo (VMC) implementation in `snqs_kpm.nqs`.
-Nevergrad is not used to optimize the wavefunction parameters directly. Instead,
-it acts as an outer-loop optimizer over short recovery probes that start from a
-saved NQS checkpoint and vary only training-control variables such as learning
-rates, Adam reset state, parameter perturbation scale, and probe length.
+The electronic-structure problem is represented in a finite occupation-number
+Hilbert space after active-space selection and Jordan-Wigner mapping. The
+Hamiltonian is a Pauli operator,
 
-The practical goal is to recover from training plateaus without replacing the
-existing PyTorch Adam/VMC optimization machinery. Each Nevergrad candidate starts
-from the same base checkpoint, runs a short independent NQS training probe, is
-evaluated with fresh samples, and is scored by the evaluated mean energy.
+```text
+H = sum_k c_k P_k,
+```
 
-## Neural Quantum State Architecture
+where each `P_k` is a Pauli string acting on the qubit/spin-orbital occupation
+basis. The objective of NQS training is to minimize the variational energy
 
-The NQS implementation is based on the complex NADE-style autoregressive
-wavefunction in `snqs_kpm/nqs/network/wavefunction.py`, primarily
-`NAQSComplex_NADE_orbitals`, backed by
+```text
+E(theta) = <Psi_theta|H|Psi_theta> / <Psi_theta|Psi_theta>
+```
+
+over neural-network parameters `theta`. The implementation uses stochastic
+variational Monte Carlo (VMC): configurations are sampled from the model
+distribution and the local energy is evaluated on those samples.
+
+The Nevergrad component does not modify this physical objective. It optimizes a
+small set of training-control variables for short recovery probes from a saved
+NQS checkpoint. The inner wavefunction parameters are still optimized only by
+the repository's existing PyTorch Adam/VMC code.
+
+## 2. NQS Ansatz and Architecture
+
+### 2.1 Complex Autoregressive Wavefunction
+
+The NQS ansatz is implemented by `NAQSComplex_NADE_orbitals` in
+`snqs_kpm/nqs/network/wavefunction.py`. The underlying neural model is
 `ComplexAutoregressiveMachine1D_OrbitalNade` in
 `snqs_kpm/nqs/network/network/nade.py`.
 
-For a molecular Hilbert-space basis state \(s\), the wavefunction is represented
-in polar form,
+For a basis configuration `s`, the wavefunction is represented in polar form:
 
 ```text
-Psi(s) = exp(log |Psi(s)| + i phi(s)).
+Psi_theta(s) = exp(A_theta(s) + i Phi_theta(s)),
 ```
 
-The model factorizes the wavefunction autoregressively over ordered spin-orbital
-or orbital-shell degrees of freedom. In practice, each conditional block predicts
-the log-amplitude contribution and phase contribution for the next degree of
-freedom conditioned on the previously generated occupations. The total
-log-amplitude and total phase are obtained by summing the conditional outputs.
+where:
 
-The architecture used by the H2 workflow is configured in the NQS command
-arguments:
+```text
+A_theta(s)   = log |Psi_theta(s)|
+Phi_theta(s) = phase of Psi_theta(s)
+```
+
+The model is autoregressive. After a qubit/orbital-shell ordering is chosen, the
+configuration probability amplitude is factorized into conditional components:
+
+```text
+A_theta(s)   = sum_j a_theta,j(s_j | s_<j)
+Phi_theta(s) = sum_j phi_theta,j(s_j | s_<j)
+```
+
+The code path is:
+
+```text
+state s
+  -> _state2model(s)
+  -> ComplexAutoregressiveMachine1D_OrbitalNade
+  -> conditional outputs [log-amplitude contribution, phase contribution]
+  -> _model2state(...)
+  -> log_psi(s)
+  -> psi(s)
+```
+
+`SoftmaxLogProbAmps` is used for the amplitude output, so each conditional
+amplitude block produces normalized log-probability amplitudes. Phase outputs
+are produced by separate phase blocks unless a combined amplitude/phase block is
+requested.
+
+### 2.2 Orbital Blocks, LUT Blocks, and Parameter Groups
+
+The architecture supports two parameter categories:
+
+1. neural conditional blocks, implemented as small MLPs over previous
+   occupations;
+2. optional lookup-table (LUT) blocks for the first `n_lut` conditionals.
+
+The wavefunction exposes grouped parameters through
+`NAQSComplex_NADE_orbitals.parameters(group_idx)`:
+
+```text
+group_idx = 0: non-LUT neural-network parameters
+group_idx = 1: LUT parameters
+```
+
+The optimizer is constructed with two Adam parameter groups:
+
+```text
+optimizer_args = [
+  {"lr": lr,     "betas": (0.9, 0.99), "eps": 1e-15, ...},
+  {"lr": lr_lut}
+]
+```
+
+This separation is important because Nevergrad searches over both `lr` and
+`lr_lut`. If no LUT parameters exist, the second parameter group may contain no
+effective trainable parameters, but the learning-rate handling remains uniform.
+
+### 2.3 Hilbert-Space Restrictions
+
+The molecular Hilbert space is restricted using electron-number constraints:
+
+```text
+N_alpha = number of alpha electrons
+N_beta  = number of beta electrons
+```
+
+The normal H2 workflow uses signed occupation encoding and partial masking by
+default. This restricts generated samples toward the physically valid
+electron-number sector while preserving the autoregressive sampling structure.
+
+The qubit order can be default, reversed, random, or explicitly supplied. In the
+H2 workflow used here, the command path uses the standard reverse ordering
+unless overridden.
+
+### 2.4 Architecture Used in H2 Runs
+
+The default H2 NQS architecture in `py_scripts/main_H2.py` is:
 
 ```text
 n_layer       = 1
@@ -45,126 +129,161 @@ n_hid         = 64
 n_layer_phase = 1
 n_hid_phase   = 128
 seed          = 111
+lr            = 0.001
+n_train       = 3000
 ```
 
-The amplitude network uses `SoftmaxLogProbAmps`, so conditional amplitude
-outputs are normalized as log-probability amplitudes. The phase network produces
-phase contributions separately unless a combined amplitude/phase block is
-requested. The model supports spin and Hilbert-space restrictions through
-masking and electron-number constraints. In the normal H2 workflow the ansatz is
-restricted to the physically valid electron-number sector, which reduces invalid
-samples and keeps VMC estimates focused on the molecular subspace.
+The same architecture arguments are passed to the Nevergrad recovery search so
+each candidate reconstructs the identical model before loading the saved
+checkpoint.
 
-Sampling is performed autoregressively: the model generates configurations from
-its own probability distribution, then evaluates their complex amplitudes. This
-is used both during VMC training and during independent post-probe evaluation.
+## 3. VMC Training Algorithm
 
-## VMC Training Procedure
+### 3.1 Local Energy
 
-The inner optimization remains the repository's existing NQS/VMC training loop
-implemented in `snqs_kpm/nqs/optimizer/energy.py`. The molecular Hamiltonian is
-loaded or reconstructed, mapped to a Pauli Hamiltonian, and local energies are
-computed for sampled basis states:
+For each sampled configuration `s`, the local energy is:
 
 ```text
-E_loc(s) = sum_s' H_s,s' Psi(s') / Psi(s).
+E_loc(s) = (H Psi)(s) / Psi(s)
+         = sum_s' H_s,s' Psi(s') / Psi(s).
 ```
 
-The training objective is the sampled variational energy estimate. Gradients are
-backpropagated through the neural wavefunction and applied with a live
-`torch.optim.Adam` optimizer. The NQS optimizer object owns the PyTorch optimizer,
-its parameter groups, Adam moment estimates, per-parameter step counters, logs,
-and checkpoint state.
+In the implementation, `PartialSamplingOptimizer.calculate_local_energy(...)`
+updates or queries the cached sparse Pauli Hamiltonian for the sampled state
+indices and evaluates the ratio using the current wavefunction amplitudes.
 
-The standard training path writes:
+### 3.2 Stochastic Energy Estimator
+
+The sampled energy estimate is:
 
 ```text
-data/<dataset>/energy_optimizer_<basis>_<active-space>_NQS.pth
-data/<dataset>/energy_optimizer_<basis>_<active-space>_NQS_naqs.pth
-data/<dataset>/training_<basis>_<active-space>_NQS.pdf
-data/<dataset>/training_<basis>_<active-space>_NQS.png
+E_hat = sum_s w_s Re[E_loc(s)]
 ```
 
-The optimizer checkpoint stores the Adam state, training log, step/epoch counts,
-sample history, and a pointer to the wavefunction checkpoint. The wavefunction
-checkpoint stores the neural-network parameters and qubit-ordering metadata.
+where `w_s` is either derived from sample counts or from `|Psi(s)|^2`,
+depending on `reweight_samples_by_psi`. In the current H2 workflow, samples are
+weighted by their frequency.
 
-## Motivation for Nevergrad
-
-During the H2_2 debugging runs, the NQS training behavior depended strongly on
-the training trajectory. A staged schedule such as a short low-learning-rate
-stage followed by a larger learning rate could fail even when the nominal
-learning rate was updated correctly. Inspection showed that changing stages
-preserved the existing Adam optimizer state unless explicitly reset. Therefore,
-poor recovery could arise from either:
-
-1. the current wavefunction parameters being in an unfavorable region, or
-2. the preserved Adam first- and second-moment estimates suppressing useful
-   updates after a learning-rate change.
-
-Nevergrad was introduced to test recovery strategies systematically without
-hard-coding one schedule. It searches over a small set of training-control
-variables while leaving the actual wavefunction optimization to the established
-PyTorch Adam/VMC code.
-
-The searched variables are:
+The local-energy variance stored in logs and metrics is:
 
 ```text
-main learning rate
-LUT learning rate
-whether to reset Adam
-relative parameter perturbation scale
-short probe length
+Var(E_loc) = sum_s w_s (Re[E_loc(s)] - E_hat)^2.
 ```
 
-This makes the outer loop cheap enough to run as a recovery probe and avoids
-using reference energies such as FCI or CCSD(T) in the objective. The objective
-is the independently evaluated mean energy after the probe, optionally plus a
-weighted standard-error penalty.
+### 3.3 Variational Gradient Used by the Code
 
-## Nevergrad Search Implementation
+The VMC gradient is evaluated through the log-derivative form. In
+`OptimizerBase._SGD_step(...)`, the code computes:
 
-The experimental search logic is implemented in
-`py_scripts/nevergrad_nqs_search.py` and is exposed through the normal NQS
-workflow via:
+```text
+e_loc_corr = E_loc(s) - sum_s w_s E_loc(s)
 
-```bash
-python -u -m snqs_kpm.nqs.run_training --nevergrad ...
+exp_op = 2 * Re[ sum_s w_s log(Psi_theta(s)) * e_loc_corr(s) ]
 ```
 
-The normal NQS parser in `snqs_kpm/nqs/_base.py` maps molecule, architecture,
-sampling, Hamiltonian, and output options into the Nevergrad search runner. The
-standalone script remains usable, but `main_H2.py` now uses the merged normal
-workflow by default.
+Then:
 
-For each candidate, the search performs the following sequence:
+```text
+exp_op.backward()
+optimizer.step()
+```
 
-1. Create an isolated trial directory.
-2. Reconstruct the same NQS architecture and molecular Hamiltonian.
-3. Load the same base optimizer/wavefunction checkpoint.
-4. Optionally reset the PyTorch Adam optimizer while preserving all model
-   parameters.
-5. Apply the candidate main and LUT learning rates to Adam parameter groups.
-6. Optionally perturb trainable parameters using a reproducible relative
-   global-norm perturbation,
+This gives the standard variational gradient estimator proportional to:
 
-   ```text
-   delta_theta = noise_scale * ||theta|| / (||xi|| + eps) * xi,
-   xi ~ N(0, I).
-   ```
+```text
+dE/dtheta ~ 2 Re[ <(E_loc - E) d log Psi_theta / dtheta> ].
+```
 
-7. Run a short VMC probe for the candidate number of epochs.
-8. Evaluate the resulting wavefunction using fresh sampling and no parameter
-   updates.
-9. Save metrics, logs, checkpoints, and candidate metadata.
-10. Return the evaluated mean energy as the Nevergrad loss.
+The local energy itself is detached from the gradient path; gradients flow
+through `log_psi`. This preserves the usual VMC estimator while avoiding
+backpropagation through sparse Hamiltonian construction.
 
-A failed trial is recorded and assigned a large finite penalty rather than
-terminating the full search. This is important for molecular workflows where a
-candidate can fail because of sampling, numerical instability, or checkpoint
-compatibility.
+### 3.4 Optimizer State
 
-The search space is:
+The optimizer is a live `torch.optim.Adam` instance owned by the NQS optimizer
+object. Its checkpoint contains:
+
+```text
+optimizer:state_dict
+log
+n_steps
+n_epochs
+run_time
+sampled_idxs
+wavefunction:fname
+hamiltonian_fname
+```
+
+The wavefunction sidecar checkpoint contains:
+
+```text
+model:state_dict
+wavefunction:permute_qubits
+wavefunction:qubit2model_permutation
+wavefunction:model2qubit_permutation
+```
+
+Calling `reset_optimizer()` constructs a fresh Adam optimizer attached to the
+existing model parameter tensors. It does not reload or reinitialize the
+wavefunction parameters. Consequently:
+
+```text
+model parameters: preserved
+Adam exp_avg:     cleared
+Adam exp_avg_sq:  cleared
+Adam step counts: cleared
+```
+
+This distinction is central to the Nevergrad search, because `reset_optimizer`
+is treated as a recoverable training-control variable.
+
+## 4. Why an Outer-Loop Optimizer Was Needed
+
+The motivating failure mode was a plateau or poor recovery after staged NQS
+training. In particular, training behavior for H2_2 could differ between:
+
+```text
+single stage:      3000 epochs at lr = 0.01
+staged schedule:     50 epochs at lr = 0.001
+                 + 3000 epochs at lr = 0.01
+```
+
+Inspection of the staged implementation showed that learning rates were updated
+in the PyTorch Adam parameter groups, but Adam state was preserved unless
+explicitly reset. Therefore a failed recovery after a stage change could be due
+to several coupled causes:
+
+```text
+1. unfavorable wavefunction parameter trajectory;
+2. stale Adam first-moment estimates;
+3. stale Adam second-moment estimates;
+4. Adam step-count bias correction after a long previous phase;
+5. too small or too large a new learning rate;
+6. insufficient perturbation to escape a local plateau;
+7. sampling noise obscuring the true recovery direction.
+```
+
+Manually testing all combinations is inefficient. Nevergrad provides a simple
+derivative-free outer loop over these training-control choices while keeping the
+scientific inner loop unchanged.
+
+## 5. Nevergrad Outer-Loop Search
+
+### 5.1 Search Variables
+
+Each Nevergrad candidate is a short recovery policy:
+
+```text
+candidate = {
+  lr:              main Adam learning rate,
+  lr_lut:          LUT Adam learning rate,
+  reset_optimizer: whether to discard Adam state,
+  noise_scale:     relative model-parameter perturbation,
+  probe_epochs:    number of VMC epochs in the probe
+}
+```
+
+The default search space is:
 
 ```text
 lr              ~ Log(1e-4, 3e-2)
@@ -174,64 +293,221 @@ noise_scale     ~ Choice(0, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2)
 probe_epochs    ~ Choice(100, 200, 300, 500)
 ```
 
-The Nevergrad optimizer defaults to `NGOpt`, and its random state is seeded from
-the supplied base seed. Each repeat uses a deterministic trial seed derived from
-the base seed and trial index.
+Nevergrad defaults to `NGOpt`. The instrumentation random state is seeded from
+`base_seed`, making candidate generation reproducible for a fixed budget and
+execution order.
 
-## Integration in the H2 Workflow
+### 5.2 Parameter Perturbation
 
-`py_scripts/main_H2.py` now enables Nevergrad NQS recovery by default for
-NQS-backed methods. The relevant option is:
+If `noise_scale > 0`, only trainable model parameters are perturbed. Buffers and
+non-trainable tensors are not modified. The perturbation is relative global-norm
+noise:
 
-```bash
---use-nevergrad-nqs / --no-use-nevergrad-nqs
+```text
+xi ~ N(0, I)
+
+delta_theta =
+    noise_scale * ||theta||_2 / (||xi||_2 + epsilon) * xi
+
+theta <- theta + delta_theta
 ```
 
-When enabled, the workflow is:
+The actual measured ratio is recorded:
 
-1. Generate or load the molecular dataset.
-2. Locate the normal NQS checkpoint in `data/<dataset>/`.
-3. If no base checkpoint exists, run the normal NQS training once to create it.
-4. Run the Nevergrad recovery search from that base checkpoint.
-5. Copy the best Nevergrad checkpoint bundle back into the normal data
-   checkpoint location.
-6. Mark NQS moment artifacts stale and regenerate them from the selected
-   checkpoint.
-7. Continue with KPM-NQS, MKCT-NQS, MKCT, or FCI spectral calculations as
-   requested.
+```text
+||delta_theta||_2 / (||theta||_2 + epsilon)
+```
 
-Before overwriting the normal NQS checkpoint, `main_H2.py` makes a one-time
-backup named:
+This makes the perturbation scale comparable across checkpoints and molecules.
+
+### 5.3 Candidate Execution
+
+Each candidate repeat starts independently from the same base checkpoint.
+Trials never continue from the preceding candidate.
+
+```mermaid
+flowchart TD
+    A[Base optimizer checkpoint] --> B[Create isolated trial/repeat directory]
+    B --> C[Reconstruct molecule, Hilbert space, NQS architecture]
+    C --> D[Load optimizer checkpoint and wavefunction sidecar]
+    D --> E{reset_optimizer?}
+    E -- yes --> F[Create fresh Adam on existing parameter tensors]
+    E -- no --> G[Keep loaded Adam state]
+    F --> H[Apply candidate lr and lr_lut]
+    G --> H
+    H --> I{noise_scale > 0?}
+    I -- yes --> J[Apply relative global-norm parameter perturbation]
+    I -- no --> K[No parameter perturbation]
+    J --> L[Run short VMC probe]
+    K --> L
+    L --> M[Fresh no-update evaluation]
+    M --> N[Save metrics, logs, checkpoint]
+    N --> O[Return loss to Nevergrad]
+```
+
+The implementation records optimizer-state summaries before and after the probe:
+
+```text
+optimizer_state_after_load
+optimizer_state_before_probe
+optimizer_state_after_probe
+```
+
+These include learning rates, number of Adam state entries, and per-parameter
+Adam step counts. This allows direct verification of whether optimizer state was
+preserved or reset for a candidate.
+
+### 5.4 Evaluation and Loss
+
+The candidate is not scored using the last noisy training energy. After the VMC
+probe, `evaluate_optimizer(...)` performs fresh sampling with no optimizer step.
+It reports:
+
+```text
+evaluated_mean_energy
+evaluated_energy_standard_error
+local_energy_variance
+evaluation_unique_samples_mean
+minimum_training_energy
+final_training_energy
+```
+
+The default Nevergrad loss is:
+
+```text
+loss = evaluated_mean_energy
+```
+
+Optionally:
+
+```text
+loss = evaluated_mean_energy
+     + uncertainty_weight * evaluated_energy_standard_error
+```
+
+Reference energies such as FCI, CCSD, and CCSD(T) are deliberately excluded
+from the Nevergrad objective. They may be reported elsewhere for analysis, but
+they do not guide the search.
+
+### 5.5 Failure Handling
+
+A failed candidate is caught, written to trial metadata, and assigned:
+
+```text
+FAILED_TRIAL_LOSS = 1e6
+```
+
+This is necessary because short molecular probes can fail for reasons unrelated
+to global search logic, including sparse-Hamiltonian edge cases, checkpoint
+incompatibilities, or pathological candidate values. A single failed candidate
+must not terminate the full search.
+
+## 6. Workflow Integration
+
+### 6.1 Normal NQS Entrypoint
+
+The Nevergrad search is exposed through the normal training entrypoint:
+
+```bash
+python -u -m snqs_kpm.nqs.run_training --nevergrad ...
+```
+
+The parser in `snqs_kpm/nqs/_base.py` maps the normal NQS arguments into the
+Nevergrad runner. This means molecule path, Hamiltonian path, architecture,
+sampling settings, masking settings, and output directory are supplied through
+the same user-facing workflow as standard NQS training.
+
+```mermaid
+flowchart LR
+    A[run_training parser] --> B{--nevergrad?}
+    B -- no --> C[standard NQS training in _run]
+    B -- yes --> D[_build_nevergrad_args]
+    D --> E[py_scripts.nevergrad_nqs_search.run_search]
+    E --> F[trials, best checkpoint, summary.pdf]
+```
+
+### 6.2 H2 Workflow Integration
+
+`py_scripts/main_H2.py` enables Nevergrad by default for NQS-backed methods:
+
+```text
+--use-nevergrad-nqs     default
+--no-use-nevergrad-nqs  restore previous direct NQS behavior
+```
+
+The H2 workflow performs a base-training fallback if needed, then runs
+Nevergrad and installs the best checkpoint into the normal NQS checkpoint
+location used by moment export.
+
+```mermaid
+flowchart TD
+    A[generate_mol_data / load dataset] --> B{NQS-backed method selected?}
+    B -- no --> Z[Run selected non-NQS spectra]
+    B -- yes --> C[Resolve data/<dataset>/ NQS checkpoint]
+    C --> D{base checkpoint exists?}
+    D -- no --> E[Run standard Adam NQS training once]
+    D -- yes --> F[Use existing checkpoint as Nevergrad base]
+    E --> F
+    F --> G{--use-nevergrad-nqs?}
+    G -- no --> J[Use checkpoint directly]
+    G -- yes --> H[run_training --nevergrad]
+    H --> I[Copy best checkpoint bundle to data/<dataset>/]
+    I --> K[Mark NQS moment artifacts stale]
+    J --> L[run_moments -c]
+    K --> L
+    L --> M[Run KPM-NQS / MKCT-NQS spectra]
+```
+
+Before the Nevergrad-selected checkpoint overwrites the normal checkpoint, the
+workflow creates a one-time backup:
 
 ```text
 energy_optimizer_<basis>_<active-space>_NQS_before_nevergrad.pth
 ```
 
-The Nevergrad run directory defaults to:
+The checkpoint copy preserves the wavefunction sidecar semantics by rewriting
+`wavefunction:fname` to point to the copied sidecar file.
+
+### 6.3 Output Layout
+
+The default H2 Nevergrad output directory is:
 
 ```text
 data/<dataset>/nevergrad_search/
 ```
 
-It contains:
+The layout is:
 
 ```text
-search_config.json
-trials.csv
-summary.json
-summary.pdf
-trials/trial_XXXX/
-best/checkpoint.pt
-best/checkpoint_naqs.pth
+nevergrad_search/
+  search_config.json
+  trials.csv
+  summary.json
+  summary.pdf
+  trials/
+    trial_0000/
+      candidate.json
+      metrics.json
+      training.log
+      repeat_00/
+        metrics.json
+        checkpoint.pt
+        checkpoint_naqs.pth
+  best/
+    candidate.json
+    metrics.json
+    checkpoint.pt
+    checkpoint_naqs.pth
 ```
 
-The PDF report summarizes all candidates, ranked losses, evaluated energies,
-standard errors, local-energy variances, training energies, learning rates,
-perturbation scales, and probe lengths.
+`summary.pdf` is regenerated after each trial and once again after final
+best-candidate selection. It contains a run overview, ranked candidate table,
+loss/energy plots, training-energy plots, learning-rate plots, variance plots,
+and candidate-control plots.
 
-## Example H2_2 Command
+## 7. Example H2_2 Command
 
-For a short H2_2 test:
+Short H2_2 Nevergrad-enabled KPM-NQS test:
 
 ```bash
 /home/ah494165/miniforge3/envs/KPNQS/bin/python py_scripts/main_H2.py \
@@ -243,20 +519,45 @@ For a short H2_2 test:
   --nevergrad-budget 1
 ```
 
-To disable the Nevergrad recovery step and use the previous direct NQS path:
+Equivalent direct normal-entrypoint Nevergrad probe:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -u -m snqs_kpm.nqs.run_training \
+  --nevergrad \
+  --nevergrad_base_checkpoint data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS.pth \
+  -m molecules/H2_2_sto3g_4_4_pyscf \
+  -o nevergrad_search_H2_2_test \
+  --nevergrad_budget 1 \
+  --nevergrad_base_seed 111 \
+  -n_samps 100 \
+  -n_samps_max 1000 \
+  -n_unq_samps_min 10 \
+  -n_unq_samps_max 100 \
+  --nevergrad_eval_batches 1 \
+  -output_freq 100 \
+  -n_layer 1 \
+  -n_hid 64 \
+  -n_layer_phase 1 \
+  -n_hid_phase 128
+```
+
+Disable Nevergrad in `main_H2.py`:
 
 ```bash
 --no-use-nevergrad-nqs
 ```
 
-## Notes and Limitations
+## 8. Limitations and Interpretation
 
-Nevergrad does not replace the VMC optimizer and does not train against FCI,
-CCSD, or CCSD(T) reference energies. It only selects short recovery probes based
-on independently evaluated NQS energy estimates. The quality of the selected
-candidate therefore depends on probe length, sampling noise, repeat count, and
-the representational capacity of the NQS architecture.
+Nevergrad optimizes short-horizon recovery behavior, not the molecular energy
+directly in the full long-training limit. A candidate with the best short-probe
+evaluated energy is a practical continuation candidate, not a proof of global
+optimality.
 
-The current implementation executes trials serially, while keeping trial output
-directories isolated so future parallel execution can be added without changing
-the result layout.
+The current implementation is serial. Trial directories are isolated so future
+parallel execution can be added, but parallel execution would need explicit
+resource management for CPU threads, CUDA devices, and checkpoint I/O.
+
+Finally, Nevergrad uses stochastic sampled-energy estimates. Increasing
+`--nevergrad_repeats_per_candidate`, `--nevergrad_eval_batches`, and sample
+counts reduces noise at higher computational cost.
