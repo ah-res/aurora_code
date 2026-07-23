@@ -1,4 +1,5 @@
 import math
+from types import SimpleNamespace
 
 import torch
 from torch import nn
@@ -84,6 +85,90 @@ def test_failed_trial_metrics_and_best_selection():
         ]
     )
     assert best["candidate"] == {"lr": 2e-3}
+
+
+def test_write_summary_pdf_handles_success_and_failed_trials(tmp_path):
+    records = [
+        {
+            "status": "success",
+            "trial_index": 0,
+            "loss": -2.1,
+            "evaluated_mean_energy": -2.1,
+            "evaluated_energy_standard_error": 0.01,
+            "local_energy_variance": 1e-4,
+            "minimum_training_energy": -2.2,
+            "final_training_energy": -2.15,
+            "repeat_loss_std": 0.0,
+            "candidate": {
+                "lr": 1e-3,
+                "lr_lut": 2e-3,
+                "reset_optimizer": False,
+                "noise_scale": 1e-4,
+                "probe_epochs": 100,
+            },
+        },
+        {
+            "status": "failed",
+            "trial_index": 1,
+            "loss": ngs.FAILED_TRIAL_LOSS,
+            "candidate": {
+                "lr": 3e-3,
+                "lr_lut": 4e-3,
+                "reset_optimizer": True,
+                "noise_scale": 0.0,
+                "probe_epochs": 200,
+            },
+            "error": "boom",
+        },
+    ]
+    summary = {
+        "best": records[0],
+        "num_trials": 2,
+        "num_successful": 1,
+        "failed_trial_loss": ngs.FAILED_TRIAL_LOSS,
+    }
+    args = SimpleNamespace(
+        molecule="molecules/H2_2_sto3g_4_4_pyscf",
+        base_checkpoint="base.pth",
+        out=tmp_path,
+        optimizer="NGOpt",
+        budget=2,
+        base_seed=111,
+        repeats_per_candidate=1,
+        uncertainty_weight=0.0,
+    )
+    report = tmp_path / "summary.pdf"
+
+    assert ngs.write_summary_pdf(report, records, summary, args) == str(report)
+    assert report.exists()
+    assert report.stat().st_size > 0
+
+
+def test_report_pdf_cli_defaults_can_be_disabled_or_customized():
+    parser = ngs.build_arg_parser()
+
+    disabled = parser.parse_args(
+        [
+            "--base-checkpoint",
+            "base.pth",
+            "-m",
+            "mol",
+            "--no-report-pdf",
+        ]
+    )
+    custom = parser.parse_args(
+        [
+            "--base-checkpoint",
+            "base.pth",
+            "-m",
+            "mol",
+            "--report-pdf",
+            "custom/report.pdf",
+        ]
+    )
+
+    assert disabled.no_report_pdf is True
+    assert custom.report_pdf == "custom/report.pdf"
 
 
 def test_copy_checkpoint_bundle_rewrites_wavefunction_sidecar(tmp_path):
