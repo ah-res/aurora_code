@@ -1,0 +1,101 @@
+import math
+
+import torch
+from torch import nn
+
+from py_scripts import nevergrad_nqs_search as ngs
+
+
+def _model():
+    model = nn.Sequential(nn.Linear(3, 2), nn.Linear(2, 1))
+    for index, parameter in enumerate(model.parameters()):
+        parameter.requires_grad_(index != 1)
+    return model
+
+
+def test_main_and_lut_learning_rates_are_applied_to_param_groups():
+    model = _model()
+    parameters = list(model.parameters())
+    optimizer = torch.optim.Adam(
+        [
+            {"params": [parameters[0]], "lr": 1e-3},
+            {"params": [parameters[2]], "lr": 1e-2},
+        ]
+    )
+
+    ngs.set_optimizer_learning_rates(optimizer, lr=0.003, lr_lut=0.007)
+
+    assert ngs.optimizer_learning_rates(optimizer) == [0.003, 0.007]
+
+
+def test_missing_lut_learning_rate_sets_all_groups_to_main_rate():
+    model = _model()
+    parameters = list(model.parameters())
+    optimizer = torch.optim.Adam(
+        [
+            {"params": [parameters[0]], "lr": 1e-3},
+            {"params": [parameters[2]], "lr": 1e-2},
+        ]
+    )
+
+    ngs.set_optimizer_learning_rates(optimizer, lr=0.004, lr_lut=None)
+
+    assert ngs.optimizer_learning_rates(optimizer) == [0.004, 0.004]
+
+
+def test_relative_global_norm_perturbation_is_reproducible_and_trainable_only():
+    torch.manual_seed(123)
+    model_a = _model()
+    model_b = _model()
+    model_b.load_state_dict(model_a.state_dict())
+    frozen_before = model_a[0].bias.detach().clone()
+
+    info_a = ngs.relative_global_norm_perturbation(model_a, 1e-3, seed=77)
+    info_b = ngs.relative_global_norm_perturbation(model_b, 1e-3, seed=77)
+
+    for param_a, param_b in zip(model_a.parameters(), model_b.parameters()):
+        torch.testing.assert_close(param_a, param_b)
+    torch.testing.assert_close(model_a[0].bias, frozen_before)
+    assert math.isclose(info_a["relative_delta_norm"], 1e-3, rel_tol=1e-10)
+    assert info_a["relative_delta_norm"] == info_b["relative_delta_norm"]
+
+
+def test_failed_trial_metrics_and_best_selection():
+    failed = ngs.failed_trial_metrics("boom", trial_index=3, repeat_index=1)
+    assert failed["status"] == "failed"
+    assert failed["loss"] == ngs.FAILED_TRIAL_LOSS
+
+    best = ngs.select_best_trial(
+        [
+            failed,
+            {"status": "success", "loss": -1.0, "candidate": {"lr": 1e-3}},
+            {"status": "success", "loss": -2.0, "candidate": {"lr": 2e-3}},
+        ]
+    )
+    assert best["candidate"] == {"lr": 2e-3}
+
+
+def test_copy_checkpoint_bundle_rewrites_wavefunction_sidecar(tmp_path):
+    source_wavefunction = tmp_path / "source_naqs.pth"
+    source_checkpoint = tmp_path / "source.pt"
+    target_checkpoint = tmp_path / "best" / "checkpoint.pt"
+    torch.save({"model:state_dict": {"x": torch.tensor([1.0])}}, source_wavefunction)
+    torch.save(
+        {
+            "optimizer:state_dict": {"state": {}},
+            "wavefunction:fname": str(source_wavefunction),
+        },
+        source_checkpoint,
+    )
+
+    copied = ngs.copy_checkpoint_bundle(source_checkpoint, target_checkpoint)
+
+    assert copied["checkpoint"] == str(target_checkpoint)
+    assert copied["wavefunction_checkpoint"] == str(
+        target_checkpoint.with_suffix("")
+    ) + "_naqs.pth"
+    checkpoint = torch.load(target_checkpoint, weights_only=False)
+    assert checkpoint["wavefunction:fname"] == copied["wavefunction_checkpoint"]
+    assert torch.load(copied["wavefunction_checkpoint"], weights_only=False)[
+        "model:state_dict"
+    ]["x"].item() == 1.0

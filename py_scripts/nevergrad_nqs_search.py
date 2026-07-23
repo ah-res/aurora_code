@@ -1,0 +1,642 @@
+import argparse
+import contextlib
+import csv
+import json
+import math
+import os
+import random
+import shutil
+import sys
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import nn
+
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+FAILED_TRIAL_LOSS = 1e6
+
+
+def set_optimizer_learning_rates(optimizer, lr, lr_lut=None):
+    """Apply main and LUT learning rates to an existing PyTorch optimizer."""
+    for idx, group in enumerate(optimizer.param_groups):
+        if idx == 0 or lr_lut is None:
+            group["lr"] = float(lr)
+        else:
+            group["lr"] = float(lr_lut)
+
+
+def optimizer_learning_rates(optimizer):
+    return [float(group["lr"]) for group in optimizer.param_groups]
+
+
+def trainable_parameters(module):
+    return [parameter for parameter in module.parameters() if parameter.requires_grad]
+
+
+def relative_global_norm_perturbation(module, noise_scale, seed, epsilon=1e-12):
+    """Perturb trainable parameters by a reproducible relative global norm."""
+    parameters = trainable_parameters(module)
+    theta_sq = sum(
+        parameter.detach().double().pow(2).sum().item()
+        for parameter in parameters
+    )
+    theta_norm = math.sqrt(theta_sq)
+    if noise_scale == 0.0 or not parameters:
+        return {
+            "theta_norm": theta_norm,
+            "delta_norm": 0.0,
+            "relative_delta_norm": 0.0,
+            "seed": int(seed),
+        }
+
+    generator = torch.Generator(device="cpu")
+    generator.manual_seed(int(seed))
+    noises = [
+        torch.randn(
+            parameter.shape,
+            generator=generator,
+            dtype=parameter.dtype,
+            device="cpu",
+        ).to(parameter.device)
+        for parameter in parameters
+    ]
+    xi_sq = sum(noise.detach().double().pow(2).sum().item() for noise in noises)
+    xi_norm = math.sqrt(xi_sq)
+    scale = float(noise_scale) * theta_norm / (xi_norm + epsilon)
+    with torch.no_grad():
+        for parameter, noise in zip(parameters, noises):
+            parameter.add_(noise, alpha=scale)
+    delta_norm = abs(scale) * xi_norm
+    return {
+        "theta_norm": theta_norm,
+        "xi_norm": xi_norm,
+        "delta_norm": delta_norm,
+        "relative_delta_norm": delta_norm / (theta_norm + epsilon),
+        "seed": int(seed),
+    }
+
+
+def adam_step_counts(optimizer):
+    counts = []
+    for state in optimizer.state.values():
+        step = state.get("step")
+        if step is None:
+            continue
+        counts.append(float(step.item() if torch.is_tensor(step) else step))
+    return counts
+
+
+def optimizer_state_summary(optimizer):
+    return {
+        "state_entries": len(optimizer.state),
+        "step_counts": adam_step_counts(optimizer),
+        "learning_rates": optimizer_learning_rates(optimizer),
+    }
+
+
+def select_best_trial(records):
+    successful = [
+        record for record in records
+        if record.get("status") == "success" and np.isfinite(record.get("loss", np.inf))
+    ]
+    if not successful:
+        return None
+    return min(successful, key=lambda record: record["loss"])
+
+
+def failed_trial_metrics(message, trial_index=None, repeat_index=None):
+    return {
+        "status": "failed",
+        "trial_index": trial_index,
+        "repeat_index": repeat_index,
+        "loss": FAILED_TRIAL_LOSS,
+        "error": str(message),
+    }
+
+
+def write_json(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as file:
+        json.dump(data, file, indent=2, sort_keys=True)
+
+
+def write_trials_csv(path, records):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = [
+        "trial_index",
+        "loss",
+        "status",
+        "lr",
+        "lr_lut",
+        "reset_optimizer",
+        "noise_scale",
+        "probe_epochs",
+        "evaluated_mean_energy",
+        "evaluated_energy_standard_error",
+        "local_energy_variance",
+        "minimum_training_energy",
+        "final_training_energy",
+        "repeat_loss_std",
+    ]
+    with path.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        for record in records:
+            row = {field: record.get(field) for field in fieldnames}
+            candidate = record.get("candidate", {})
+            for key in ("lr", "lr_lut", "reset_optimizer", "noise_scale", "probe_epochs"):
+                row[key] = candidate.get(key, row.get(key))
+            writer.writerow(row)
+
+
+def import_nevergrad():
+    try:
+        import nevergrad as ng
+    except ImportError as exc:
+        raise SystemExit(
+            "Nevergrad is required for this experimental script. "
+            "Install it in the KPNQS environment with:\n"
+            "/home/ah494165/miniforge3/envs/KPNQS/bin/python -m pip install nevergrad"
+        ) from exc
+    return ng
+
+
+def build_arg_parser():
+    parser = argparse.ArgumentParser(
+        description="Experimental Nevergrad outer-loop search for NQS recovery probes."
+    )
+    parser.add_argument("--base-checkpoint", required=True)
+    parser.add_argument("--budget", type=int, default=10)
+    parser.add_argument("--num-workers", type=int, default=1)
+    parser.add_argument("--base-seed", type=int, default=111)
+    parser.add_argument("--optimizer", default="NGOpt")
+    parser.add_argument("--repeats-per-candidate", type=int, default=1)
+    parser.add_argument("--uncertainty-weight", type=float, default=0.0)
+    parser.add_argument("--out", default="nevergrad_search")
+
+    parser.add_argument("-m", "--molecule", required=True)
+    parser.add_argument("-hf", "--hamiltonian-fname", default=None)
+    parser.add_argument("-n_samps", type=int, default=int(1e6))
+    parser.add_argument("-n_samps_max", type=int, default=int(1e12))
+    parser.add_argument("-n_unq_samps_min", type=int, default=50000)
+    parser.add_argument("-n_unq_samps_max", type=int, default=int(1e5))
+    parser.add_argument("--eval-batches", type=int, default=1)
+    parser.add_argument("-output_freq", type=int, default=25)
+    parser.add_argument("-save_freq", type=int, default=-1)
+    parser.add_argument("-qo", "--qubit-ordering", type=int, default=-1)
+    parser.add_argument("-n_lut", type=int, default=0)
+    parser.add_argument("-n_hid", type=int, default=64)
+    parser.add_argument("-n_layer", type=int, default=1)
+    parser.add_argument("-n_hid_phase", type=int, default=128)
+    parser.add_argument("-n_layer_phase", type=int, default=1)
+    parser.add_argument("-comb_amp_phase", action="store_true")
+    parser.add_argument("-no_amp_sym", action="store_true")
+    parser.add_argument("-phase_sym", action="store_true")
+    parser.add_argument("-single_phase", action="store_true")
+    parser.add_argument("-no_restrictedH", action="store_true")
+    parser.add_argument("-weight_by_psi", action="store_true")
+    parser.add_argument("-no_mask_psi", action="store_true")
+    parser.add_argument("-full_mask_psi", action="store_true")
+    parser.add_argument("-loadH", action="store_true")
+    parser.add_argument("-overwriteH", action="store_true")
+    parser.add_argument("-presolveH", action="store_true")
+    parser.add_argument("-n_excitations_max", type=int, default=-1)
+    parser.add_argument("-v", "--verbose", action="store_true")
+    return parser
+
+
+def _masking_from_args(args):
+    from snqs_kpm.nqs.network.network.base import NadeMasking
+
+    if args.no_mask_psi and args.full_mask_psi:
+        raise ValueError("At most one of -no_mask_psi and -full_mask_psi can be specified.")
+    if args.no_mask_psi:
+        return NadeMasking.NONE
+    if args.full_mask_psi:
+        return NadeMasking.FULL
+    return NadeMasking.PARTIAL
+
+
+def build_nqs_optimizer(args, save_loc, lr, lr_lut, seed):
+    """Construct the existing NQS optimizer object without running pretraining."""
+    from snqs_kpm.filenames import active_space_tag, basis_tag, nqs_tagged_stem
+    from snqs_kpm.nqs.network.network.activations import SoftmaxLogProbAmps
+    from snqs_kpm.nqs.network.network.base import InputEncoding
+    from snqs_kpm.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
+    from snqs_kpm.nqs.optimizer.energy import PartialSamplingOptimizer
+    from snqs_kpm.nqs.utils.hilbert import Encoding, Hilbert
+    from snqs_kpm.nqs.utils.system import (
+        load_dipole_series,
+        load_molecule,
+        set_global_seed,
+    )
+
+    set_global_seed(seed)
+    molecule, qubit_hamiltonian = load_molecule(
+        args.molecule,
+        hamiltonian_fname=args.hamiltonian_fname,
+        verbose=True,
+    )
+    run_name = (
+        f"{basis_tag(molecule.basis)}_"
+        f"{active_space_tag(molecule.active_electrons_setting, molecule.active_orbitals_setting)}"
+    )
+    qubit_dipole_series = load_dipole_series(args.molecule, dipole_series_fname=None)
+    n_alpha = molecule.get_n_alpha_electrons()
+    n_beta = molecule.get_n_beta_electrons()
+    hilbert = Hilbert.get(
+        N=molecule.n_qubits,
+        N_alpha=n_alpha,
+        N_beta=n_beta,
+        encoding=Encoding.SIGNED,
+        make_basis=True,
+        verbose=args.verbose,
+    )
+
+    n_hid_phase = args.n_hid if args.n_hid_phase == -1 else args.n_hid_phase
+    n_layer_phase = args.n_layer if args.n_layer_phase == -1 else args.n_layer_phase
+    wavefunction_args = {
+        "qubit_ordering": args.qubit_ordering,
+        "masking": _masking_from_args(args),
+        "num_lut": args.n_lut,
+        "input_encoding": InputEncoding.BINARY,
+        "amp_hidden_size": [args.n_hid] * args.n_layer,
+        "amp_hidden_activation": nn.ReLU,
+        "amp_bias": True,
+        "phase_hidden_size": [n_hid_phase] * n_layer_phase,
+        "phase_hidden_activation": nn.ReLU,
+        "phase_bias": True,
+        "combined_amp_phase_blocks": args.comb_amp_phase,
+        "use_amp_spin_sym": not args.no_amp_sym,
+        "use_phase_spin_sym": args.phase_sym,
+        "aggregate_phase": not args.single_phase,
+        "amp_batch_norm": False,
+        "phase_batch_norm": False,
+        "batch_norm_momentum": 1,
+        "amp_activation": SoftmaxLogProbAmps,
+        "phase_activation": None,
+    }
+    if not args.no_restrictedH:
+        wavefunction_args["n_alpha_electrons"] = n_alpha
+        wavefunction_args["n_beta_electrons"] = n_beta
+
+    wavefunction = NAQSComplex_NADE_orbitals(hilbert, **wavefunction_args)
+    ham_fname = None
+    n_excitations_max = None if args.n_excitations_max < 0 else args.n_excitations_max
+    if args.loadH:
+        suffix = "sparse_hamiltonian.npz" if n_excitations_max is None else f"{n_excitations_max}exc_sparse_hamiltonian.npz"
+        ham_fname = os.path.join(args.molecule, f"{os.path.split(args.molecule)[-1]}_{suffix}")
+
+    opt = PartialSamplingOptimizer(
+        n_samples=args.n_samps,
+        n_samples_max=args.n_samps_max,
+        n_unq_samples_min=args.n_unq_samps_min,
+        n_unq_samples_max=args.n_unq_samps_max,
+        log_exact_energy=True if (args.presolveH and hilbert.N < 28) else False,
+        wavefunction=wavefunction,
+        qubit_hamiltonian=qubit_hamiltonian,
+        qubit_dipole_series=qubit_dipole_series,
+        pre_compute_H=args.presolveH,
+        n_electrons=molecule.n_electrons,
+        n_alpha_electrons=n_alpha,
+        n_beta_electrons=n_beta,
+        n_fixed_electrons=None,
+        n_excitations_max=None,
+        reweight_samples_by_psi=args.weight_by_psi,
+        normalise_psi=True,
+        normalize_grads=False,
+        grad_clip_factor=None,
+        grad_clip_memory_length=50,
+        optimizer=torch.optim.Adam,
+        optimizer_args=[
+            {
+                "lr": float(lr),
+                "betas": (0.9, 0.99),
+                "weight_decay": 0,
+                "eps": 1e-15,
+                "amsgrad": False,
+            },
+            {"lr": float(lr_lut)},
+        ],
+        save_loc=str(save_loc),
+        pauli_hamiltonian_fname=ham_fname,
+        overwrite_pauli_hamiltonian=args.overwriteH,
+        pauli_hamiltonian_dtype=np.float64,
+        verbose=args.verbose,
+    )
+    opt.checkpoint_name = nqs_tagged_stem(f"energy_optimizer_{run_name}")
+    wavefunction.train_model()
+    return opt
+
+
+def evaluate_optimizer(opt, n_batches=1):
+    from snqs_kpm.nqs.utils import complex as cplx
+
+    energies = []
+    variances = []
+    stderrs = []
+    n_unique = []
+    for _ in range(n_batches):
+        with torch.no_grad():
+            states, counts, probs, log_psi = opt.wavefunction.sample(
+                opt.n_samples,
+                max_batch_size=opt.n_unq_samples_max,
+            )
+            if opt.reweight_samples_by_psi:
+                weights = log_psi.detach()[..., 0].exp().pow(2)
+                weights /= weights.sum()
+            else:
+                weights = counts.float() / counts.sum().float()
+            local_energy = opt.calculate_local_energy(
+                opt.hilbert.state2idx(states, use_restricted_idxs=False).squeeze(),
+                psi=cplx.exp(log_psi.detach()),
+            )
+            local_energy_real = cplx.real(local_energy).detach().float()
+            weights = weights.to(local_energy_real)
+            mean_energy = torch.sum(weights * local_energy_real)
+            variance = torch.sum(weights * (local_energy_real - mean_energy).pow(2))
+            effective_n = 1.0 / torch.sum(weights.pow(2)).item()
+            stderr = math.sqrt(max(variance.item(), 0.0) / max(effective_n, 1.0))
+            energies.append(mean_energy.item())
+            variances.append(variance.item())
+            stderrs.append(stderr)
+            n_unique.append(int(len(weights)))
+    return {
+        "evaluated_mean_energy": float(np.mean(energies)),
+        "evaluated_energy_standard_error": float(np.mean(stderrs)),
+        "local_energy_variance": float(np.mean(variances)),
+        "evaluation_batches": int(n_batches),
+        "evaluation_energy_spread": float(np.std(energies)) if len(energies) > 1 else 0.0,
+        "evaluation_unique_samples_mean": float(np.mean(n_unique)),
+    }
+
+
+def training_metrics(opt):
+    from snqs_kpm.nqs.optimizer.utils import LogKey
+
+    local = [float(value) for _, value in opt.log[LogKey.E_LOC]]
+    if not local:
+        return {
+            "minimum_training_energy": None,
+            "final_training_energy": None,
+        }
+    return {
+        "minimum_training_energy": float(np.min(local)),
+        "final_training_energy": float(local[-1]),
+    }
+
+
+def save_checkpoint_copy(opt, path):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    stem = path.with_suffix("")
+    opt.save(str(stem), quiet=True)
+    saved = stem.with_suffix(".pth")
+    if path.suffix != ".pth":
+        shutil.copyfile(saved, path)
+    checkpoint = torch.load(saved, map_location="cpu", weights_only=False)
+    return {
+        "checkpoint": str(path),
+        "native_checkpoint": str(saved),
+        "wavefunction_checkpoint": checkpoint.get("wavefunction:fname"),
+    }
+
+
+def copy_checkpoint_bundle(source_checkpoint, target_checkpoint):
+    source_checkpoint = Path(source_checkpoint)
+    target_checkpoint = Path(target_checkpoint)
+    target_checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    checkpoint = torch.load(source_checkpoint, map_location="cpu", weights_only=False)
+    source_wavefunction = checkpoint.get("wavefunction:fname")
+    if source_wavefunction is not None:
+        target_wavefunction = target_checkpoint.with_suffix("").as_posix() + "_naqs.pth"
+        shutil.copyfile(source_wavefunction, target_wavefunction)
+        checkpoint["wavefunction:fname"] = target_wavefunction
+    torch.save(checkpoint, target_checkpoint)
+    return {
+        "checkpoint": str(target_checkpoint),
+        "wavefunction_checkpoint": checkpoint.get("wavefunction:fname"),
+    }
+
+
+def run_probe_repeat(args, candidate, trial_dir, trial_index, repeat_index):
+    repeat_dir = trial_dir / f"repeat_{repeat_index:02d}"
+    repeat_dir.mkdir(parents=True, exist_ok=True)
+    seed = int(args.base_seed + trial_index * 1009 + repeat_index)
+    random.seed(seed)
+    np.random.seed(seed % (2 ** 32))
+    torch.manual_seed(seed)
+
+    opt = build_nqs_optimizer(
+        args,
+        save_loc=repeat_dir,
+        lr=candidate["lr"],
+        lr_lut=candidate["lr_lut"],
+        seed=seed,
+    )
+    opt.load(str(args.base_checkpoint), quiet=False)
+    optimizer_state_after_load = optimizer_state_summary(opt.optimizer)
+    if candidate["reset_optimizer"]:
+        opt.reset_optimizer()
+    set_optimizer_learning_rates(opt.optimizer, candidate["lr"], candidate["lr_lut"])
+    optimizer_state_before_probe = optimizer_state_summary(opt.optimizer)
+    perturbation = relative_global_norm_perturbation(
+        opt.wavefunction.model,
+        candidate["noise_scale"],
+        seed=seed + 17,
+    )
+
+    output_freq = min(args.output_freq, int(candidate["probe_epochs"]))
+    opt.run(
+        n_epochs=int(candidate["probe_epochs"]),
+        save_freq=None if args.save_freq < 0 else args.save_freq,
+        save_final=True,
+        output_freq=max(1, output_freq),
+    )
+    evaluation = evaluate_optimizer(opt, n_batches=args.eval_batches)
+    metrics = {
+        "status": "success",
+        "trial_index": trial_index,
+        "repeat_index": repeat_index,
+        "seed": seed,
+        "perturbation": perturbation,
+        "optimizer_state_after_load": optimizer_state_after_load,
+        "optimizer_state_before_probe": optimizer_state_before_probe,
+        "optimizer_state_after_probe": optimizer_state_summary(opt.optimizer),
+        **training_metrics(opt),
+        **evaluation,
+    }
+    metrics["loss"] = (
+        metrics["evaluated_mean_energy"]
+        + args.uncertainty_weight * metrics["evaluated_energy_standard_error"]
+    )
+    checkpoint_path = repeat_dir / "checkpoint.pt"
+    metrics.update(save_checkpoint_copy(opt, checkpoint_path))
+    write_json(repeat_dir / "metrics.json", metrics)
+    return metrics
+
+
+def aggregate_repeat_metrics(repeat_metrics, trial_index, candidate, uncertainty_weight):
+    losses = [metric["loss"] for metric in repeat_metrics]
+    energies = [metric["evaluated_mean_energy"] for metric in repeat_metrics]
+    stderrs = [metric["evaluated_energy_standard_error"] for metric in repeat_metrics]
+    aggregate = {
+        "status": "success",
+        "trial_index": trial_index,
+        "candidate": candidate,
+        "loss": float(np.mean(losses)),
+        "repeat_loss_std": float(np.std(losses)) if len(losses) > 1 else 0.0,
+        "evaluated_mean_energy": float(np.mean(energies)),
+        "evaluated_energy_standard_error": float(np.mean(stderrs)),
+        "uncertainty_weight": float(uncertainty_weight),
+        "repeats": repeat_metrics,
+    }
+    for key in ("local_energy_variance", "minimum_training_energy", "final_training_energy"):
+        values = [metric[key] for metric in repeat_metrics if metric.get(key) is not None]
+        aggregate[key] = float(np.mean(values)) if values else None
+    best_repeat = min(repeat_metrics, key=lambda metric: metric["loss"])
+    aggregate["checkpoint"] = best_repeat.get("checkpoint")
+    return aggregate
+
+
+def run_trial(args, candidate, trial_index):
+    trial_dir = Path(args.out) / "trials" / f"trial_{trial_index:04d}"
+    trial_dir.mkdir(parents=True, exist_ok=True)
+    write_json(trial_dir / "candidate.json", candidate)
+    try:
+        repeat_metrics = []
+        with (trial_dir / "training.log").open("w") as log_file:
+            with contextlib.redirect_stdout(log_file), contextlib.redirect_stderr(log_file):
+                for repeat_index in range(args.repeats_per_candidate):
+                    repeat_metrics.append(
+                        run_probe_repeat(args, candidate, trial_dir, trial_index, repeat_index)
+                    )
+        metrics = aggregate_repeat_metrics(
+            repeat_metrics,
+            trial_index,
+            candidate,
+            args.uncertainty_weight,
+        )
+    except Exception as exc:
+        metrics = failed_trial_metrics(exc, trial_index=trial_index)
+        metrics["candidate"] = candidate
+        metrics["traceback"] = traceback.format_exc()
+    write_json(trial_dir / "metrics.json", metrics)
+    return metrics
+
+
+def candidate_from_ng(candidate):
+    kwargs = dict(candidate.kwargs)
+    return {
+        "lr": float(kwargs["lr"]),
+        "lr_lut": float(kwargs["lr_lut"]),
+        "reset_optimizer": bool(kwargs["reset_optimizer"]),
+        "noise_scale": float(kwargs["noise_scale"]),
+        "probe_epochs": int(kwargs["probe_epochs"]),
+    }
+
+
+def continue_command(args, best):
+    candidate = best["candidate"]
+    checkpoint = best.get("checkpoint") or "<best-checkpoint>"
+    return (
+        f"{sys.executable} -u -m snqs_kpm.nqs.run_training "
+        f"-m {args.molecule} -o <output-dir> -l {checkpoint} "
+        f"-lr {candidate['lr']} -lr_lut {candidate['lr_lut']} "
+        f"-n_train <epochs>"
+    )
+
+
+def run_search(args):
+    ng = import_nevergrad()
+    args.base_checkpoint = Path(args.base_checkpoint).resolve()
+    args.out = Path(args.out)
+    args.out.mkdir(parents=True, exist_ok=True)
+    write_json(
+        args.out / "search_config.json",
+        {
+            **vars(args),
+            "base_checkpoint": str(args.base_checkpoint),
+            "out": str(args.out),
+        },
+    )
+
+    parametrization = ng.p.Instrumentation(
+        lr=ng.p.Log(lower=1e-4, upper=3e-2),
+        lr_lut=ng.p.Log(lower=1e-4, upper=3e-2),
+        reset_optimizer=ng.p.Choice([False, True]),
+        noise_scale=ng.p.Choice([0.0, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2]),
+        probe_epochs=ng.p.Choice([100, 200, 300, 500]),
+    )
+    optimizer_cls = getattr(ng.optimizers, args.optimizer)
+    optimizer = optimizer_cls(
+        parametrization=parametrization,
+        budget=args.budget,
+        num_workers=args.num_workers,
+    )
+
+    records = []
+    for trial_index in range(args.budget):
+        ng_candidate = optimizer.ask()
+        candidate = candidate_from_ng(ng_candidate)
+        metrics = run_trial(args, candidate, trial_index)
+        optimizer.tell(ng_candidate, float(metrics.get("loss", FAILED_TRIAL_LOSS)))
+        records.append(metrics)
+        print(
+            f"trial {trial_index:04d}: loss={metrics.get('loss')} "
+            f"status={metrics.get('status')} candidate={candidate}"
+        )
+        write_trials_csv(args.out / "trials.csv", records)
+
+    best = select_best_trial(records)
+    summary = {
+        "best": best,
+        "num_trials": len(records),
+        "num_successful": sum(record.get("status") == "success" for record in records),
+        "failed_trial_loss": FAILED_TRIAL_LOSS,
+    }
+    if best is not None:
+        best_dir = args.out / "best"
+        best_dir.mkdir(parents=True, exist_ok=True)
+        write_json(best_dir / "candidate.json", best["candidate"])
+        write_json(best_dir / "metrics.json", best)
+        if best.get("checkpoint"):
+            best.update(copy_checkpoint_bundle(best["checkpoint"], best_dir / "checkpoint.pt"))
+            write_json(best_dir / "metrics.json", best)
+        summary["continue_command"] = continue_command(args, best)
+    write_json(args.out / "summary.json", summary)
+    write_trials_csv(args.out / "trials.csv", records)
+
+    ranked = sorted(records, key=lambda record: record.get("loss", FAILED_TRIAL_LOSS))
+    print("\nRanked candidates:")
+    for rank, record in enumerate(ranked[:10], start=1):
+        print(
+            f"{rank:02d}. loss={record.get('loss')} status={record.get('status')} "
+            f"candidate={record.get('candidate')}"
+        )
+    if best is not None:
+        print("\nContinue command:")
+        print(summary["continue_command"])
+    return summary
+
+
+def main(argv=None):
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+    if args.repeats_per_candidate < 1:
+        parser.error("--repeats-per-candidate must be at least 1")
+    return run_search(args)
+
+
+if __name__ == "__main__":
+    main()
