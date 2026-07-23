@@ -1,3 +1,0 @@
-trial_index,loss,status,lr,lr_lut,reset_optimizer,noise_scale,probe_epochs,evaluated_mean_energy,evaluated_energy_standard_error,local_energy_variance,minimum_training_energy,final_training_energy,repeat_loss_std
-0,1000000.0,failed,0.0018565437144009206,0.0015939325323312398,False,0.003,200,,,,,,
-1,1000000.0,failed,0.0017320508075688759,0.0017320508075688759,True,0.003,500,,,,,,
