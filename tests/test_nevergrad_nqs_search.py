@@ -6,6 +6,17 @@ from torch import nn
 from py_scripts import nevergrad_nqs_search as ngs
 
 
+def test_energy_probe_dipole_series_falls_back_to_empty_list(monkeypatch):
+    import snqs_kpm.nqs.utils.system as system
+
+    def exits(*args, **kwargs):
+        raise SystemExit(1)
+
+    monkeypatch.setattr(system, "load_dipole_series", exits)
+
+    assert ngs.load_energy_probe_dipole_series("missing") == []
+
+
 def _model():
     model = nn.Sequential(nn.Linear(3, 2), nn.Linear(2, 1))
     for index, parameter in enumerate(model.parameters()):
