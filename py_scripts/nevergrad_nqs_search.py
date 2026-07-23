@@ -4,6 +4,7 @@ import csv
 import json
 import math
 import os
+import pickle
 import random
 import shutil
 import sys
@@ -100,6 +101,26 @@ def optimizer_state_summary(optimizer):
         "step_counts": adam_step_counts(optimizer),
         "learning_rates": optimizer_learning_rates(optimizer),
     }
+
+
+def load_energy_probe_dipole_series(molecule_fname, dipole_series_fname=None):
+    """Load optional dipole data, falling back to no dipoles for energy-only probes."""
+    from snqs_kpm.nqs.utils.system import load_dipole_series
+
+    try:
+        return load_dipole_series(
+            molecule_fname,
+            dipole_series_fname=dipole_series_fname,
+        )
+    except SystemExit:
+        pass
+    except (OSError, pickle.UnpicklingError, EOFError, AttributeError, ValueError) as exc:
+        print(f"failed ({exc}).", end=" ")
+
+    # Energy training does not use dipole operators; an empty list keeps the
+    # PauliHamiltonian dipole caches empty without reinitializing the model.
+    print("Continuing energy-only probe without dipole-series operators.")
+    return []
 
 
 def select_best_trial(records):
@@ -235,11 +256,7 @@ def build_nqs_optimizer(args, save_loc, lr, lr_lut, seed):
     from snqs_kpm.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
     from snqs_kpm.nqs.optimizer.energy import PartialSamplingOptimizer
     from snqs_kpm.nqs.utils.hilbert import Encoding, Hilbert
-    from snqs_kpm.nqs.utils.system import (
-        load_dipole_series,
-        load_molecule,
-        set_global_seed,
-    )
+    from snqs_kpm.nqs.utils.system import load_molecule, set_global_seed
 
     set_global_seed(seed)
     molecule, qubit_hamiltonian = load_molecule(
@@ -251,7 +268,7 @@ def build_nqs_optimizer(args, save_loc, lr, lr_lut, seed):
         f"{basis_tag(molecule.basis)}_"
         f"{active_space_tag(molecule.active_electrons_setting, molecule.active_orbitals_setting)}"
     )
-    qubit_dipole_series = load_dipole_series(args.molecule, dipole_series_fname=None)
+    qubit_dipole_series = load_energy_probe_dipole_series(args.molecule)
     n_alpha = molecule.get_n_alpha_electrons()
     n_beta = molecule.get_n_beta_electrons()
     hilbert = Hilbert.get(
@@ -397,7 +414,7 @@ def training_metrics(opt):
 
 
 def save_checkpoint_copy(opt, path):
-    path = Path(path)
+    path = Path(path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     stem = path.with_suffix("")
     opt.save(str(stem), quiet=True)
@@ -578,6 +595,7 @@ def run_search(args):
         noise_scale=ng.p.Choice([0.0, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2]),
         probe_epochs=ng.p.Choice([100, 200, 300, 500]),
     )
+    parametrization.random_state.seed(int(args.base_seed))
     optimizer_cls = getattr(ng.optimizers, args.optimizer)
     optimizer = optimizer_cls(
         parametrization=parametrization,
