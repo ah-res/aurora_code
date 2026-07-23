@@ -5,6 +5,7 @@ import torch
 from torch import nn
 
 from py_scripts import nevergrad_nqs_search as ngs
+from snqs_kpm.nqs import _base
 
 
 def test_energy_probe_dipole_series_falls_back_to_empty_list(monkeypatch):
@@ -169,6 +170,49 @@ def test_report_pdf_cli_defaults_can_be_disabled_or_customized():
 
     assert disabled.no_report_pdf is True
     assert custom.report_pdf == "custom/report.pdf"
+
+
+def test_normal_nqs_parser_maps_nevergrad_options_to_search_args():
+    parser = _base.get_parser()
+    args = parser.parse_args(
+        [
+            "--nevergrad",
+            "--nevergrad_base_checkpoint",
+            "base.pth",
+            "--nevergrad_budget",
+            "3",
+            "--nevergrad_base_seed",
+            "222",
+            "--nevergrad_eval_batches",
+            "2",
+            "--nevergrad_no_report_pdf",
+            "-m",
+            "molecules/H2_2_sto3g_4_4_pyscf",
+            "-o",
+            "ng_out",
+            "-n_samps",
+            "100",
+            "-n_unq_samps_min",
+            "10",
+            "-n_hid",
+            "64",
+            "-no_amp_sym",
+        ]
+    )
+
+    mapped = _base._build_nevergrad_args(args, "ng_out", save_freq=None)
+
+    assert mapped.base_checkpoint == "base.pth"
+    assert mapped.budget == 3
+    assert mapped.base_seed == 222
+    assert mapped.eval_batches == 2
+    assert mapped.no_report_pdf is True
+    assert mapped.molecule == "molecules/H2_2_sto3g_4_4_pyscf"
+    assert mapped.out == "ng_out"
+    assert mapped.n_samps == 100
+    assert mapped.n_unq_samps_min == 10
+    assert mapped.n_hid == 64
+    assert mapped.no_amp_sym is True
 
 
 def test_copy_checkpoint_bundle_rewrites_wavefunction_sidecar(tmp_path):
