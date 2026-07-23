@@ -1,0 +1,19 @@
+/home/ah494165/KPNQS/snqs_kpm/chem/_pyscf_molecular_data.py:74: SyntaxWarning: invalid escape sequence '\i'
+  h[p,q,r,s]=\int \phi_p(x)* \phi_q(y)* V_{elec-elec} \phi_r(y) \phi_s(x) dxdy
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5...done.
+Loading molecule from molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_qubit_hamiltonian.pkl...failed.  Reverting to solving for qubit_hamiltonian...done
+molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5 has:
+	Hartree-Fock energy of -2.0985459369977173 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -2.1663795216395307 Hartree.
+	CCSD(T) energy of -2.166430395853474 Hartree.
+	FCI energy of -2.1663874486347616 Hartree.
+
+Hamiltonian for molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5 has:
+	8 qubits (orbitals), with 4 electrons (2/2 alpha/beta).
+Loading molecule from molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_qubit_dipole_series.pkl...failed.  Reverting to solving for qubit_dipole_series...
