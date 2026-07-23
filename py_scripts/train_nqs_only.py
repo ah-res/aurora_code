@@ -121,6 +121,12 @@ parser.add_argument(
     default=False,
     help="Run the sampled-Hamiltonian post-training summary after saving plots.",
 )
+parser.add_argument(
+    "--reset-optimizer-between-stages",
+    "--reset_optimizer_between_stages",
+    action="store_true",
+    help="Reset Adam optimizer state before each staged training segment after the first.",
+)
 args = parser.parse_args()
 
 from snqs_kpm import active_space_tag, basis_tag, generate_mol_data, nqs_tagged_stem
@@ -198,6 +204,8 @@ if args.post_training_summary:
 else:
     command.append("--no-post_training_summary")
 if args.train_stage:
+    if args.reset_optimizer_between_stages:
+        command.append("--reset_optimizer_between_stages")
     for stage in args.train_stage:
         command.extend(["--train_stage", stage])
 else:

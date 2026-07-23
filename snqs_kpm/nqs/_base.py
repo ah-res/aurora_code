@@ -91,6 +91,7 @@ def _run(molecule_fname="molecules/H2",
          lr=-1,
          lr_lut=1e-2,
          training_stages=None,
+         reset_optimizer_between_stages=False,
 
          n_samps = 1e5,
          n_samps_max=1e10,
@@ -375,6 +376,9 @@ def _run(molecule_fname="molecules/H2",
                 print(f"Training stage {stage_idx}/{len(training_stages)}: "
                       f"n_train={n_stage_epochs}, lr={stage_lr}"
                       f"{'' if stage_lr_lut is None else f', lr_lut={stage_lr_lut}'}")
+                if reset_optimizer_between_stages and stage_idx > 1:
+                    print("Resetting optimizer state before training stage.")
+                    opt.reset_optimizer()
                 _set_optimizer_learning_rates(opt, stage_lr, stage_lr_lut)
                 opt.run(n_epochs=n_stage_epochs,
                         save_freq=save_freq,
@@ -515,6 +519,7 @@ def get_parser(molecule='molecules/H2',
                output_freq=25,
                save_freq=-1,
                training_stages=None,
+               reset_optimizer_between_stages=False,
                post_training_summary=True,
 
                load_hamiltonian=False,
@@ -596,6 +601,11 @@ def get_parser(molecule='molecules/H2',
                         help='Training stage as epochs:lr or epochs:lr:lr_lut. '
                              'Repeat for staged training, e.g. '
                              '--train_stage 1000:0.01 --train_stage 100:0.001.')
+
+    parser.add_argument('--reset_optimizer_between_stages',
+                        default=reset_optimizer_between_stages,
+                        action='store_true',
+                        help='Reset Adam optimizer state before each staged training segment after the first.')
 
     parser.add_argument('-n_pretrain', nargs='?', default=n_pretrain, type=int,
                         help='The number of pre-training epochs.')
@@ -709,13 +719,13 @@ def run_from_parser(parser):
     for label, val in zip(
             ["molecule_fname", "hamiltonian_fname", "exp_name", "num_experiments", "load (pre_trained model)", "continue_experiment", "qubit_ordering", "lr", "lr_lut",
              "n_samps", "n_samps_max", "n_unq_samps_max", "n_unq_samps_min",
-             "weight_by_psi", "no_mask_psi", "full_mask_psi", "n_train", "training_stages", "n_pretrain", "n_lut", "n_hid", "n_layer", "n_hid_phase", "n_layer_phase",
+             "weight_by_psi", "no_mask_psi", "full_mask_psi", "n_train", "training_stages", "reset_optimizer_between_stages", "n_pretrain", "n_lut", "n_hid", "n_layer", "n_hid_phase", "n_layer_phase",
              "output_freq", "save_freq",
              "comb_amp_phase", "no_amp_sym", "phase_sym", "single_phase", "loadH", "overwriteH", "presolveH", "n_excitations_max",
              "no_restrictedH", "reset_optimizer", "post_training_summary", "verbose", "seed"],
             [molecule_fname, args.hamiltonian_fname, exp_name, args.number, args.load, args.cont, args.qubit_ordering, args.lr, args.lr_lut,
              args.n_samps, int(args.n_samps_max), int(args.n_unq_samps_max), int(args.n_unq_samps_min),
-             args.weight_by_psi, args.no_mask_psi, args.full_mask_psi, args.n_train, _format_training_stages(training_stages), args.n_pretrain, args.n_lut, args.n_hid, args.n_layer,
+             args.weight_by_psi, args.no_mask_psi, args.full_mask_psi, args.n_train, _format_training_stages(training_stages), args.reset_optimizer_between_stages, args.n_pretrain, args.n_lut, args.n_hid, args.n_layer,
              args.n_hid_phase, args.n_layer_phase, args.output_freq, args.save_freq,
              args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.post_training_summary, args.verbose, args.seed]
     ):
@@ -739,6 +749,7 @@ def run_from_parser(parser):
          masking=masking,
          n_train=args.n_train,
          training_stages=training_stages,
+         reset_optimizer_between_stages=args.reset_optimizer_between_stages,
          n_pretrain=args.n_pretrain,
          n_lut=args.n_lut,
          n_hid=args.n_hid,
