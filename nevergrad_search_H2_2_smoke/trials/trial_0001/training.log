@@ -1,0 +1,74 @@
+
+------------------------------------------
+	Setting global seed using 1120.
+------------------------------------------
+
+Loading molecule from molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5...done.
+Loading molecule from molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_qubit_hamiltonian.pkl...done.
+molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5 has:
+	Hartree-Fock energy of -2.0985459369977173 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -2.1663795216395307 Hartree.
+	CCSD(T) energy of -2.166430395853474 Hartree.
+	FCI energy of -2.1663874486347616 Hartree.
+
+Hamiltonian for molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5 has:
+	8 qubits (orbitals), with 4 electrons (2/2 alpha/beta).
+Loading molecule from molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_qubit_dipole_series.pkl...done.
+model device : cpu, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 4 total electrons ([2]/[2] spin up/down).
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = False
+model prepared.
+self.qubit2model_permutation (overwritten) : tensor([6, 7, 4, 5, 2, 3, 0, 1])
+self.model2qubit_permutation (overwritten) : tensor([6, 7, 4, 5, 2, 3, 0, 1])
+self.state2model_permutation_shell : tensor([3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([3, 2, 1, 0])
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=185 terms:
+		--> there are 27 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 85 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=25 terms:
+		--> there are 9 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 19 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+Loading checkpoint /Users/alan/KPNQS/data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS.pth....Loaded NAQSComplex wavefunction from ./data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS_naqs.pth.
+done.
+Resetting optimizer...done.
+Training NAQS energy.  Samples will be weighted by their frequency.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 4000.
+	...12 unique samples generated --> increasing batch size to 0.1M at epoch 4000.
+	...12 unique samples generated --> increasing batch size to 1.0M at epoch 4000.
+	...12 unique samples generated --> increasing batch size to 10.0M at epoch 4000.
+	...14 unique samples generated --> increasing batch size to 100.0M at epoch 4000.
+	...14 unique samples generated --> increasing batch size to 1000.0M at epoch 4000.
+	...14 unique samples generated --> increasing batch size to 10000.0M at epoch 4000.
+	...15 unique samples generated --> increasing batch size to 100000.0M at epoch 4000.
+	...19 unique samples generated --> increasing batch size to 1000000.0M at epoch 4000.
+Epoch 4025 (25 SGD steps with 984.5B samples (24 unq.) : <E>=N/A, <E_loc>=-2.15935 +/- 0.00099, var(<E_loc>)=0.00001, epoch time=0.01s, total time=25.9s			
+Epoch 4050 (25 SGD steps with 984.5B samples (24 unq.) : <E>=N/A, <E_loc>=-2.15999 +/- 0.00006, var(<E_loc>)=0.00000, epoch time=0.01s, total time=26.1s			
+Epoch 4075 (25 SGD steps with 984.5B samples (23 unq.) : <E>=N/A, <E_loc>=-2.16004 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=26.2s			
+Epoch 4100 (25 SGD steps with 984.5B samples (25 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=26.3s			
+Epoch 4125 (25 SGD steps with 984.5B samples (23 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=26.5s			
+Epoch 4150 (25 SGD steps with 984.5B samples (23 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=26.6s			
+Epoch 4175 (25 SGD steps with 984.5B samples (23 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=26.7s			
+Epoch 4200 (25 SGD steps with 984.5B samples (21 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=26.9s			
+Epoch 4225 (25 SGD steps with 984.5B samples (21 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=27.0s			
+Epoch 4250 (25 SGD steps with 984.5B samples (21 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=27.1s			
+Epoch 4275 (25 SGD steps with 984.5B samples (19 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=27.2s			
+Epoch 4300 (25 SGD steps with 984.5B samples (19 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=27.4s			
+Epoch 4325 (25 SGD steps with 984.5B samples (19 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=27.5s			
+Epoch 4350 (25 SGD steps with 984.5B samples (20 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=27.6s			
+Epoch 4375 (25 SGD steps with 984.5B samples (18 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=27.8s			
+Epoch 4400 (25 SGD steps with 984.5B samples (20 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=27.9s			
+Epoch 4425 (25 SGD steps with 984.5B samples (18 unq.) : <E>=N/A, <E_loc>=-2.16003 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.01s, total time=28.0s			
+Epoch 4450 (25 SGD steps with 984.5B samples (17 unq.) : <E>=N/A, <E_loc>=-2.16004 +/- 0.00001, var(<E_loc>)=0.00000, epoch time=0.01s, total time=28.1s			
+Epoch 4475 (25 SGD steps with 984.5B samples (20 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=28.3s			
+Epoch 4500 (25 SGD steps with 984.5B samples (20 unq.) : <E>=N/A, <E_loc>=-2.16005 +/- 0.00000, var(<E_loc>)=0.00000, epoch time=0.01s, total time=28.4s			
+Saving checkpoint nevergrad_search_H2_2_smoke/trials/trial_0001/repeat_00/energy_optimizer_sto3g_4_4_NQS.pth....directory already exists:  nevergrad_search_H2_2_smoke/trials/trial_0001/repeat_00
+directory already exists:  nevergrad_search_H2_2_smoke/trials/trial_0001/repeat_00
+Saved NAQSComplex wavefunction model to nevergrad_search_H2_2_smoke/trials/trial_0001/repeat_00/energy_optimizer_sto3g_4_4_NQS_naqs.pth.
+done.

@@ -1,0 +1,15 @@
+{
+  "candidate": {
+    "lr": 0.0017320508075688759,
+    "lr_lut": 0.0017320508075688759,
+    "noise_scale": 0.003,
+    "probe_epochs": 500,
+    "reset_optimizer": true
+  },
+  "error": "[Errno 2] No such file or directory: 'nevergrad_search_H2_2_smoke/trials/trial_0001/repeat_00/checkpoint.pth'",
+  "loss": 1000000.0,
+  "repeat_index": null,
+  "status": "failed",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/alan/KPNQS/py_scripts/nevergrad_nqs_search.py\", line 522, in run_trial\n    run_probe_repeat(args, candidate, trial_dir, trial_index, repeat_index)\n  File \"/Users/alan/KPNQS/py_scripts/nevergrad_nqs_search.py\", line 484, in run_probe_repeat\n    metrics.update(save_checkpoint_copy(opt, checkpoint_path))\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/alan/KPNQS/py_scripts/nevergrad_nqs_search.py\", line 406, in save_checkpoint_copy\n    shutil.copyfile(saved, path)\n  File \"/Users/alan/miniforge3/envs/KPNQS/lib/python3.12/shutil.py\", line 260, in copyfile\n    with open(src, 'rb') as fsrc:\n         ^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'nevergrad_search_H2_2_smoke/trials/trial_0001/repeat_00/checkpoint.pth'\n",
+  "trial_index": 1
+}

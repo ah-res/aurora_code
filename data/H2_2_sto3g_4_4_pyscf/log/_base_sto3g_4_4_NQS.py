@@ -34,6 +34,47 @@ device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 _EXP_BASE_NAME = "data/naqs"
 
+
+def _parse_training_stage(stage):
+    """Parse one epochs:lr[:lr_lut] stage from the command line."""
+    fields = str(stage).split(":")
+    if len(fields) not in (2, 3):
+        raise argparse.ArgumentTypeError(
+            "training stages must be formatted as epochs:lr or epochs:lr:lr_lut"
+        )
+    try:
+        epochs = int(fields[0])
+        lr = float(fields[1])
+        lr_lut = None if len(fields) == 2 else float(fields[2])
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            "training stage epochs must be an integer and learning rates must be floats"
+        ) from exc
+    if epochs <= 0:
+        raise argparse.ArgumentTypeError("training stage epochs must be positive")
+    if lr <= 0 or (lr_lut is not None and lr_lut <= 0):
+        raise argparse.ArgumentTypeError("training stage learning rates must be positive")
+    return epochs, lr, lr_lut
+
+
+def _format_training_stages(training_stages):
+    if training_stages is None:
+        return None
+    return [
+        f"{epochs}:{lr}" if lr_lut is None else f"{epochs}:{lr}:{lr_lut}"
+        for epochs, lr, lr_lut in training_stages
+    ]
+
+
+def _set_optimizer_learning_rates(opt, lr, lr_lut=None):
+    """Set staged Adam learning rates without rebuilding optimizer state."""
+    for idx, group in enumerate(opt.optimizer.param_groups):
+        if idx == 0 or lr_lut is None:
+            group['lr'] = lr
+        else:
+            group['lr'] = lr_lut
+
+
 def _run(molecule_fname="molecules/H2",
          hamiltonian_fname=None,
          dipole_series_fname=None,
@@ -49,6 +90,8 @@ def _run(molecule_fname="molecules/H2",
 
          lr=-1,
          lr_lut=1e-2,
+         training_stages=None,
+         reset_optimizer_between_stages=False,
 
          n_samps = 1e5,
          n_samps_max=1e10,
@@ -83,7 +126,8 @@ def _run(molecule_fname="molecules/H2",
          overwrite_pauli_hamiltonian=True,
 
          verbose=False,
-         seed=-1):
+         seed=-1,
+         post_training_summary=True):
 
     set_global_seed(seed)
 
@@ -219,7 +263,12 @@ def _run(molecule_fname="molecules/H2",
         else:
             ham_fname = None
 
-        if lr < 0:
+        if training_stages is not None:
+            use_default_lr_schedule = False
+            lr = training_stages[0][1]
+            if training_stages[0][2] is not None:
+                lr_lut = training_stages[0][2]
+        elif lr < 0:
             use_default_lr_schedule = True
             lr = 1e-3
         else:
@@ -322,7 +371,20 @@ def _run(molecule_fname="molecules/H2",
             opt.reset_optimizer()
 
         print('\n----------Training NAQS----------\n')
-        if not use_default_lr_schedule:
+        if training_stages is not None:
+            for stage_idx, (n_stage_epochs, stage_lr, stage_lr_lut) in enumerate(training_stages, start=1):
+                print(f"Training stage {stage_idx}/{len(training_stages)}: "
+                      f"n_train={n_stage_epochs}, lr={stage_lr}"
+                      f"{'' if stage_lr_lut is None else f', lr_lut={stage_lr_lut}'}")
+                if reset_optimizer_between_stages and stage_idx > 1:
+                    print("Resetting optimizer state before training stage.")
+                    opt.reset_optimizer()
+                _set_optimizer_learning_rates(opt, stage_lr, stage_lr_lut)
+                opt.run(n_epochs=n_stage_epochs,
+                        save_freq=save_freq,
+                        save_final=True,
+                        output_freq=output_freq)
+        elif not use_default_lr_schedule:
             opt.run(n_epochs=n_train,
                     save_freq=save_freq,
                     save_final=True,
@@ -341,8 +403,6 @@ def _run(molecule_fname="molecules/H2",
                     save_final=True,
                     output_freq=output_freq)
 
-
-        eig_val, _, n_unq = opt.solve_H(n_samps=opt.n_samples, ret_n_samps=True)
 
         fig = plot_training(opt, molecule, window=50, print_summary=False)
         fname = os.path.join(opt.save_loc, nqs_tagged_stem(f'training_{run_name}'))
@@ -384,11 +444,15 @@ def _run(molecule_fname="molecules/H2",
         summary.append(f"\tMinimum VMC energy : {E_min:.5f} Hartree")
         summary.append(f"\tMinimum local energy : {E_loc_min:.5f} Hartree")
 
-        summary.append(f"\nFCI subspace ({n_unq} samps) : {eig_val:.5f} Hartree")
-
         summary.append(f"{len(opt.sampled_idxs)}/{opt.hilbert.size} ({100*len(opt.sampled_idxs)/opt.hilbert.size:.2f}%) of basis elements sampled at least once.")
 
-        for lab, E  in zip(["VMC", "VMC+FCI"], [E_loc_min, eig_val]):
+        energies = [("VMC", E_loc_min)]
+        if post_training_summary:
+            eig_val, _, n_unq = opt.solve_H(n_samps=opt.n_samples, ret_n_samps=True)
+            summary.append(f"\nFCI subspace ({n_unq} samps) : {eig_val:.5f} Hartree")
+            energies.append(("VMC+FCI", eig_val))
+
+        for lab, E in energies:
             summary.append(f"\n{lab}-----")
 
             summary.append(f'\tBelow Hartree-Fock ({molecule.hf_energy:.5f} Hartree) : {E < molecule.hf_energy}')
@@ -454,6 +518,9 @@ def get_parser(molecule='molecules/H2',
 
                output_freq=25,
                save_freq=-1,
+               training_stages=None,
+               reset_optimizer_between_stages=False,
+               post_training_summary=True,
 
                load_hamiltonian=False,
                overwrite_hamiltonian=False,
@@ -529,6 +596,17 @@ def get_parser(molecule='molecules/H2',
     parser.add_argument('-n_train', nargs='?', default=n_train, type=int,
                         help='The number of training epochs.')
 
+    parser.add_argument('--train_stage', action='append', default=training_stages,
+                        type=_parse_training_stage,
+                        help='Training stage as epochs:lr or epochs:lr:lr_lut. '
+                             'Repeat for staged training, e.g. '
+                             '--train_stage 1000:0.01 --train_stage 100:0.001.')
+
+    parser.add_argument('--reset_optimizer_between_stages',
+                        default=reset_optimizer_between_stages,
+                        action='store_true',
+                        help='Reset Adam optimizer state before each staged training segment after the first.')
+
     parser.add_argument('-n_pretrain', nargs='?', default=n_pretrain, type=int,
                         help='The number of pre-training epochs.')
 
@@ -586,6 +664,10 @@ def get_parser(molecule='molecules/H2',
     parser.add_argument('-s','--seed', nargs='?', default=seed, type=int,
                         help='Training seed.')
 
+    parser.add_argument('--post_training_summary', default=post_training_summary,
+                        action=argparse.BooleanOptionalAction,
+                        help='Run the sampled-Hamiltonian post-training summary after saving training plots.')
+
     return parser
 
 def run_from_parser(parser):
@@ -630,21 +712,22 @@ def run_from_parser(parser):
     save_freq = args.save_freq
     if save_freq < 0:
         save_freq = None
+    training_stages = args.train_stage
 
     print(f"Running experimental script: {__file__}\nResults will be saved to: {exp_name}/")
     print("\nscript options:")
     for label, val in zip(
             ["molecule_fname", "hamiltonian_fname", "exp_name", "num_experiments", "load (pre_trained model)", "continue_experiment", "qubit_ordering", "lr", "lr_lut",
              "n_samps", "n_samps_max", "n_unq_samps_max", "n_unq_samps_min",
-             "weight_by_psi", "no_mask_psi", "full_mask_psi", "n_train", "n_pretrain", "n_lut", "n_hid", "n_layer", "n_hid_phase", "n_layer_phase",
+             "weight_by_psi", "no_mask_psi", "full_mask_psi", "n_train", "training_stages", "reset_optimizer_between_stages", "n_pretrain", "n_lut", "n_hid", "n_layer", "n_hid_phase", "n_layer_phase",
              "output_freq", "save_freq",
              "comb_amp_phase", "no_amp_sym", "phase_sym", "single_phase", "loadH", "overwriteH", "presolveH", "n_excitations_max",
-             "no_restrictedH", "reset_optimizer", "verbose", "seed"],
+             "no_restrictedH", "reset_optimizer", "post_training_summary", "verbose", "seed"],
             [molecule_fname, args.hamiltonian_fname, exp_name, args.number, args.load, args.cont, args.qubit_ordering, args.lr, args.lr_lut,
              args.n_samps, int(args.n_samps_max), int(args.n_unq_samps_max), int(args.n_unq_samps_min),
-             args.weight_by_psi, args.no_mask_psi, args.full_mask_psi, args.n_train, args.n_pretrain, args.n_lut, args.n_hid, args.n_layer,
+             args.weight_by_psi, args.no_mask_psi, args.full_mask_psi, args.n_train, _format_training_stages(training_stages), args.reset_optimizer_between_stages, args.n_pretrain, args.n_lut, args.n_hid, args.n_layer,
              args.n_hid_phase, args.n_layer_phase, args.output_freq, args.save_freq,
-             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.verbose, args.seed]
+             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.post_training_summary, args.verbose, args.seed]
     ):
         print(f"\t{label} : {val}")
     print("")
@@ -665,6 +748,8 @@ def run_from_parser(parser):
          reweight_samples_by_psi=args.weight_by_psi,
          masking=masking,
          n_train=args.n_train,
+         training_stages=training_stages,
+         reset_optimizer_between_stages=args.reset_optimizer_between_stages,
          n_pretrain=args.n_pretrain,
          n_lut=args.n_lut,
          n_hid=args.n_hid,
@@ -684,7 +769,8 @@ def run_from_parser(parser):
          use_restrictedH=not args.no_restrictedH,
          reset_optimizer=args.resetOpt,
          verbose=args.verbose,
-         seed=args.seed)
+         seed=args.seed,
+         post_training_summary=args.post_training_summary)
 
     success()
 
