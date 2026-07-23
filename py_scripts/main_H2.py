@@ -103,6 +103,55 @@ parser.add_argument(
         "training/export fallback when they are missing."
     ),
 )
+parser.add_argument(
+    "--use-nevergrad-nqs",
+    action=argparse.BooleanOptionalAction,
+    default=True,
+    help=(
+        "Run the Nevergrad NQS recovery search before NQS moment export "
+        "(default: true)."
+    ),
+)
+parser.add_argument(
+    "--nevergrad-budget",
+    type=int,
+    default=4,
+    help="Nevergrad candidate budget for the default NQS recovery search.",
+)
+parser.add_argument(
+    "--nevergrad-base-checkpoint",
+    default=None,
+    help=(
+        "Optional base NQS optimizer checkpoint for Nevergrad. Defaults to the "
+        "dataset checkpoint under ./data/<dataset>/."
+    ),
+)
+parser.add_argument(
+    "--nevergrad-out",
+    default=None,
+    help=(
+        "Optional Nevergrad output directory. Defaults to "
+        "./data/<dataset>/nevergrad_search/."
+    ),
+)
+parser.add_argument(
+    "--nevergrad-eval-batches",
+    type=int,
+    default=1,
+    help="Fresh evaluation batches per Nevergrad repeat.",
+)
+parser.add_argument(
+    "--nevergrad-repeats-per-candidate",
+    type=int,
+    default=1,
+    help="Independent repeats per Nevergrad candidate.",
+)
+parser.add_argument(
+    "--nevergrad-uncertainty-weight",
+    type=float,
+    default=0.0,
+    help="Weight applied to evaluation standard error in the Nevergrad loss.",
+)
 args = parser.parse_args()
 
 import matplotlib.pyplot as plt
@@ -295,6 +344,20 @@ nqs_command = [
     # "-c",
     ] + arc_command + nn_command
 
+def install_nevergrad_checkpoint(source_checkpoint, target_checkpoint):
+    from py_scripts.nevergrad_nqs_search import copy_checkpoint_bundle
+
+    target_checkpoint = Path(target_checkpoint)
+    backup_checkpoint = target_checkpoint.with_name(
+        target_checkpoint.stem + "_before_nevergrad" + target_checkpoint.suffix
+    )
+    if target_checkpoint.is_file() and not backup_checkpoint.is_file():
+        copy_checkpoint_bundle(target_checkpoint, backup_checkpoint)
+        print(f"Backed up pre-Nevergrad checkpoint to: {backup_checkpoint}")
+    copy_checkpoint_bundle(source_checkpoint, target_checkpoint)
+    print(f"Installed Nevergrad best checkpoint at: {target_checkpoint}")
+
+
 workflow_timings = {}
 
 if nqs_required:
@@ -313,9 +376,12 @@ if nqs_required:
         for suffix in required_artifacts
     )
 
-    train_nqs = args.retrain_nqs or not checkpoint.is_file()
-    if train_nqs:
+    base_checkpoint = Path(args.nevergrad_base_checkpoint) if args.nevergrad_base_checkpoint else checkpoint
+    train_base_nqs = args.retrain_nqs or not base_checkpoint.is_file()
+    if train_base_nqs:
         reason = "requested" if args.retrain_nqs else "missing checkpoint"
+        if args.use_nevergrad_nqs:
+            reason += "; creating Nevergrad base checkpoint"
         print(f"Running NQS training ({reason}).")
         start = time.perf_counter()
         nqs = subprocess.run(nqs_command, check=True)
@@ -326,13 +392,57 @@ if nqs_required:
         checkpoint = Path(o) / f"{nqs_tagged_stem(f'energy_optimizer_{run_tag}')}.pth"
         if not checkpoint.is_file() and legacy_checkpoint.is_file():
             checkpoint = legacy_checkpoint
+        if args.nevergrad_base_checkpoint is None:
+            base_checkpoint = checkpoint
     else:
-        print(f"Using existing NQS checkpoint: {checkpoint}")
+        print(f"Using existing NQS checkpoint: {base_checkpoint}")
 
-    if not checkpoint.is_file():
+    if not base_checkpoint.is_file():
         raise FileNotFoundError(
-            f"Missing {checkpoint}. Run the NQS training cell successfully before KPM."
+            f"Missing {base_checkpoint}. Run the NQS training cell successfully before KPM."
         )
+
+    if args.use_nevergrad_nqs:
+        nevergrad_out = Path(args.nevergrad_out) if args.nevergrad_out else Path(o) / "nevergrad_search"
+        nevergrad_command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "snqs_kpm.nqs.run_training",
+            "--nevergrad",
+            "--nevergrad_base_checkpoint",
+            str(base_checkpoint),
+            "--nevergrad_budget",
+            str(args.nevergrad_budget),
+            "--nevergrad_num_workers",
+            "1",
+            "--nevergrad_base_seed",
+            str(s),
+            "--nevergrad_repeats_per_candidate",
+            str(args.nevergrad_repeats_per_candidate),
+            "--nevergrad_uncertainty_weight",
+            str(args.nevergrad_uncertainty_weight),
+            "--nevergrad_eval_batches",
+            str(args.nevergrad_eval_batches),
+            "-o",
+            str(nevergrad_out),
+        ] + arc_command[2:] + nn_command
+        print(f"Running Nevergrad NQS recovery search: {nevergrad_out}")
+        start = time.perf_counter()
+        subprocess.run(nevergrad_command, check=True)
+        workflow_timings["Nevergrad NQS search"] = time.perf_counter() - start
+        print(
+            "Nevergrad NQS search time: "
+            f"{workflow_timings['Nevergrad NQS search']:.3f} s"
+        )
+        best_checkpoint = nevergrad_out / "best" / "checkpoint.pt"
+        if not best_checkpoint.is_file():
+            raise FileNotFoundError(
+                f"Nevergrad did not produce expected best checkpoint: {best_checkpoint}"
+            )
+        checkpoint = Path(o) / f"{nqs_tagged_stem(f'energy_optimizer_{run_tag}')}.pth"
+        install_nevergrad_checkpoint(best_checkpoint, checkpoint)
+        artifacts_ready = False
 
     kpm_command = [
         sys.executable,
