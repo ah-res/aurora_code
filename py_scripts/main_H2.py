@@ -286,7 +286,7 @@ nn_command = [
     "-n_hid", f"{n_hid}",
     "-n_layer_phase", f"{n_layer_phase}",
     "-n_hid_phase", f"{n_hid_phase}",
-    "-lr", "0.001",
+    "-lr", "0.01",
     "-s", f"{s}",
     "-n_train", f"{n_train}"]
 

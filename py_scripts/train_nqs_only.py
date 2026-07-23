@@ -40,7 +40,7 @@ parser = argparse.ArgumentParser(
 )
 parser.add_argument(
     "--mol-name",
-    default="NH3",
+    default="H2_2",
     help="Molecule name understood by generate_mol_data (default: NH3).",
 )
 parser.add_argument(
@@ -51,13 +51,13 @@ parser.add_argument(
 parser.add_argument(
     "--active-electrons",
     type=int,
-    default=8,
+    default=4,
     help="Number of active electrons (default: 8).",
 )
 parser.add_argument(
     "--active-orbitals",
     type=int,
-    default=7,
+    default=4,
     help=(
         "STO-3G reference active spatial orbitals; converted automatically "
         "for larger target bases (default: 7)."
@@ -112,7 +112,7 @@ parser.add_argument("--save-freq", type=int, default=-1)
 parser.add_argument(
     "--single-phase",
     action=argparse.BooleanOptionalAction,
-    default=True,
+    default=False,
     help="Use the single-phase ansatz flag from py_scripts/main.py.",
 )
 parser.add_argument(
