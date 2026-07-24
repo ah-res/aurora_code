@@ -3,5 +3,5 @@
   "lr_lut": 0.0017320508075688759,
   "noise_scale": 0.0,
   "probe_epochs": 3000,
-  "reset_optimizer": false
+  "reset_optimizer": true
 }
