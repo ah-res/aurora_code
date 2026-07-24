@@ -1,7 +1,0 @@
-{
-  "lr": 0.0005,
-  "lr_lut": 0.0005,
-  "noise_scale": 0.1,
-  "probe_epochs": 2000,
-  "reset_optimizer": true
-}
