@@ -115,7 +115,7 @@ parser.add_argument(
 parser.add_argument(
     "--nevergrad-budget",
     type=int,
-    default=1,
+    default=4,
     help="Nevergrad candidate budget for the default NQS search.",
 )
 parser.add_argument(
@@ -139,8 +139,11 @@ parser.add_argument(
 parser.add_argument(
     "--nevergrad-base-seed",
     type=int,
-    default=911,
-    help="Base seed for deterministic Nevergrad trial initialization.",
+    default=111,
+    help=(
+        "Deprecated compatibility option; main_H2.py uses the script seed 111 "
+        "for Nevergrad trial initialization."
+    ),
 )
 parser.add_argument(
     "--nevergrad-out",
@@ -181,35 +184,47 @@ parser.add_argument(
 parser.add_argument(
     "--nevergrad-initial-candidate",
     action="append",
-    default=["0.001:0.001:true:0.0:3000"],
+    default=None,
     help=(
         "Seed candidate as lr:lr_lut:reset_optimizer:noise_scale:probe_epochs. "
-        "May be repeated."
+        "May be repeated. Defaults to one 0.001:0.001:true:0.0:3000 seed."
     ),
 )
 parser.add_argument(
     "--nevergrad-n-samps",
     type=int,
-    default=1000,
-    help="Samples per batch used inside the default Nevergrad NQS probes.",
+    default=None,
+    help=(
+        "Samples per batch used inside Nevergrad NQS probes. Defaults to a "
+        "value derived from the active-sector size."
+    ),
 )
 parser.add_argument(
     "--nevergrad-n-samps-max",
     type=int,
-    default=5000,
-    help="Maximum samples per batch used inside the default Nevergrad NQS probes.",
+    default=None,
+    help=(
+        "Maximum samples per batch used inside Nevergrad NQS probes. Defaults "
+        "to a value derived from the active-sector size."
+    ),
 )
 parser.add_argument(
     "--nevergrad-n-unq-samps-min",
     type=int,
-    default=10,
-    help="Minimum unique samples per batch used inside Nevergrad NQS probes.",
+    default=None,
+    help=(
+        "Minimum unique samples per batch used inside Nevergrad NQS probes. "
+        "Defaults to a value derived from the active-sector size."
+    ),
 )
 parser.add_argument(
     "--nevergrad-n-unq-samps-max",
     type=int,
-    default=100,
-    help="Maximum unique samples per batch used inside Nevergrad NQS probes.",
+    default=None,
+    help=(
+        "Maximum unique samples per batch used inside Nevergrad NQS probes. "
+        "Defaults to a value derived from the active-sector size."
+    ),
 )
 parser.add_argument(
     "--nevergrad-output-freq",
@@ -234,6 +249,7 @@ from snqs_kpm.elph import (
     calculate_pyscf_eph_couplings_and_frequencies,
     select_huang_rhys_modes_for_couplings,
 )
+from py_scripts.nevergrad_nqs_search import resolve_sampling_defaults
 
 
 # Command-line defaults preserve the original NH3/STO-3G (8e, 7o) workflow.
@@ -367,6 +383,7 @@ with open(active_space_metadata_path) as metadata_file:
     active_space_metadata = json.load(metadata_file)
 resolved_active_electrons = int(active_space_metadata["active_electrons"])
 resolved_active_orbitals = len(active_space_metadata["active_orbitals"])
+sector_dimension = int(active_space_metadata["sector_dimension"])
 if (
     resolved_active_electrons != active_electrons
     or resolved_active_orbitals != active_orbitals
@@ -388,6 +405,19 @@ s = 111
 o = "./data/" + data_name
 m = "./molecules/" + data_name
 
+nevergrad_sampling = resolve_sampling_defaults(
+    sector_dimension,
+    n_samps=args.nevergrad_n_samps,
+    n_samps_max=args.nevergrad_n_samps_max,
+    n_unq_samps_min=args.nevergrad_n_unq_samps_min,
+    n_unq_samps_max=args.nevergrad_n_unq_samps_max,
+)
+nevergrad_initial_candidates = (
+    args.nevergrad_initial_candidate
+    if args.nevergrad_initial_candidate is not None
+    else ["0.001:0.001:true:0.0:3000"]
+)
+
 arc_command = [
     "-o", o,
     "-m", m,#"-single_phase",
@@ -404,13 +434,13 @@ nn_command = [
     "-s", f"{s}",
     "-n_train", f"{n_train}"]
 
-# Tuned for short, reproducible Nevergrad probes. These are deliberately scoped
-# to the outer-loop search rather than changing the normal NQS/KPM commands.
+# Derived Nevergrad probe sampling is scoped to the outer-loop search rather
+# than changing the normal NQS/KPM commands.
 nevergrad_sampling_command = [
-    "-n_samps", str(args.nevergrad_n_samps),
-    "-n_samps_max", str(args.nevergrad_n_samps_max),
-    "-n_unq_samps_min", str(args.nevergrad_n_unq_samps_min),
-    "-n_unq_samps_max", str(args.nevergrad_n_unq_samps_max),
+    "-n_samps", str(nevergrad_sampling["n_samps"]),
+    "-n_samps_max", str(nevergrad_sampling["n_samps_max"]),
+    "-n_unq_samps_min", str(nevergrad_sampling["n_unq_samps_min"]),
+    "-n_unq_samps_max", str(nevergrad_sampling["n_unq_samps_max"]),
     "-output_freq", str(args.nevergrad_output_freq),
 ]
 
@@ -499,7 +529,7 @@ if nqs_required:
             "--nevergrad_num_workers",
             "1",
             "--nevergrad_base_seed",
-            str(args.nevergrad_base_seed),
+            str(s),
             "--nevergrad_repeats_per_candidate",
             str(args.nevergrad_repeats_per_candidate),
             "--nevergrad_uncertainty_weight",
@@ -520,11 +550,18 @@ if nqs_required:
                 "--nevergrad_base_checkpoint",
                 str(base_checkpoint),
             ])
-        for candidate in args.nevergrad_initial_candidate:
+        for candidate in nevergrad_initial_candidates:
             nevergrad_command.extend(["--nevergrad_initial_candidate", candidate])
         nevergrad_command += arc_command[2:] + nevergrad_sampling_command + nn_command
         search_mode = "from-scratch" if args.nevergrad_from_scratch else "recovery"
         print(f"Running Nevergrad NQS {search_mode} search: {nevergrad_out}")
+        print(
+            "Nevergrad probe sampling: "
+            f"n_samps={nevergrad_sampling['n_samps']}, "
+            f"n_samps_max={nevergrad_sampling['n_samps_max']}, "
+            f"n_unq_samps_min={nevergrad_sampling['n_unq_samps_min']}, "
+            f"n_unq_samps_max={nevergrad_sampling['n_unq_samps_max']}"
+        )
         start = time.perf_counter()
         subprocess.run(nevergrad_command, check=True)
         workflow_timings["Nevergrad NQS search"] = time.perf_counter() - start

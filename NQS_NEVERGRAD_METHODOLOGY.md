@@ -435,25 +435,26 @@ flowchart LR
 --no-use-nevergrad-nqs  restore previous direct NQS behavior
 ```
 
-The H2 workflow performs a base-training fallback if needed, then runs
-Nevergrad and installs the best checkpoint into the normal NQS checkpoint
-location used by moment export.
+The H2 workflow can run Nevergrad either from a base checkpoint or from a
+deterministic random initialization. The current default is from-scratch
+Nevergrad: every candidate starts from the same initial NQS parameters generated
+with seed `111`, and only one initial candidate is injected manually. The
+remaining budget is chosen by Nevergrad.
 
 ```mermaid
 flowchart TD
     A[generate_mol_data / load dataset] --> B{NQS-backed method selected?}
     B -- no --> Z[Run selected non-NQS spectra]
-    B -- yes --> C[Resolve data/<dataset>/ NQS checkpoint]
-    C --> D{base checkpoint exists?}
-    D -- no --> E[Run standard Adam NQS training once]
-    D -- yes --> F[Use existing checkpoint as Nevergrad base]
-    E --> F
-    F --> G{--use-nevergrad-nqs?}
-    G -- no --> J[Use checkpoint directly]
-    G -- yes --> H[run_training --nevergrad]
+    B -- yes --> C{--use-nevergrad-nqs?}
+    C -- no --> D[Use or create normal NQS checkpoint]
+    C -- yes --> E{--nevergrad-from-scratch?}
+    E -- yes --> F[Run candidates from deterministic random init]
+    E -- no --> G[Use or create base checkpoint]
+    F --> H[run_training --nevergrad]
+    G --> H
     H --> I[Copy best checkpoint bundle to data/<dataset>/]
     I --> K[Mark NQS moment artifacts stale]
-    J --> L[run_moments -c]
+    D --> L[run_moments -c]
     K --> L
     L --> M[Run KPM-NQS / MKCT-NQS spectra]
 ```
@@ -468,7 +469,64 @@ energy_optimizer_<basis>_<active-space>_NQS_before_nevergrad.pth
 The checkpoint copy preserves the wavefunction sidecar semantics by rewriting
 `wavefunction:fname` to point to the copied sidecar file.
 
-### 6.3 Output Layout
+### 6.3 Molecule-Aware Sampling Defaults
+
+The original non-Nevergrad NQS parser used very large fixed sampling defaults,
+including `n_unq_samps_min = 50000`. That is not meaningful for small active
+spaces: H2_3 in STO-3G has only 400 states in the restricted
+`N_alpha = N_beta = 3` sector. For Nevergrad probes, `main_H2.py` therefore
+derives sampling limits from the active-sector dimension recorded in
+`<dataset>_active_space.json`.
+
+Let:
+
+```text
+D = sector_dimension
+```
+
+The default Nevergrad probe sampling is:
+
+```text
+n_unq_samps_max = min(D, 5000)
+n_unq_samps_min = max(10, min(D // 2, n_unq_samps_max))
+n_samps          = max(1000, 50 * D)
+n_samps_max      = max(10 * n_samps, 500 * D)
+```
+
+These are search-probe defaults, not a replacement for every production NQS
+training run. The intent is to keep the sampled support commensurate with the
+available molecular sector while avoiding the pathological inflation that occurs
+when the requested number of unique samples exceeds the sector size.
+
+Examples:
+
+```text
+H2_2, D = 36:
+  n_samps            = 1800
+  n_samps_max        = 18000
+  n_unq_samps_min    = 18
+  n_unq_samps_max    = 36
+
+H2_3, D = 400:
+  n_samps            = 20000
+  n_samps_max        = 200000
+  n_unq_samps_min    = 200
+  n_unq_samps_max    = 400
+```
+
+All four values remain explicit command-line controls:
+
+```text
+--nevergrad-n-samps
+--nevergrad-n-samps-max
+--nevergrad-n-unq-samps-min
+--nevergrad-n-unq-samps-max
+```
+
+When any of these options is supplied, the supplied value overrides only that
+field; the other fields continue to use the sector-size rule.
+
+### 6.4 Output Layout
 
 The default H2 Nevergrad output directory is:
 
