@@ -33,6 +33,43 @@ def parse_int_choices(value):
     return [int(item) for item in str(value).split(",") if item != ""]
 
 
+def resolve_sampling_defaults(
+    sector_dimension,
+    n_samps=None,
+    n_samps_max=None,
+    n_unq_samps_min=None,
+    n_unq_samps_max=None,
+):
+    """Choose Nevergrad probe sampling from active-sector size unless overridden."""
+    sector_dimension = int(sector_dimension)
+    if sector_dimension <= 0:
+        raise ValueError("sector_dimension must be positive.")
+
+    derived_n_unq_samps_max = min(sector_dimension, 5000)
+    derived_n_unq_samps_min = max(
+        10,
+        min(sector_dimension // 2, derived_n_unq_samps_max),
+    )
+    derived_n_samps = max(1000, 50 * sector_dimension)
+    derived_n_samps_max = max(derived_n_samps * 10, 500 * sector_dimension)
+    return {
+        "n_samps": int(derived_n_samps if n_samps is None else n_samps),
+        "n_samps_max": int(
+            derived_n_samps_max if n_samps_max is None else n_samps_max
+        ),
+        "n_unq_samps_min": int(
+            derived_n_unq_samps_min
+            if n_unq_samps_min is None
+            else n_unq_samps_min
+        ),
+        "n_unq_samps_max": int(
+            derived_n_unq_samps_max
+            if n_unq_samps_max is None
+            else n_unq_samps_max
+        ),
+    }
+
+
 def parse_initial_candidate(value):
     fields = str(value).split(":")
     if len(fields) != 5:

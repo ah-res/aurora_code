@@ -74,6 +74,36 @@ def test_relative_global_norm_perturbation_is_reproducible_and_trainable_only():
     assert info_a["relative_delta_norm"] == info_b["relative_delta_norm"]
 
 
+def test_resolve_sampling_defaults_scales_with_sector_size():
+    assert ngs.resolve_sampling_defaults(36) == {
+        "n_samps": 1800,
+        "n_samps_max": 18000,
+        "n_unq_samps_min": 18,
+        "n_unq_samps_max": 36,
+    }
+    assert ngs.resolve_sampling_defaults(400) == {
+        "n_samps": 20000,
+        "n_samps_max": 200000,
+        "n_unq_samps_min": 200,
+        "n_unq_samps_max": 400,
+    }
+
+
+def test_resolve_sampling_defaults_preserves_explicit_overrides():
+    assert ngs.resolve_sampling_defaults(
+        400,
+        n_samps=123,
+        n_samps_max=456,
+        n_unq_samps_min=7,
+        n_unq_samps_max=89,
+    ) == {
+        "n_samps": 123,
+        "n_samps_max": 456,
+        "n_unq_samps_min": 7,
+        "n_unq_samps_max": 89,
+    }
+
+
 def test_failed_trial_metrics_and_best_selection():
     failed = ngs.failed_trial_metrics("boom", trial_index=3, repeat_index=1)
     assert failed["status"] == "failed"
