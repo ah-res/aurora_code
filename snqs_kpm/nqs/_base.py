@@ -57,6 +57,37 @@ def _parse_training_stage(stage):
     return epochs, lr, lr_lut
 
 
+def _parse_float_choices(value):
+    return [float(item) for item in str(value).split(",") if item != ""]
+
+
+def _parse_int_choices(value):
+    return [int(item) for item in str(value).split(",") if item != ""]
+
+
+def _parse_nevergrad_initial_candidate(value):
+    fields = str(value).split(":")
+    if len(fields) != 5:
+        raise argparse.ArgumentTypeError(
+            "initial candidates must be lr:lr_lut:reset_optimizer:noise_scale:probe_epochs"
+        )
+    reset_value = fields[2].lower()
+    if reset_value not in {"true", "false", "1", "0", "yes", "no"}:
+        raise argparse.ArgumentTypeError("reset_optimizer must be true or false")
+    try:
+        return {
+            "lr": float(fields[0]),
+            "lr_lut": float(fields[1]),
+            "reset_optimizer": reset_value in {"true", "1", "yes"},
+            "noise_scale": float(fields[3]),
+            "probe_epochs": int(fields[4]),
+        }
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            "initial candidate learning rates/noise must be floats and epochs must be an integer"
+        ) from exc
+
+
 def _format_training_stages(training_stages):
     if training_stages is None:
         return None
@@ -80,10 +111,10 @@ def _build_nevergrad_args(args, exp_name, save_freq):
     from argparse import Namespace
 
     base_checkpoint = args.nevergrad_base_checkpoint or args.load
-    if base_checkpoint is None:
+    if base_checkpoint is None and not args.nevergrad_from_scratch:
         raise ValueError(
             "--nevergrad_search requires --nevergrad_base_checkpoint, "
-            "or a checkpoint passed via -l/--load."
+            "a checkpoint passed via -l/--load, or --nevergrad_from_scratch."
         )
 
     base_seed = args.nevergrad_base_seed
@@ -92,6 +123,7 @@ def _build_nevergrad_args(args, exp_name, save_freq):
 
     return Namespace(
         base_checkpoint=base_checkpoint,
+        from_scratch=args.nevergrad_from_scratch,
         budget=args.nevergrad_budget,
         num_workers=args.nevergrad_num_workers,
         base_seed=base_seed,
@@ -101,6 +133,10 @@ def _build_nevergrad_args(args, exp_name, save_freq):
         out=exp_name,
         report_pdf=args.nevergrad_report_pdf,
         no_report_pdf=args.nevergrad_no_report_pdf,
+        no_baseline_eval=args.nevergrad_no_baseline_eval,
+        noise_scale_choices=args.nevergrad_noise_scale_choices,
+        probe_epoch_choices=args.nevergrad_probe_epoch_choices,
+        initial_candidate=args.nevergrad_initial_candidate,
         molecule=args.molecule,
         hamiltonian_fname=args.hamiltonian_fname,
         n_samps=args.n_samps,
@@ -734,6 +770,9 @@ def get_parser(molecule='molecules/H2',
     parser.add_argument('--nevergrad_base_checkpoint', default=None,
                         help='Base optimizer checkpoint for Nevergrad probes. Defaults to -l/--load when omitted.')
 
+    parser.add_argument('--nevergrad_from_scratch', default=False, action='store_true',
+                        help='Start every Nevergrad candidate from the same deterministic random initialization.')
+
     parser.add_argument('--nevergrad_budget', default=10, type=int,
                         help='Nevergrad candidate budget.')
 
@@ -760,6 +799,22 @@ def get_parser(molecule='molecules/H2',
 
     parser.add_argument('--nevergrad_no_report_pdf', default=False, action='store_true',
                         help='Disable Nevergrad summary PDF generation.')
+
+    parser.add_argument('--nevergrad_no_baseline_eval', default=False, action='store_true',
+                        help='Skip fresh evaluation of the unmodified Nevergrad base checkpoint.')
+
+    parser.add_argument('--nevergrad_noise_scale_choices',
+                        default=[0.0, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2],
+                        type=_parse_float_choices,
+                        help='Comma-separated Nevergrad perturbation choices.')
+
+    parser.add_argument('--nevergrad_probe_epoch_choices', default=[100, 200, 300, 500],
+                        type=_parse_int_choices,
+                        help='Comma-separated Nevergrad probe-length choices.')
+
+    parser.add_argument('--nevergrad_initial_candidate', action='append', default=[],
+                        type=_parse_nevergrad_initial_candidate,
+                        help='Seed candidate as lr:lr_lut:reset_optimizer:noise_scale:probe_epochs. May be repeated.')
 
     return parser
 
