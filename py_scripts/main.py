@@ -104,6 +104,69 @@ parser.add_argument(
     ),
 )
 parser.add_argument(
+    "--molecule-aware-nqs",
+    action=argparse.BooleanOptionalAction,
+    default=False,
+    help=(
+        "Apply active-sector-size sampling defaults to the normal direct NQS "
+        "Adam training/export path."
+    ),
+)
+parser.add_argument(
+    "--nqs-n-samps",
+    type=int,
+    default=None,
+    help=(
+        "Direct NQS samples per batch. With --molecule-aware-nqs, defaults to "
+        "a value derived from the active-sector size."
+    ),
+)
+parser.add_argument(
+    "--nqs-n-samps-max",
+    type=int,
+    default=None,
+    help=(
+        "Direct NQS maximum samples per batch. With --molecule-aware-nqs, "
+        "defaults to a value derived from the active-sector size."
+    ),
+)
+parser.add_argument(
+    "--nqs-n-unq-samps-min",
+    type=int,
+    default=None,
+    help=(
+        "Direct NQS minimum unique samples per batch. With --molecule-aware-nqs, "
+        "defaults to a value derived from the active-sector size."
+    ),
+)
+parser.add_argument(
+    "--nqs-n-unq-samps-max",
+    type=int,
+    default=None,
+    help=(
+        "Direct NQS maximum unique samples per batch. With --molecule-aware-nqs, "
+        "defaults to a value derived from the active-sector size."
+    ),
+)
+parser.add_argument(
+    "--nqs-output-freq",
+    type=int,
+    default=None,
+    help=(
+        "Direct NQS output frequency. With --molecule-aware-nqs, defaults to "
+        "1000 for comparison runs."
+    ),
+)
+parser.add_argument(
+    "--nqs-lr-lut",
+    type=float,
+    default=None,
+    help=(
+        "Direct NQS LUT learning rate. With --molecule-aware-nqs, defaults to "
+        "0.001."
+    ),
+)
+parser.add_argument(
     "--spectral-convergence",
     type=float,
     default=0.001
@@ -125,6 +188,7 @@ from snqs_kpm.elph import (
     calculate_pyscf_eph_couplings_and_frequencies,
     select_huang_rhys_modes_for_couplings,
 )
+from py_scripts.nevergrad_nqs_search import resolve_sampling_defaults
 
 
 # Command-line defaults preserve the original NH3/STO-3G (8e, 7o) workflow.
@@ -257,6 +321,7 @@ with open(active_space_metadata_path) as metadata_file:
     active_space_metadata = json.load(metadata_file)
 resolved_active_electrons = int(active_space_metadata["active_electrons"])
 resolved_active_orbitals = len(active_space_metadata["active_orbitals"])
+sector_dimension = int(active_space_metadata["sector_dimension"])
 if (
     resolved_active_electrons != active_electrons
     or resolved_active_orbitals != active_orbitals
@@ -278,6 +343,14 @@ s = 111
 o = "./data/" + data_name
 m = "./molecules/" + data_name
 
+direct_nqs_sampling = resolve_sampling_defaults(
+    sector_dimension,
+    n_samps=args.nqs_n_samps,
+    n_samps_max=args.nqs_n_samps_max,
+    n_unq_samps_min=args.nqs_n_unq_samps_min,
+    n_unq_samps_max=args.nqs_n_unq_samps_max,
+)
+
 arc_command = [
     "-o", o,
     "-m", m,"-single_phase",
@@ -294,10 +367,21 @@ nn_command = [
     "-s", f"{s}",
     "-n_train", f"{n_train}"]
 
+direct_nqs_sampling_command = []
+if args.molecule_aware_nqs:
+    direct_nqs_sampling_command = [
+        "-n_samps", str(direct_nqs_sampling["n_samps"]),
+        "-n_samps_max", str(direct_nqs_sampling["n_samps_max"]),
+        "-n_unq_samps_min", str(direct_nqs_sampling["n_unq_samps_min"]),
+        "-n_unq_samps_max", str(direct_nqs_sampling["n_unq_samps_max"]),
+        "-output_freq", str(1000 if args.nqs_output_freq is None else args.nqs_output_freq),
+        "-lr_lut", str(0.001 if args.nqs_lr_lut is None else args.nqs_lr_lut),
+    ]
+
 nqs_command = [
     sys.executable, "-u", "-m", "snqs_kpm.nqs.run",
     # "-c",
-    ] + arc_command + nn_command
+    ] + arc_command + direct_nqs_sampling_command + nn_command
 
 workflow_timings = {}
 
@@ -318,6 +402,16 @@ if nqs_required:
     )
 
     train_nqs = args.retrain_nqs or not checkpoint.is_file()
+    if args.molecule_aware_nqs:
+        print(
+            "Direct NQS molecule-aware hyperparameters enabled: "
+            f"n_samps={direct_nqs_sampling['n_samps']}, "
+            f"n_samps_max={direct_nqs_sampling['n_samps_max']}, "
+            f"n_unq_samps_min={direct_nqs_sampling['n_unq_samps_min']}, "
+            f"n_unq_samps_max={direct_nqs_sampling['n_unq_samps_max']}, "
+            f"output_freq={1000 if args.nqs_output_freq is None else args.nqs_output_freq}, "
+            f"lr_lut={0.001 if args.nqs_lr_lut is None else args.nqs_lr_lut}"
+        )
     if train_nqs:
         reason = "requested" if args.retrain_nqs else "missing checkpoint"
         print(f"Running NQS training ({reason}).")
@@ -348,7 +442,7 @@ if nqs_required:
         "0",
         "-device",
         device,
-    ] + arc_command + nn_command
+    ] + arc_command + direct_nqs_sampling_command + nn_command
 
     export_nqs = args.retrain_nqs or not artifacts_ready
     if export_nqs:
