@@ -1,0 +1,787 @@
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from ./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf.hdf5...done.
+Loading molecule from ./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_qubit_hamiltonian.pkl...done.
+./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf.hdf5 has:
+	Hartree-Fock energy of -3.1355322139663198 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -3.235677082524774 Hartree.
+	CCSD(T) energy of -3.2360948677429597 Hartree.
+	FCI energy of -3.2360662798923427 Hartree.
+
+Hamiltonian for ./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf.hdf5 has:
+	12 qubits (orbitals), with 6 electrons (3/3 alpha/beta).
+Loading molecule from ./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_qubit_dipole_series.pkl...done.
+model device : cpu, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 6 total electrons ([3]/[3] spin up/down).
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = False
+model prepared.
+self.qubit2model_permutation (overwritten) : tensor([10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([5, 4, 3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([5, 4, 3, 2, 1, 0])
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=919 terms:
+		--> there are 148 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 367 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=49 terms:
+		--> there are 19 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 39 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+Resetting optimizer...done.
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00/data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00/opt_0steps_NQS.pth....created directory:  data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00/data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00
+directory already exists:  data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00/data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00
+Saved NAQSComplex wavefunction model to data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00/data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00/opt_0steps_NQS_naqs.pth.
+done.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 0.
+Epoch 1 (1 SGD steps with 23.0 samples (23 unq.) : <E>=N/A, <E_loc>=-0.69591 +/- 0.00000, var(<E_loc>)=0.95101, epoch time=0.00s, total time=0.0s			
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 130.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 130.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 143.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 143.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 152.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 152.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 156.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 156.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 158.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 158.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 165.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 165.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 167.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 167.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 178.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 178.
+	...5 unique samples generated --> increasing batch size to 0.0M at epoch 183.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 184.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 185.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 187.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 188.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 197.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 198.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 205.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 209.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 498.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 499.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 500.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 500.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 503.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 503.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 504.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 504.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 505.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 506.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 509.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 510.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 511.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 514.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 516.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 518.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 520.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 521.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 522.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 522.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 523.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 525.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 527.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 527.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 529.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 535.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 537.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 539.
+	...5 unique samples generated --> increasing batch size to 0.0M at epoch 540.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 542.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 544.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 545.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 547.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 547.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 548.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 549.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 552.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 552.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 556.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 557.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 559.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 560.
+	...5 unique samples generated --> increasing batch size to 0.0M at epoch 562.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 562.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 564.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 565.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 566.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 566.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 573.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 573.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 574.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 576.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 579.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 580.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 581.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 581.
+	...5 unique samples generated --> increasing batch size to 0.0M at epoch 582.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 582.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 584.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 585.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 587.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 587.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 591.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 591.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 592.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 592.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 593.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 593.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 594.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 594.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 595.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 595.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 597.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 597.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 599.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 599.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 602.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 602.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 603.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 604.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 605.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 605.
+	...5 unique samples generated --> increasing batch size to 0.0M at epoch 608.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 608.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 612.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 613.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 615.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 615.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 617.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 619.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 625.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 626.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 628.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 629.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 631.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 632.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 635.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 635.
+	...5 unique samples generated --> increasing batch size to 0.0M at epoch 646.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 648.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 650.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 650.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 651.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 652.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 653.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 655.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 658.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 659.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 660.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 660.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 666.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 666.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 667.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 670.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 672.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 672.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 677.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 677.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 680.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 680.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 686.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 688.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 693.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 697.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 699.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 699.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 700.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 704.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 707.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 708.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 710.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 711.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 712.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 715.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 718.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 722.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 723.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 725.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 729.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 730.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 735.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 739.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 740.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 742.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 743.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 752.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 762.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 763.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 764.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 765.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 766.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 769.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 770.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 776.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 777.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 778.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 779.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 783.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 784.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 786.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 788.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 793.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 796.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 798.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 803.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 869.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 873.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 918.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 919.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 933.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 936.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 949.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 953.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 974.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 980.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 988.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 990.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 990.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 991.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 992.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 997.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 998.
+Epoch 1000 (999 SGD steps with 412.0 samples (10 unq.) : <E>=N/A, <E_loc>=-2.96157 +/- 0.50938, var(<E_loc>)=0.28628, epoch time=0.01s, total time=10.1s			
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1000.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1002.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1004.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1005.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1006.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1006.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1013.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1014.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1017.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1017.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1018.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1018.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1021.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1021.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1022.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1022.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1024.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1024.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1025.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1025.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1026.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1028.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1029.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1030.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1035.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1036.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1038.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1039.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1048.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1048.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1051.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1052.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1059.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1059.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1066.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1067.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1070.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1070.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1077.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1077.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1085.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1085.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1091.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1091.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1096.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1098.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1099.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1099.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1111.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1112.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1113.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1113.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1115.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1116.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1119.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1119.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1120.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1121.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 1122.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1122.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1123.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1123.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1127.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1127.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1132.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1132.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1138.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1139.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1144.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1145.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1150.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1151.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1155.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1156.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1160.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1161.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1165.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1165.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1172.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1173.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1174.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1176.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 1179.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1180.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1182.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1183.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1185.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1188.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1189.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1190.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1191.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1192.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1199.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1201.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1203.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1204.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1207.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1207.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1208.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1209.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1222.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1223.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1226.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1227.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1231.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1232.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1234.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1234.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1241.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1242.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1243.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1244.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1248.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1249.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1253.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1256.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1258.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1260.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1261.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1265.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1267.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1269.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1275.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1278.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1280.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1282.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1286.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1288.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1292.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1295.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1297.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1307.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1308.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1314.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1315.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1323.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1328.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1332.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1334.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1336.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1351.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1351.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1354.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1356.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1362.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1366.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1368.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1370.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1385.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1432.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1435.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1452.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1462.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1466.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1470.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1480.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1482.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1502.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1503.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1515.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1523.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1537.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1553.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1561.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1563.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1564.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1572.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1573.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1574.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1590.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1595.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1607.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1624.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1627.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1635.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1636.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1659.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1662.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1663.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1664.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1687.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1691.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1692.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1698.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 1702.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1710.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1737.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1738.
+	...7 unique samples generated --> increasing batch size to 0.0M at epoch 1744.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1771.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1777.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1784.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1799.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1817.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1822.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1824.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1828.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1843.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 1851.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1852.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1853.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1884.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 1889.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1890.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1903.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1904.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 1916.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1941.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 1942.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 1988.
+Epoch 2000 (1000 SGD steps with 389.0 samples (13 unq.) : <E>=N/A, <E_loc>=-3.20118 +/- 0.01181, var(<E_loc>)=0.00705, epoch time=0.01s, total time=20.1s			
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 2004.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 2005.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 2026.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 2032.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 2041.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 2094.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 2125.
+MaxBatchSizeExceededError
+	...101 unique samples generated --> decreasing batch size to 0.0M at epoch 2304.
+	...8 unique samples generated --> increasing batch size to 0.0M at epoch 2347.
+Epoch 3000 (1000 SGD steps with 3.6k samples (30 unq.) : <E>=N/A, <E_loc>=-3.21556 +/- 0.00797, var(<E_loc>)=0.00013, epoch time=0.01s, total time=29.0s			
+Saving checkpoint data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00/energy_optimizer_sto3g_6_6_NQS.pth....directory already exists:  data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00
+directory already exists:  data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00
+Saved NAQSComplex wavefunction model to data/H2_3_sto3g_6_6_pyscf/nevergrad_search/trials/trial_0004/repeat_00/energy_optimizer_sto3g_6_6_NQS_naqs.pth.
+done.
