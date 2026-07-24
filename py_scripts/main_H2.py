@@ -568,11 +568,13 @@ if nqs_required:
     )
     if args.molecule_aware_nqs:
         print(
-            "Direct NQS molecule-aware sampling enabled: "
+            "Direct NQS molecule-aware hyperparameters enabled: "
             f"n_samps={direct_nqs_sampling['n_samps']}, "
             f"n_samps_max={direct_nqs_sampling['n_samps_max']}, "
             f"n_unq_samps_min={direct_nqs_sampling['n_unq_samps_min']}, "
-            f"n_unq_samps_max={direct_nqs_sampling['n_unq_samps_max']}"
+            f"n_unq_samps_max={direct_nqs_sampling['n_unq_samps_max']}, "
+            f"output_freq={1000 if args.nqs_output_freq is None else args.nqs_output_freq}, "
+            f"lr_lut={0.001 if args.nqs_lr_lut is None else args.nqs_lr_lut}"
         )
     if train_base_nqs:
         reason = "requested" if args.retrain_nqs else "missing checkpoint"
