@@ -473,6 +473,11 @@ if nqs_required:
             checkpoint = legacy_checkpoint
         if args.nevergrad_base_checkpoint is None:
             base_checkpoint = checkpoint
+    elif args.use_nevergrad_nqs and args.nevergrad_from_scratch:
+        print(
+            "Skipping base NQS checkpoint training/loading; Nevergrad will start "
+            "each candidate from the same deterministic random initialization."
+        )
     else:
         print(f"Using existing NQS checkpoint: {base_checkpoint}")
 
@@ -518,7 +523,8 @@ if nqs_required:
         for candidate in args.nevergrad_initial_candidate:
             nevergrad_command.extend(["--nevergrad_initial_candidate", candidate])
         nevergrad_command += arc_command[2:] + nevergrad_sampling_command + nn_command
-        print(f"Running Nevergrad NQS recovery search: {nevergrad_out}")
+        search_mode = "from-scratch" if args.nevergrad_from_scratch else "recovery"
+        print(f"Running Nevergrad NQS {search_mode} search: {nevergrad_out}")
         start = time.perf_counter()
         subprocess.run(nevergrad_command, check=True)
         workflow_timings["Nevergrad NQS search"] = time.perf_counter() - start
