@@ -115,8 +115,8 @@ parser.add_argument(
 parser.add_argument(
     "--nevergrad-budget",
     type=int,
-    default=4,
-    help="Nevergrad candidate budget for the default NQS recovery search.",
+    default=1,
+    help="Nevergrad candidate budget for the default NQS search.",
 )
 parser.add_argument(
     "--nevergrad-base-checkpoint",
@@ -128,11 +128,19 @@ parser.add_argument(
 )
 parser.add_argument(
     "--nevergrad-from-scratch",
-    action="store_true",
+    action=argparse.BooleanOptionalAction,
+    default=True,
     help=(
         "Start every Nevergrad candidate from the same deterministic random "
-        "NQS initialization instead of using an existing checkpoint."
+        "NQS initialization instead of using an existing checkpoint "
+        "(default: true)."
     ),
+)
+parser.add_argument(
+    "--nevergrad-base-seed",
+    type=int,
+    default=911,
+    help="Base seed for deterministic Nevergrad trial initialization.",
 )
 parser.add_argument(
     "--nevergrad-out",
@@ -145,7 +153,7 @@ parser.add_argument(
 parser.add_argument(
     "--nevergrad-eval-batches",
     type=int,
-    default=1,
+    default=2,
     help="Fresh evaluation batches per Nevergrad repeat.",
 )
 parser.add_argument(
@@ -162,22 +170,52 @@ parser.add_argument(
 )
 parser.add_argument(
     "--nevergrad-noise-scale-choices",
-    default="0,1e-5,3e-5,1e-4,3e-4,1e-3,3e-3,1e-2,3e-2,1e-1",
+    default="0.0",
     help="Comma-separated Nevergrad perturbation choices.",
 )
 parser.add_argument(
     "--nevergrad-probe-epoch-choices",
-    default="100,200,300,500,1000,2000",
+    default="3000",
     help="Comma-separated Nevergrad probe-length choices.",
 )
 parser.add_argument(
     "--nevergrad-initial-candidate",
     action="append",
-    default=["0.001:0.001:true:0.1:2000"],
+    default=["0.001:0.001:true:0.0:3000"],
     help=(
         "Seed candidate as lr:lr_lut:reset_optimizer:noise_scale:probe_epochs. "
         "May be repeated."
     ),
+)
+parser.add_argument(
+    "--nevergrad-n-samps",
+    type=int,
+    default=1000,
+    help="Samples per batch used inside the default Nevergrad NQS probes.",
+)
+parser.add_argument(
+    "--nevergrad-n-samps-max",
+    type=int,
+    default=5000,
+    help="Maximum samples per batch used inside the default Nevergrad NQS probes.",
+)
+parser.add_argument(
+    "--nevergrad-n-unq-samps-min",
+    type=int,
+    default=10,
+    help="Minimum unique samples per batch used inside Nevergrad NQS probes.",
+)
+parser.add_argument(
+    "--nevergrad-n-unq-samps-max",
+    type=int,
+    default=100,
+    help="Maximum unique samples per batch used inside Nevergrad NQS probes.",
+)
+parser.add_argument(
+    "--nevergrad-output-freq",
+    type=int,
+    default=1000,
+    help="Training-log output frequency used inside Nevergrad NQS probes.",
 )
 args = parser.parse_args()
 
@@ -366,6 +404,16 @@ nn_command = [
     "-s", f"{s}",
     "-n_train", f"{n_train}"]
 
+# Tuned for short, reproducible Nevergrad probes. These are deliberately scoped
+# to the outer-loop search rather than changing the normal NQS/KPM commands.
+nevergrad_sampling_command = [
+    "-n_samps", str(args.nevergrad_n_samps),
+    "-n_samps_max", str(args.nevergrad_n_samps_max),
+    "-n_unq_samps_min", str(args.nevergrad_n_unq_samps_min),
+    "-n_unq_samps_max", str(args.nevergrad_n_unq_samps_max),
+    "-output_freq", str(args.nevergrad_output_freq),
+]
+
 nqs_command = [
     sys.executable, "-u", "-m", "snqs_kpm.nqs.run",
     # "-c",
@@ -446,7 +494,7 @@ if nqs_required:
             "--nevergrad_num_workers",
             "1",
             "--nevergrad_base_seed",
-            str(s),
+            str(args.nevergrad_base_seed),
             "--nevergrad_repeats_per_candidate",
             str(args.nevergrad_repeats_per_candidate),
             "--nevergrad_uncertainty_weight",
@@ -469,7 +517,7 @@ if nqs_required:
             ])
         for candidate in args.nevergrad_initial_candidate:
             nevergrad_command.extend(["--nevergrad_initial_candidate", candidate])
-        nevergrad_command += arc_command[2:] + nn_command
+        nevergrad_command += arc_command[2:] + nevergrad_sampling_command + nn_command
         print(f"Running Nevergrad NQS recovery search: {nevergrad_out}")
         start = time.perf_counter()
         subprocess.run(nevergrad_command, check=True)
