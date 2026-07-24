@@ -75,6 +75,63 @@ def _set_optimizer_learning_rates(opt, lr, lr_lut=None):
             group['lr'] = lr_lut
 
 
+def _build_nevergrad_args(args, exp_name, save_freq):
+    """Map the normal NQS CLI namespace onto the experimental Nevergrad workflow."""
+    from argparse import Namespace
+
+    base_checkpoint = args.nevergrad_base_checkpoint or args.load
+    if base_checkpoint is None:
+        raise ValueError(
+            "--nevergrad_search requires --nevergrad_base_checkpoint, "
+            "or a checkpoint passed via -l/--load."
+        )
+
+    base_seed = args.nevergrad_base_seed
+    if base_seed is None:
+        base_seed = args.seed if args.seed >= 0 else 111
+
+    return Namespace(
+        base_checkpoint=base_checkpoint,
+        budget=args.nevergrad_budget,
+        num_workers=args.nevergrad_num_workers,
+        base_seed=base_seed,
+        optimizer=args.nevergrad_optimizer,
+        repeats_per_candidate=args.nevergrad_repeats_per_candidate,
+        uncertainty_weight=args.nevergrad_uncertainty_weight,
+        out=exp_name,
+        report_pdf=args.nevergrad_report_pdf,
+        no_report_pdf=args.nevergrad_no_report_pdf,
+        molecule=args.molecule,
+        hamiltonian_fname=args.hamiltonian_fname,
+        n_samps=args.n_samps,
+        n_samps_max=args.n_samps_max,
+        n_unq_samps_min=args.n_unq_samps_min,
+        n_unq_samps_max=args.n_unq_samps_max,
+        eval_batches=args.nevergrad_eval_batches,
+        output_freq=args.output_freq,
+        save_freq=-1 if save_freq is None else save_freq,
+        qubit_ordering=args.qubit_ordering,
+        n_lut=args.n_lut,
+        n_hid=args.n_hid,
+        n_layer=args.n_layer,
+        n_hid_phase=args.n_hid_phase,
+        n_layer_phase=args.n_layer_phase,
+        comb_amp_phase=args.comb_amp_phase,
+        no_amp_sym=args.no_amp_sym,
+        phase_sym=args.phase_sym,
+        single_phase=args.single_phase,
+        no_restrictedH=args.no_restrictedH,
+        weight_by_psi=args.weight_by_psi,
+        no_mask_psi=args.no_mask_psi,
+        full_mask_psi=args.full_mask_psi,
+        loadH=args.loadH,
+        overwriteH=args.overwriteH,
+        presolveH=args.presolveH,
+        n_excitations_max=args.n_excitations_max,
+        verbose=args.verbose,
+    )
+
+
 def _run(molecule_fname="molecules/H2",
          hamiltonian_fname=None,
          dipole_series_fname=None,
@@ -668,6 +725,42 @@ def get_parser(molecule='molecules/H2',
                         action=argparse.BooleanOptionalAction,
                         help='Run the sampled-Hamiltonian post-training summary after saving training plots.')
 
+    parser.add_argument('--nevergrad', '--nevergrad_search',
+                        dest='nevergrad_search',
+                        default=False,
+                        action='store_true',
+                        help='Run Nevergrad outer-loop recovery probes instead of normal NQS training.')
+
+    parser.add_argument('--nevergrad_base_checkpoint', default=None,
+                        help='Base optimizer checkpoint for Nevergrad probes. Defaults to -l/--load when omitted.')
+
+    parser.add_argument('--nevergrad_budget', default=10, type=int,
+                        help='Nevergrad candidate budget.')
+
+    parser.add_argument('--nevergrad_num_workers', default=1, type=int,
+                        help='Nevergrad worker count. Execution is currently serial.')
+
+    parser.add_argument('--nevergrad_base_seed', default=None, type=int,
+                        help='Nevergrad base seed. Defaults to -s/--seed, or 111 when seed is negative.')
+
+    parser.add_argument('--nevergrad_optimizer', default='NGOpt',
+                        help='Nevergrad optimizer class name.')
+
+    parser.add_argument('--nevergrad_repeats_per_candidate', default=1, type=int,
+                        help='Independent probe repeats per Nevergrad candidate.')
+
+    parser.add_argument('--nevergrad_uncertainty_weight', default=0.0, type=float,
+                        help='Weight applied to evaluation standard error in the Nevergrad loss.')
+
+    parser.add_argument('--nevergrad_eval_batches', default=1, type=int,
+                        help='Fresh evaluation batches per Nevergrad repeat.')
+
+    parser.add_argument('--nevergrad_report_pdf', default=None,
+                        help='Path for the Nevergrad trial summary PDF. Defaults to <out>/summary.pdf.')
+
+    parser.add_argument('--nevergrad_no_report_pdf', default=False, action='store_true',
+                        help='Disable Nevergrad summary PDF generation.')
+
     return parser
 
 def run_from_parser(parser):
@@ -713,6 +806,25 @@ def run_from_parser(parser):
     if save_freq < 0:
         save_freq = None
     training_stages = args.train_stage
+
+    if args.nevergrad_search:
+        nevergrad_args = _build_nevergrad_args(args, exp_name, save_freq)
+        print(f"Running Nevergrad NQS search via normal workflow.\nResults will be saved to: {exp_name}/")
+        print("\nNevergrad options:")
+        for label, val in zip(
+                ["base_checkpoint", "budget", "num_workers", "base_seed", "optimizer",
+                 "repeats_per_candidate", "uncertainty_weight", "eval_batches", "report_pdf"],
+                [nevergrad_args.base_checkpoint, nevergrad_args.budget, nevergrad_args.num_workers,
+                 nevergrad_args.base_seed, nevergrad_args.optimizer,
+                 nevergrad_args.repeats_per_candidate, nevergrad_args.uncertainty_weight,
+                 nevergrad_args.eval_batches, nevergrad_args.report_pdf]
+        ):
+            print(f"\t{label} : {val}")
+        print("")
+        from py_scripts.nevergrad_nqs_search import run_search
+        run_search(nevergrad_args)
+        success()
+        return
 
     print(f"Running experimental script: {__file__}\nResults will be saved to: {exp_name}/")
     print("\nscript options:")
