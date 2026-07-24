@@ -47,11 +47,11 @@ parser.add_argument(
 parser.add_argument(
     "--methods",
     nargs="+",
-    choices=["KPM-NQS", "MKCT-NQS", "MKCT", "MKCT-ELPH", "FCI", "all"],
+    choices=["MKCT-NQS", "MKCT", "MKCT-ELPH", "FCI", "all"],
     default=["all"],
     help=(
-        "Spectral methods to run. Choices: KPM-NQS, MKCT-NQS, MKCT, "
-        "MKCT-ELPH, FCI, or all. Default: all."
+        "Spectral methods to run. Choices: MKCT-NQS, MKCT, MKCT-ELPH, "
+        "FCI, or all. Default: all."
     ),
 )
 parser.add_argument(
@@ -135,8 +135,8 @@ active_orbitals = args.active_orbitals
 convergence_tol = args.spectral_convergence
 selected_methods = set(args.methods)
 if "all" in selected_methods:
-    selected_methods = {"KPM-NQS", "MKCT-NQS", "MKCT", "FCI"}
-nqs_required = bool(selected_methods & {"KPM-NQS", "MKCT-NQS"})
+    selected_methods = {"MKCT-NQS", "MKCT", "FCI"}
+nqs_required = bool(selected_methods & {"MKCT-NQS"})
 # Select "pyscf" for a Psi4-independent generation path or "psi4" for the
 # retained historical backend.
 electronic_structure_backend = "pyscf"
@@ -187,8 +187,6 @@ def nqs_artifact_exists(dataset_dir, data_name, suffix):
 
 def required_nqs_artifacts(methods):
     suffixes = {"e_gs_HSC_NOM.npy", "ham_sp.pkl"}
-    if "KPM-NQS" in methods:
-        suffixes.add("moments_XYZ.pkl")
     if "MKCT-NQS" in methods:
         suffixes.update({"dip_sp_XYZ.pkl", "psi0.npy"})
     return suffixes
@@ -383,32 +381,6 @@ spectra = {}
 # Measure only spectrum production; molecular generation and NQS training are
 # separate workflow stages and are not included in these method benchmarks.
 
-if "KPM-NQS" in selected_methods:
-    dataset_dir = Path("molecules") / data_name
-    nqs_metadata_path = existing_nqs_artifact(
-        dataset_dir, data_name, "e_gs_HSC_NOM.npy"
-    )
-    e_gs_nqs, h_scale_nqs, n_moments_nqs = np.load(nqs_metadata_path)
-    nqs_hamiltonian = load_pickle(
-        existing_nqs_artifact(dataset_dir, data_name, "ham_sp.pkl")
-    )
-    nqs_moments = load_pickle(
-        existing_nqs_artifact(dataset_dir, data_name, "moments_XYZ.pkl")
-    )
-    start = time.perf_counter()
-    spectra["KPM-NQS"] = get_spe(
-        data_name,
-        nqs_hamiltonian,
-        nqs_moments,
-        e_gs_nqs,
-        h_scale_nqs,
-        int(np.real(n_moments_nqs)),
-        XLIM=50,
-        SAVE=True,
-    )
-    spectral_timings["KPM-NQS"] = time.perf_counter() - start
-    print(f"KPM-NQS spectrum production time: {spectral_timings['KPM-NQS']:.3f} s")
-
 if "FCI" in selected_methods:
     start = time.perf_counter()
     spectra["FCI"] = FCI_AS(data_name)
@@ -492,7 +464,6 @@ result_dir = Path("result") / data_name
 result_dir.mkdir(parents=True, exist_ok=True)
 
 method_filename_tags = {
-    "KPM-NQS": "KPM_NQS",
     "FCI": "FCI",
     "MKCT": "MKCT",
     "MKCT-ELPH": "MKCT_ELPH",
@@ -519,7 +490,6 @@ if SAVE_SPECTRAL_DATA:
                 writer.writerow([metric, f"{value:.12e}"])
 
 plot_styles = {
-    "KPM-NQS": ("-", "KPM-NQS"),
     "FCI": ("--", "FCI"),
     "MKCT": (":", "MKCT"),
     "MKCT-ELPH": ("-", "MKCT-ELPH"),

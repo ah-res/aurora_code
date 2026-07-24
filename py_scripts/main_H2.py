@@ -47,11 +47,11 @@ parser.add_argument(
 parser.add_argument(
     "--methods",
     nargs="+",
-    choices=["KPM-NQS", "MKCT-NQS", "MKCT", "MKCT-ELPH", "FCI", "all"],
+    choices=["MKCT-NQS", "MKCT", "MKCT-ELPH", "FCI", "all"],
     default=["all"],
     help=(
-        "Spectral methods to run. Choices: KPM-NQS, MKCT-NQS, MKCT, "
-        "MKCT-ELPH, FCI, or all. Default: all."
+        "Spectral methods to run. Choices: MKCT-NQS, MKCT, MKCT-ELPH, "
+        "FCI, or all. Default: all."
     ),
 )
 parser.add_argument(
@@ -101,6 +101,69 @@ parser.add_argument(
         "Force NQS training and moment export when an NQS-backed method is "
         "selected. By default existing NQS artifacts are reused, with automatic "
         "training/export fallback when they are missing."
+    ),
+)
+parser.add_argument(
+    "--molecule-aware-nqs",
+    action=argparse.BooleanOptionalAction,
+    default=False,
+    help=(
+        "Apply active-sector-size sampling defaults to the normal direct NQS "
+        "Adam training/export path. This does not enable Nevergrad."
+    ),
+)
+parser.add_argument(
+    "--nqs-n-samps",
+    type=int,
+    default=None,
+    help=(
+        "Direct NQS samples per batch. With --molecule-aware-nqs, defaults to "
+        "a value derived from the active-sector size."
+    ),
+)
+parser.add_argument(
+    "--nqs-n-samps-max",
+    type=int,
+    default=None,
+    help=(
+        "Direct NQS maximum samples per batch. With --molecule-aware-nqs, "
+        "defaults to a value derived from the active-sector size."
+    ),
+)
+parser.add_argument(
+    "--nqs-n-unq-samps-min",
+    type=int,
+    default=None,
+    help=(
+        "Direct NQS minimum unique samples per batch. With --molecule-aware-nqs, "
+        "defaults to a value derived from the active-sector size."
+    ),
+)
+parser.add_argument(
+    "--nqs-n-unq-samps-max",
+    type=int,
+    default=None,
+    help=(
+        "Direct NQS maximum unique samples per batch. With --molecule-aware-nqs, "
+        "defaults to a value derived from the active-sector size."
+    ),
+)
+parser.add_argument(
+    "--nqs-output-freq",
+    type=int,
+    default=None,
+    help=(
+        "Direct NQS output frequency. With --molecule-aware-nqs, defaults to "
+        "1000 for comparison with Nevergrad probes."
+    ),
+)
+parser.add_argument(
+    "--nqs-lr-lut",
+    type=float,
+    default=None,
+    help=(
+        "Direct NQS LUT learning rate. With --molecule-aware-nqs, defaults to "
+        "0.001 for comparison with the seeded Nevergrad candidate."
     ),
 )
 parser.add_argument(
@@ -259,8 +322,8 @@ active_electrons = args.active_electrons
 active_orbitals = args.active_orbitals
 selected_methods = set(args.methods)
 if "all" in selected_methods:
-    selected_methods = {"KPM-NQS", "MKCT-NQS", "MKCT", "FCI"}
-nqs_required = bool(selected_methods & {"KPM-NQS", "MKCT-NQS"})
+    selected_methods = {"MKCT-NQS", "MKCT", "FCI"}
+nqs_required = bool(selected_methods & {"MKCT-NQS"})
 # Select "pyscf" for a Psi4-independent generation path or "psi4" for the
 # retained historical backend.
 electronic_structure_backend = "pyscf"
@@ -311,8 +374,6 @@ def nqs_artifact_exists(dataset_dir, data_name, suffix):
 
 def required_nqs_artifacts(methods):
     suffixes = {"e_gs_HSC_NOM.npy", "ham_sp.pkl"}
-    if "KPM-NQS" in methods:
-        suffixes.add("moments_XYZ.pkl")
     if "MKCT-NQS" in methods:
         suffixes.update({"dip_sp_XYZ.pkl", "psi0.npy"})
     return suffixes
@@ -417,6 +478,13 @@ nevergrad_initial_candidates = (
     if args.nevergrad_initial_candidate is not None
     else ["0.001:0.001:true:0.0:3000"]
 )
+direct_nqs_sampling = resolve_sampling_defaults(
+    sector_dimension,
+    n_samps=args.nqs_n_samps,
+    n_samps_max=args.nqs_n_samps_max,
+    n_unq_samps_min=args.nqs_n_unq_samps_min,
+    n_unq_samps_max=args.nqs_n_unq_samps_max,
+)
 
 arc_command = [
     "-o", o,
@@ -434,6 +502,17 @@ nn_command = [
     "-s", f"{s}",
     "-n_train", f"{n_train}"]
 
+direct_nqs_sampling_command = []
+if args.molecule_aware_nqs:
+    direct_nqs_sampling_command = [
+        "-n_samps", str(direct_nqs_sampling["n_samps"]),
+        "-n_samps_max", str(direct_nqs_sampling["n_samps_max"]),
+        "-n_unq_samps_min", str(direct_nqs_sampling["n_unq_samps_min"]),
+        "-n_unq_samps_max", str(direct_nqs_sampling["n_unq_samps_max"]),
+        "-output_freq", str(1000 if args.nqs_output_freq is None else args.nqs_output_freq),
+        "-lr_lut", str(0.001 if args.nqs_lr_lut is None else args.nqs_lr_lut),
+    ]
+
 # Derived Nevergrad probe sampling is scoped to the outer-loop search rather
 # than changing the normal NQS/KPM commands.
 nevergrad_sampling_command = [
@@ -447,7 +526,7 @@ nevergrad_sampling_command = [
 nqs_command = [
     sys.executable, "-u", "-m", "snqs_kpm.nqs.run",
     # "-c",
-    ] + arc_command + nn_command
+    ] + arc_command + direct_nqs_sampling_command + nn_command
 
 def install_nevergrad_checkpoint(source_checkpoint, target_checkpoint):
     from py_scripts.nevergrad_nqs_search import copy_checkpoint_bundle
@@ -487,6 +566,14 @@ if nqs_required:
     ) and not (
         args.use_nevergrad_nqs and args.nevergrad_from_scratch
     )
+    if args.molecule_aware_nqs:
+        print(
+            "Direct NQS molecule-aware sampling enabled: "
+            f"n_samps={direct_nqs_sampling['n_samps']}, "
+            f"n_samps_max={direct_nqs_sampling['n_samps_max']}, "
+            f"n_unq_samps_min={direct_nqs_sampling['n_unq_samps_min']}, "
+            f"n_unq_samps_max={direct_nqs_sampling['n_unq_samps_max']}"
+        )
     if train_base_nqs:
         reason = "requested" if args.retrain_nqs else "missing checkpoint"
         if args.use_nevergrad_nqs:
@@ -599,7 +686,7 @@ if nqs_required:
         "0",
         "-device",
         device,
-    ] + arc_command + nn_command
+    ] + arc_command + direct_nqs_sampling_command + nn_command
 
     export_nqs = args.retrain_nqs or not artifacts_ready
     if export_nqs:
@@ -631,32 +718,6 @@ spectra = {}
 
 # Measure only spectrum production; molecular generation and NQS training are
 # separate workflow stages and are not included in these method benchmarks.
-
-if "KPM-NQS" in selected_methods:
-    dataset_dir = Path("molecules") / data_name
-    nqs_metadata_path = existing_nqs_artifact(
-        dataset_dir, data_name, "e_gs_HSC_NOM.npy"
-    )
-    e_gs_nqs, h_scale_nqs, n_moments_nqs = np.load(nqs_metadata_path)
-    nqs_hamiltonian = load_pickle(
-        existing_nqs_artifact(dataset_dir, data_name, "ham_sp.pkl")
-    )
-    nqs_moments = load_pickle(
-        existing_nqs_artifact(dataset_dir, data_name, "moments_XYZ.pkl")
-    )
-    start = time.perf_counter()
-    spectra["KPM-NQS"] = get_spe(
-        data_name,
-        nqs_hamiltonian,
-        nqs_moments,
-        e_gs_nqs,
-        h_scale_nqs,
-        int(np.real(n_moments_nqs)),
-        XLIM=50,
-        SAVE=True,
-    )
-    spectral_timings["KPM-NQS"] = time.perf_counter() - start
-    print(f"KPM-NQS spectrum production time: {spectral_timings['KPM-NQS']:.3f} s")
 
 if "FCI" in selected_methods:
     start = time.perf_counter()
@@ -739,7 +800,6 @@ result_dir = Path("result") / data_name
 result_dir.mkdir(parents=True, exist_ok=True)
 
 method_filename_tags = {
-    "KPM-NQS": "KPM_NQS",
     "FCI": "FCI",
     "MKCT": "MKCT",
     "MKCT-ELPH": "MKCT_ELPH",
@@ -766,7 +826,6 @@ if SAVE_SPECTRAL_DATA:
                 writer.writerow([metric, f"{value:.12e}"])
 
 plot_styles = {
-    "KPM-NQS": ("-", "KPM-NQS"),
     "FCI": ("--", "FCI"),
     "MKCT": (":", "MKCT"),
     "MKCT-ELPH": ("-", "MKCT-ELPH"),
