@@ -1,0 +1,83 @@
+{
+  "checkpoint": "/Users/alan/KPNQS/data/H2_2_play_nevergrad/trials/trial_0001/repeat_00/checkpoint.pt",
+  "evaluated_energy_standard_error": 0.009493527317095993,
+  "evaluated_mean_energy": -2.161236882209778,
+  "evaluation_batches": 2,
+  "evaluation_energy_spread": 0.00018012523651123047,
+  "evaluation_unique_samples_mean": 13.5,
+  "final_training_energy": -2.159829616546631,
+  "local_energy_variance": 0.00010243435099255294,
+  "loss": -2.161236882209778,
+  "minimum_training_energy": -2.162696361541748,
+  "native_checkpoint": "/Users/alan/KPNQS/data/H2_2_play_nevergrad/trials/trial_0001/repeat_00/checkpoint.pth",
+  "optimizer_state_after_load": {
+    "from_scratch": true,
+    "initialization_seed": 111,
+    "learning_rates": [
+      0.0021736465035251495,
+      0.0009885757602289703
+    ],
+    "state_entries": 0,
+    "step_counts": []
+  },
+  "optimizer_state_after_probe": {
+    "learning_rates": [
+      0.0021736465035251495,
+      0.0009885757602289703
+    ],
+    "state_entries": 32,
+    "step_counts": [
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0,
+      3000.0
+    ]
+  },
+  "optimizer_state_before_probe": {
+    "learning_rates": [
+      0.0021736465035251495,
+      0.0009885757602289703
+    ],
+    "state_entries": 0,
+    "step_counts": []
+  },
+  "perturbation": {
+    "delta_norm": 0.0,
+    "relative_delta_norm": 0.0,
+    "seed": 1137,
+    "theta_norm": 20.036905259772336
+  },
+  "repeat_index": 0,
+  "seed": 1120,
+  "status": "success",
+  "trial_index": 1,
+  "wavefunction_checkpoint": "/Users/alan/KPNQS/data/H2_2_play_nevergrad/trials/trial_0001/repeat_00/checkpoint_naqs.pth"
+}
