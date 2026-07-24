@@ -1,18 +1,18 @@
 {
   "checkpoint": "/Users/alan/KPNQS/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0000/repeat_00/checkpoint.pt",
-  "evaluated_energy_standard_error": 0.13925284877015634,
-  "evaluated_mean_energy": -2.145512104034424,
+  "evaluated_energy_standard_error": 0.00025952526134835575,
+  "evaluated_mean_energy": -2.1663148403167725,
   "evaluation_batches": 1,
   "evaluation_energy_spread": 0.0,
-  "evaluation_unique_samples_mean": 36.0,
-  "final_training_energy": -2.145510673522949,
-  "local_energy_variance": 0.021791089326143265,
-  "loss": -2.145512104034424,
-  "minimum_training_energy": -2.1455154418945312,
+  "evaluation_unique_samples_mean": 28.0,
+  "final_training_energy": -2.1663146018981934,
+  "local_energy_variance": 7.662352885517976e-08,
+  "loss": -2.1663148403167725,
+  "minimum_training_energy": -2.1663153171539307,
   "native_checkpoint": "/Users/alan/KPNQS/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0000/repeat_00/checkpoint.pth",
   "optimizer_state_after_load": {
     "learning_rates": [
-      0.001,
+      0.01,
       0.01
     ],
     "state_entries": 32,
@@ -134,10 +134,10 @@
     ]
   },
   "perturbation": {
-    "delta_norm": 0.020692841681079936,
-    "relative_delta_norm": 0.0009999999999999395,
+    "delta_norm": 0.02352163827938834,
+    "relative_delta_norm": 0.0009999999999999452,
     "seed": 128,
-    "theta_norm": 20.69284168108019,
+    "theta_norm": 23.52163827938863,
     "xi_norm": 80.67041645861684
   },
   "repeat_index": 0,

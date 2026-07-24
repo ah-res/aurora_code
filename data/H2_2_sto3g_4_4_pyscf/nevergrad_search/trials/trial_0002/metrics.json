@@ -7,29 +7,29 @@
     "reset_optimizer": true
   },
   "checkpoint": "/Users/alan/KPNQS/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0002/repeat_00/checkpoint.pt",
-  "evaluated_energy_standard_error": 0.139258420605074,
-  "evaluated_mean_energy": -2.1455142498016357,
-  "final_training_energy": -2.145514488220215,
-  "local_energy_variance": 0.021792996674776077,
-  "loss": -2.1455142498016357,
-  "minimum_training_energy": -2.1455156803131104,
+  "evaluated_energy_standard_error": 6.826618364254975e-05,
+  "evaluated_mean_energy": -2.1663150787353516,
+  "final_training_energy": -2.1663150787353516,
+  "local_energy_variance": 5.301683536629298e-09,
+  "loss": -2.1663150787353516,
+  "minimum_training_energy": -2.1663155555725098,
   "repeat_loss_std": 0.0,
   "repeats": [
     {
       "checkpoint": "/Users/alan/KPNQS/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0002/repeat_00/checkpoint.pt",
-      "evaluated_energy_standard_error": 0.139258420605074,
-      "evaluated_mean_energy": -2.1455142498016357,
+      "evaluated_energy_standard_error": 6.826618364254975e-05,
+      "evaluated_mean_energy": -2.1663150787353516,
       "evaluation_batches": 1,
       "evaluation_energy_spread": 0.0,
-      "evaluation_unique_samples_mean": 36.0,
-      "final_training_energy": -2.145514488220215,
-      "local_energy_variance": 0.021792996674776077,
-      "loss": -2.1455142498016357,
-      "minimum_training_energy": -2.1455156803131104,
+      "evaluation_unique_samples_mean": 28.0,
+      "final_training_energy": -2.1663150787353516,
+      "local_energy_variance": 5.301683536629298e-09,
+      "loss": -2.1663150787353516,
+      "minimum_training_energy": -2.1663155555725098,
       "native_checkpoint": "/Users/alan/KPNQS/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0002/repeat_00/checkpoint.pth",
       "optimizer_state_after_load": {
         "learning_rates": [
-          0.001,
+          0.01,
           0.01
         ],
         "state_entries": 32,
@@ -118,10 +118,10 @@
         "step_counts": []
       },
       "perturbation": {
-        "delta_norm": 0.0002069284168107994,
-        "relative_delta_norm": 9.999999999999398e-06,
+        "delta_norm": 0.00023521638279388343,
+        "relative_delta_norm": 9.999999999999454e-06,
         "seed": 2146,
-        "theta_norm": 20.69284168108019,
+        "theta_norm": 23.52163827938863,
         "xi_norm": 82.00068896429397
       },
       "repeat_index": 0,
