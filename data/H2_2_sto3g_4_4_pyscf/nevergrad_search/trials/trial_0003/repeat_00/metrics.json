@@ -1,19 +1,29 @@
 {
   "checkpoint": "/Users/alan/KPNQS/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00/checkpoint.pt",
-  "evaluated_energy_standard_error": 0.13926211109046555,
-  "evaluated_mean_energy": -2.145514965057373,
-  "evaluation_batches": 1,
-  "evaluation_energy_spread": 0.0,
-  "evaluation_unique_samples_mean": 36.0,
-  "final_training_energy": -2.145514965057373,
-  "local_energy_variance": 0.021794091910123825,
-  "loss": -2.145514965057373,
-  "minimum_training_energy": -2.1455156803131104,
+  "evaluated_energy_standard_error": 0.004261977820537537,
+  "evaluated_mean_energy": -2.1661629676818848,
+  "evaluation_batches": 2,
+  "evaluation_energy_spread": 1.0967254638671875e-05,
+  "evaluation_unique_samples_mean": 12.5,
+  "final_training_energy": -2.166168451309204,
+  "local_energy_variance": 2.051056708296528e-05,
+  "loss": -2.1661629676818848,
+  "minimum_training_energy": -2.1684021949768066,
   "native_checkpoint": "/Users/alan/KPNQS/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00/checkpoint.pth",
   "optimizer_state_after_load": {
+    "from_scratch": true,
+    "initialization_seed": 911,
     "learning_rates": [
-      0.001,
-      0.01
+      0.0017320508075688759,
+      0.0017320508075688759
+    ],
+    "state_entries": 0,
+    "step_counts": []
+  },
+  "optimizer_state_after_probe": {
+    "learning_rates": [
+      0.0017320508075688759,
+      0.0017320508075688759
     ],
     "state_entries": 32,
     "step_counts": [
@@ -49,99 +59,24 @@
       3000.0,
       3000.0,
       3000.0
-    ]
-  },
-  "optimizer_state_after_probe": {
-    "learning_rates": [
-      0.00027132117358652177,
-      0.0010816368977187652
-    ],
-    "state_entries": 32,
-    "step_counts": [
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0,
-      3100.0
     ]
   },
   "optimizer_state_before_probe": {
     "learning_rates": [
-      0.00027132117358652177,
-      0.0010816368977187652
+      0.0017320508075688759,
+      0.0017320508075688759
     ],
-    "state_entries": 32,
-    "step_counts": [
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0,
-      3000.0
-    ]
+    "state_entries": 0,
+    "step_counts": []
   },
   "perturbation": {
-    "delta_norm": 0.0020692841681079935,
-    "relative_delta_norm": 9.999999999999395e-05,
-    "seed": 3155,
-    "theta_norm": 20.69284168108019,
-    "xi_norm": 80.85695988651767
+    "delta_norm": 0.0,
+    "relative_delta_norm": 0.0,
+    "seed": 3955,
+    "theta_norm": 19.969561308195853
   },
   "repeat_index": 0,
-  "seed": 3138,
+  "seed": 3938,
   "status": "success",
   "trial_index": 3,
   "wavefunction_checkpoint": "/Users/alan/KPNQS/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00/checkpoint_naqs.pth"

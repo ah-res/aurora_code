@@ -1,6 +1,6 @@
 
 ------------------------------------------
-	Setting global seed using 3138.
+	Setting global seed using 911.
 ------------------------------------------
 
 Loading molecule from ./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5...done.
@@ -35,19 +35,16 @@ Pauli dipole_0_1 has K=25 terms:
 		--> there are 19 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
 
 Resetting optimizer...done.
-Loading checkpoint /Users/alan/KPNQS/data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS.pth....Loaded NAQSComplex wavefunction from ./data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS_naqs.pth.
-done.
 Training NAQS energy.  Samples will be weighted by their frequency.
-	...36 unique samples generated --> increasing batch size to 10.0M at epoch 3000.
-	...36 unique samples generated --> increasing batch size to 100.0M at epoch 3000.
-	...36 unique samples generated --> increasing batch size to 1000.0M at epoch 3000.
-	...36 unique samples generated --> increasing batch size to 10000.0M at epoch 3000.
-	...36 unique samples generated --> increasing batch size to 100000.0M at epoch 3000.
-	...36 unique samples generated --> increasing batch size to 1000000.0M at epoch 3000.
-Epoch 3025 (25 SGD steps with 739.4B samples (36 unq.) : <E>=N/A, <E_loc>=-2.14551 +/- 0.00000, var(<E_loc>)=0.02179, epoch time=0.01s, total time=18.1s			
-Epoch 3050 (25 SGD steps with 739.4B samples (36 unq.) : <E>=N/A, <E_loc>=-2.14551 +/- 0.00000, var(<E_loc>)=0.02179, epoch time=0.01s, total time=18.3s			
-Epoch 3075 (25 SGD steps with 739.4B samples (36 unq.) : <E>=N/A, <E_loc>=-2.14551 +/- 0.00000, var(<E_loc>)=0.02179, epoch time=0.01s, total time=18.4s			
-Epoch 3100 (25 SGD steps with 739.3B samples (36 unq.) : <E>=N/A, <E_loc>=-2.14551 +/- 0.00000, var(<E_loc>)=0.02179, epoch time=0.01s, total time=18.6s			
+Saving checkpoint data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00/opt_0steps_NQS.pth....created directory:  data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00
+directory already exists:  data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00
+Saved NAQSComplex wavefunction model to data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00/data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00/opt_0steps_NQS_naqs.pth.
+done.
+Epoch 1 (1 SGD steps with 218.0 samples (34 unq.) : <E>=N/A, <E_loc>=-0.74437 +/- 0.00000, var(<E_loc>)=0.58047, epoch time=0.00s, total time=0.0s			
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 30.
+Epoch 1000 (999 SGD steps with 4.2k samples (12 unq.) : <E>=N/A, <E_loc>=-2.14841 +/- 0.09582, var(<E_loc>)=0.00001, epoch time=0.01s, total time=6.3s			
+Epoch 2000 (1000 SGD steps with 4.4k samples (12 unq.) : <E>=N/A, <E_loc>=-2.16591 +/- 0.00059, var(<E_loc>)=0.00005, epoch time=0.01s, total time=12.5s			
+Epoch 3000 (1000 SGD steps with 4.5k samples (12 unq.) : <E>=N/A, <E_loc>=-2.16595 +/- 0.00053, var(<E_loc>)=0.00002, epoch time=0.01s, total time=19.5s			
 Saving checkpoint data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00/energy_optimizer_sto3g_4_4_NQS.pth....directory already exists:  data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00
 directory already exists:  data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00
 Saved NAQSComplex wavefunction model to data/H2_2_sto3g_4_4_pyscf/nevergrad_search/trials/trial_0003/repeat_00/energy_optimizer_sto3g_4_4_NQS_naqs.pth.
