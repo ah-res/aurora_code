@@ -1,7 +1,7 @@
 {
-  "lr": 0.00027132117358652177,
-  "lr_lut": 0.0010816368977187652,
-  "noise_scale": 0.001,
-  "probe_epochs": 500,
+  "lr": 0.008528436853692386,
+  "lr_lut": 0.0036738655936789095,
+  "noise_scale": 0.0,
+  "probe_epochs": 3000,
   "reset_optimizer": false
 }

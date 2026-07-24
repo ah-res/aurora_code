@@ -115,7 +115,7 @@ parser.add_argument(
 parser.add_argument(
     "--nevergrad-budget",
     type=int,
-    default=1,
+    default=5,
     help="Nevergrad candidate budget for the default NQS search.",
 )
 parser.add_argument(
