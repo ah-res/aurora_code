@@ -173,7 +173,7 @@ parser.add_argument(
 )
 parser.add_argument(
     "--nevergrad-noise-scale-choices",
-    default="0.0",
+    default="0.1",
     help="Comma-separated Nevergrad perturbation choices.",
 )
 parser.add_argument(
