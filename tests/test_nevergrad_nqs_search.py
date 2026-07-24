@@ -6,6 +6,7 @@ from torch import nn
 
 from py_scripts import nevergrad_nqs_search as ngs
 from snqs_kpm.nqs import _base
+from snqs_kpm.nqs.optimizer.utils import LogKey
 
 
 def test_energy_probe_dipole_series_falls_back_to_empty_list(monkeypatch):
@@ -99,6 +100,10 @@ def test_write_summary_pdf_handles_success_and_failed_trials(tmp_path):
             "local_energy_variance": 1e-4,
             "minimum_training_energy": -2.2,
             "final_training_energy": -2.15,
+            "training_curve": [
+                {"step": 1, "value": -2.0},
+                {"step": 2, "value": -2.15},
+            ],
             "repeat_loss_std": 0.0,
             "candidate": {
                 "lr": 1e-3,
@@ -143,6 +148,28 @@ def test_write_summary_pdf_handles_success_and_failed_trials(tmp_path):
     assert ngs.write_summary_pdf(report, records, summary, args) == str(report)
     assert report.exists()
     assert report.stat().st_size > 0
+
+
+def test_training_metrics_records_full_local_energy_curve():
+    opt = SimpleNamespace(
+        log={
+            LogKey.E_LOC: [(1, -2.0), (2, -2.2), (3, -2.1)],
+            LogKey.E_LOC_VAR: [(1, 0.3), (2, 0.2), (3, 0.1)],
+            LogKey.N_UNIQUE_SAMP: [(1, 10), (2, 11), (3, 12)],
+        }
+    )
+
+    metrics = ngs.training_metrics(opt)
+
+    assert metrics["minimum_training_energy"] == -2.2
+    assert metrics["final_training_energy"] == -2.1
+    assert metrics["training_curve"] == [
+        {"step": 1, "value": -2.0},
+        {"step": 2, "value": -2.2},
+        {"step": 3, "value": -2.1},
+    ]
+    assert metrics["training_variance_curve"][-1] == {"step": 3, "value": 0.1}
+    assert metrics["training_unique_samples_curve"][-1] == {"step": 3, "value": 12.0}
 
 
 def test_report_pdf_cli_defaults_can_be_disabled_or_customized():

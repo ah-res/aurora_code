@@ -257,6 +257,21 @@ def _safe_series(rows, key):
     return np.asarray(x), np.asarray(y)
 
 
+def _iter_training_curves(records):
+    for record in records:
+        trial_index = record.get("trial_index")
+        repeats = record.get("repeats")
+        if repeats:
+            for repeat in repeats:
+                curve = repeat.get("training_curve") or []
+                if curve:
+                    yield trial_index, repeat.get("repeat_index"), curve
+        else:
+            curve = record.get("training_curve") or []
+            if curve:
+                yield trial_index, record.get("repeat_index"), curve
+
+
 def _add_empty_axis(ax, message):
     ax.axis("off")
     ax.text(0.5, 0.5, message, ha="center", va="center", fontsize=11)
@@ -371,6 +386,38 @@ def write_summary_pdf(path, records, summary, args):
             ax.set_title("Ranked trials", fontsize=12, pad=12)
         else:
             _add_empty_axis(ax, "No trials recorded yet.")
+        pdf.savefig(fig, bbox_inches="tight")
+        plt.close(fig)
+
+        fig, ax = plt.subplots(figsize=(11, 8.5))
+        curves_plotted = 0
+        for trial_index, repeat_index, curve in _iter_training_curves(records):
+            steps = [
+                int(point["step"])
+                for point in curve
+                if point.get("step") is not None and point.get("value") is not None
+            ]
+            values = [
+                float(point["value"])
+                for point in curve
+                if point.get("step") is not None and point.get("value") is not None
+            ]
+            if not steps:
+                continue
+            label = f"trial {trial_index}"
+            if repeat_index is not None:
+                label += f" repeat {repeat_index}"
+            ax.plot(steps, values, linewidth=1, alpha=0.85, label=label)
+            curves_plotted += 1
+        if curves_plotted:
+            ax.set_title("Training curves for Nevergrad trials", fontsize=12, pad=12)
+            ax.set_xlabel("Optimizer step")
+            ax.set_ylabel("Local energy")
+            ax.grid(True, alpha=0.25)
+            if curves_plotted <= 18:
+                ax.legend(fontsize=7, loc="best")
+        else:
+            _add_empty_axis(ax, "No per-epoch training curves recorded.")
         pdf.savefig(fig, bbox_inches="tight")
         plt.close(fig)
 
@@ -697,15 +744,29 @@ def evaluate_optimizer(opt, n_batches=1):
 def training_metrics(opt):
     from snqs_kpm.nqs.optimizer.utils import LogKey
 
-    local = [float(value) for _, value in opt.log[LogKey.E_LOC]]
+    def log_curve(log_key):
+        return [
+            {"step": int(step), "value": float(value)}
+            for step, value in opt.log.get(log_key, [])
+            if value is not None and np.isfinite(float(value))
+        ]
+
+    local_curve = log_curve(LogKey.E_LOC)
+    local = [point["value"] for point in local_curve]
     if not local:
         return {
             "minimum_training_energy": None,
             "final_training_energy": None,
+            "training_curve": [],
+            "training_variance_curve": [],
+            "training_unique_samples_curve": [],
         }
     return {
         "minimum_training_energy": float(np.min(local)),
         "final_training_energy": float(local[-1]),
+        "training_curve": local_curve,
+        "training_variance_curve": log_curve(LogKey.E_LOC_VAR),
+        "training_unique_samples_curve": log_curve(LogKey.N_UNIQUE_SAMP),
     }
 
 
