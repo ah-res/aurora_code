@@ -301,7 +301,8 @@ class OptimizerBase(ABC):
             print("Entering _SGD_step(...)")
             t = time.time()
 
-        self.sampled_idxs.update(self.hilbert.to_idx_array(states_idx).squeeze())
+        # Collapsed samples can contain a single unique state; keep Counter input iterable.
+        self.sampled_idxs.update(np.atleast_1d(self.hilbert.to_idx_array(states_idx).squeeze()))
 
         # 1. Compute log amplitudes of states (with network gradients): log_Psi(|s>).
         if log_psi is None:

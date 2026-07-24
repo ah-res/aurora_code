@@ -177,8 +177,7 @@ def test_normal_nqs_parser_maps_nevergrad_options_to_search_args():
     args = parser.parse_args(
         [
             "--nevergrad",
-            "--nevergrad_base_checkpoint",
-            "base.pth",
+            "--nevergrad_from_scratch",
             "--nevergrad_budget",
             "3",
             "--nevergrad_base_seed",
@@ -186,6 +185,7 @@ def test_normal_nqs_parser_maps_nevergrad_options_to_search_args():
             "--nevergrad_eval_batches",
             "2",
             "--nevergrad_no_report_pdf",
+            "--nevergrad_no_baseline_eval",
             "-m",
             "molecules/H2_2_sto3g_4_4_pyscf",
             "-o",
@@ -202,11 +202,13 @@ def test_normal_nqs_parser_maps_nevergrad_options_to_search_args():
 
     mapped = _base._build_nevergrad_args(args, "ng_out", save_freq=None)
 
-    assert mapped.base_checkpoint == "base.pth"
+    assert mapped.base_checkpoint is None
+    assert mapped.from_scratch is True
     assert mapped.budget == 3
     assert mapped.base_seed == 222
     assert mapped.eval_batches == 2
     assert mapped.no_report_pdf is True
+    assert mapped.no_baseline_eval is True
     assert mapped.molecule == "molecules/H2_2_sto3g_4_4_pyscf"
     assert mapped.out == "ng_out"
     assert mapped.n_samps == 100
