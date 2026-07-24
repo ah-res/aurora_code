@@ -25,6 +25,32 @@ os.chdir(ROOT)
 FAILED_TRIAL_LOSS = 1e6
 
 
+def parse_float_choices(value):
+    return [float(item) for item in str(value).split(",") if item != ""]
+
+
+def parse_int_choices(value):
+    return [int(item) for item in str(value).split(",") if item != ""]
+
+
+def parse_initial_candidate(value):
+    fields = str(value).split(":")
+    if len(fields) != 5:
+        raise argparse.ArgumentTypeError(
+            "initial candidates must be lr:lr_lut:reset_optimizer:noise_scale:probe_epochs"
+        )
+    reset_value = fields[2].lower()
+    if reset_value not in {"true", "false", "1", "0", "yes", "no"}:
+        raise argparse.ArgumentTypeError("reset_optimizer must be true or false")
+    return {
+        "lr": float(fields[0]),
+        "lr_lut": float(fields[1]),
+        "reset_optimizer": reset_value in {"true", "1", "yes"},
+        "noise_scale": float(fields[3]),
+        "probe_epochs": int(fields[4]),
+    }
+
+
 def set_optimizer_learning_rates(optimizer, lr, lr_lut=None):
     """Apply main and LUT learning rates to an existing PyTorch optimizer."""
     for idx, group in enumerate(optimizer.param_groups):
@@ -252,6 +278,7 @@ def write_summary_pdf(path, records, summary, args):
         key=lambda row: row["loss"] if row["loss"] is not None else FAILED_TRIAL_LOSS,
     )
     best = summary.get("best") if summary else None
+    baseline = summary.get("baseline") if summary else None
     best_candidate = best.get("candidate", {}) if best else {}
 
     with PdfPages(path) as pdf:
@@ -271,6 +298,9 @@ def write_summary_pdf(path, records, summary, args):
             f"Base seed: {args.base_seed}",
             f"Repeats per candidate: {args.repeats_per_candidate}",
             f"Uncertainty weight: {args.uncertainty_weight}",
+            f"Baseline loss: {_format_report_value(baseline.get('loss') if baseline else None)}",
+            f"Best improvement over baseline: {_format_report_value(summary.get('best_improvement_over_baseline') if summary else None)}",
+            f"Best improves baseline: {_format_report_value(summary.get('best_improves_baseline') if summary else None)}",
             "",
             "Best candidate:",
             f"  loss: {_format_report_value(best.get('loss') if best else None)}",
@@ -420,7 +450,12 @@ def build_arg_parser():
     parser = argparse.ArgumentParser(
         description="Experimental Nevergrad outer-loop search for NQS recovery probes."
     )
-    parser.add_argument("--base-checkpoint", required=True)
+    parser.add_argument("--base-checkpoint", default=None)
+    parser.add_argument(
+        "--from-scratch",
+        action="store_true",
+        help="Start every candidate from the same deterministic random initialization.",
+    )
     parser.add_argument("--budget", type=int, default=10)
     parser.add_argument("--num-workers", type=int, default=1)
     parser.add_argument("--base-seed", type=int, default=111)
@@ -437,6 +472,33 @@ def build_arg_parser():
         "--no-report-pdf",
         action="store_true",
         help="Disable Nevergrad trial summary PDF generation.",
+    )
+    parser.add_argument(
+        "--no-baseline-eval",
+        action="store_true",
+        help="Skip fresh evaluation of the unmodified base checkpoint.",
+    )
+    parser.add_argument(
+        "--noise-scale-choices",
+        type=parse_float_choices,
+        default=parse_float_choices("0,1e-5,3e-5,1e-4,3e-4,1e-3,3e-3,1e-2"),
+        help="Comma-separated Nevergrad perturbation choices.",
+    )
+    parser.add_argument(
+        "--probe-epoch-choices",
+        type=parse_int_choices,
+        default=parse_int_choices("100,200,300,500"),
+        help="Comma-separated Nevergrad probe-length choices.",
+    )
+    parser.add_argument(
+        "--initial-candidate",
+        action="append",
+        type=parse_initial_candidate,
+        default=[],
+        help=(
+            "Seed candidate as lr:lr_lut:reset_optimizer:noise_scale:probe_epochs. "
+            "May be repeated."
+        ),
     )
 
     parser.add_argument("-m", "--molecule", required=True)
@@ -684,6 +746,7 @@ def run_probe_repeat(args, candidate, trial_dir, trial_index, repeat_index):
     repeat_dir = trial_dir / f"repeat_{repeat_index:02d}"
     repeat_dir.mkdir(parents=True, exist_ok=True)
     seed = int(args.base_seed + trial_index * 1009 + repeat_index)
+    build_seed = int(args.base_seed + repeat_index) if args.from_scratch else seed
     random.seed(seed)
     np.random.seed(seed % (2 ** 32))
     torch.manual_seed(seed)
@@ -693,10 +756,20 @@ def run_probe_repeat(args, candidate, trial_dir, trial_index, repeat_index):
         save_loc=repeat_dir,
         lr=candidate["lr"],
         lr_lut=candidate["lr_lut"],
-        seed=seed,
+        seed=build_seed,
     )
-    opt.load(str(args.base_checkpoint), quiet=False)
-    optimizer_state_after_load = optimizer_state_summary(opt.optimizer)
+    if args.from_scratch:
+        optimizer_state_after_load = {
+            "from_scratch": True,
+            "initialization_seed": build_seed,
+            **optimizer_state_summary(opt.optimizer),
+        }
+    else:
+        opt.load(str(args.base_checkpoint), quiet=False)
+        optimizer_state_after_load = optimizer_state_summary(opt.optimizer)
+    random.seed(seed)
+    np.random.seed(seed % (2 ** 32))
+    torch.manual_seed(seed)
     if candidate["reset_optimizer"]:
         opt.reset_optimizer()
     set_optimizer_learning_rates(opt.optimizer, candidate["lr"], candidate["lr_lut"])
@@ -734,6 +807,42 @@ def run_probe_repeat(args, candidate, trial_dir, trial_index, repeat_index):
     checkpoint_path = repeat_dir / "checkpoint.pt"
     metrics.update(save_checkpoint_copy(opt, checkpoint_path))
     write_json(repeat_dir / "metrics.json", metrics)
+    return metrics
+
+
+def evaluate_base_checkpoint(args):
+    baseline_dir = Path(args.out) / "baseline"
+    baseline_dir.mkdir(parents=True, exist_ok=True)
+    seed = int(args.base_seed - 1)
+    random.seed(seed)
+    np.random.seed(seed % (2 ** 32))
+    torch.manual_seed(seed)
+
+    with (baseline_dir / "evaluation.log").open("w") as log_file:
+        with contextlib.redirect_stdout(log_file), contextlib.redirect_stderr(log_file):
+            opt = build_nqs_optimizer(
+                args,
+                save_loc=baseline_dir,
+                lr=1e-3,
+                lr_lut=1e-2,
+                seed=seed,
+            )
+            opt.load(str(args.base_checkpoint), quiet=False)
+            evaluation = evaluate_optimizer(opt, n_batches=args.eval_batches)
+            metrics = {
+                "status": "success",
+                "kind": "baseline",
+                "seed": seed,
+                "checkpoint": str(args.base_checkpoint),
+                "optimizer_state_after_load": optimizer_state_summary(opt.optimizer),
+                **training_metrics(opt),
+                **evaluation,
+            }
+            metrics["loss"] = (
+                metrics["evaluated_mean_energy"]
+                + args.uncertainty_weight * metrics["evaluated_energy_standard_error"]
+            )
+    write_json(baseline_dir / "metrics.json", metrics)
     return metrics
 
 
@@ -810,7 +919,11 @@ def continue_command(args, best):
 
 def run_search(args):
     ng = import_nevergrad()
-    args.base_checkpoint = Path(args.base_checkpoint).resolve()
+    if args.base_checkpoint is None and not args.from_scratch:
+        raise ValueError("--base-checkpoint is required unless --from-scratch is set")
+    args.base_checkpoint = (
+        None if args.base_checkpoint is None else Path(args.base_checkpoint).resolve()
+    )
     args.out = Path(args.out)
     if args.no_report_pdf:
         args.report_pdf = None
@@ -823,18 +936,22 @@ def run_search(args):
         args.out / "search_config.json",
         {
             **vars(args),
-            "base_checkpoint": str(args.base_checkpoint),
+            "base_checkpoint": str(args.base_checkpoint) if args.base_checkpoint is not None else None,
             "out": str(args.out),
             "report_pdf": str(args.report_pdf) if args.report_pdf is not None else None,
         },
     )
 
+    baseline = None
+    if not args.no_baseline_eval and not args.from_scratch:
+        baseline = evaluate_base_checkpoint(args)
+
     parametrization = ng.p.Instrumentation(
         lr=ng.p.Log(lower=1e-4, upper=3e-2),
         lr_lut=ng.p.Log(lower=1e-4, upper=3e-2),
         reset_optimizer=ng.p.Choice([False, True]),
-        noise_scale=ng.p.Choice([0.0, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2]),
-        probe_epochs=ng.p.Choice([100, 200, 300, 500]),
+        noise_scale=ng.p.Choice(args.noise_scale_choices),
+        probe_epochs=ng.p.Choice(args.probe_epoch_choices),
     )
     parametrization.random_state.seed(int(args.base_seed))
     optimizer_cls = getattr(ng.optimizers, args.optimizer)
@@ -843,6 +960,8 @@ def run_search(args):
         budget=args.budget,
         num_workers=args.num_workers,
     )
+    for candidate in args.initial_candidate:
+        optimizer.suggest(**candidate)
 
     records = []
     for trial_index in range(args.budget):
@@ -858,6 +977,7 @@ def run_search(args):
         write_trials_csv(args.out / "trials.csv", records)
         partial_summary = {
             "best": select_best_trial(records),
+            "baseline": baseline,
             "num_trials": len(records),
             "num_successful": sum(record.get("status") == "success" for record in records),
             "failed_trial_loss": FAILED_TRIAL_LOSS,
@@ -868,10 +988,15 @@ def run_search(args):
     best = select_best_trial(records)
     summary = {
         "best": best,
+        "baseline": baseline,
         "num_trials": len(records),
         "num_successful": sum(record.get("status") == "success" for record in records),
         "failed_trial_loss": FAILED_TRIAL_LOSS,
     }
+    if baseline is not None and best is not None:
+        improvement = float(baseline["loss"] - best["loss"])
+        summary["best_improvement_over_baseline"] = improvement
+        summary["best_improves_baseline"] = improvement > 0
     if best is not None:
         best_dir = args.out / "best"
         best_dir.mkdir(parents=True, exist_ok=True)

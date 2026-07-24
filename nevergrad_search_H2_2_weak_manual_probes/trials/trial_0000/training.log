@@ -1,0 +1,46 @@
+
+------------------------------------------
+	Setting global seed using 511.
+------------------------------------------
+
+Loading molecule from molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5...done.
+Loading molecule from molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_qubit_hamiltonian.pkl...failed.  Reverting to solving for qubit_hamiltonian...done
+molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5 has:
+	Hartree-Fock energy of -2.0985459369977173 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -2.1663795216395307 Hartree.
+	CCSD(T) energy of -2.166430395853474 Hartree.
+	FCI energy of -2.1663874486347616 Hartree.
+
+Hamiltonian for molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5 has:
+	8 qubits (orbitals), with 4 electrons (2/2 alpha/beta).
+Loading molecule from molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_qubit_dipole_series.pkl...failed.  Reverting to solving for qubit_dipole_series...Continuing energy-only probe without dipole-series operators.
+model device : cpu, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 4 total electrons ([2]/[2] spin up/down).
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = False
+model prepared.
+self.qubit2model_permutation (overwritten) : tensor([6, 7, 4, 5, 2, 3, 0, 1])
+self.model2qubit_permutation (overwritten) : tensor([6, 7, 4, 5, 2, 3, 0, 1])
+self.state2model_permutation_shell : tensor([3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([3, 2, 1, 0])
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=185 terms:
+		--> there are 27 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 85 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+Loading checkpoint /home/ah494165/KPNQS/data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS.pth....Loaded NAQSComplex wavefunction from data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS_naqs.pth.
+done.
+Resetting optimizer...done.
+Training NAQS energy.  Samples will be weighted by their frequency.
+	...2 unique samples generated --> increasing batch size to 0.0M at epoch 3100.
+Epoch 3250 (150 SGD steps with 999.0 samples (2 unq.) : <E>=N/A, <E_loc>=-2.12962 +/- 0.01483, var(<E_loc>)=0.00000, epoch time=0.01s, total time=21.1s			
+Epoch 3500 (250 SGD steps with 1.0k samples (2 unq.) : <E>=N/A, <E_loc>=-2.12219 +/- 0.00092, var(<E_loc>)=0.00000, epoch time=0.02s, total time=26.0s			
+Epoch 3750 (250 SGD steps with 1.0k samples (2 unq.) : <E>=N/A, <E_loc>=-2.12249 +/- 0.00006, var(<E_loc>)=0.00001, epoch time=0.02s, total time=31.6s			
+Epoch 4000 (250 SGD steps with 999.0 samples (2 unq.) : <E>=N/A, <E_loc>=-2.12244 +/- 0.00022, var(<E_loc>)=0.00000, epoch time=0.02s, total time=37.2s			
+Saving checkpoint nevergrad_search_H2_2_weak_manual_probes/trials/trial_0000/repeat_00/energy_optimizer_sto3g_4_4_NQS.pth....directory already exists:  nevergrad_search_H2_2_weak_manual_probes/trials/trial_0000/repeat_00
+directory already exists:  nevergrad_search_H2_2_weak_manual_probes/trials/trial_0000/repeat_00
+Saved NAQSComplex wavefunction model to nevergrad_search_H2_2_weak_manual_probes/trials/trial_0000/repeat_00/energy_optimizer_sto3g_4_4_NQS_naqs.pth.
+done.

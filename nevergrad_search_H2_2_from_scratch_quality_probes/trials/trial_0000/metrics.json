@@ -1,0 +1,105 @@
+{
+  "candidate": {
+    "lr": 0.001,
+    "lr_lut": 0.001,
+    "noise_scale": 0.0,
+    "probe_epochs": 3000,
+    "reset_optimizer": true
+  },
+  "checkpoint": "/home/ah494165/KPNQS/nevergrad_search_H2_2_from_scratch_quality_probes/trials/trial_0000/repeat_00/checkpoint.pt",
+  "evaluated_energy_standard_error": 0.005500963342087839,
+  "evaluated_mean_energy": -2.1662886142730713,
+  "final_training_energy": -2.166184902191162,
+  "local_energy_variance": 3.4610369766596705e-05,
+  "loss": -2.1662886142730713,
+  "minimum_training_energy": -2.1671993732452393,
+  "repeat_loss_std": 0.0,
+  "repeats": [
+    {
+      "checkpoint": "/home/ah494165/KPNQS/nevergrad_search_H2_2_from_scratch_quality_probes/trials/trial_0000/repeat_00/checkpoint.pt",
+      "evaluated_energy_standard_error": 0.005500963342087839,
+      "evaluated_mean_energy": -2.1662886142730713,
+      "evaluation_batches": 2,
+      "evaluation_energy_spread": 5.7220458984375e-05,
+      "evaluation_unique_samples_mean": 12.0,
+      "final_training_energy": -2.166184902191162,
+      "local_energy_variance": 3.4610369766596705e-05,
+      "loss": -2.1662886142730713,
+      "minimum_training_energy": -2.1671993732452393,
+      "native_checkpoint": "/home/ah494165/KPNQS/nevergrad_search_H2_2_from_scratch_quality_probes/trials/trial_0000/repeat_00/checkpoint.pth",
+      "optimizer_state_after_load": {
+        "from_scratch": true,
+        "initialization_seed": 911,
+        "learning_rates": [
+          0.001,
+          0.001
+        ],
+        "state_entries": 0,
+        "step_counts": []
+      },
+      "optimizer_state_after_probe": {
+        "learning_rates": [
+          0.001,
+          0.001
+        ],
+        "state_entries": 32,
+        "step_counts": [
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0,
+          3000.0
+        ]
+      },
+      "optimizer_state_before_probe": {
+        "learning_rates": [
+          0.001,
+          0.001
+        ],
+        "state_entries": 0,
+        "step_counts": []
+      },
+      "perturbation": {
+        "delta_norm": 0.0,
+        "relative_delta_norm": 0.0,
+        "seed": 928,
+        "theta_norm": 19.969561308195853
+      },
+      "repeat_index": 0,
+      "seed": 911,
+      "status": "success",
+      "trial_index": 0,
+      "wavefunction_checkpoint": "/home/ah494165/KPNQS/nevergrad_search_H2_2_from_scratch_quality_probes/trials/trial_0000/repeat_00/checkpoint_naqs.pth"
+    }
+  ],
+  "status": "success",
+  "trial_index": 0,
+  "uncertainty_weight": 0.0
+}
