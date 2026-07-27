@@ -30,6 +30,43 @@ parser.add_argument(
     help="Electronic-structure basis set (default: sto-3g).",
 )
 parser.add_argument(
+    "--periodic-boundary",
+    action="store_true",
+    help=(
+        "Generate a Gamma-point PySCF periodic-cell dataset before running "
+        "FCI/MKCT/MKCT-NQS."
+    ),
+)
+parser.add_argument(
+    "--pbc-lattice",
+    default=None,
+    help=(
+        "3x3 cell lattice in Angstrom, written as "
+        "'a11,a12,a13;a21,a22,a23;a31,a32,a33'. Required with "
+        "--periodic-boundary."
+    ),
+)
+parser.add_argument(
+    "--pbc-atom",
+    default=None,
+    help=(
+        "Optional PySCF atom specification or path to a text file with one "
+        "'Element x y z' atom per line. If omitted, --mol-name supplies the "
+        "atoms inside the periodic cell."
+    ),
+)
+parser.add_argument(
+    "--pbc-label",
+    default=None,
+    help="Optional dataset-name suffix distinguishing periodic structures.",
+)
+parser.add_argument(
+    "--pbc-dimension",
+    type=int,
+    default=3,
+    help="PySCF periodic dimension passed to Cell.dimension (default: 3).",
+)
+parser.add_argument(
     "--active-electrons",
     type=int,
     default=8,
@@ -210,6 +247,60 @@ device = "torch_cpu"
 SAVE_SPECTRAL_DATA = True
 
 
+def parse_pbc_lattice(value):
+    if value is None:
+        return None
+    rows = [
+        [float(component.strip()) for component in row.split(",")]
+        for row in str(value).split(";")
+    ]
+    lattice = np.asarray(rows, dtype=float)
+    if lattice.shape != (3, 3):
+        raise ValueError(
+            "--pbc-lattice must contain three comma-separated rows separated "
+            "by semicolons."
+        )
+    return lattice
+
+
+def parse_pbc_atom(value):
+    if value is None:
+        return None
+    candidate = Path(value)
+    text = candidate.read_text() if candidate.is_file() else str(value)
+    geometry = []
+    for raw_line in text.replace(";", "\n").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        fields = line.split()
+        if len(fields) != 4:
+            raise ValueError(
+                "--pbc-atom entries must be 'Element x y z', separated by "
+                "semicolons or new lines."
+            )
+        geometry.append((
+            fields[0],
+            [float(fields[1]), float(fields[2]), float(fields[3])],
+        ))
+    if not geometry:
+        raise ValueError("--pbc-atom did not contain any atoms.")
+    return geometry
+
+
+pbc_lattice = parse_pbc_lattice(args.pbc_lattice)
+pbc_geometry = parse_pbc_atom(args.pbc_atom)
+if args.periodic_boundary:
+    if pbc_lattice is None:
+        raise ValueError("--pbc-lattice is required with --periodic-boundary.")
+    if "MKCT-ELPH" in selected_methods:
+        raise NotImplementedError("MKCT-ELPH is not implemented for PBC datasets.")
+    print(
+        "Periodic boundary enabled: PySCF Gamma-point cell, "
+        f"dimension={args.pbc_dimension}."
+    )
+
+
 def write_spectrum_csv(path, energy, intensity):
     with open(path, "w", newline="") as file:
         writer = csv.writer(file)
@@ -312,13 +403,19 @@ data_name = generate_mol_data(
     active_orbitals=active_orbitals,
     backend=electronic_structure_backend,
     run_ccsd=False,
-    run_ccsd_t=True,
+    run_ccsd_t=not args.periodic_boundary,
+    periodic_boundary=args.periodic_boundary,
+    pbc_lattice=pbc_lattice,
+    pbc_geometry=pbc_geometry,
+    pbc_label=args.pbc_label,
+    pbc_dimension=args.pbc_dimension,
 )
 active_space_metadata_path = (
     Path("molecules") / data_name / f"{data_name}_active_space.json"
 )
 with open(active_space_metadata_path) as metadata_file:
     active_space_metadata = json.load(metadata_file)
+structure_name = active_space_metadata.get("structure_name", mol_name)
 resolved_active_electrons = int(active_space_metadata["active_electrons"])
 resolved_active_orbitals = len(active_space_metadata["active_orbitals"])
 sector_dimension = int(active_space_metadata["sector_dimension"])
@@ -477,7 +574,7 @@ spectra = {}
 
 if "FCI" in selected_methods:
     start = time.perf_counter()
-    spectra["FCI"] = FCI_AS(data_name)
+    spectra["FCI"] = FCI_AS(data_name, SAVE=False)
     spectral_timings["FCI"] = time.perf_counter() - start
     print(f"FCI spectrum production time: {spectral_timings['FCI']:.3f} s")
 
@@ -486,7 +583,7 @@ if "MKCT" in selected_methods:
     spectra["MKCT"] = MKCT_AS(
         data_name,
         XLIM=50,
-        SAVE=True,
+        SAVE=False,
         use_nqs=False,
         cutoff_tolerance=convergence_tol
     )
@@ -499,7 +596,7 @@ if "MKCT-ELPH" in selected_methods:
     energy, intensity, mkct_elph_info = MKCT_AS(
         data_name,
         XLIM=50,
-        SAVE=True,
+        SAVE=False,
         use_nqs=False,
         electron_phonon_coupling=True,
         electron_phonon_couplings=electron_phonon_couplings,
@@ -522,7 +619,7 @@ if "MKCT-NQS" in selected_methods:
     spectra["MKCT-NQS"] = MKCT_AS(
         data_name,
         XLIM=50,
-        SAVE=True,
+        SAVE=False,
         use_nqs=True,
         cutoff_tolerance=convergence_tol
     )
@@ -597,7 +694,7 @@ if spectra:
         plt.plot(energy, intensity, style, label=label)
     plt.xlim(0,50)
     plt.legend()
-    plt.title(f"Absorption Spectrum for {mol_name} @ {basis}")
+    plt.title(f"Absorption Spectrum for {structure_name} @ {basis}")
     plt.xlabel("Energy (eV)")
     plt.ylabel("Intensity (a.u.)")
     method_tag = "_".join(method_filename_tags[method] for method in spectra)
@@ -616,7 +713,7 @@ if {"MKCT", "MKCT-NQS"}.issubset(spectra):
     )
     plt.xlim(0,50)
     plt.legend()
-    plt.title(f"MKCT NQS Comparison for {mol_name} @ {basis}")
+    plt.title(f"MKCT NQS Comparison for {structure_name} @ {basis}")
     plt.xlabel("Energy (eV)")
     plt.ylabel("Intensity (a.u.)")
     mkct_figure_name = result_dir / f"{data_name}_mkct_vs_nqs_mkct_tol_{convergence_tol}.png"

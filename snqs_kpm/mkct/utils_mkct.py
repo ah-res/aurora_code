@@ -228,6 +228,9 @@ def cfmkct_autocutoff(
     profile="gaussian",
     tolerance=1e-3,
     max_cutoff=None,
+    moment_alpha: bool = False,
+    moment_alpha_basis: str = "raw",
+    lanczos_scaling: bool = False,
 ):
     """Select ``N`` by the convergence procedure used in MKCT.pdf.
 
@@ -266,6 +269,9 @@ def cfmkct_autocutoff(
             N_cutoff=order,
             psi0=ground_state,
             E0=ground_energy,
+            moment_alpha=moment_alpha,
+            moment_alpha_basis=moment_alpha_basis,
+            lanczos_scaling=lanczos_scaling,
         )
         result, intensity = _normalized_spectrum(
             model, omega_grid, broadening, profile
@@ -316,6 +322,9 @@ def MKCT_AS(
     phonon_cutoffs=1,
     elph_eigsh_tol: float = 1e-6,
     elph_eigsh_maxiter: int | None = 1000,
+    moment_alpha: bool = False,
+    moment_alpha_basis: str = "raw",
+    lanczos_scaling: bool = False,
 ):
     """Compute a normalized frequency-domain MKCT absorption spectrum.
 
@@ -343,6 +352,12 @@ def MKCT_AS(
         phonon_cutoffs: Per-mode maximum Fock occupation for the elph space.
         elph_eigsh_tol: ARPACK tolerance for the coupled elph ground state.
         elph_eigsh_maxiter: ARPACK iteration cap for the elph ground state.
+        moment_alpha: Generate the MKCT alpha series from monomial moments
+            with Eq. 33 of ``literature/MKCT_spaces.pdf``.
+        moment_alpha_basis: ``"raw"``, ``"scaled_power"``, or ``"chebyshev"``
+            basis for the optional moment-derived alpha calculation.
+        lanczos_scaling: Run Lanczos internally on a scaled shifted Hamiltonian
+            and map the Jacobi coefficients back to Hartree units.
 
     Returns:
         The excitation-energy grid in eV and peak-normalized isotropic spectrum.
@@ -383,6 +398,9 @@ def MKCT_AS(
             profile=profile,
             tolerance=cutoff_tolerance,
             max_cutoff=max_cutoff,
+            moment_alpha=moment_alpha,
+            moment_alpha_basis=moment_alpha_basis,
+            lanczos_scaling=lanczos_scaling,
         )
         print(f"CF-MKCT selected N_cutoff = {N_cutoff}")
     else:
@@ -393,6 +411,9 @@ def MKCT_AS(
             N_cutoff=N_cutoff,
             psi0=psi0.ravel(),
             E0=e_gs,
+            moment_alpha=moment_alpha,
+            moment_alpha_basis=moment_alpha_basis,
+            lanczos_scaling=lanczos_scaling,
         )
         result, intensity = _normalized_spectrum(
             mkct, omega_grid, broadening, profile
@@ -435,6 +456,11 @@ def MKCT_AS(
             "use_nqs": bool(use_nqs),
             "electron_phonon_coupling": bool(electron_phonon_coupling),
             "broadening_eV": None if electron_phonon_coupling else float(broadening_eV),
+            "moment_alpha": bool(moment_alpha),
+            "moment_alpha_basis": moment_alpha_basis,
+            "lanczos_scaling": bool(lanczos_scaling),
+            "lanczos_center": float(mkct.lanczos_center),
+            "lanczos_scale": float(mkct.lanczos_scale),
             "elph_eigsh_tol": (
                 float(elph_eigsh_tol) if electron_phonon_coupling else None
             ),

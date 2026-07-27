@@ -24,6 +24,18 @@ from snqs_kpm.chem.get_molecular_data import MolecularData
 from snqs_kpm.chem._pyscf_molecular_data import PyscfMolecularData
 
 
+def _as_real_if_close(array, name, tolerance=1e-8):
+    """Return a real array, rejecting non-negligible Gamma-point imaginary parts."""
+    array = numpy.asarray(array)
+    max_imaginary = numpy.max(numpy.abs(array.imag)) if numpy.iscomplexobj(array) else 0.0
+    if max_imaginary > tolerance:
+        raise ValueError(
+            f"{name} contains non-negligible imaginary components "
+            f"({max_imaginary:.3e})."
+        )
+    return numpy.asarray(array.real, dtype=float)
+
+
 def _gpu4pyscf_is_available():
     """Return whether GPU4PySCF can see at least one usable CUDA device."""
     try:
@@ -132,6 +144,34 @@ def compute_integrals(pyscf_molecule, pyscf_scf):
     return one_electron_integrals, two_electron_integrals
 
 
+def compute_pbc_integrals(pyscf_scf):
+    """Compute Gamma-point MO integrals from a density-fitted PySCF PBC SCF object."""
+    mo_coeff = numpy.asarray(pyscf_scf.mo_coeff)
+    n_orbitals = mo_coeff.shape[1]
+    one_electron_compressed = reduce(
+        numpy.dot,
+        (mo_coeff.T.conj(), pyscf_scf.get_hcore(), mo_coeff),
+    )
+    one_electron_integrals = _as_real_if_close(
+        one_electron_compressed.reshape(n_orbitals, n_orbitals),
+        "PBC one-electron integrals",
+    )
+
+    # PBC AO2MO is supplied by the density-fitting object and returns the same
+    # compressed pair-index format consumed by molecular ao2mo.restore.
+    two_electron_compressed = pyscf_scf.with_df.ao2mo(mo_coeff)
+    two_electron_integrals = ao2mo.restore(
+        1, two_electron_compressed, n_orbitals
+    )
+    two_electron_integrals = numpy.asarray(
+        two_electron_integrals.transpose(0, 2, 3, 1), order='C'
+    )
+    return one_electron_integrals, _as_real_if_close(
+        two_electron_integrals,
+        "PBC two-electron integrals",
+    )
+
+
 def _active_space_frozen_orbitals(
         total_electrons, total_orbitals, active_electrons, active_orbitals):
     """Return core and external orbital indices excluded from CC amplitudes."""
@@ -144,6 +184,121 @@ def _active_space_frozen_orbitals(
     # PySCF accepts occupied and virtual indices together in ``frozen``.
     frozen = list(range(n_core)) + list(range(active_stop, total_orbitals))
     return frozen or None
+
+
+def prepare_pyscf_pbc_cell(molecule, lattice, dimension=3):
+    """Build a PySCF periodic cell from a MolecularData geometry and lattice."""
+    from pyscf.pbc import gto as pbc_gto
+
+    cell = pbc_gto.Cell()
+    cell.atom = molecule.geometry
+    cell.a = numpy.asarray(lattice, dtype=float).reshape(3, 3)
+    cell.basis = molecule.basis
+    cell.unit = "Angstrom"
+    cell.spin = molecule.multiplicity - 1
+    cell.charge = molecule.charge
+    cell.dimension = int(dimension)
+    cell.verbose = 0
+    cell.build()
+    return cell
+
+
+def run_pyscf_pbc(molecule,
+                  lattice,
+                  dimension=3,
+                  run_scf=True,
+                  run_mp2=False,
+                  run_cisd=False,
+                  run_ccsd=False,
+                  run_ccsd_t=False,
+                  run_fci=False,
+                  verbose=False,
+                  active_electrons=None,
+                  active_orbitals=None):
+    """Run a Gamma-point PySCF PBC calculation and populate MolecularData fields."""
+    if not run_scf:
+        raise ValueError("PBC molecular-data generation requires run_scf=True.")
+    if run_mp2 or run_cisd or run_ccsd or run_ccsd_t:
+        raise NotImplementedError(
+            "The PBC path currently supports Gamma-point SCF integrals only; "
+            "post-HF reference methods are not implemented."
+        )
+    if molecule.multiplicity != 1:
+        raise NotImplementedError("PBC generation currently supports RHF closed shells only.")
+
+    from pyscf.pbc import scf as pbc_scf
+
+    cell = prepare_pyscf_pbc_cell(molecule, lattice, dimension=dimension)
+    molecule.n_orbitals = int(cell.nao_nr())
+    molecule.n_qubits = 2 * molecule.n_orbitals
+    molecule.nuclear_repulsion = float(cell.energy_nuc())
+
+    pyscf_scf = pbc_scf.RHF(cell).density_fit()
+    pyscf_scf.verbose = 0
+    pyscf_scf.conv_tol = 1e-10
+    # The sparse Hamiltonian exported below contains the bare Gamma-cell
+    # integrals, so disable PySCF's finite-size exchange-divergence correction.
+    pyscf_scf.exxdiv = None
+    pyscf_scf.run()
+    if not pyscf_scf.converged:
+        raise RuntimeError("The PySCF PBC Hartree-Fock calculation did not converge.")
+    molecule.hf_energy = float(numpy.real(pyscf_scf.e_tot))
+    if verbose:
+        print('PBC Hartree-Fock energy for {} ({} electrons) is {}.'.format(
+            molecule.name, molecule.n_electrons, molecule.hf_energy))
+
+    molecule._pyscf_data = pyscf_data = {}
+    pyscf_data['cell'] = cell
+    pyscf_data['scf'] = pyscf_scf
+
+    molecule.canonical_orbitals = _as_real_if_close(
+        pyscf_scf.mo_coeff,
+        "PBC canonical orbitals",
+    )
+    molecule.orbital_energies = _as_real_if_close(
+        pyscf_scf.mo_energy,
+        "PBC orbital energies",
+    )
+    one_body_integrals, two_body_integrals = compute_pbc_integrals(pyscf_scf)
+    molecule.one_body_integrals = one_body_integrals
+    molecule.two_body_integrals = two_body_integrals
+    molecule.overlap_integrals = _as_real_if_close(
+        pyscf_scf.get_ovlp(),
+        "PBC overlap integrals",
+    )
+
+    warnings.warn(
+        "PBC dipoles use Gamma-cell int1e_r position integrals. This keeps the "
+        "existing absorption workflow usable for supercell models, but it is not "
+        "a full k-point/Berry-phase optical response.",
+        RuntimeWarning,
+    )
+    dipole_ao = _as_real_if_close(
+        cell.pbc_intor("int1e_r", comp=3),
+        "PBC AO dipole integrals",
+    )
+    mo_coeff = numpy.asarray(pyscf_scf.mo_coeff)
+    dipole_mo = []
+    for component in dipole_ao:
+        transformed = mo_coeff.T.conj() @ component @ mo_coeff
+        # The position operator is only an approximate Gamma-cell convention in
+        # PBC; enforce the Hermitian one-body form expected downstream.
+        transformed = 0.5 * (transformed + transformed.T.conj())
+        dipole_mo.append(_as_real_if_close(
+            transformed,
+            "PBC MO dipole integrals",
+        ))
+    molecule._dipole_integrals_mo = numpy.asarray(dipole_mo)
+
+    if run_fci:
+        # generate_mol_data diagonalizes the final active-space operator so FCI,
+        # MKCT, and MKCT-NQS share the exact same periodic sparse Hamiltonian.
+        molecule.fci_energy = None
+
+    pyscf_molecular_data = PyscfMolecularData.__new__(PyscfMolecularData)
+    pyscf_molecular_data.__dict__.update(molecule.__dict__)
+    pyscf_molecular_data.save()
+    return pyscf_molecular_data
 
 
 def run_pyscf(molecule,

@@ -1,6 +1,10 @@
 import pytest
+import json
+import numpy as np
 
 from snqs_kpm import (
+    FCI_AS,
+    MKCT_AS,
     count_basis_spatial_orbitals,
     generate_mol_data,
     molecule_basis_name,
@@ -101,7 +105,8 @@ def test_generate_mol_data_resolves_default_active_orbital_convention(
     captured = {}
 
     def fake_cache(
-        path, data_name, basis, backend, requested_calculations, dft_request=None
+        path, data_name, basis, backend, requested_calculations, dft_request=None,
+        pbc_request=None,
     ):
         captured["path"] = path
         captured["data_name"] = data_name
@@ -151,6 +156,73 @@ def test_generate_mol_data_resolves_default_active_orbital_convention(
         use_cache=True,
     )
     assert full_basis_name == "NH3_631g_8_all_pyscf"
+
+
+def test_molecule_basis_name_marks_periodic_cells():
+    data_name = molecule_basis_name(
+        "H2",
+        "sto-3g",
+        active_electrons=2,
+        active_orbitals=2,
+        backend="pyscf",
+        periodic_boundary=True,
+        pbc_label="test cell",
+    )
+    assert data_name == "H2_sto3g_2_2_pyscf_pbc_testcell"
+
+
+def test_generate_pbc_data_feeds_fci_and_mkct(tmp_path):
+    lattice = np.eye(3) * 8.0
+    geometry = [
+        ("Li", [0.0, 0.0, 0.0]),
+        ("H", [0.0, 0.0, 1.6]),
+    ]
+    data_name = generate_mol_data(
+        "H2_1",
+        path_root=str(tmp_path),
+        basis="sto-3g",
+        active_electrons=2,
+        active_orbitals=2,
+        backend="pyscf",
+        run_ccsd=False,
+        run_ccsd_t=False,
+        run_fci=True,
+        use_cache=False,
+        periodic_boundary=True,
+        pbc_lattice=lattice,
+        pbc_geometry=geometry,
+        pbc_label="testcell",
+    )
+    assert data_name == "testcell_sto3g_2_2_pyscf_pbc"
+    dataset_path = tmp_path / data_name
+    with open(dataset_path / f"{data_name}_active_space.json") as metadata_file:
+        metadata = json.load(metadata_file)
+    assert metadata["periodic_boundary"] is True
+    assert metadata["structure_name"] == "testcell"
+    assert metadata["molecular_geometry_name"] == "H2_1"
+    assert metadata["pbc_gamma_point"] is True
+    assert np.allclose(metadata["pbc_lattice"], lattice)
+
+    fci_energy, fci_intensity = FCI_AS(
+        data_name,
+        path_root=str(tmp_path),
+        SAVE=False,
+        k=4,
+        XLIM=10,
+    )
+    mkct_energy, mkct_intensity, mkct_info = MKCT_AS(
+        data_name,
+        path_root=str(tmp_path),
+        SAVE=False,
+        N_cutoff=1,
+        XLIM=10,
+        return_info=True,
+    )
+    assert np.isfinite(fci_energy).all()
+    assert np.isfinite(fci_intensity).all()
+    assert np.isfinite(mkct_energy).all()
+    assert np.isfinite(mkct_intensity).all()
+    assert mkct_info["N_cutoff"] == 1
 
 
 def test_nh3_631g_cc_frozen_orbitals_match_converted_window():

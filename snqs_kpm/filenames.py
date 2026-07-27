@@ -9,6 +9,14 @@ def basis_tag(basis):
     return tag
 
 
+def structure_tag(label):
+    """Return a filesystem tag for an optional structure descriptor."""
+    tag = re.sub(r"[^A-Za-z0-9]+", "", str(label)).lower()
+    if not tag:
+        raise ValueError("The structure label must contain a letter or digit.")
+    return tag
+
+
 def active_space_tag(active_electrons, active_orbitals):
     """Return the filename tag for an explicit or full active space."""
     electrons = "all" if active_electrons is None else str(int(active_electrons))
@@ -20,15 +28,23 @@ def molecule_basis_name(molecule_name, basis, active_electrons=None,
                         active_orbitals=None, backend="pyscf",
                         dft_functional=None, reoptimise_geometry=False,
                         generate_vibrational_data=False,
-                        dft_backend="psi4"):
+                        dft_backend="psi4",
+                        periodic_boundary=False,
+                        pbc_label=None):
     """Build the molecule, basis, active-space, and backend-qualified stem."""
     backend = str(backend).lower()
     if backend not in {"psi4", "pyscf"}:
         raise ValueError("backend must be either 'psi4' or 'pyscf'.")
+    if periodic_boundary and backend != "pyscf":
+        raise ValueError("periodic_boundary currently requires backend='pyscf'.")
     stem = (
         f"{molecule_name}_{basis_tag(basis)}_"
         f"{active_space_tag(active_electrons, active_orbitals)}_{backend}"
     )
+    if periodic_boundary:
+        stem += "_pbc"
+        if pbc_label is not None:
+            stem += f"_{structure_tag(pbc_label)}"
     if dft_functional is not None:
         dft_backend = str(dft_backend).lower()
         if dft_backend not in {"psi4", "pyscf"}:

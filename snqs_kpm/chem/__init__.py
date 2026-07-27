@@ -20,7 +20,7 @@ from .basis_data import (
     load_basisset
 )
 
-from ._run_pyscf import run_pyscf
+from ._run_pyscf import run_pyscf, run_pyscf_pbc
 from ._run_psi4 import run_psi4
 from ._pyscf_molecular_data import PyscfMolecularData
 from .get_mean_field import meanfield
@@ -41,5 +41,4 @@ from .utils_geometry import (
     resolve_active_space_convention,
     spatial_orbitals_for_shell,
 )
-
 
