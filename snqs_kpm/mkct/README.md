@@ -99,6 +99,10 @@ ill-conditioned. Replacing it with the equivalent Jacobi/Lanczos continued
 fraction removed that cancellation. Full reorthogonalization was retained to
 prevent duplicate (ghost) poles at the molecular Krylov orders used here.
 
+Experimental scaled-Lanczos and Chebyshev-conditioned alpha options are
+documented in `CHEBYSHEV_MKCT.md`. They do not change the default production
+workflow.
+
 The second comparison issue was broadening: direct CF evaluation produces a
 Lorentzian while `FCI_AS` uses a Gaussian. Comparing different profiles cannot
 establish algorithmic consistency. Evaluating the CF poles with the FCI

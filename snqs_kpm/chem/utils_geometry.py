@@ -3,10 +3,12 @@ import os
 import json
 import math
 import warnings
+import hashlib
 import h5py
 from snqs_kpm.filenames import basis_tag, molecule_basis_name
 from snqs_kpm.chem import (run_psi4,
                            run_pyscf,
+                           run_pyscf_pbc,
                            geometry_from_pubchem,
                            get_H2_chains,
                            MolecularData,
@@ -197,8 +199,21 @@ def _resolve_generate_active_space(
     raise TypeError("active_orbitals must be None, an integer, or a convention string.")
 
 
+def _normalise_pbc_lattice(lattice):
+    """Return a validated 3x3 periodic lattice in Angstrom."""
+    lattice = np.asarray(lattice, dtype=float)
+    if lattice.shape != (3, 3):
+        raise ValueError("pbc_lattice must be a 3x3 array in Angstrom.")
+    if not np.isfinite(lattice).all():
+        raise ValueError("pbc_lattice contains non-finite values.")
+    if abs(np.linalg.det(lattice)) < 1e-12:
+        raise ValueError("pbc_lattice must have non-zero cell volume.")
+    return lattice
+
+
 def _compatible_molecule_cache(path, data_name, basis, backend,
-                               requested_calculations, dft_request=None):
+                               requested_calculations, dft_request=None,
+                               pbc_request=None):
     """Return whether a complete cache matches the requested calculation."""
     required_paths = [
         os.path.join(path, f"{data_name}.hdf5"),
@@ -229,6 +244,27 @@ def _compatible_molecule_cache(path, data_name, basis, backend,
     # Metadata written before backend selection was introduced is Psi4 data.
     if str(metadata.get("electronic_structure_backend", "psi4")).lower() != backend:
         return False
+    pbc_request = pbc_request or {"periodic_boundary": False}
+    if bool(metadata.get("periodic_boundary", False)) != bool(
+        pbc_request.get("periodic_boundary", False)
+    ):
+        return False
+    if pbc_request.get("periodic_boundary", False):
+        if int(metadata.get("pbc_dimension", -1)) != int(
+            pbc_request.get("pbc_dimension", 3)
+        ):
+            return False
+        try:
+            stored_lattice = np.asarray(metadata["pbc_lattice"], dtype=float)
+            requested_lattice = _normalise_pbc_lattice(
+                pbc_request["pbc_lattice"]
+            )
+        except (KeyError, TypeError, ValueError):
+            return False
+        if stored_lattice.shape != (3, 3):
+            return False
+        if not np.allclose(stored_lattice, requested_lattice, atol=1e-10, rtol=0):
+            return False
     if dft_request is not None:
         stored_dft = metadata.get("dft_calculation", {})
         if stored_dft.get("backend", "psi4").lower() != dft_request["backend"]:
@@ -710,7 +746,12 @@ def generate_mol_data(mol_name,
                       reoptimise_geometry=False,
                       generate_vibrational_data=False,
                       dft_functional=None,
-                      dft_backend="psi4"):
+                      dft_backend="psi4",
+                      periodic_boundary=False,
+                      pbc_lattice=None,
+                      pbc_geometry=None,
+                      pbc_label=None,
+                      pbc_dimension=3):
     """Generate electronic data and optional DFT geometry/vibration data.
 
     For non-STO-3G bases, an integer ``active_orbitals`` is interpreted as a
@@ -725,6 +766,37 @@ def generate_mol_data(mol_name,
     backend = str(backend).lower()
     if backend not in {"psi4", "pyscf"}:
         raise ValueError("backend must be either 'psi4' or 'pyscf'.")
+    if periodic_boundary and backend != "pyscf":
+        raise ValueError("periodic_boundary currently requires backend='pyscf'.")
+    pbc_request = None
+    if periodic_boundary:
+        if pbc_lattice is None:
+            raise ValueError("pbc_lattice must be supplied when periodic_boundary=True.")
+        if dft_functional is not None:
+            raise NotImplementedError("DFT geometry/vibration generation is molecular only.")
+        if isinstance(active_orbitals, str) and pbc_geometry is not None:
+            raise ValueError(
+                "String active_orbitals conventions require a named molecular "
+                "geometry; pass an integer or None for custom periodic cells."
+            )
+        pbc_lattice = _normalise_pbc_lattice(pbc_lattice)
+        pbc_request = {
+            "periodic_boundary": True,
+            "pbc_lattice": pbc_lattice,
+            "pbc_dimension": int(pbc_dimension),
+        }
+        if pbc_label is None:
+            structure_payload = {
+                "lattice": np.round(pbc_lattice, 12).tolist(),
+                "geometry": pbc_geometry,
+                "dimension": int(pbc_dimension),
+            }
+            structure_hash = hashlib.sha1(
+                json.dumps(structure_payload, sort_keys=True).encode("utf-8")
+            ).hexdigest()[:10]
+            pbc_label = f"cell{structure_hash}"
+    structure_name = str(pbc_label) if periodic_boundary and pbc_geometry is not None else mol_name
+    pbc_suffix = None if structure_name != mol_name else pbc_label
     dft_backend = str(dft_backend).lower()
     if dft_backend not in {"psi4", "pyscf"}:
         raise ValueError("dft_backend must be either 'psi4' or 'pyscf'.")
@@ -754,11 +826,13 @@ def generate_mol_data(mol_name,
     # A basis-qualified stem prevents calculations in different bases from
     # silently overwriting or reloading one another.
     data_name = molecule_basis_name(
-        mol_name, basis, active_electrons, active_orbitals, backend=backend,
+        structure_name, basis, active_electrons, active_orbitals, backend=backend,
         dft_functional=dft_functional,
         reoptimise_geometry=reoptimise_geometry,
         generate_vibrational_data=generate_vibrational_data,
         dft_backend=dft_backend,
+        periodic_boundary=periodic_boundary,
+        pbc_label=pbc_suffix,
     )
     path = path_root + "/" + data_name
 
@@ -778,6 +852,7 @@ def generate_mol_data(mol_name,
     }
     if use_cache and _compatible_molecule_cache(
         path, data_name, basis, backend, requested_calculations, dft_request,
+        pbc_request,
     ):
         print(f"Using cached molecular data from {path}")
         return data_name
@@ -791,6 +866,8 @@ def generate_mol_data(mol_name,
         geometry = get_H2_chains(int(mol_name[3:]) * 2)
     else:
         geometry = get_geometry(mol_name,MOLECULE_LIST)
+    if periodic_boundary and pbc_geometry is not None:
+        geometry = pbc_geometry
 
     geometry_optimization = None
     vibrational_data = None
@@ -816,18 +893,33 @@ def generate_mol_data(mol_name,
                 charge=0,
                 filename=data_name)
     
-    backend_runner = run_psi4 if backend == "psi4" else run_pyscf
-    molecule = backend_runner(
-        molecule,
-        run_scf=run_scf,
-        run_mp2=run_mp2,
-        run_cisd=run_cisd,
-        run_ccsd=run_ccsd,
-        run_ccsd_t=run_ccsd_t,
-        run_fci=run_fci,
-        active_electrons=active_electrons,
-        active_orbitals=active_orbitals,
-    )
+    if periodic_boundary:
+        molecule = run_pyscf_pbc(
+            molecule,
+            lattice=pbc_lattice,
+            dimension=pbc_dimension,
+            run_scf=run_scf,
+            run_mp2=run_mp2,
+            run_cisd=run_cisd,
+            run_ccsd=run_ccsd,
+            run_ccsd_t=run_ccsd_t,
+            run_fci=run_fci,
+            active_electrons=active_electrons,
+            active_orbitals=active_orbitals,
+        )
+    else:
+        backend_runner = run_psi4 if backend == "psi4" else run_pyscf
+        molecule = backend_runner(
+            molecule,
+            run_scf=run_scf,
+            run_mp2=run_mp2,
+            run_cisd=run_cisd,
+            run_ccsd=run_ccsd,
+            run_ccsd_t=run_ccsd_t,
+            run_fci=run_fci,
+            active_electrons=active_electrons,
+            active_orbitals=active_orbitals,
+        )
     
     
     core, active = active_space(molecule.n_electrons, 
@@ -900,7 +992,18 @@ def generate_mol_data(mol_name,
         "sector_dimension": int(
             math.comb(len(active), n_alpha) * math.comb(len(active), n_beta)
         ),
+        "structure_name": str(structure_name),
+        "periodic_boundary": bool(periodic_boundary),
     }
+    if periodic_boundary:
+        metadata.update({
+            "molecular_geometry_name": str(mol_name),
+            "pbc_label": str(pbc_label),
+            "pbc_lattice": pbc_lattice.tolist(),
+            "pbc_dimension": int(pbc_dimension),
+            "pbc_gamma_point": True,
+            "pbc_dipole_convention": "gamma_cell_int1e_r_position",
+        })
     if dft_request is not None:
         metadata["dft_calculation"] = {
             "backend": dft_backend,

@@ -117,6 +117,7 @@ from snqs_kpm.chem import (
     basis_sets,
     load_basisset,
     run_pyscf,
+    run_pyscf_pbc,
     run_psi4,
     PyscfMolecularData,
     meanfield,

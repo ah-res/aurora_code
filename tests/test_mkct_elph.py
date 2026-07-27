@@ -4,7 +4,7 @@ import pickle
 import numpy as np
 import scipy.sparse as sp
 
-from snqs_kpm.mkct import MKCT_AS, load_mkct_elph_data
+from snqs_kpm.mkct import CFMKCT, MKCT_AS, load_mkct_elph_data
 
 
 def _write_mkct_dataset(tmp_path, data_name):
@@ -80,6 +80,150 @@ def test_mkct_as_uses_elph_path_when_requested(tmp_path):
     assert info["broadening_eV"] is None
     assert info["elph_eigsh_tol"] == 1e-5
     assert info["elph_eigsh_maxiter"] == 123
+
+
+def test_mkct_moment_alpha_matches_direct_lanczos_coefficients():
+    hamiltonian = sp.csr_matrix(
+        [
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 1.0, 0.2 + 0.05j, 0.0],
+            [0.0, 0.2 - 0.05j, 2.0, 0.3],
+            [0.0, 0.0, 0.3, 3.0],
+        ],
+        dtype=np.complex128,
+    )
+    dipole = sp.csr_matrix(
+        [
+            [0.0, 1.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+        ],
+        dtype=np.complex128,
+    )
+    ground_state = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.complex128)
+    direct = CFMKCT(
+        hamiltonian,
+        [dipole],
+        N_cutoff=3,
+        psi0=ground_state,
+        E0=0.0,
+        reorthogonalize=1,
+    )
+    moment_alpha = CFMKCT(
+        hamiltonian,
+        [dipole],
+        N_cutoff=3,
+        psi0=ground_state,
+        E0=0.0,
+        reorthogonalize=1,
+        moment_alpha=True,
+    )
+
+    direct_alphas, direct_betas = direct.build_jacobi()
+    moment_alphas, moment_betas = moment_alpha.build_jacobi()
+
+    np.testing.assert_allclose(moment_alphas[0], direct_alphas[0], atol=1e-12)
+    np.testing.assert_allclose(moment_betas[0], direct_betas[0], atol=1e-12)
+
+
+def test_mkct_scaled_lanczos_matches_direct_coefficients():
+    hamiltonian = sp.csr_matrix(
+        [
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 1.0, 0.2 + 0.05j, 0.0],
+            [0.0, 0.2 - 0.05j, 2.0, 0.3],
+            [0.0, 0.0, 0.3, 3.0],
+        ],
+        dtype=np.complex128,
+    )
+    dipole = sp.csr_matrix(
+        [
+            [0.0, 1.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+        ],
+        dtype=np.complex128,
+    )
+    ground_state = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.complex128)
+    direct = CFMKCT(hamiltonian, [dipole], 3, ground_state, 0.0)
+    scaled = CFMKCT(
+        hamiltonian,
+        [dipole],
+        3,
+        ground_state,
+        0.0,
+        lanczos_scaling=True,
+    )
+
+    direct_alphas, direct_betas = direct.build_jacobi()
+    scaled_alphas, scaled_betas = scaled.build_jacobi()
+
+    np.testing.assert_allclose(scaled_alphas[0], direct_alphas[0], atol=1e-12)
+    np.testing.assert_allclose(scaled_betas[0], direct_betas[0], atol=1e-12)
+    assert scaled.lanczos_scale > 0
+
+
+def test_mkct_scaled_moment_alpha_bases_match_direct_coefficients():
+    hamiltonian = sp.csr_matrix(
+        [
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 1.0, 0.2 + 0.05j, 0.0],
+            [0.0, 0.2 - 0.05j, 2.0, 0.3],
+            [0.0, 0.0, 0.3, 3.0],
+        ],
+        dtype=np.complex128,
+    )
+    dipole = sp.csr_matrix(
+        [
+            [0.0, 1.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0],
+        ],
+        dtype=np.complex128,
+    )
+    ground_state = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.complex128)
+    direct = CFMKCT(hamiltonian, [dipole], 3, ground_state, 0.0)
+    direct_alphas, direct_betas = direct.build_jacobi()
+    for basis in ("scaled_power", "chebyshev"):
+        moment_model = CFMKCT(
+            hamiltonian,
+            [dipole],
+            3,
+            ground_state,
+            0.0,
+            moment_alpha=True,
+            moment_alpha_basis=basis,
+        )
+        moment_alphas, moment_betas = moment_model.build_jacobi()
+
+        np.testing.assert_allclose(
+            moment_alphas[0], direct_alphas[0], atol=1e-12
+        )
+        np.testing.assert_allclose(moment_betas[0], direct_betas[0], atol=1e-12)
+
+
+def test_mkct_as_reports_moment_alpha_option(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+
+    _, _, info = MKCT_AS(
+        data_name,
+        N_cutoff=1,
+        SAVE=False,
+        path_root=tmp_path,
+        n_points=20,
+        return_info=True,
+        moment_alpha=True,
+        moment_alpha_basis="chebyshev",
+    )
+
+    assert info["moment_alpha"] is True
+    assert info["moment_alpha_basis"] == "chebyshev"
+    assert info["lanczos_scaling"] is False
+    assert info["lanczos_scale"] > 0
 
 
 def test_mkct_as_rejects_elph_nqs(tmp_path):
