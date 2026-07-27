@@ -1,0 +1,57 @@
+{
+  "base_checkpoint": null,
+  "base_seed": 111,
+  "budget": 4,
+  "comb_amp_phase": false,
+  "eval_batches": 2,
+  "from_scratch": true,
+  "full_mask_psi": false,
+  "hamiltonian_fname": null,
+  "initial_candidate": [
+    {
+      "lr": 0.001,
+      "lr_lut": 0.001,
+      "noise_scale": 0.0,
+      "probe_epochs": 3000,
+      "reset_optimizer": true
+    }
+  ],
+  "loadH": false,
+  "molecule": "./molecules/NH3_sto3g_8_7_pyscf",
+  "n_excitations_max": -1,
+  "n_hid": 64,
+  "n_hid_phase": 128,
+  "n_layer": 1,
+  "n_layer_phase": 1,
+  "n_lut": 0,
+  "n_samps": 61250,
+  "n_samps_max": 612500,
+  "n_unq_samps_max": 1225,
+  "n_unq_samps_min": 612,
+  "no_amp_sym": false,
+  "no_baseline_eval": false,
+  "no_mask_psi": false,
+  "no_report_pdf": false,
+  "no_restrictedH": false,
+  "noise_scale_choices": [
+    0.1
+  ],
+  "num_workers": 1,
+  "optimizer": "NGOpt",
+  "out": "data/NH3_sto3g_8_7_pyscf/nevergrad_search",
+  "output_freq": 1000,
+  "overwriteH": false,
+  "phase_sym": false,
+  "presolveH": false,
+  "probe_epoch_choices": [
+    3000
+  ],
+  "qubit_ordering": -1,
+  "repeats_per_candidate": 1,
+  "report_pdf": "data/NH3_sto3g_8_7_pyscf/nevergrad_search/summary.pdf",
+  "save_freq": -1,
+  "single_phase": false,
+  "uncertainty_weight": 0.0,
+  "verbose": false,
+  "weight_by_psi": false
+}
