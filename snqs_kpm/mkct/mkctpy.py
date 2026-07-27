@@ -6,6 +6,7 @@ from math import comb
 import numpy as np
 import scipy.optimize as opt
 import scipy.sparse as sp
+import scipy.sparse.linalg as spla
 
 EV_TO_HARTREE = 1.0 / 27.211386245988
 CHEBYSHEV_CENTER_EV = 25.0
@@ -30,6 +31,14 @@ class CFMKCT:
             full-reorthogonalization reference, and ``0`` to disable it.
         UCMC_low_cutoff: Number of direct low-order moments for the UCMC closure.
         UCMC: Use the UCMC tail closure instead of direct Lanczos propagation.
+        moment_alpha: Generate Lanczos diagonal coefficients from monomial
+            moments using Eq. 33 of MKCT_spaces.pdf.
+        moment_alpha_basis: Moment basis used when ``moment_alpha`` is true.
+            ``"raw"`` preserves the historical unscaled Eq. 33 path,
+            ``"scaled_power"`` applies Eq. 33 to scaled power moments, and
+            ``"chebyshev"`` contracts bounded Chebyshev moments directly.
+        lanczos_scaling: Run the direct Lanczos recurrence on a scaled shifted
+            Hamiltonian and map the coefficients back to Hartree units.
     """
 
     H: sp.csr_matrix
@@ -48,6 +57,12 @@ class CFMKCT:
     # UCMC keeps the first levels from Lanczos and closes the tail analytically.
     UCMC_low_cutoff: int = None
     UCMC: bool = False
+    moment_alpha: bool = False
+    moment_alpha_basis: str = "raw"
+    lanczos_scaling: bool = False
+    scaling_safety: float = 1e-8
+    lanczos_center: float = field(init=False, default=0.0)
+    lanczos_scale: float = field(init=False, default=1.0)
 
     def __post_init__(self) -> None:
         self.H = sp.csr_matrix(self.H, dtype=np.complex128)
@@ -73,6 +88,18 @@ class CFMKCT:
         self.reorthogonalize = int(self.reorthogonalize)
         if self.reorthogonalize < 0:
             raise ValueError("reorthogonalize must be a nonnegative integer interval.")
+        choices = {"raw", "scaled_power", "chebyshev"}
+        if self.moment_alpha_basis not in choices:
+            raise ValueError(
+                "moment_alpha_basis must be 'raw', 'scaled_power', or 'chebyshev'."
+            )
+        if self.moment_alpha and self.lanczos_scaling and self.moment_alpha_basis == "raw":
+            raise ValueError(
+                "Use moment_alpha_basis='scaled_power' or 'chebyshev' with "
+                "lanczos_scaling=True."
+            )
+        if self.scaling_safety < 0:
+            raise ValueError("scaling_safety must be nonnegative.")
 
     def build_phi(self) -> list[np.ndarray]:
         """Build centered dipole-excited states, excluding the elastic line."""
@@ -125,6 +152,94 @@ class CFMKCT:
             if index != count - 1:
                 current = self.H @ current - self.E0 * current
         return np.real_if_close(moments, tol=1000)
+
+    def _scaled_monomial_moments(self, krylov_state, count, center, scale):
+        """Calculate moments of x=(H-E0-center)/scale."""
+        moments = np.empty(count, dtype=np.complex128)
+        current = krylov_state.copy()
+        for index in range(count):
+            moments[index] = np.vdot(krylov_state, current)
+            if index != count - 1:
+                current = self._scaled_operator(current, center, scale)
+        return np.real_if_close(moments, tol=1000)
+
+    def _scaled_operator(self, vector, center, scale):
+        return (self.H @ vector - (self.E0 + center) * vector) / scale
+
+    def _resolve_lanczos_scaling(self):
+        """Choose an affine scaling for G=H-E0 from sparse spectral bounds."""
+        if self.H.shape[0] <= 2:
+            eigenvalues = np.linalg.eigvalsh(self.H.toarray())
+            low = float(eigenvalues[0] - self.E0)
+            high = float(eigenvalues[-1] - self.E0)
+        else:
+            low = float(spla.eigsh(
+                self.H, k=1, which="SA", return_eigenvectors=False
+            )[0] - self.E0)
+            high = float(spla.eigsh(
+                self.H, k=1, which="LA", return_eigenvectors=False
+            )[0] - self.E0)
+        center = 0.5 * (low + high)
+        radius = max(abs(low - center), abs(high - center))
+        if radius <= self.norm_tol:
+            return 0.0, 1.0
+        return center, radius * (1.0 + self.scaling_safety)
+
+    @staticmethod
+    def _alpha_from_moments(polynomial, raw_moments):
+        """Evaluate alpha_n from Eq. 33 using q_n polynomial coefficients."""
+        polynomial = np.asarray(polynomial, dtype=np.complex128).reshape(-1)
+        raw_moments = np.asarray(raw_moments, dtype=np.complex128).reshape(-1)
+        required = 2 * polynomial.size
+        if raw_moments.size < required:
+            raise ValueError("Eq. 33 alpha generation needs more monomial moments.")
+        value = 0.0j
+        for j, coeff_j in enumerate(polynomial):
+            for k, coeff_k in enumerate(polynomial):
+                value += np.conjugate(coeff_j) * coeff_k * raw_moments[j + k + 1]
+        if abs(value.imag) > 1e-10 * max(1.0, abs(value.real)):
+            raise ValueError("Eq. 33 alpha has a significant imaginary component.")
+        return float(value.real)
+
+    @staticmethod
+    def _pad_to(polynomial, size):
+        return np.pad(polynomial, (0, size - polynomial.size))
+
+    @staticmethod
+    def _chebyshev_multiply_x(polynomial):
+        """Return Chebyshev coefficients of x*p(x)."""
+        polynomial = np.asarray(polynomial, dtype=np.complex128).reshape(-1)
+        product = np.zeros(polynomial.size + 1, dtype=np.complex128)
+        for degree, coeff in enumerate(polynomial):
+            if degree == 0:
+                product[1] += coeff
+            else:
+                product[degree - 1] += 0.5 * coeff
+                product[degree + 1] += 0.5 * coeff
+        return product
+
+    @staticmethod
+    def _chebyshev_inner(poly_a, poly_b, chebyshev_moments):
+        """Evaluate <poly_a(x)|poly_b(x)> from moments <T_n(x)>."""
+        poly_a = np.asarray(poly_a, dtype=np.complex128).reshape(-1)
+        poly_b = np.asarray(poly_b, dtype=np.complex128).reshape(-1)
+        moments = np.asarray(chebyshev_moments, dtype=np.complex128).reshape(-1)
+        value = 0.0j
+        for i, coeff_a in enumerate(poly_a):
+            for j, coeff_b in enumerate(poly_b):
+                value += 0.5 * np.conjugate(coeff_a) * coeff_b * (
+                    moments[i + j] + moments[abs(i - j)]
+                )
+        return value
+
+    @classmethod
+    def _alpha_from_chebyshev_moments(cls, polynomial, chebyshev_moments):
+        """Evaluate alpha=<p|x|p> without returning to raw power moments."""
+        x_polynomial = cls._chebyshev_multiply_x(polynomial)
+        value = cls._chebyshev_inner(polynomial, x_polynomial, chebyshev_moments)
+        if abs(value.imag) > 1e-10 * max(1.0, abs(value.real)):
+            raise ValueError("Chebyshev alpha has a significant imaginary component.")
+        return float(value.real)
 
     def _scaled_power_moments(self, raw_moments, E_c, L, safety=2.0):
         """Convert raw moments of E into moments of y=(E-E_c)/L."""
@@ -323,6 +438,15 @@ class CFMKCT:
         self.betas = []
 
         if not self.UCMC:
+            use_scaled_recurrence = (
+                self.lanczos_scaling
+                or (self.moment_alpha and self.moment_alpha_basis != "raw")
+            )
+            if use_scaled_recurrence:
+                self.lanczos_center, self.lanczos_scale = self._resolve_lanczos_scaling()
+            else:
+                self.lanczos_center, self.lanczos_scale = 0.0, 1.0
+
             for phi, weight in zip(self.phis, self.C0s):
                 q = phi / np.sqrt(weight)
                 q_previous = np.zeros_like(q)
@@ -330,10 +454,45 @@ class CFMKCT:
                 basis = np.empty((self.N_cutoff, q.size), dtype=np.complex128)
                 moments = []
                 beta_values = []
+                raw_moments = None
+                chebyshev_moments = None
+                current_poly = np.array([1.0], dtype=np.complex128)
+                previous_poly = np.array([0.0], dtype=np.complex128)
+                if self.moment_alpha:
+                    if self.moment_alpha_basis == "raw":
+                        raw_moments = self._monomial_moments(q, 2 * self.N_cutoff)
+                    elif self.moment_alpha_basis == "scaled_power":
+                        raw_moments = self._scaled_monomial_moments(
+                            q, 2 * self.N_cutoff,
+                            self.lanczos_center, self.lanczos_scale
+                        )
+                    else:
+                        chebyshev_moments = self._chebyshev_moments(
+                            q, 2 * self.N_cutoff,
+                            self.lanczos_center, self.lanczos_scale
+                        )
                 for index in range(self.N_cutoff):
                     basis[index] = q
-                    residual = self.H @ q - self.E0 * q - beta_previous * q_previous
-                    moment = float(np.real(np.vdot(q, residual)))  # n-th energy moment Ω_n = <q_n|H|q_n>
+                    if use_scaled_recurrence:
+                        residual = self._scaled_operator(
+                            q, self.lanczos_center, self.lanczos_scale
+                        )
+                        residual -= beta_previous * q_previous
+                    else:
+                        residual = self.H @ q - self.E0 * q - beta_previous * q_previous
+                    if self.moment_alpha:
+                        if self.moment_alpha_basis == "chebyshev":
+                            # Chebyshev moments stay bounded for the scaled
+                            # operator, avoiding the raw-power cancellation.
+                            moment = self._alpha_from_chebyshev_moments(
+                                current_poly, chebyshev_moments
+                            )
+                        else:
+                            # Eq. 33 contracts moments with the current
+                            # normalized Krylov polynomial q_n=sum_j c_j G^j q_0.
+                            moment = self._alpha_from_moments(current_poly, raw_moments)
+                    else:
+                        moment = float(np.real(np.vdot(q, residual)))  # n-th energy moment Ω_n = <q_n|H|q_n>
                     residual -= moment * q
                     if (
                         self.reorthogonalize
@@ -346,10 +505,24 @@ class CFMKCT:
                             active_basis.conj() @ residual
                         ) @ active_basis
                     beta = float(np.linalg.norm(residual))  # coupling strength β_n = ||r_n||
-                    moments.append(moment)
+                    moments.append(self.lanczos_center + self.lanczos_scale * moment)
                     if beta <= self.norm_tol or len(moments) == self.N_cutoff:
                         break
-                    beta_values.append(beta)
+                    beta_values.append(self.lanczos_scale * beta)
+                    if self.moment_alpha:
+                        if self.moment_alpha_basis == "chebyshev":
+                            current_shifted = self._chebyshev_multiply_x(current_poly)
+                        else:
+                            current_shifted = np.pad(current_poly, (1, 0))
+                        size = current_shifted.size
+                        current_padded = self._pad_to(current_poly, size)
+                        previous_padded = self._pad_to(previous_poly, size)
+                        next_poly = (
+                            current_shifted
+                            - moment * current_padded
+                            - beta_previous * previous_padded
+                        ) / beta
+                        previous_poly, current_poly = current_poly, next_poly
                     q_previous, q = q, residual / beta
                     beta_previous = beta
                 self.moments_list.append(np.asarray(moments))
