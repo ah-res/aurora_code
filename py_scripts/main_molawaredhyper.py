@@ -168,8 +168,8 @@ parser.add_argument(
 )
 parser.add_argument(
     "--use-nevergrad-nqs",
-    action=argparse.BooleanOptionalAction,
-    default=True,
+    action="store_true",
+    default=False,
     help=(
         "Run the Nevergrad NQS recovery search before NQS moment export "
         "(default: true)."
@@ -509,7 +509,7 @@ if args.molecule_aware_nqs:
         "-n_samps_max", str(direct_nqs_sampling["n_samps_max"]),
         "-n_unq_samps_min", str(direct_nqs_sampling["n_unq_samps_min"]),
         "-n_unq_samps_max", str(direct_nqs_sampling["n_unq_samps_max"]),
-        "-output_freq", str(1000 if args.nqs_output_freq is None else args.nqs_output_freq),
+        "-output_freq", str(500 if args.nqs_output_freq is None else args.nqs_output_freq),
         "-lr_lut", str(0.001 if args.nqs_lr_lut is None else args.nqs_lr_lut),
     ]
 

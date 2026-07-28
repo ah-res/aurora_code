@@ -1,0 +1,59 @@
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from ./molecules/NH3_sto3g_8_7_pyscf/NH3_sto3g_8_7_pyscf.hdf5...done.
+Loading molecule from ./molecules/NH3_sto3g_8_7_pyscf/NH3_sto3g_8_7_pyscf_qubit_hamiltonian.pkl...done.
+./molecules/NH3_sto3g_8_7_pyscf/NH3_sto3g_8_7_pyscf.hdf5 has:
+	Hartree-Fock energy of -55.45479264504294 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -55.520747250326465 Hartree.
+	CCSD(T) energy of -55.52086781340524 Hartree.
+	FCI energy of -55.520964796464725 Hartree.
+
+Hamiltonian for ./molecules/NH3_sto3g_8_7_pyscf/NH3_sto3g_8_7_pyscf.hdf5 has:
+	14 qubits (orbitals), with 8 electrons (4/4 alpha/beta).
+Loading molecule from ./molecules/NH3_sto3g_8_7_pyscf/NH3_sto3g_8_7_pyscf_qubit_dipole_series.pkl...done.
+model device : cpu, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 8 total electrons ([4]/[4] spin up/down).
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = False
+model prepared.
+self.qubit2model_permutation (overwritten) : tensor([12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([6, 5, 4, 3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([6, 5, 4, 3, 2, 1, 0])
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=3142 terms:
+		--> there are 510 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 691 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=99 terms:
+		--> there are 43 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 57 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=99 terms:
+		--> there are 43 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 57 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=99 terms:
+		--> there are 43 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 57 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00/data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00/opt_0steps_NQS.pth....created directory:  data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00/data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00
+directory already exists:  data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00/data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00
+Saved NAQSComplex wavefunction model to data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00/data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00/opt_0steps_NQS_naqs.pth.
+done.
+Epoch 1 (1 SGD steps with 14.0k samples (1129 unq.) : <E>=N/A, <E_loc>=-52.75494 +/- 0.00000, var(<E_loc>)=1.31632, epoch time=0.00s, total time=0.1s			
+	...604 unique samples generated --> increasing batch size to 0.6M at epoch 88.
+Epoch 1000 (999 SGD steps with 209.6k samples (140 unq.) : <E>=N/A, <E_loc>=-55.33436 +/- 0.43813, var(<E_loc>)=0.00207, epoch time=0.02s, total time=15.3s			
+Epoch 2000 (1000 SGD steps with 249.9k samples (145 unq.) : <E>=N/A, <E_loc>=-55.51875 +/- 0.00057, var(<E_loc>)=0.00153, epoch time=0.01s, total time=28.1s			
+Epoch 3000 (1000 SGD steps with 307.4k samples (141 unq.) : <E>=N/A, <E_loc>=-55.51959 +/- 0.00009, var(<E_loc>)=0.00024, epoch time=0.01s, total time=40.8s			
+Saving checkpoint data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00/energy_optimizer_sto3g_8_7_NQS.pth....directory already exists:  data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00
+directory already exists:  data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00
+Saved NAQSComplex wavefunction model to data/NH3_sto3g_8_7_pyscf/nevergrad_search/trials/trial_0002/repeat_00/energy_optimizer_sto3g_8_7_NQS_naqs.pth.
+done.

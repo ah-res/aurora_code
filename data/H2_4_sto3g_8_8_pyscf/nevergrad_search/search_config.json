@@ -34,7 +34,7 @@
   "no_report_pdf": false,
   "no_restrictedH": false,
   "noise_scale_choices": [
-    0.0
+    0.1
   ],
   "num_workers": 1,
   "optimizer": "NGOpt",
