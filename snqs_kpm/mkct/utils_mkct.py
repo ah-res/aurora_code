@@ -126,7 +126,7 @@ def load_mkct_elph_data(
 ):
     """Load electronic data, build elph Hamiltonian, and extend dipoles."""
     if use_nqs:
-        raise NotImplementedError("NQS electron-phonon coupling is not implemented.")
+        return load_mkct_data(data_name, path_root=path_root, use_nqs=True)
     electronic_hamiltonian, electronic_dipoles = _load_mkct_operators(
         data_name, path_root=path_root, use_nqs=False
     )
