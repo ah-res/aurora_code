@@ -5,6 +5,7 @@ import numpy as np
 import scipy.sparse as sp
 
 from snqs_kpm.mkct import CFMKCT, MKCT_AS, load_mkct_elph_data
+from snqs_kpm.elph import export_paper_elph_nqs_artifacts
 
 
 def _write_mkct_dataset(tmp_path, data_name):
@@ -226,22 +227,37 @@ def test_mkct_as_reports_moment_alpha_option(tmp_path):
     assert info["lanczos_scale"] > 0
 
 
-def test_mkct_as_rejects_elph_nqs(tmp_path):
+def test_mkct_as_uses_exported_elph_nqs_artifacts(tmp_path):
     data_name = "toy"
     _write_mkct_dataset(tmp_path, data_name)
+    hamiltonian = sp.diags([0.0, 1.0, 2.0, 3.0], format="csr")
+    dipole = sp.csr_matrix(
+        [
+            [0.0, 1.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+            [0.0, 0.0, 1.0, 0.0],
+        ]
+    )
+    export_paper_elph_nqs_artifacts(
+        data_name,
+        hamiltonian,
+        [dipole],
+        path_root=tmp_path,
+    )
 
-    try:
-        MKCT_AS(
-            data_name,
-            N_cutoff=1,
-            SAVE=False,
-            path_root=tmp_path,
-            electron_phonon_coupling=True,
-            electron_phonon_couplings=np.zeros((4, 1)),
-            phonon_cutoffs=[1],
-            use_nqs=True,
-        )
-    except NotImplementedError:
-        pass
-    else:
-        raise AssertionError("elph NQS path should raise NotImplementedError")
+    energy, intensity, info = MKCT_AS(
+        data_name,
+        N_cutoff=1,
+        SAVE=False,
+        path_root=tmp_path,
+        electron_phonon_coupling=True,
+        electron_phonon_couplings=np.zeros((4, 1)),
+        phonon_cutoffs=[1],
+        use_nqs=True,
+        return_info=True,
+    )
+
+    assert energy.shape == intensity.shape
+    assert np.isfinite(intensity).all()
+    assert info["electron_phonon_coupling"] is True
