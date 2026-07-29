@@ -38,13 +38,10 @@ def _existing_nqs_artifact(prefix, data_name, suffix):
 
 
 def _existing_elph_nqs_artifact(prefix, data_name, suffix):
-    """Prefer ELPH-tagged NQS caches while keeping older NQS names readable."""
-    path = os.path.join(
+    """Return the ELPH-tagged NQS cache path for a coupled Hamiltonian."""
+    return os.path.join(
         os.path.dirname(prefix), elph_nqs_artifact_name(data_name, suffix)
     )
-    if os.path.isfile(path):
-        return path
-    return _existing_nqs_artifact(prefix, data_name, suffix)
 
 
 def _elph_nqs_artifacts_present(data_name, path_root="./molecules"):
