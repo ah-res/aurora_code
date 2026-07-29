@@ -14,7 +14,7 @@ from snqs_kpm.mkct import (
 from snqs_kpm.elph import (
     export_elph_nqs_artifacts,
 )
-from snqs_kpm.filenames import elph_nqs_artifact_name
+from snqs_kpm.filenames import elph_nqs_artifact_name, nqs_artifact_name
 
 
 def _write_mkct_dataset(tmp_path, data_name):
@@ -357,6 +357,47 @@ def test_mkct_nqs_elph_wrapper_exports_and_loads_artifacts(tmp_path):
     assert info["workflow"] == "mkct_NQS_elph"
     assert info["use_nqs"] is True
     assert info["electron_phonon_coupling"] is True
+
+
+def test_mkct_nqs_elph_ignores_fully_electronic_nqs_cache(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    dataset_dir = tmp_path / data_name
+    couplings = np.zeros((4, 1))
+    electronic_hamiltonian = sp.diags([0.0, 1.0, 2.0, 3.0], format="csr")
+    electronic_dipole = sp.identity(4, dtype=np.complex128, format="csr")
+
+    with (dataset_dir / nqs_artifact_name(data_name, "ham_sp.pkl")).open("wb") as handle:
+        pickle.dump(electronic_hamiltonian, handle)
+    with (dataset_dir / nqs_artifact_name(data_name, "dip_sp_XYZ.pkl")).open(
+        "wb"
+    ) as handle:
+        pickle.dump([electronic_dipole], handle)
+    np.save(dataset_dir / nqs_artifact_name(data_name, "psi0.npy"), np.eye(4)[0])
+    np.save(
+        dataset_dir / nqs_artifact_name(data_name, "e_gs_HSC_NOM.npy"),
+        np.asarray([0.0]),
+    )
+
+    _, _, info = MKCT_NQS_ELPH_AS(
+        data_name,
+        N_cutoff=1,
+        SAVE=False,
+        path_root=tmp_path,
+        electron_phonon_couplings=couplings,
+        electron_phonon_frequencies=[0.25],
+        phonon_cutoffs=[1],
+        export_if_missing=True,
+        n_points=20,
+        return_info=True,
+    )
+    with (dataset_dir / elph_nqs_artifact_name(data_name, "ham_sp.pkl")).open(
+        "rb"
+    ) as handle:
+        elph_hamiltonian = pickle.load(handle)
+
+    assert elph_hamiltonian.shape == (8, 8)
+    assert info["workflow"] == "mkct_NQS_elph"
 
 
 def test_mkct_nqs_elph_mixed_flag_with_zero_epochs_exports_exact(tmp_path):
