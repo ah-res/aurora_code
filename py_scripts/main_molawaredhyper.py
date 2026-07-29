@@ -425,7 +425,8 @@ def prepare_mkct_elph_modes(data_name):
             f"  mode {mode_index}: omega={frequencies_hartree[mode_index]:.8e} Eh, "
             f"g_rms={mode_g[mode_index]:.8e} Eh, S={s_value:.8e}, {status}"
         )
-    return filtered_couplings, filtered_cutoffs
+    filtered_frequencies = frequencies_hartree[selected_modes]
+    return filtered_couplings, filtered_frequencies, filtered_cutoffs
 
 data_name = generate_mol_data(
     mol_name,
@@ -739,7 +740,9 @@ if "MKCT" in selected_methods:
     print(f"MKCT spectrum production time: {spectral_timings['MKCT']:.3f} s")
 
 if "MKCT-ELPH" in selected_methods:
-    electron_phonon_couplings, phonon_cutoffs = prepare_mkct_elph_modes(data_name)
+    electron_phonon_couplings, electron_phonon_frequencies, phonon_cutoffs = (
+        prepare_mkct_elph_modes(data_name)
+    )
     start = time.perf_counter()
     energy, intensity, mkct_elph_info = MKCT_AS(
         data_name,
@@ -748,6 +751,7 @@ if "MKCT-ELPH" in selected_methods:
         use_nqs=False,
         electron_phonon_coupling=True,
         electron_phonon_couplings=electron_phonon_couplings,
+        electron_phonon_frequencies=electron_phonon_frequencies,
         phonon_cutoffs=phonon_cutoffs,
         elph_eigsh_tol=args.elph_eigsh_tol,
         elph_eigsh_maxiter=args.elph_eigsh_maxiter,

@@ -135,7 +135,7 @@ def main():
 
     from snqs_kpm.elph import (
         build_conventional_electron_phonon_hamiltonian,
-        calculate_pyscf_eph_couplings,
+        calculate_pyscf_eph_couplings_and_frequencies,
         load_active_space_states,
         parse_phonon_cutoffs,
     )
@@ -168,15 +168,29 @@ def main():
 
     if args.electron_phonon_couplings is None:
         started = time.perf_counter()
-        couplings = calculate_pyscf_eph_couplings(
+        couplings, phonon_frequencies = calculate_pyscf_eph_couplings_and_frequencies(
             args.data_name, path_root=args.path_root
         )
-        record(rows, "calculate pyscf.eph g", started, couplings=couplings.shape)
+        record(
+            rows,
+            "calculate pyscf.eph g",
+            started,
+            couplings=couplings.shape,
+            frequencies=phonon_frequencies.shape,
+        )
     else:
         started = time.perf_counter()
         couplings = np.load(args.electron_phonon_couplings)
         if couplings.ndim != 2:
             raise ValueError("electron-phonon couplings must be a 2D array.")
+        _, phonon_frequencies = calculate_pyscf_eph_couplings_and_frequencies(
+            args.data_name, path_root=args.path_root
+        )
+        if phonon_frequencies.size != couplings.shape[1]:
+            raise ValueError(
+                "Explicit electron-phonon couplings must include one column per "
+                "PySCF vibrational mode."
+            )
         record(rows, "load explicit g", started, couplings=couplings.shape)
 
     cutoffs = parse_phonon_cutoffs(args.phonon_cutoffs, n_modes=couplings.shape[1])
@@ -195,6 +209,7 @@ def main():
         states,
         couplings,
         cutoffs,
+        phonon_frequencies=phonon_frequencies,
     )
     record(
         rows,

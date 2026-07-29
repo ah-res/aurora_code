@@ -1,4 +1,4 @@
-"""Run a paper-style spinless Holstein electron-phonon NQS export."""
+"""Run a spinless Holstein electron-phonon NQS export."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import scipy.sparse as sp
 
 from snqs_kpm.elph import (
     build_spinless_holstein_hamiltonian,
-    export_paper_elph_nqs_artifacts,
+    export_elph_nqs_artifacts,
     run_variational_encoder_macroiterations,
 )
 
@@ -28,9 +28,9 @@ def _electron_position_dipole(basis):
 
 def get_parser():
     parser = argparse.ArgumentParser(
-        description="Train/export a paper-style spinless Holstein ELPH NQS."
+        description="Train/export a spinless Holstein ELPH NQS."
     )
-    parser.add_argument("--data-name", default="holstein_paper_elph")
+    parser.add_argument("--data-name", default="holstein_elph")
     parser.add_argument("--path-root", default="./molecules")
     parser.add_argument("--n-sites", type=int, default=2)
     parser.add_argument("--n-electrons", type=int, default=1)
@@ -43,9 +43,20 @@ def get_parser():
     parser.add_argument("--lr", type=float, default=0.05)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
+        "--mixed-nqs",
+        action="store_true",
+        help="Train the combined electron-phonon mixed-radix NQS before export.",
+    )
+    parser.add_argument(
+        "--nqs-hidden-size",
+        type=int,
+        default=16,
+        help="Hidden width for each mixed-radix NQS conditional block.",
+    )
+    parser.add_argument(
         "--variational-encoder",
         action="store_true",
-        help="Use the paper's variational basis encoder macroiteration path.",
+        help="Use the variational basis encoder macroiteration path.",
     )
     parser.add_argument(
         "--full-phonon-levels",
@@ -93,15 +104,16 @@ def main(argv=None):
         )
         hamiltonian = result["hamiltonian"]
         dipoles = result["dipoles"]
-        psi0 = result["psi0"]
-        energy = result["energy"]
+        basis = result["basis"]
+        psi0 = None if args.mixed_nqs else result["psi0"]
+        energy = None if args.mixed_nqs else result["energy"]
         print("Variational encoder macroiterations:")
         for entry in result["history"]:
             print(
                 "  {macroiteration}: E={energy:.12f}, "
                 "dE={energy_change:.3e}, dC={c_change:.3e}, "
                 "orth={orthonormality_error:.3e}, "
-                "r13={eq13_residual_after:.3e}".format(**entry)
+                "res={encoder_residual_after:.3e}".format(**entry)
             )
     else:
         hamiltonian, basis = build_spinless_holstein_hamiltonian(
@@ -116,20 +128,23 @@ def main(argv=None):
         dipoles = [_electron_position_dipole(basis)]
         psi0 = None
         energy = None
-    summary = export_paper_elph_nqs_artifacts(
+    summary = export_elph_nqs_artifacts(
         args.data_name,
         hamiltonian,
         dipoles,
         path_root=args.path_root,
         psi0=psi0,
         energy=energy,
+        basis=basis,
+        use_mixed_nqs=args.mixed_nqs,
+        nqs_hidden_size=(args.nqs_hidden_size,),
         train_epochs=args.train_epochs,
         lr=args.lr,
         seed=args.seed,
     )
     output_dir = os.path.join(args.path_root, args.data_name)
     print(
-        "Exported paper ELPH NQS artifacts "
+        "Exported ELPH NQS artifacts "
         f"to {output_dir}; dim={summary['dimension']}, "
         f"E0={summary['energy']:.12f}"
     )

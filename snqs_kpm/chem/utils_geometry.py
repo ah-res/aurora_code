@@ -669,8 +669,10 @@ def _run_dft_geometry_and_vibrations(
 
 def get_geometry(molecule_name, MOLECULE_LIST=MOLECULE_LIST, verbose=True):
     if verbose and (molecule_name not in MOLECULE_LIST):
-        print(f"Warning: {molecule_name} is not one of the molecules used in the paper" + 
-               "- that's not wrong, but just know it's not recreating the published results!")
+        print(
+            f"Warning: {molecule_name} is not one of the built-in reference "
+            "molecules. Provide a geometry to avoid using a fallback structure."
+        )
         
     if molecule_name=="H2O":
         geometry = [('O', [0, 0, 0]), ('H', [0.2774, 0.8929, 0.2544]), ('H', [0.6068, -0.2383, -0.7169])]

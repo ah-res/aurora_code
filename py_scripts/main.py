@@ -16,6 +16,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 
+ELECTRONIC_METHODS = {"MKCT-NQS", "MKCT", "FCI"}
+ELPH_METHODS = {"MKCT-ELPH", "MKCT-NQS-ELPH"}
+ALL_METHODS = ELECTRONIC_METHODS | ELPH_METHODS
+DEFAULT_METHODS = tuple(sorted(ELECTRONIC_METHODS))
+
 parser = argparse.ArgumentParser(
     description="Run molecular-data generation, NQS/KPM, FCI, and CF-MKCT."
 )
@@ -84,11 +89,12 @@ parser.add_argument(
 parser.add_argument(
     "--methods",
     nargs="+",
-    choices=["MKCT-NQS", "MKCT", "MKCT-ELPH", "FCI", "all"],
-    default=["all"],
+    choices=sorted(ALL_METHODS) + ["all"],
+    default=list(DEFAULT_METHODS),
     help=(
         "Spectral methods to run. Choices: MKCT-NQS, MKCT, MKCT-ELPH, "
-        "FCI, or all. Default: all."
+        "MKCT-NQS-ELPH, FCI, or all. Default: FCI MKCT MKCT-NQS. "
+        "Use all to include the electron-phonon workflows."
     ),
 )
 parser.add_argument(
@@ -111,7 +117,7 @@ parser.add_argument(
     "--elph-eigsh-tol",
     type=float,
     default=1e-10,
-    help="ARPACK tolerance for the MKCT-ELPH ground-state solve (default: 1e-6).",
+    help="ARPACK tolerance for the MKCT-ELPH ground-state solve (default: 1e-10).",
 )
 parser.add_argument(
     "--elph-eigsh-maxiter",
@@ -138,6 +144,56 @@ parser.add_argument(
         "Force NQS training and moment export when an NQS-backed method is "
         "selected. By default existing NQS artifacts are reused, with automatic "
         "training/export fallback when they are missing."
+    ),
+)
+parser.add_argument(
+    "--retrain-elph-nqs",
+    action="store_true",
+    help="Rebuild _elph_NQS caches before MKCT-NQS-ELPH.",
+)
+parser.add_argument(
+    "--elph-nqs-train-epochs",
+    type=int,
+    default=0,
+    help=(
+        "Training epochs for generated ELPH-NQS caches. Zero exports the exact "
+        "coupled state; positive values train an ELPH NQS before export."
+    ),
+)
+parser.add_argument(
+    "--elph-nqs-mixed",
+    action="store_true",
+    help="Use the mixed-radix ELPH NQS when generating MKCT-NQS-ELPH caches.",
+)
+parser.add_argument(
+    "--elph-nqs-hidden-size",
+    type=int,
+    default=16,
+    help="Hidden width for mixed-radix ELPH NQS cache generation.",
+)
+parser.add_argument(
+    "--elph-nqs-lr",
+    type=float,
+    default=0.05,
+    help="Learning rate for generated ELPH-NQS caches.",
+)
+parser.add_argument(
+    "--elph-nqs-seed",
+    type=int,
+    default=0,
+    help="Random seed for generated ELPH-NQS caches.",
+)
+parser.add_argument(
+    "--elph-nqs-max-enumerated-dim",
+    "--elph-nqs-max-dense-dim",
+    dest="elph_nqs_max_enumerated_dim",
+    type=int,
+    default=200000,
+    help=(
+        "Maximum coupled Hilbert dimension allowed for exact-enumerated "
+        "ELPH NQS training. The trainer uses sparse Hamiltonian matvecs but "
+        "still evaluates the NQS on every basis state each step. Use "
+        "--elph-nqs-train-epochs 0 for sparse exact cache export."
     ),
 )
 parser.add_argument(
@@ -220,7 +276,7 @@ from snqs_kpm import (
     nqs_artifact_name,
     nqs_tagged_stem,
 )
-from snqs_kpm import FCI_AS, MKCT_AS, get_spe
+from snqs_kpm import FCI_AS, MKCT_AS, MKCT_NQS_ELPH_AS, get_spe
 from snqs_kpm.elph import (
     calculate_pyscf_eph_couplings_and_frequencies,
     select_huang_rhys_modes_for_couplings,
@@ -236,7 +292,7 @@ active_orbitals = args.active_orbitals
 convergence_tol = args.spectral_convergence
 selected_methods = set(args.methods)
 if "all" in selected_methods:
-    selected_methods = {"MKCT-NQS", "MKCT", "FCI"}
+    selected_methods = set(ALL_METHODS)
 nqs_required = bool(selected_methods & {"MKCT-NQS"})
 # Select "pyscf" for a Psi4-independent generation path or "psi4" for the
 # retained historical backend.
@@ -293,8 +349,10 @@ pbc_geometry = parse_pbc_atom(args.pbc_atom)
 if args.periodic_boundary:
     if pbc_lattice is None:
         raise ValueError("--pbc-lattice is required with --periodic-boundary.")
-    if "MKCT-ELPH" in selected_methods:
-        raise NotImplementedError("MKCT-ELPH is not implemented for PBC datasets.")
+    if selected_methods & {"MKCT-ELPH", "MKCT-NQS-ELPH"}:
+        raise NotImplementedError(
+            "MKCT-ELPH workflows are not implemented for PBC datasets."
+        )
     print(
         "Periodic boundary enabled: PySCF Gamma-point cell, "
         f"dimension={args.pbc_dimension}."
@@ -393,12 +451,13 @@ def prepare_mkct_elph_modes(data_name):
             f"  mode {mode_index}: omega={frequencies_hartree[mode_index]:.8e} Eh, "
             f"g_rms={mode_g[mode_index]:.8e} Eh, S={s_value:.8e}, {status}"
         )
-    return filtered_couplings, filtered_cutoffs
+    filtered_frequencies = frequencies_hartree[selected_modes]
+    return filtered_couplings, filtered_frequencies, filtered_cutoffs
 
 data_name = generate_mol_data(
     mol_name,
     basis=basis,
-    use_cache=True,
+    use_cache=False,
     active_electrons=active_electrons,
     active_orbitals=active_orbitals,
     backend=electronic_structure_backend,
@@ -591,7 +650,9 @@ if "MKCT" in selected_methods:
     print(f"MKCT spectrum production time: {spectral_timings['MKCT']:.3f} s")
 
 if "MKCT-ELPH" in selected_methods:
-    electron_phonon_couplings, phonon_cutoffs = prepare_mkct_elph_modes(data_name)
+    electron_phonon_couplings, electron_phonon_frequencies, phonon_cutoffs = (
+        prepare_mkct_elph_modes(data_name)
+    )
     start = time.perf_counter()
     energy, intensity, mkct_elph_info = MKCT_AS(
         data_name,
@@ -600,11 +661,13 @@ if "MKCT-ELPH" in selected_methods:
         use_nqs=False,
         electron_phonon_coupling=True,
         electron_phonon_couplings=electron_phonon_couplings,
+        electron_phonon_frequencies=electron_phonon_frequencies,
         phonon_cutoffs=phonon_cutoffs,
         elph_eigsh_tol=args.elph_eigsh_tol,
         elph_eigsh_maxiter=args.elph_eigsh_maxiter,
         N_cutoff=None,
-        cutoff_tolerance=convergence_tol
+        cutoff_tolerance=convergence_tol,
+        return_info=True,
     )
     spectra["MKCT-ELPH"] = (energy, intensity)
     spectral_timings["MKCT-ELPH"] = time.perf_counter() - start
@@ -612,6 +675,39 @@ if "MKCT-ELPH" in selected_methods:
     print(
         "MKCT-ELPH spectrum production time: "
         f"{spectral_timings['MKCT-ELPH']:.3f} s"
+    )
+
+if "MKCT-NQS-ELPH" in selected_methods:
+    electron_phonon_couplings, electron_phonon_frequencies, phonon_cutoffs = (
+        prepare_mkct_elph_modes(data_name)
+    )
+    start = time.perf_counter()
+    energy, intensity, mkct_nqs_elph_info = MKCT_NQS_ELPH_AS(
+        data_name,
+        XLIM=50,
+        SAVE=False,
+        path_root="./molecules",
+        electron_phonon_couplings=electron_phonon_couplings,
+        electron_phonon_frequencies=electron_phonon_frequencies,
+        phonon_cutoffs=phonon_cutoffs,
+        export_if_missing=True,
+        overwrite_elph_nqs=args.retrain_elph_nqs,
+        elph_nqs_train_epochs=args.elph_nqs_train_epochs,
+        elph_nqs_lr=args.elph_nqs_lr,
+        elph_nqs_seed=args.elph_nqs_seed,
+        elph_nqs_mixed=args.elph_nqs_mixed,
+        elph_nqs_hidden_size=(args.elph_nqs_hidden_size,),
+        elph_nqs_max_dense_dimension=args.elph_nqs_max_enumerated_dim,
+        N_cutoff=None,
+        cutoff_tolerance=convergence_tol,
+        return_info=True,
+    )
+    spectra["MKCT-NQS-ELPH"] = (energy, intensity)
+    spectral_timings["MKCT-NQS-ELPH"] = time.perf_counter() - start
+    print(f"MKCT-NQS-ELPH N_cutoff/moments used: {mkct_nqs_elph_info['N_cutoff']}")
+    print(
+        "MKCT-NQS-ELPH spectrum production time: "
+        f"{spectral_timings['MKCT-NQS-ELPH']:.3f} s"
     )
 
 if "MKCT-NQS" in selected_methods:
@@ -658,6 +754,7 @@ method_filename_tags = {
     "FCI": "FCI",
     "MKCT": "MKCT",
     "MKCT-ELPH": "MKCT_ELPH",
+    "MKCT-NQS-ELPH": "MKCT_NQS_ELPH",
     "MKCT-NQS": "MKCT_NQS",
 }
 
@@ -684,6 +781,7 @@ plot_styles = {
     "FCI": ("--", "FCI"),
     "MKCT": (":", "MKCT"),
     "MKCT-ELPH": ("-", "MKCT-ELPH"),
+    "MKCT-NQS-ELPH": ("--", "MKCT-NQS-ELPH"),
     "MKCT-NQS": ("-.", "MKCT-NQS"),
 }
 

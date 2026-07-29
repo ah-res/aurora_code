@@ -349,6 +349,19 @@ def phonon_displacement(cutoff):
     )
 
 
+def phonon_number(cutoff):
+    """Return the truncated ``a†a`` matrix for one phonon mode."""
+    cutoff = int(cutoff)
+    if cutoff < 0:
+        raise ValueError("phonon cutoff must be non-negative.")
+    dimension = cutoff + 1
+    return sp.diags(
+        np.arange(dimension, dtype=float),
+        dtype=np.complex128,
+        format="csr",
+    )
+
+
 def _phonon_mode_operator(local_operator, mode_index, dimensions):
     result = None
     for index, dimension in enumerate(dimensions):
@@ -379,14 +392,16 @@ def build_conventional_electron_phonon_hamiltonian(
     couplings,
     phonon_cutoffs,
     nqs=False,
+    phonon_frequencies=None,
 ):
-    """Build ``H_el ⊗ I + Σ_iα g[i,α] n_i ⊗ (a†_α+a_α)``.
+    """Build ``H_el⊗I + I⊗H_ph + Σ_iα g[i,α] n_i⊗(a†_α+a_α)``.
 
     Args:
         electronic_hamiltonian: Active-space electronic sparse Hamiltonian.
         states: Active-space bitstrings in the same order as the Hamiltonian.
         couplings: Matrix ``g[i, alpha]`` with spin-orbitals along axis 0.
         phonon_cutoffs: Per-mode maximum Fock occupation.
+        phonon_frequencies: Per-mode harmonic frequencies in Hartree.
         nqs: Reserved for future support. ``True`` raises ``NotImplementedError``.
     """
     _reject_nqs(nqs)
@@ -413,6 +428,15 @@ def build_conventional_electron_phonon_hamiltonian(
         raise ValueError(
             "coupling rows must match the number of spin-orbitals/qubits."
         )
+    if phonon_frequencies is None:
+        raise ValueError("phonon_frequencies are required.")
+    phonon_frequencies = np.asarray(phonon_frequencies, dtype=float).reshape(-1)
+    if phonon_frequencies.size != n_modes:
+        raise ValueError(
+            "phonon_frequencies must include one value per coupling mode."
+        )
+    if np.any(phonon_frequencies < 0):
+        raise ValueError("phonon_frequencies must be non-negative.")
 
     phonon_cutoffs = parse_phonon_cutoffs(phonon_cutoffs, n_modes=n_modes)
     phonon_dimensions = tuple(cutoff + 1 for cutoff in phonon_cutoffs)
@@ -422,6 +446,20 @@ def build_conventional_electron_phonon_hamiltonian(
     )
 
     hamiltonian = sp.kron(electronic_hamiltonian, phonon_identity, format="csr")
+    electronic_identity = sp.identity(
+        electronic_dimension, dtype=np.complex128, format="csr"
+    )
+    for mode_index, (cutoff, frequency) in enumerate(
+        zip(phonon_cutoffs, phonon_frequencies)
+    ):
+        if frequency != 0:
+            number = _phonon_mode_operator(
+                phonon_number(cutoff), mode_index, phonon_dimensions
+            )
+            hamiltonian += frequency * sp.kron(
+                electronic_identity, number, format="csr"
+            )
+
     displacements = [
         _phonon_mode_operator(
             phonon_displacement(cutoff), mode_index, phonon_dimensions
@@ -449,13 +487,20 @@ def build_electron_phonon_hamiltonian(
     phonon_cutoffs=None,
     path_root="./molecules",
     nqs=False,
+    phonon_frequencies=None,
 ):
     """Load saved electronic data and build the electron-phonon Hamiltonian."""
     _reject_nqs(nqs)
     if phonon_cutoffs is None:
         raise ValueError("phonon_cutoffs are required.")
     if couplings is None:
-        couplings = calculate_pyscf_eph_couplings(data_name, path_root=path_root)
+        couplings, phonon_frequencies = calculate_pyscf_eph_couplings_and_frequencies(
+            data_name, path_root=path_root
+        )
+    elif phonon_frequencies is None:
+        _, phonon_frequencies = calculate_pyscf_eph_couplings_and_frequencies(
+            data_name, path_root=path_root
+        )
     electronic_hamiltonian = load_electronic_hamiltonian(
         data_name, path_root=path_root
     )
@@ -465,4 +510,5 @@ def build_electron_phonon_hamiltonian(
         states,
         couplings,
         phonon_cutoffs,
+        phonon_frequencies=phonon_frequencies,
     )

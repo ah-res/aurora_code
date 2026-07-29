@@ -61,6 +61,11 @@ def nqs_artifact_name(data_name, suffix):
     return f"{data_name}_NQS_{suffix}"
 
 
+def elph_nqs_artifact_name(data_name, suffix):
+    """Return the ELPH-tagged NQS artifact basename."""
+    return f"{data_name}_elph_NQS_{suffix}"
+
+
 def nqs_tagged_stem(stem):
     """Return a filename stem tagged as produced by an NQS workflow."""
     stem = str(stem)
