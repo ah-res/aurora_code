@@ -204,7 +204,8 @@ def load_and_filter_elph_modes(args):
             f"  mode {mode_index}: omega={frequencies_hartree[mode_index]:.8e} Eh, "
             f"g_rms={mode_g[mode_index]:.8e} Eh, S={s_value:.8e}, {status}"
         )
-    return filtered_couplings, filtered_cutoffs
+    filtered_frequencies = frequencies_hartree[selected_modes]
+    return filtered_couplings, filtered_frequencies, filtered_cutoffs
 
 
 def main():
@@ -244,13 +245,14 @@ def main():
         )
 
     if not args.skip_elph:
-        couplings, phonon_cutoffs = load_and_filter_elph_modes(args)
+        couplings, phonon_frequencies, phonon_cutoffs = load_and_filter_elph_modes(args)
         started = time.perf_counter()
         elph_hamiltonian = build_electron_phonon_hamiltonian(
             args.data_name,
             couplings=couplings,
             phonon_cutoffs=phonon_cutoffs,
             path_root=args.path_root,
+            phonon_frequencies=phonon_frequencies,
         )
         print(
             f"Electron-phonon dimension: {elph_hamiltonian.shape[0]}, "

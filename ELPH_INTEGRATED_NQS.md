@@ -1,15 +1,30 @@
 # Electron-Phonon Integrated NQS
 
 This note documents the electron-phonon NQS workflow implemented in
-`snqs_kpm.elph.paper_nqs` and exposed by `snqs_kpm.nqs.run_elph`.  The design is
-paper-first: when the older molecular electron-phonon helper and
-`literature/elph_nqs.pdf` use different conventions, this path follows the
-paper's Holstein-style model and variational basis-state encoder.
+`snqs_kpm.elph.elph_nqs` and exposed by `snqs_kpm.nqs.run_elph`.  The workflow
+uses a Holstein-style electron-phonon model and a variational basis-state
+encoder.  When this workflow and the older molecular electron-phonon helper use
+different conventions, this workflow's local definitions are authoritative.
 
 The current implementation is a small-reference workflow.  It builds explicit
-sparse Hamiltonians, optionally compresses the phonon basis with the paper's
-variational encoder, solves the ground state exactly or with the compact
-full-product NQS reference model, and exports MKCT-compatible artifacts.
+sparse Hamiltonians, optionally compresses the phonon basis with the variational
+encoder, solves the ground state exactly or with an NQS model, and exports
+MKCT-compatible artifacts.
+
+The architecture has four separable layers:
+
+1. `ProductElectronPhononBasis` defines the explicit electron-major product
+   ordering used by every Hamiltonian, wavefunction, and exported cache.
+2. Hamiltonian builders assemble either the full truncated Holstein matrix or a
+   variationally encoded matrix in that same ordering.
+3. The state backend supplies `psi0`: exact diagonalization, the dense
+   full-product NQS reference, or the mixed-radix autoregressive NQS.
+4. `export_elph_nqs_artifacts` writes the Hamiltonian, dipoles, energy, and
+   `psi0` with an `_elph_NQS` filename tag so MKCT can load the coupled system.
+
+These layers are intentionally independent.  For example, `--variational-encoder`
+changes the Hamiltonian basis, while `--mixed-nqs` changes only how `psi0` is
+generated for the chosen basis.
 
 ## 1. Product Electron-Phonon Basis
 
@@ -60,7 +75,7 @@ index order is electron-major:
 where `a` indexes the electronic bitstring and `b` indexes the phonon product
 state.
 
-## 2. Paper Hamiltonian
+## 2. Electron-Phonon Hamiltonian
 
 The implemented model is a spinless Holstein Hamiltonian:
 
@@ -80,6 +95,23 @@ Here
 
 and `g_il` is dimensionless.  Therefore the displacement-coupling coefficient
 used in the matrix is `g_il * omega_l`.
+
+The molecular MKCT-ELPH builders use the same product-space structure:
+
+```math
+\hat H
+= \hat H_{\mathrm{el}}\otimes I_{\mathrm{ph}}
++ I_{\mathrm{el}}\otimes
+  \sum_{l=1}^{M} \omega_l \hat b_l^\dagger \hat b_l
++ \sum_{i=1}^{L}\sum_{l=1}^{M}
+g_{i l}\hat n_i\otimes(\hat b_l^\dagger+\hat b_l).
+```
+
+For molecular datasets, `g_il` is the ab initio displacement-coupling
+coefficient in Hartree.  The exact MKCT-ELPH path and the MKCT-NQS-ELPH cache
+export path both build this Hamiltonian; the difference is only whether the
+ground state is solved directly in the sparse product space or loaded from
+`_elph_NQS` artifacts.
 
 For the built-in spinless Holstein helper, the electronic part is nearest-neighbor
 hopping:
@@ -109,7 +141,7 @@ and
 \left(|m+1\rangle\langle m| + |m\rangle\langle m+1|\right).
 ```
 
-The explicit full-basis builder is `build_paper_elph_hamiltonian`.
+The explicit full-basis builder is `build_elph_hamiltonian`.
 
 ## 3. Fully Electronic NQS Comparison
 
@@ -124,9 +156,23 @@ The electron-phonon path is different because a phonon mode has an infinite loca
 Hilbert space.  A truncation or encoding is required before the state can be
 represented by a finite model.
 
+The mixed electron-phonon NQS uses the same occupation-string idea for the
+electronic part and appends categorical phonon variables:
+
+```math
+(x_1,\ldots,x_L)
+\quad\longrightarrow\quad
+(x_1,\ldots,x_L,m_1,\ldots,m_M).
+```
+
+This is not a binary expansion of the phonon level.  A phonon level `m_l` is a
+single categorical variable with `N_l` possible values.  A mode with one retained
+encoded state is therefore a radix-one variable, which contributes no physical
+choice but preserves a uniform sequence layout.
+
 ## 4. Variational Basis-State Encoder
 
-The paper's key idea is to replace a fixed low-level phonon truncation by a
+The variational encoder replaces a fixed low-level phonon truncation with a
 learned local phonon subspace.  For each phonon mode `l`, define an encoder
 matrix
 
@@ -152,7 +198,7 @@ states:
 C^{[l]}_{m_l n_l}|m_l\rangle .
 ```
 
-The paper writes the encoder operator as
+The encoder operator is
 
 ```math
 \hat B^{[l]}
@@ -177,14 +223,14 @@ or, in matrix form,
 C^{[l]\dagger} C^{[l]} = I .
 ```
 
-This is the paper's Eq. 3 constraint.  The code currently uses real-valued
+This is the encoder orthonormality constraint.  The code currently uses real-valued
 encoders for ground-state Holstein tests, so this is implemented as
 
 ```math
 C^{[l]T} C^{[l]} = I .
 ```
 
-The initialization is the paper's identity truncation:
+The initialization is identity truncation:
 
 ```math
 C^{[l]}_{m n} = \delta_{mn},
@@ -227,7 +273,7 @@ operator with its encoded version:
 \widetilde{b_l^\dagger+b_l}.
 ```
 
-In code this is `build_encoded_paper_elph_hamiltonian`.
+In code this is `build_encoded_elph_hamiltonian`.
 
 The encoded Hilbert-space size is
 
@@ -250,8 +296,8 @@ the smaller `D_enc` space.
 
 ## 6. Half-Encoded Hamiltonian
 
-The paper does not update `C[l]` using a Hamiltonian where every phonon mode is
-already compressed.  Instead, for a target mode `l`, it defines a half-encoded
+The variational encoder does not update `C[l]` using a Hamiltonian where every
+phonon mode is already compressed.  Instead, for a target mode `l`, it defines a half-encoded
 Hamiltonian:
 
 ```math
@@ -276,11 +322,11 @@ directions outside the current encoded subspace.  If every mode were already
 compressed during the update, missing Fock levels would be invisible and the
 encoder could remain stuck at the initial identity truncation.
 
-In code this is `build_half_encoded_paper_elph_hamiltonian`.
+In code this is `build_half_encoded_elph_hamiltonian`.
 
-## 7. Eq. 13 Encoder Update
+## 7. Encoder Residual Update
 
-For fixed encoded wavefunction parameters, the paper obtains the variational
+For fixed encoded wavefunction parameters, the variational encoder obtains the variational
 condition for `C[l]`:
 
 ```math
@@ -344,21 +390,21 @@ G^{[l]} = \chi^{[l]}_{(m_l),r}\,\phi^*_{(n_l),r},
 
 where `r` is the combined electron plus non-target-mode index.
 
-The Eq. 13 residual is
+The projected encoder residual is
 
 ```math
 R^{[l]} = G^{[l]} - C^{[l]}C^{[l]T}G^{[l]} .
 ```
 
-The target equation is
+The target condition is
 
 ```math
 R^{[l]} = 0 .
 ```
 
-The implementation solves this nonlinear equation using
+The implementation solves this nonlinear condition using
 `scipy.optimize.root(..., method="df-sane")`, which matches the algorithm named
-in the paper's experimental appendix.  Because the nonlinear solve can return a
+for this workflow.  Because the nonlinear solve can return a
 matrix that is slightly off the orthonormal manifold, the code applies QR after
 each candidate update:
 
@@ -389,7 +435,7 @@ The full variational encoder loop alternates two optimizations:
 
 1. optimize the encoded wavefunction `|\phi>` for the current encoded
    Hamiltonian `H_tilde(C)`;
-2. update each local encoder `C[l]` by solving Eq. 13 with `H_tilde[l]`.
+2. update each local encoder `C[l]` by solving its stationarity condition with `H_tilde[l]`.
 
 The current implementation uses exact diagonalization for step 1 on small
 reference systems:
@@ -433,7 +479,7 @@ the maximum orthonormality error
 \left\|C^{[l]T}C^{[l]}-I\right\|_F ,
 ```
 
-and the maximum Eq. 13 residual norm after the update.
+and the maximum encoder residual norm after the update.
 
 Convergence is declared when both
 
@@ -449,11 +495,22 @@ and
 
 The default tolerances are `epsilon_E = 1e-10` and `epsilon_C = 1e-8`.
 
-## 9. NQS Component
+## 9. NQS Components
 
-The module also includes `FullProductNQS`, a compact reference neural quantum
-state over the full product basis.  It assigns a trainable complex amplitude to
-each product-basis state:
+The module includes two trainable NQS choices for the electron-phonon basis, plus
+exact diagonalization as the default small-system source of `psi0`.
+
+The current state-backend choices are:
+
+| Backend | CLI path | Parameter count | Main use |
+| --- | --- | --- | --- |
+| Exact diagonalization | default when `psi0=None` and `--train-epochs 0` | none | reference `psi0` for small matrices |
+| `FullProductNQS` | `--train-epochs > 0` without `--mixed-nqs` | `2D` scalar parameters | dense correctness reference over the flattened basis |
+| `MixedRadixAutoregressiveNQS` | `--mixed-nqs --train-epochs > 0` | conditional MLP parameters | structured electron-phonon NQS over occupation and phonon labels |
+
+`FullProductNQS` is a compact reference neural quantum state over the flattened
+product basis.  It assigns a trainable complex amplitude to each product-basis
+state:
 
 ```math
 \psi_j
@@ -475,30 +532,147 @@ E(\alpha,\theta)
 \langle \psi(\alpha,\theta)|H|\psi(\alpha,\theta)\rangle .
 ```
 
-Since the softmax normalizes `p_j`, the state is normalized by construction:
+Here `j` is the flattened product-basis index and `D` is the Hamiltonian
+dimension.  Since the softmax normalizes `p_j`, the state is normalized by
+construction:
 
 ```math
 \sum_j |\psi_j|^2 = 1 .
 ```
 
-This model is intentionally not a scalable autoregressive production NQS.  It is
-a correctness reference for small matrices, artifact export, and future
-integration with a larger electron-phonon NQS architecture.
+This model is intentionally not scalable.  It is a correctness reference for
+small matrices and artifact export.  It does not expose electron or phonon
+structure to the neural network.
 
-## 10. MKCT Export
+`MixedRadixAutoregressiveNQS` is the combined electron-phonon option.  It
+represents each state as a sequence of categorical variables:
+
+```math
+y = (x_1,\ldots,x_L,m_1,\ldots,m_M),
+```
+
+where each electronic site has radix two and each phonon variable has radix
+equal to its retained level count.  The fixed-electron-number constraint is
+handled by enumerating only product-basis states with the requested electron
+count; the model itself assigns amplitudes to the supplied valid labels.
+
+The model uses a NADE-like ordering over heterogeneous variables.  For a variable
+`r`, the input is the concatenated one-hot prefix
+
+```math
+\mathrm{prefix}_r(y)
+=
+\mathrm{onehot}(y_1)\oplus\cdots\oplus\mathrm{onehot}(y_{r-1}).
+```
+
+For `r=1`, the prefix is a single constant zero feature.  Each variable owns two
+conditional MLPs:
+
+```math
+a_r = f_r^{\mathrm{amp}}(\mathrm{prefix}_r),
+\qquad
+\vartheta_r = f_r^{\mathrm{phase}}(\mathrm{prefix}_r).
+```
+
+The amplitude logits become conditional probabilities
+
+```math
+p_r(k\mid y_{<r})
+=
+\frac{\exp(a_{r,k})}{\sum_{q=0}^{R_r-1}\exp(a_{r,q})},
+```
+
+where `R_r` is the radix of variable `r`.  The phase network directly returns a
+phase value for each category.
+
+The autoregressive factorization is
+
+```math
+\psi(y)
+=
+\prod_{r=1}^{L+M}
+\sqrt{p_r(y_r\mid y_{<r})}
+\exp\left(i\theta_r(y_r\mid y_{<r})\right).
+```
+
+The full state vector used by the current trainer is obtained by evaluating this
+model on the enumerated product-basis table and normalizing over that table:
+
+```math
+\psi \leftarrow \psi / \sqrt{\sum_y |\psi(y)|^2}.
+```
+
+The training objective is the exact enumerated expectation value
+
+```math
+E =
+\langle \psi | H | \psi \rangle .
+```
+
+This keeps the implementation aligned with the existing small-system MKCT export
+path while making the neural parameterization structurally closer to the fully
+electronic autoregressive NQS workflow.
+
+The present trainer still evaluates all valid product-basis labels, but it uses
+sparse Hamiltonian matvecs for the exact energy.  This avoids dense
+`D x D` Hamiltonian materialization while preserving the benchmarked full-basis
+variational objective.  The architecture is therefore useful for intermediate
+enumerable molecular ELPH spaces, while a sampled local-energy implementation is
+still needed for genuinely large spaces.
+
+## 10. Combined Encoder and NQS Modes
+
+The variational basis encoder and the NQS backend can be combined because they
+act on different parts of the workflow.
+
+Without the variational encoder, the state labels are
+
+```math
+y = (x_1,\ldots,x_L,m_1,\ldots,m_M),
+\qquad
+m_l \in \{0,\ldots,N_l^{\mathrm{full}}-1\}.
+```
+
+With the variational encoder, the Hamiltonian is first projected into an encoded
+phonon basis.  The NQS labels then refer to encoded local basis indices:
+
+```math
+y_{\mathrm{enc}} = (x_1,\ldots,x_L,n_1,\ldots,n_M),
+\qquad
+n_l \in \{0,\ldots,N_l^{\mathrm{enc}}-1\}.
+```
+
+The mixed-radix NQS does not need to know the coefficients inside `C[l]`.  It
+only sees the finite encoded basis after the Hamiltonian has been projected.
+This is why `--variational-encoder --mixed-nqs` is a valid combination:
+
+1. run macroiterations to build `H_tilde(C)`;
+2. enumerate labels for the encoded product basis;
+3. train `MixedRadixAutoregressiveNQS` against `H_tilde(C)`;
+4. export `H_tilde(C)`, toy dipole operators in the same encoded basis, and the
+   trained `psi0`.
+
+The exported `psi0` is always a vector in the same basis as the exported
+Hamiltonian.  MKCT does not distinguish whether it came from exact
+diagonalization, the dense reference NQS, or the mixed-radix NQS.
+
+## 11. MKCT Export
 
 The workflow exports the objects expected by the MKCT NQS loader:
 
 ```text
-<data_name>_ham_sp.pkl
-<data_name>_dip_sp_XYZ.pkl
-<data_name>_psi0.npy
-<data_name>_e_gs_HSC_NOM.npy
+<data_name>_elph_NQS_ham_sp.pkl
+<data_name>_elph_NQS_dip_sp_XYZ.pkl
+<data_name>_elph_NQS_psi0.npy
+<data_name>_elph_NQS_e_gs_HSC_NOM.npy
 ```
 
 The exported Hamiltonian can be either the explicit full electron-phonon
 Hamiltonian or the variationally encoded Hamiltonian.  The exported ground state
 must match that Hamiltonian's dimension.
+
+The `_elph` tag is intentional.  It prevents electron-phonon NQS caches from
+colliding with fully electronic NQS caches for the same dataset name.
 
 The default toy dipole used by `run_elph.py` is an electronic position operator:
 
@@ -521,10 +695,30 @@ MKCT_AS(
 )
 ```
 
+The explicit MKCT-NQS-ELPH convenience workflow is:
+
+```python
+from snqs_kpm import MKCT_NQS_ELPH_AS
+
+energy, intensity, info = MKCT_NQS_ELPH_AS(
+    data_name,
+    electron_phonon_couplings=couplings,
+    phonon_cutoffs=[1],
+    export_if_missing=True,
+    elph_nqs_train_epochs=0,
+    return_info=True,
+)
+```
+
+This wrapper first ensures that `_elph_NQS` caches exist when
+`export_if_missing=True`, then calls MKCT with `use_nqs=True` and
+`electron_phonon_coupling=True`.  Saved spectra use the distinct
+`mkct_NQS_elph` tag, so they do not overwrite exact MKCT-ELPH spectra.
+
 The `SAVE=False` setting should be used in tests to avoid writing spectra into
 the repository result tree.
 
-## 11. Command-Line Usage
+## 12. Command-Line Usage
 
 Build and export a two-site open-boundary Holstein dataset without the
 variational encoder:
@@ -539,7 +733,7 @@ variational encoder:
   --coupling 0.5
 ```
 
-Build and export the same model with the paper-faithful variational encoder:
+Build and export the same model with the variational encoder:
 
 ```bash
 /home/ah494165/miniforge3/envs/KPNQS/bin/python -m snqs_kpm.nqs.run_elph \
@@ -554,21 +748,76 @@ Build and export the same model with the paper-faithful variational encoder:
   --macroiterations 5
 ```
 
+Train the mixed-radix electron-phonon NQS before export:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -m snqs_kpm.nqs.run_elph \
+  --data-name holstein_mixed_nqs \
+  --path-root /tmp \
+  --n-sites 2 \
+  --open-boundary \
+  --coupling 0.5 \
+  --mixed-nqs \
+  --train-epochs 500 \
+  --nqs-hidden-size 16
+```
+
+Combine the variational encoder and mixed-radix NQS:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -m snqs_kpm.nqs.run_elph \
+  --data-name holstein_encoded_mixed_nqs \
+  --path-root /tmp \
+  --n-sites 2 \
+  --open-boundary \
+  --coupling 0.5 \
+  --variational-encoder \
+  --full-phonon-levels 4 \
+  --encoded-phonon-levels 2 \
+  --macroiterations 5 \
+  --mixed-nqs \
+  --train-epochs 500 \
+  --nqs-hidden-size 16
+```
+
 Important parameters:
 
 - `--full-phonon-levels`: number of Fock levels available inside each `C[l]`.
 - `--encoded-phonon-levels`: number of retained encoded local basis states.
 - `--macroiterations`: number of alternating `phi` and `C[l]` updates.
+- `--mixed-nqs`: trains the mixed-radix autoregressive electron-phonon NQS for
+  the exported state instead of exact diagonalization or the full-product
+  reference model.
 - `--open-boundary`: disables the periodic final hopping link.
 
-There is no SVD update option.  The variational encoder path uses the paper's
-half-encoded DF-SANE Eq. 13 update.
+There is no SVD update option.  The variational encoder path uses the
+half-encoded DF-SANE encoder-residual update.
 
-## 12. Reference Benchmark Behavior
+The top-level molecular workflow script also exposes MKCT-NQS-ELPH:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python py_scripts/main.py \
+  --methods MKCT-NQS-ELPH \
+  --mol-name NH3 \
+  --basis sto-3g \
+  --elph-nqs-train-epochs 0
+```
+
+If `_elph_NQS` caches are missing, `py_scripts/main.py` generates them before
+running the spectrum.  Use `--retrain-elph-nqs` to rebuild those caches.
+For molecular spaces, `--elph-nqs-train-epochs 0` is the production-safe path:
+it exports the sparse exact coupled ground state into `_elph_NQS` caches and
+then runs MKCT-NQS-ELPH from those caches.  Positive `--elph-nqs-train-epochs`
+uses the current exact-enumerated NQS trainer, which evaluates the NQS on every
+coupled basis state but uses sparse Hamiltonian matvecs.  The workflow refuses
+training above `--elph-nqs-max-enumerated-dim` to avoid accidental very large
+full-basis sweeps.
+
+## 13. Reference Benchmark Behavior
 
 For a two-site open-boundary Holstein model with
 `encoded_phonon_levels = 2`, exact-`phi` macroiterations, and
-`macroiterations = 8`, the paper-faithful encoder substantially improves over
+`macroiterations = 8`, the variational encoder substantially improves over
 bare two-level truncation in medium and strong coupling regimes.
 
 ```text
@@ -591,12 +840,82 @@ full-Fock energy improvement available there is about `5e-4`, so this should be
 treated as a solver-sensitivity case rather than a failure of the half-encoded
 formulation.
 
-## 13. Current Limitations
+The NQS backends can be benchmarked with:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python benchmarks/benchmark_elph_nqs.py \
+  --system holstein \
+  --couplings 0.2,0.5,1.0 \
+  --hidden-sizes 8,16 \
+  --epochs 300 \
+  --reference-phonon-cutoff 3 \
+  --plot-dir /tmp/elph_nqs_training_curves
+```
+
+The same NQS machinery can also be benchmarked on a spin-boson model:
+
+```math
+\hat H_{\mathrm{SB}}
+=
+\frac{\epsilon}{2}\sigma_z
+- \frac{\Delta}{2}\sigma_x
++ \sum_l \omega \hat b_l^\dagger \hat b_l
++ \sum_l g\omega\,\sigma_z(\hat b_l^\dagger+\hat b_l).
+```
+
+Run:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python benchmarks/benchmark_elph_nqs.py \
+  --system spin_boson \
+  --n-modes 1 \
+  --bias 0.0 \
+  --tunneling 1.0 \
+  --couplings 0.2,0.5,1.0 \
+  --phonon-cutoff 3 \
+  --reference-phonon-cutoff 6 \
+  --hidden-sizes 8,16 \
+  --epochs 300 \
+  --plot-dir /tmp/spin_boson_nqs_training_curves
+```
+
+For spin-boson runs, `--phonon-cutoff` and `--reference-phonon-cutoff` still
+mean the maximum occupation retained per boson mode.  `--include-encoded` is
+currently restricted to the Holstein path because the variational encoder helper
+is implemented for the Holstein product basis.
+
+To include the combined variational-encoder plus mixed-radix NQS path:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python benchmarks/benchmark_elph_nqs.py \
+  --couplings 0.2,0.5,1.0 \
+  --hidden-sizes 8,16 \
+  --epochs 300 \
+  --include-encoded \
+  --full-phonon-levels 4 \
+  --encoded-phonon-levels 2 \
+  --macroiterations 3
+```
+
+The script reports energy error against the higher-cutoff exact reference,
+energy error against exact diagonalization in the same basis, same-basis
+wavefunction overlap, parameter count, and wall time.  For NQS rows, `seconds`
+is total NQS time, `train_seconds` is optimizer time, and `eval_seconds` is a
+post-training forward pass plus energy evaluation with fixed parameters.  Use
+`--plot-dir /tmp/elph_nqs_training_curves` to save energy-against-step PNG files.
+The summary table is saved by default to
+`benchmarks/elph_nqs_benchmark_summary.csv`; use `--output /tmp/file.csv` to
+choose another path, or `--no-output` for terminal-only runs.
+
+## 14. Current Limitations
 
 - The variational encoder currently uses exact diagonalization for `|\phi>` in
   the macroiteration.  This isolates the encoder mathematics, but it is not yet a
   scalable NQS/VQE training loop.
-- Encoders are real-valued.  The paper allows complex `C[l]` for time-dependent
+- The mixed-radix NQS trainer currently enumerates all valid basis states.  It
+  uses sparse Hamiltonian matvecs, but it is not yet a sampled large-system
+  training backend.
+- Encoders are real-valued.  Complex `C[l]` support is reserved for time-dependent
   problems; this implementation targets real ground-state Holstein references.
 - The built-in dipole is a toy electronic position operator.
 - The Holstein helper uses site-local phonon modes and diagonal site-mode

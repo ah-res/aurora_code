@@ -195,7 +195,7 @@ $$
  {s+i\alpha_{3,a}+\ddots}}}}.
 $$
 
-This is consistent with the paper's first continued-fraction numerator,
+This is consistent with the MKCT formulation's first continued-fraction numerator,
 
 $$
 \Delta_{1,a}
@@ -219,7 +219,7 @@ $$
 Consequently, the memory kernel is not an optional post-processing correction:
 it is the continued-fraction tail that determines the poles and shape of the
 correlation spectrum. Truncating the Jacobi recurrence at order $N$ terminates
-this tail and is the finite representation of the paper's closure
+this tail and is the finite representation of the MKCT formulation's closure
 $K_{N+1}(t)=0$.
 
 For `profile="lorentzian"`, the code evaluates this kernel-containing continued
@@ -249,7 +249,7 @@ Full reorthogonalization is used to prevent loss of orthogonality and duplicate
 or ghost poles at high order. The resulting diagonal coefficients $\alpha_n$
 and off-diagonal coefficients $\beta_n$ define a finite Jacobi matrix. This is
 the numerically conditioned continued-fraction representation associated with
-Eqs. (21)--(23) of `MKCT.pdf`; it avoids forming unstable high powers of the
+the stable Jacobi recurrence; it avoids forming unstable high powers of the
 Hamiltonian or explicitly dividing the numerator and denominator polynomials
 from Eq. (18).
 
@@ -284,7 +284,7 @@ $$
 $$
 
 is selected. The scan is bounded by the Hilbert-space dimension or `max_cutoff`.
-The finite hierarchy corresponds to the paper's closure $K_{N+1}=0$.
+The finite hierarchy corresponds to the MKCT formulation's closure $K_{N+1}=0$.
 
 For `NH3_sto3g_8_7`, the selected cutoff depends on the current tolerance,
 broadening, and reference state.

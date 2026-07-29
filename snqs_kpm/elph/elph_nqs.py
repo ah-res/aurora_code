@@ -1,8 +1,8 @@
-"""Paper-first electron-phonon NQS helpers.
+"""Electron-phonon NQS helpers.
 
-This module follows the Holstein-style Hamiltonian used in
-``literature/elph_nqs.pdf`` instead of the legacy molecular ELPH helper when the
-two conventions differ.  The implementation targets small reference systems,
+This module implements the Holstein-style electron-phonon model used by the
+variational encoder workflow instead of the legacy molecular ELPH helper when
+the two conventions differ.  The implementation targets small reference systems,
 MKCT artifact export, and exact-``phi`` variational basis-state encoder
 macroiterations.
 """
@@ -19,8 +19,9 @@ import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 import torch
+import torch.nn.functional as F
 
-from snqs_kpm.filenames import nqs_artifact_name
+from snqs_kpm.filenames import elph_nqs_artifact_name
 
 
 def spinless_electron_basis(n_sites, n_electrons=1):
@@ -73,6 +74,15 @@ class ProductElectronPhononBasis:
         electron = np.repeat(self.electron_states, self.n_phonon_states, axis=0)
         phonon = np.tile(self.phonon_states, (self.n_electron_states, 1))
         return np.concatenate([electron, phonon], axis=1)
+
+
+@dataclass(frozen=True)
+class MixedRadixVariable:
+    """One categorical variable in a combined electron-phonon sequence."""
+
+    kind: str
+    radix: int
+    name: str = ""
 
 
 def phonon_displacement(cutoff):
@@ -138,7 +148,7 @@ def _orthonormalize_columns(matrix):
 
 
 def _identity_encoder(full_levels, encoded_levels):
-    """Return the paper's ``C[m,n] = delta[m,n]`` initialization."""
+    """Return the variational encoder's ``C[m,n] = delta[m,n]`` initialization."""
     full_levels = int(full_levels)
     encoded_levels = int(encoded_levels)
     if full_levels <= 0 or encoded_levels <= 0:
@@ -157,7 +167,7 @@ def encoder_orthonormality_error(encoder):
     return float(np.linalg.norm(overlap - np.eye(overlap.shape[0])))
 
 
-def build_paper_elph_hamiltonian(
+def build_elph_hamiltonian(
     electronic_hamiltonian,
     electron_states,
     couplings,
@@ -166,8 +176,8 @@ def build_paper_elph_hamiltonian(
 ):
     """Build ``H_el + Σω b†b + Σ gω n(b†+b)`` in the product basis.
 
-    ``couplings`` are the dimensionless ``g`` values from the Holstein form in
-    the paper.  The displacement coupling coefficient is therefore ``g * omega``.
+    ``couplings`` are dimensionless Holstein ``g`` values.  The displacement
+    coupling coefficient is therefore ``g * omega``.
     """
     electronic_hamiltonian = sp.csr_matrix(electronic_hamiltonian, dtype=np.complex128)
     if electronic_hamiltonian.shape[0] != electronic_hamiltonian.shape[1]:
@@ -249,7 +259,7 @@ def build_spinless_holstein_hamiltonian(
     coupling=1.0,
     periodic=True,
 ):
-    """Build the paper's spinless Holstein model in an explicit Fock basis."""
+    """Build a spinless Holstein model in an explicit Fock basis."""
     electronic, electron_states = build_spinless_holstein_electronic_hamiltonian(
         n_sites,
         n_electrons=n_electrons,
@@ -259,7 +269,7 @@ def build_spinless_holstein_hamiltonian(
     phonon_cutoffs = [int(phonon_cutoff)] * int(n_sites)
     couplings = np.eye(int(n_sites)) * float(coupling)
     frequencies = np.full(int(n_sites), float(omega))
-    hamiltonian = build_paper_elph_hamiltonian(
+    hamiltonian = build_elph_hamiltonian(
         electronic,
         electron_states,
         couplings,
@@ -278,14 +288,14 @@ def _encoded_local_operator(local_operator, encoder):
     return sp.csr_matrix(encoded, dtype=np.complex128)
 
 
-def build_encoded_paper_elph_hamiltonian(
+def build_encoded_elph_hamiltonian(
     electronic_hamiltonian,
     electron_states,
     couplings,
     phonon_frequencies,
     encoders,
 ):
-    """Build the paper Hamiltonian in the variationally encoded phonon basis."""
+    """Build the Hamiltonian in the variationally encoded phonon basis."""
     full_levels = [np.asarray(encoder).shape[0] for encoder in encoders]
     encoded_dimensions = tuple(np.asarray(encoder).shape[1] for encoder in encoders)
     encoded_cutoffs = tuple(dimension - 1 for dimension in encoded_dimensions)
@@ -339,7 +349,7 @@ def build_encoded_paper_elph_hamiltonian(
     return hamiltonian.tocsr(), basis
 
 
-def build_half_encoded_paper_elph_hamiltonian(
+def build_half_encoded_elph_hamiltonian(
     electronic_hamiltonian,
     electron_states,
     couplings,
@@ -347,7 +357,7 @@ def build_half_encoded_paper_elph_hamiltonian(
     encoders,
     target_mode,
 ):
-    """Build Eq. 9 ``H_tilde[l]`` with only ``target_mode`` left unencoded."""
+    """Build ``H_tilde[l]`` with only ``target_mode`` left unencoded."""
     target_mode = int(target_mode)
     full_levels = [np.asarray(encoder).shape[0] for encoder in encoders]
     encoded_dimensions = [np.asarray(encoder).shape[1] for encoder in encoders]
@@ -408,7 +418,7 @@ def build_half_encoded_paper_elph_hamiltonian(
 
 
 def _lift_target_mode_state(encoded_state, n_electron_states, encoders, mode_index):
-    """Lift only one encoded phonon mode into the half-encoded Eq. 9 basis."""
+    """Lift one encoded phonon mode into the half-encoded basis."""
     encoded_state = np.asarray(encoded_state, dtype=np.complex128)
     encoded_dimensions = tuple(np.asarray(encoder).shape[1] for encoder in encoders)
     tensor = encoded_state.reshape((int(n_electron_states), *encoded_dimensions))
@@ -420,14 +430,14 @@ def _lift_target_mode_state(encoded_state, n_electron_states, encoders, mode_ind
     return tensor
 
 
-def _eq13_residual_matrix(
+def _encoder_stationarity_residual_matrix(
     encoded_state,
     n_electron_states,
     encoders,
     mode_index,
     half_encoded_hamiltonian,
 ):
-    """Return the real Eq. 13 residual matrix for one encoder."""
+    """Return the real stationarity residual matrix for one encoder."""
     mode_index = int(mode_index)
     encoder = np.asarray(encoders[mode_index], dtype=float)
     full_levels, encoded_levels = encoder.shape
@@ -444,13 +454,13 @@ def _eq13_residual_matrix(
     bra_by_n = np.moveaxis(bra_tensor, mode_axis, 0).reshape(encoded_levels, -1)
     gradient = response_by_m @ bra_by_n.conj().T
     projector = encoder @ encoder.T
-    # Eq. 13 projects the half-encoded response with (I - P[l]); QR later
-    # restores the Eq. 3 orthonormality constraint for finite-precision roots.
+    # Project the half-encoded response with (I - P[l]); QR later restores the
+    # encoder orthonormality constraint after finite-precision root finding.
     residual = gradient - projector @ gradient
     max_imaginary = np.max(np.abs(residual.imag), initial=0.0)
     if max_imaginary > 1e-9:
         raise ValueError(
-            "real variational encoder Eq. 13 residual received non-negligible "
+            "real variational encoder residual received non-negligible "
             f"imaginary components ({max_imaginary:.3e})."
         )
     return residual.real
@@ -466,7 +476,7 @@ def _dfsane_update_encoder(
     random_seed,
     maxfev=200,
 ):
-    """Solve the paper's Eq. 13 for one encoder with DF-SANE."""
+    """Solve the variational encoder stationarity condition with DF-SANE."""
     from scipy.optimize import root
 
     mode_index = int(mode_index)
@@ -482,7 +492,7 @@ def _dfsane_update_encoder(
     def residual(flat_encoder):
         trial_encoders = list(encoders)
         trial_encoders[mode_index] = np.asarray(flat_encoder, dtype=float).reshape(shape)
-        return _eq13_residual_matrix(
+        return _encoder_stationarity_residual_matrix(
             encoded_state,
             n_electron_states,
             trial_encoders,
@@ -511,8 +521,8 @@ def _dfsane_update_encoder(
             best_energy = candidate_energy
             best_residual = candidate_residual
     return best_encoder, {
-        "eq13_residual_before": start_residual,
-        "eq13_residual_after": best_residual,
+        "encoder_residual_before": start_residual,
+        "encoder_residual_after": best_residual,
         "candidate_energy": best_energy,
     }
 
@@ -558,7 +568,7 @@ def run_variational_encoder_macroiterations(
     full_cutoffs = [full_phonon_levels - 1] * n_sites
     frequencies = np.full(n_sites, float(omega))
     couplings = np.eye(n_sites) * float(coupling)
-    full_hamiltonian = build_paper_elph_hamiltonian(
+    full_hamiltonian = build_elph_hamiltonian(
         electronic,
         electron_states,
         couplings,
@@ -574,7 +584,7 @@ def run_variational_encoder_macroiterations(
     converged = False
 
     for macro_index in range(int(macroiterations)):
-        encoded_hamiltonian, encoded_basis = build_encoded_paper_elph_hamiltonian(
+        encoded_hamiltonian, encoded_basis = build_encoded_elph_hamiltonian(
             electronic,
             electron_states,
             couplings,
@@ -587,7 +597,7 @@ def run_variational_encoder_macroiterations(
         residual_before = 0.0
         residual_after = 0.0
         for mode_index in range(n_sites):
-            half_encoded_hamiltonian, _ = build_half_encoded_paper_elph_hamiltonian(
+            half_encoded_hamiltonian, _ = build_half_encoded_elph_hamiltonian(
                 electronic,
                 electron_states,
                 couplings,
@@ -599,7 +609,7 @@ def run_variational_encoder_macroiterations(
             def energy_for_encoder(candidate, mode_index=mode_index):
                 trial_encoders = list(encoders)
                 trial_encoders[mode_index] = candidate
-                trial_hamiltonian, _ = build_encoded_paper_elph_hamiltonian(
+                trial_hamiltonian, _ = build_encoded_elph_hamiltonian(
                     electronic,
                     electron_states,
                     couplings,
@@ -621,10 +631,10 @@ def run_variational_encoder_macroiterations(
             )
             c_change = max(c_change, float(np.linalg.norm(updated - encoders[mode_index])))
             residual_before = max(
-                residual_before, float(update_info["eq13_residual_before"])
+                residual_before, float(update_info["encoder_residual_before"])
             )
             residual_after = max(
-                residual_after, float(update_info["eq13_residual_after"])
+                residual_after, float(update_info["encoder_residual_after"])
             )
             new_encoders.append(updated)
 
@@ -638,8 +648,8 @@ def run_variational_encoder_macroiterations(
             "energy_change": float(energy_change),
             "c_change": float(c_change),
             "orthonormality_error": float(orthonormality_error),
-            "eq13_residual_before": float(residual_before),
-            "eq13_residual_after": float(residual_after),
+            "encoder_residual_before": float(residual_before),
+            "encoder_residual_after": float(residual_after),
         })
         encoders = new_encoders
         if previous_energy is not None and energy_change < energy_tol and c_change < c_tol:
@@ -647,7 +657,7 @@ def run_variational_encoder_macroiterations(
             break
         previous_energy = energy
 
-    encoded_hamiltonian, encoded_basis = build_encoded_paper_elph_hamiltonian(
+    encoded_hamiltonian, encoded_basis = build_encoded_elph_hamiltonian(
         electronic,
         electron_states,
         couplings,
@@ -667,6 +677,167 @@ def run_variational_encoder_macroiterations(
         "converged": bool(converged),
         "full_hamiltonian": full_hamiltonian,
     }
+
+
+def mixed_radix_specs_for_basis(basis):
+    """Return mixed-radix variable specs for a product electron-phonon basis."""
+    if not isinstance(basis, ProductElectronPhononBasis):
+        raise TypeError("basis must be a ProductElectronPhononBasis.")
+    specs = [
+        MixedRadixVariable("electron_site", 2, f"e{site}")
+        for site in range(basis.electron_states.shape[1])
+    ]
+    for mode in range(basis.phonon_states.shape[1]):
+        radix = int(basis.phonon_states[:, mode].max()) + 1
+        specs.append(MixedRadixVariable("phonon", radix, f"ph{mode}"))
+    return specs
+
+
+def mixed_radix_state_table(basis):
+    """Return product-basis states as mixed-radix integer labels."""
+    if not isinstance(basis, ProductElectronPhononBasis):
+        raise TypeError("basis must be a ProductElectronPhononBasis.")
+    return basis.product_states().astype(np.int64, copy=False)
+
+
+def electron_count_mask(labels, n_electron_variables, n_electrons):
+    """Return labels satisfying a fixed spinless-electron count."""
+    labels = np.asarray(labels, dtype=np.int64)
+    n_electron_variables = int(n_electron_variables)
+    n_electrons = int(n_electrons)
+    return labels[:, :n_electron_variables].sum(axis=1) == n_electrons
+
+
+class MixedRadixAutoregressiveNQS(torch.nn.Module):
+    """Complex autoregressive NQS over heterogeneous categorical variables."""
+
+    def __init__(self, variables, hidden_size=(16,), seed=0):
+        super().__init__()
+        self.variables = tuple(variables)
+        if not self.variables:
+            raise ValueError("at least one mixed-radix variable is required.")
+        self.radices = tuple(int(variable.radix) for variable in self.variables)
+        if any(radix < 1 for radix in self.radices):
+            raise ValueError("all mixed-radix variables must have radix >= 1.")
+        hidden_size = tuple(int(width) for width in np.atleast_1d(hidden_size))
+        generator = torch.Generator().manual_seed(int(seed))
+        self.amp_blocks = torch.nn.ModuleList()
+        self.phase_blocks = torch.nn.ModuleList()
+        prefix_size = 0
+        for radix in self.radices:
+            input_size = max(1, prefix_size)
+            self.amp_blocks.append(
+                self._make_block(input_size, hidden_size, radix, generator)
+            )
+            self.phase_blocks.append(
+                self._make_block(input_size, hidden_size, radix, generator)
+            )
+            prefix_size += radix
+
+    @staticmethod
+    def _make_block(input_size, hidden_size, output_size, generator):
+        layers = []
+        previous = int(input_size)
+        for width in hidden_size:
+            layer = torch.nn.Linear(previous, int(width))
+            torch.nn.init.xavier_uniform_(layer.weight, generator=generator)
+            torch.nn.init.zeros_(layer.bias)
+            layers.extend([layer, torch.nn.ReLU()])
+            previous = int(width)
+        layer = torch.nn.Linear(previous, int(output_size))
+        torch.nn.init.xavier_uniform_(layer.weight, generator=generator)
+        torch.nn.init.zeros_(layer.bias)
+        layers.append(layer)
+        return torch.nn.Sequential(*layers)
+
+    def _prefix_features(self, labels, index):
+        if index == 0:
+            return torch.zeros(
+                (labels.shape[0], 1), dtype=torch.float64, device=labels.device
+            )
+        one_hot = [
+            F.one_hot(labels[:, column], num_classes=self.radices[column]).to(
+                torch.float64
+            )
+            for column in range(index)
+        ]
+        return torch.cat(one_hot, dim=1)
+
+    def log_psi(self, labels):
+        labels = torch.as_tensor(
+            labels, dtype=torch.long, device=next(self.parameters()).device
+        )
+        if labels.ndim != 2 or labels.shape[1] != len(self.radices):
+            raise ValueError("labels must have shape (batch, n_variables).")
+        log_amplitude = torch.zeros(
+            labels.shape[0], dtype=torch.float64, device=labels.device
+        )
+        phase = torch.zeros(labels.shape[0], dtype=torch.float64, device=labels.device)
+        for index, radix in enumerate(self.radices):
+            values = labels[:, index]
+            if torch.any((values < 0) | (values >= radix)):
+                raise ValueError("label value is outside its variable radix.")
+            prefix = self._prefix_features(labels, index)
+            logits = self.amp_blocks[index](prefix)
+            phase_values = self.phase_blocks[index](prefix)
+            log_probs = torch.log_softmax(logits, dim=1)
+            log_amplitude = log_amplitude + 0.5 * log_probs.gather(
+                1, values[:, None]
+            ).squeeze(1)
+            phase = phase + phase_values.gather(1, values[:, None]).squeeze(1)
+        return log_amplitude, phase
+
+    def psi(self, labels, normalize=False):
+        log_amplitude, phase = self.log_psi(labels)
+        amplitudes = torch.exp(log_amplitude)
+        values = torch.complex(
+            amplitudes * torch.cos(phase), amplitudes * torch.sin(phase)
+        )
+        if normalize:
+            norm = torch.linalg.vector_norm(values)
+            if float(norm.detach().cpu()) == 0.0:
+                raise ValueError("mixed-radix NQS produced a zero vector.")
+            values = values / norm
+        return values
+
+
+def train_mixed_radix_elph_nqs(
+    hamiltonian,
+    basis,
+    n_epochs=500,
+    lr=0.03,
+    hidden_size=(16,),
+    seed=0,
+    max_dense_dimension=200000,
+):
+    """Train the mixed-radix NQS by exact sparse expectation on an enumerated basis."""
+    hamiltonian = sp.csr_matrix(hamiltonian, dtype=np.complex128)
+    _check_enumerated_training_dimension(
+        hamiltonian.shape[0], max_dense_dimension, "mixed-radix ELPH NQS"
+    )
+    labels = mixed_radix_state_table(basis)
+    if labels.shape[0] != hamiltonian.shape[0]:
+        raise ValueError("basis size does not match Hamiltonian dimension.")
+    model = MixedRadixAutoregressiveNQS(
+        mixed_radix_specs_for_basis(basis),
+        hidden_size=hidden_size,
+        seed=seed,
+    ).double()
+    sparse_h = _torch_sparse_from_scipy(hamiltonian)
+    label_tensor = torch.as_tensor(labels, dtype=torch.long)
+    optimizer = torch.optim.Adam(model.parameters(), lr=float(lr))
+    history = []
+    for _ in range(int(n_epochs)):
+        optimizer.zero_grad()
+        psi = model.psi(label_tensor, normalize=True)
+        h_psi = torch.sparse.mm(sparse_h, psi[:, None]).squeeze(1)
+        energy = torch.real(torch.vdot(psi, h_psi))
+        energy.backward()
+        optimizer.step()
+        history.append(float(energy.detach().cpu()))
+    psi = model.psi(label_tensor, normalize=True).detach().cpu().numpy()
+    energy = float(np.real(np.vdot(psi, hamiltonian @ psi)))
+    return model, psi.astype(np.complex128), energy, history
 
 
 class FullProductNQS(torch.nn.Module):
@@ -689,17 +860,27 @@ class FullProductNQS(torch.nn.Module):
         return torch.complex(amplitudes * torch.cos(self.phases), amplitudes * torch.sin(self.phases))
 
 
-def train_full_product_nqs(hamiltonian, n_epochs=500, lr=0.05, seed=0):
-    """Train the reference full-product NQS by exact expectation minimization."""
+def train_full_product_nqs(
+    hamiltonian,
+    n_epochs=500,
+    lr=0.05,
+    seed=0,
+    max_dense_dimension=200000,
+):
+    """Train the reference full-product NQS by exact sparse expectation."""
     hamiltonian = sp.csr_matrix(hamiltonian, dtype=np.complex128)
-    dense_h = torch.as_tensor(hamiltonian.toarray(), dtype=torch.complex128)
+    _check_enumerated_training_dimension(
+        hamiltonian.shape[0], max_dense_dimension, "full-product ELPH NQS"
+    )
+    sparse_h = _torch_sparse_from_scipy(hamiltonian)
     model = FullProductNQS(hamiltonian.shape[0], seed=seed).double()
     optimizer = torch.optim.Adam(model.parameters(), lr=float(lr))
     history = []
     for _ in range(int(n_epochs)):
         optimizer.zero_grad()
         psi = model.psi()
-        energy = torch.real(torch.vdot(psi, dense_h @ psi))
+        h_psi = torch.sparse.mm(sparse_h, psi[:, None]).squeeze(1)
+        energy = torch.real(torch.vdot(psi, h_psi))
         energy.backward()
         optimizer.step()
         history.append(float(energy.detach().cpu()))
@@ -718,27 +899,82 @@ def exact_ground_state(hamiltonian):
     return float(values[0]), vectors[:, 0].astype(np.complex128)
 
 
-def export_paper_elph_nqs_artifacts(
+def _torch_sparse_from_scipy(matrix):
+    """Return a Torch sparse COO tensor preserving complex matrix values."""
+    coo = sp.coo_matrix(matrix, dtype=np.complex128)
+    indices = np.vstack((coo.row, coo.col))
+    torch_indices = torch.as_tensor(indices, dtype=torch.long)
+    torch_values = torch.as_tensor(coo.data, dtype=torch.complex128)
+    with torch.sparse.check_sparse_tensor_invariants(False):
+        return torch.sparse_coo_tensor(
+            torch_indices,
+            torch_values,
+            size=coo.shape,
+            dtype=torch.complex128,
+        ).coalesce()
+
+
+def _check_enumerated_training_dimension(dimension, max_dense_dimension, backend):
+    """Guard exact-enumerated NQS training from accidental huge basis sweeps."""
+    if max_dense_dimension is None:
+        return
+    dimension = int(dimension)
+    max_dense_dimension = int(max_dense_dimension)
+    if dimension <= max_dense_dimension:
+        return
+    raise ValueError(
+        f"{backend} training currently enumerates every coupled basis state. "
+        f"The requested dimension is {dimension}, above the configured limit "
+        f"of {max_dense_dimension}. Use train_epochs=0 to export the sparse "
+        "exact coupled ground state for MKCT-NQS-ELPH, reduce phonon_cutoffs/"
+        "modes, or increase max_dense_dimension for an intentional full-basis "
+        "training run."
+    )
+
+
+def export_elph_nqs_artifacts(
     data_name,
     hamiltonian,
     dipoles,
     path_root="./molecules",
     psi0=None,
     energy=None,
+    basis=None,
+    use_mixed_nqs=False,
+    nqs_hidden_size=(16,),
     train_epochs=0,
     lr=0.05,
     seed=0,
+    max_dense_dimension=200000,
 ):
-    """Export MKCT-compatible NQS artifacts for a paper-style elph Hamiltonian."""
+    """Export MKCT-compatible NQS artifacts for an ELPH Hamiltonian."""
     dataset_dir = os.path.join(path_root, str(data_name))
     if not os.path.isdir(dataset_dir):
         os.makedirs(dataset_dir)
     hamiltonian = sp.csr_matrix(hamiltonian, dtype=np.complex128)
     dipoles = [sp.csr_matrix(dipole, dtype=np.complex128) for dipole in dipoles]
     if psi0 is None:
-        if int(train_epochs) > 0:
+        if bool(use_mixed_nqs):
+            if basis is None:
+                raise ValueError("basis is required when use_mixed_nqs=True.")
+            if int(train_epochs) <= 0:
+                raise ValueError("train_epochs must be positive for mixed NQS export.")
+            _, psi0, energy, _ = train_mixed_radix_elph_nqs(
+                hamiltonian,
+                basis,
+                n_epochs=train_epochs,
+                lr=lr,
+                hidden_size=nqs_hidden_size,
+                seed=seed,
+                max_dense_dimension=max_dense_dimension,
+            )
+        elif int(train_epochs) > 0:
             _, psi0, energy, _ = train_full_product_nqs(
-                hamiltonian, n_epochs=train_epochs, lr=lr, seed=seed
+                hamiltonian,
+                n_epochs=train_epochs,
+                lr=lr,
+                seed=seed,
+                max_dense_dimension=max_dense_dimension,
             )
         else:
             energy, psi0 = exact_ground_state(hamiltonian)
@@ -756,15 +992,25 @@ def export_paper_elph_nqs_artifacts(
     if any(dipole.shape != hamiltonian.shape for dipole in dipoles):
         raise ValueError("dipole dimensions must match Hamiltonian.")
 
-    with open(os.path.join(dataset_dir, nqs_artifact_name(data_name, "ham_sp.pkl")), "wb") as handle:
-        pickle.dump(hamiltonian, handle)
-    with open(os.path.join(dataset_dir, nqs_artifact_name(data_name, "dip_sp_XYZ.pkl")), "wb") as handle:
-        pickle.dump(dipoles, handle)
-    np.save(os.path.join(dataset_dir, nqs_artifact_name(data_name, "psi0.npy")), psi0)
-    np.save(
-        os.path.join(dataset_dir, nqs_artifact_name(data_name, "e_gs_HSC_NOM.npy")),
-        np.asarray([energy, np.nan, 0], dtype=np.complex128),
+    hamiltonian_path = os.path.join(
+        dataset_dir, elph_nqs_artifact_name(data_name, "ham_sp.pkl")
     )
+    dipoles_path = os.path.join(
+        dataset_dir, elph_nqs_artifact_name(data_name, "dip_sp_XYZ.pkl")
+    )
+    state_path = os.path.join(
+        dataset_dir, elph_nqs_artifact_name(data_name, "psi0.npy")
+    )
+    energy_path = os.path.join(
+        dataset_dir, elph_nqs_artifact_name(data_name, "e_gs_HSC_NOM.npy")
+    )
+
+    with open(hamiltonian_path, "wb") as handle:
+        pickle.dump(hamiltonian, handle)
+    with open(dipoles_path, "wb") as handle:
+        pickle.dump(dipoles, handle)
+    np.save(state_path, psi0)
+    np.save(energy_path, np.asarray([energy, np.nan, 0], dtype=np.complex128))
     return {
         "data_name": str(data_name),
         "energy": float(np.real(energy)),

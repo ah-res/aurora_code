@@ -8,8 +8,16 @@ import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
-from snqs_kpm.elph import build_electron_phonon_hamiltonian
-from snqs_kpm.filenames import nqs_artifact_name
+from snqs_kpm.elph import (
+    ProductElectronPhononBasis,
+    build_electron_phonon_hamiltonian,
+    calculate_pyscf_eph_couplings_and_frequencies,
+    export_elph_nqs_artifacts,
+    load_active_space_states,
+    parse_phonon_cutoffs,
+    phonon_basis,
+)
+from snqs_kpm.filenames import elph_nqs_artifact_name, nqs_artifact_name
 from snqs_kpm.mkct.mkctpy import CFMKCT
 
 
@@ -29,16 +37,64 @@ def _existing_nqs_artifact(prefix, data_name, suffix):
     return path
 
 
+def _existing_elph_nqs_artifact(prefix, data_name, suffix):
+    """Prefer ELPH-tagged NQS caches while keeping older NQS names readable."""
+    path = os.path.join(
+        os.path.dirname(prefix), elph_nqs_artifact_name(data_name, suffix)
+    )
+    if os.path.isfile(path):
+        return path
+    return _existing_nqs_artifact(prefix, data_name, suffix)
+
+
+def _elph_nqs_artifacts_present(data_name, path_root="./molecules"):
+    dataset_dir = os.path.join(path_root, data_name)
+    prefix = os.path.join(dataset_dir, data_name)
+    paths = {
+        suffix: _existing_elph_nqs_artifact(prefix, data_name, suffix)
+        for suffix in (
+            "ham_sp.pkl",
+            "dip_sp_XYZ.pkl",
+            "psi0.npy",
+            "e_gs_HSC_NOM.npy",
+        )
+    }
+    if not all(os.path.isfile(path) for path in paths.values()):
+        return False
+    try:
+        with open(paths["ham_sp.pkl"], "rb") as handle:
+            hamiltonian = sp.csr_matrix(pickle.load(handle), dtype=np.complex128)
+        with open(paths["dip_sp_XYZ.pkl"], "rb") as handle:
+            dipoles = [
+                sp.csr_matrix(operator, dtype=np.complex128)
+                for operator in pickle.load(handle)
+            ]
+        state = np.asarray(np.load(paths["psi0.npy"]), dtype=np.complex128).reshape(-1)
+        energy = np.asarray(np.load(paths["e_gs_HSC_NOM.npy"])).reshape(-1)
+    except (OSError, pickle.UnpicklingError, ValueError, EOFError):
+        return False
+    return (
+        hamiltonian.shape[0] == hamiltonian.shape[1]
+        and state.size == hamiltonian.shape[0]
+        and energy.size >= 1
+        and np.isfinite(energy[0])
+        and bool(dipoles)
+        and all(dipole.shape == hamiltonian.shape for dipole in dipoles)
+    )
+
+
 def _load_mkct_operators(
     data_name: str,
     path_root: str = "./molecules",
     use_nqs: bool = False,
+    elph_nqs: bool = False,
 ):
     dataset_dir = os.path.join(path_root, data_name)
     prefix = os.path.join(dataset_dir, data_name)
     if use_nqs:
-        hamiltonian_path = _existing_nqs_artifact(prefix, data_name, "ham_sp.pkl")
-        dipoles_path = _existing_nqs_artifact(prefix, data_name, "dip_sp_XYZ.pkl")
+        artifact = _existing_elph_nqs_artifact if elph_nqs else _existing_nqs_artifact
+        hamiltonian_path = artifact(prefix, data_name, "ham_sp.pkl")
+        dipoles_path = artifact(prefix, data_name, "dip_sp_XYZ.pkl")
     else:
         hamiltonian_path = prefix + "_ham_sp.pkl"
         dipoles_path = prefix + "_dip_sp_XYZ.pkl"
@@ -46,13 +102,19 @@ def _load_mkct_operators(
         if not os.path.isfile(path):
             raise FileNotFoundError(f"Missing CF-MKCT input: {path}")
 
-    with open(hamiltonian_path, "rb") as handle:
-        hamiltonian = sp.csr_matrix(pickle.load(handle), dtype=np.complex128)
-    with open(dipoles_path, "rb") as handle:
-        dipoles = [
-            sp.csr_matrix(operator, dtype=np.complex128)
-            for operator in pickle.load(handle)
-        ]
+    try:
+        with open(hamiltonian_path, "rb") as handle:
+            hamiltonian = sp.csr_matrix(pickle.load(handle), dtype=np.complex128)
+        with open(dipoles_path, "rb") as handle:
+            dipoles = [
+                sp.csr_matrix(operator, dtype=np.complex128)
+                for operator in pickle.load(handle)
+            ]
+    except pickle.UnpicklingError as error:
+        raise ValueError(
+            "CF-MKCT input is not a readable pickle artifact: "
+            f"{hamiltonian_path if 'hamiltonian' not in locals() else dipoles_path}"
+        ) from error
     if hamiltonian.shape[0] != hamiltonian.shape[1]:
         raise ValueError("The CF-MKCT Hamiltonian must be square.")
     if not dipoles or any(operator.shape != hamiltonian.shape
@@ -65,6 +127,7 @@ def load_mkct_data(
     data_name: str,
     path_root: str = "./molecules",
     use_nqs: bool = False,
+    elph_nqs: bool = False,
 ):
     """Load CF-MKCT operators and its selected exact or neural state.
 
@@ -74,17 +137,24 @@ def load_mkct_data(
     dataset_dir = os.path.join(path_root, data_name)
     prefix = os.path.join(dataset_dir, data_name)
     hamiltonian, dipoles = _load_mkct_operators(
-        data_name, path_root=path_root, use_nqs=use_nqs
+        data_name, path_root=path_root, use_nqs=use_nqs, elph_nqs=elph_nqs
     )
 
     if use_nqs:
-        state_path = _existing_nqs_artifact(prefix, data_name, "psi0.npy")
-        energy_path = _existing_nqs_artifact(prefix, data_name, "e_gs_HSC_NOM.npy")
+        artifact = _existing_elph_nqs_artifact if elph_nqs else _existing_nqs_artifact
+        state_path = artifact(prefix, data_name, "psi0.npy")
+        energy_path = artifact(prefix, data_name, "e_gs_HSC_NOM.npy")
         for path in (state_path, energy_path):
             if not os.path.isfile(path):
+                export_hint = (
+                    "snqs_kpm.nqs.run_elph or MKCT_NQS_ELPH_AS(..., "
+                    "export_if_missing=True)"
+                    if elph_nqs
+                    else "snqs_kpm.nqs.run_moments"
+                )
                 raise FileNotFoundError(
                     f"Missing NQS CF-MKCT input: {path}. Rerun "
-                    "snqs_kpm.nqs.run_moments to export the NQS state."
+                    f"{export_hint} to export the NQS state."
                 )
         ground_state = np.asarray(
             np.load(state_path), dtype=np.complex128
@@ -115,10 +185,93 @@ def _electron_phonon_ground_guess(electronic_hamiltonian, phonon_dimension):
     return guess / norm, electronic_energies[0].item()
 
 
+def export_mkct_elph_nqs_artifacts(
+    data_name: str,
+    path_root: str = "./molecules",
+    couplings=None,
+    phonon_frequencies=None,
+    phonon_cutoffs=1,
+    train_epochs: int = 0,
+    lr: float = 0.05,
+    seed: int = 0,
+    use_mixed_nqs: bool = False,
+    nqs_hidden_size=(16,),
+    max_dense_dimension: int | None = 200000,
+):
+    """Build molecular MKCT-ELPH operators and export ELPH-NQS caches.
+
+    ``train_epochs=0`` exports the exact coupled ground state. Positive
+    ``train_epochs`` trains either the dense full-product reference NQS or the
+    mixed-radix NQS before export.
+    """
+    electronic_hamiltonian, electronic_dipoles = _load_mkct_operators(
+        data_name, path_root=path_root, use_nqs=False
+    )
+    if couplings is None:
+        resolved_couplings, resolved_frequencies = (
+            calculate_pyscf_eph_couplings_and_frequencies(
+                data_name, path_root=path_root
+            )
+        )
+    else:
+        resolved_couplings = np.asarray(couplings, dtype=float)
+        if phonon_frequencies is None:
+            _, resolved_frequencies = calculate_pyscf_eph_couplings_and_frequencies(
+                data_name, path_root=path_root
+            )
+        else:
+            resolved_frequencies = np.asarray(phonon_frequencies, dtype=float)
+    if resolved_couplings.ndim == 1:
+        resolved_couplings = resolved_couplings[:, None]
+    resolved_cutoffs = parse_phonon_cutoffs(
+        phonon_cutoffs, n_modes=resolved_couplings.shape[1]
+    )
+    resolved_frequencies = np.asarray(resolved_frequencies, dtype=float).reshape(-1)
+    if resolved_frequencies.size != resolved_couplings.shape[1]:
+        raise ValueError("phonon_frequencies must match selected coupling modes.")
+    hamiltonian = build_electron_phonon_hamiltonian(
+        data_name,
+        couplings=resolved_couplings,
+        phonon_cutoffs=resolved_cutoffs,
+        phonon_frequencies=resolved_frequencies,
+        path_root=path_root,
+        nqs=False,
+    )
+    if hamiltonian.shape[0] % electronic_hamiltonian.shape[0] != 0:
+        raise ValueError("Coupled Hamiltonian dimension is inconsistent.")
+    phonon_dimension = hamiltonian.shape[0] // electronic_hamiltonian.shape[0]
+    phonon_identity = sp.identity(
+        phonon_dimension, dtype=np.complex128, format="csr"
+    )
+    dipoles = [
+        sp.kron(dipole, phonon_identity, format="csr")
+        for dipole in electronic_dipoles
+    ]
+    states = load_active_space_states(data_name, path_root=path_root)
+    basis = ProductElectronPhononBasis(
+        states,
+        phonon_basis(resolved_cutoffs),
+    )
+    return export_elph_nqs_artifacts(
+        data_name,
+        hamiltonian,
+        dipoles,
+        path_root=path_root,
+        basis=basis,
+        use_mixed_nqs=use_mixed_nqs,
+        nqs_hidden_size=nqs_hidden_size,
+        train_epochs=train_epochs,
+        lr=lr,
+        seed=seed,
+        max_dense_dimension=max_dense_dimension,
+    )
+
+
 def load_mkct_elph_data(
     data_name: str,
     path_root: str = "./molecules",
     couplings=None,
+    phonon_frequencies=None,
     phonon_cutoffs=1,
     use_nqs: bool = False,
     eigsh_tol: float = 1e-6,
@@ -126,7 +279,9 @@ def load_mkct_elph_data(
 ):
     """Load electronic data, build elph Hamiltonian, and extend dipoles."""
     if use_nqs:
-        return load_mkct_data(data_name, path_root=path_root, use_nqs=True)
+        return load_mkct_data(
+            data_name, path_root=path_root, use_nqs=True, elph_nqs=True
+        )
     electronic_hamiltonian, electronic_dipoles = _load_mkct_operators(
         data_name, path_root=path_root, use_nqs=False
     )
@@ -134,6 +289,7 @@ def load_mkct_elph_data(
         data_name,
         couplings=couplings,
         phonon_cutoffs=phonon_cutoffs,
+        phonon_frequencies=phonon_frequencies,
         path_root=path_root,
         nqs=False,
     )
@@ -192,6 +348,16 @@ def _normalized_spectrum(mkct, omega_grid, broadening, profile):
     if not np.isfinite(maximum) or maximum <= mkct.norm_tol:
         raise ValueError("The CF-MKCT spectrum has no finite positive intensity.")
     return result, intensity / maximum
+
+
+def _mkct_workflow_tag(use_nqs, electron_phonon_coupling):
+    if electron_phonon_coupling and use_nqs:
+        return "mkct_NQS_elph"
+    if electron_phonon_coupling:
+        return "mkct_elph"
+    if use_nqs:
+        return "mkct_NQS"
+    return "mkct"
 
 
 def _stick_spectrum(mkct, omega_grid):
@@ -319,6 +485,7 @@ def MKCT_AS(
     return_info: bool = False,
     electron_phonon_coupling: bool = False,
     electron_phonon_couplings=None,
+    electron_phonon_frequencies=None,
     phonon_cutoffs=1,
     elph_eigsh_tol: float = 1e-6,
     elph_eigsh_maxiter: int | None = 1000,
@@ -349,11 +516,14 @@ def MKCT_AS(
             Hamiltonian with ``snqs_kpm.elph`` when true.
         electron_phonon_couplings: Optional explicit ``g[i, alpha]`` matrix.
             If omitted, ``snqs_kpm.elph`` calculates it with ``pyscf.eph``.
+        electron_phonon_frequencies: Optional selected harmonic mode
+            frequencies in Hartree. Required when explicit couplings are already
+            mode-filtered.
         phonon_cutoffs: Per-mode maximum Fock occupation for the elph space.
         elph_eigsh_tol: ARPACK tolerance for the coupled elph ground state.
         elph_eigsh_maxiter: ARPACK iteration cap for the elph ground state.
         moment_alpha: Generate the MKCT alpha series from monomial moments
-            with Eq. 33 of ``literature/MKCT_spaces.pdf``.
+            with moment-alpha formula of ``literature/MKCT_spaces.pdf``.
         moment_alpha_basis: ``"raw"``, ``"scaled_power"``, or ``"chebyshev"``
             basis for the optional moment-derived alpha calculation.
         lanczos_scaling: Run Lanczos internally on a scaled shifted Hamiltonian
@@ -374,6 +544,7 @@ def MKCT_AS(
             data_name,
             path_root=path_root,
             couplings=electron_phonon_couplings,
+            phonon_frequencies=electron_phonon_frequencies,
             phonon_cutoffs=phonon_cutoffs,
             use_nqs=use_nqs,
             eigsh_tol=elph_eigsh_tol,
@@ -436,9 +607,7 @@ def MKCT_AS(
         output_dir = os.path.join(path_root, data_name)
         if not os.path.isdir(output_dir):
             raise FileNotFoundError(f"Dataset directory does not exist: {output_dir}")
-        output_tag = "mkct_elph" if electron_phonon_coupling else (
-            "mkct_NQS" if use_nqs else "mkct"
-        )
+        output_tag = _mkct_workflow_tag(use_nqs, electron_phonon_coupling)
         np.save(
             os.path.join(output_dir, f"{data_name}_energy_{output_tag}.npy"),
             x_energy,
@@ -461,6 +630,7 @@ def MKCT_AS(
             "lanczos_scaling": bool(lanczos_scaling),
             "lanczos_center": float(mkct.lanczos_center),
             "lanczos_scale": float(mkct.lanczos_scale),
+            "workflow": _mkct_workflow_tag(use_nqs, electron_phonon_coupling),
             "elph_eigsh_tol": (
                 float(elph_eigsh_tol) if electron_phonon_coupling else None
             ),
@@ -470,3 +640,74 @@ def MKCT_AS(
         }
         return x_energy, intensity, info
     return x_energy, intensity
+
+
+def MKCT_NQS_ELPH_AS(
+    data_name: str,
+    N_cutoff=None,
+    XLIM: float = 50,
+    PLOT: bool = False,
+    SAVE: bool = True,
+    path_root: str = "./molecules",
+    n_points: int = 1000,
+    cutoff_tolerance: float = 1e-2,
+    max_cutoff=None,
+    return_info: bool = False,
+    electron_phonon_couplings=None,
+    electron_phonon_frequencies=None,
+    phonon_cutoffs=1,
+    export_if_missing: bool = False,
+    overwrite_elph_nqs: bool = False,
+    elph_nqs_train_epochs: int = 0,
+    elph_nqs_lr: float = 0.05,
+    elph_nqs_seed: int = 0,
+    elph_nqs_mixed: bool = False,
+    elph_nqs_hidden_size=(16,),
+    elph_nqs_max_dense_dimension: int | None = 200000,
+    moment_alpha: bool = False,
+    moment_alpha_basis: str = "raw",
+    lanczos_scaling: bool = False,
+):
+    """Run MKCT with an exported electron-phonon NQS ground state.
+
+    This is the explicit MKCT-NQS-ELPH workflow. It loads ``_elph_NQS`` caches
+    produced by ``export_elph_nqs_artifacts``. With ``export_if_missing`` or
+    ``overwrite_elph_nqs``, it first builds the molecular MKCT-ELPH Hamiltonian
+    and exports compatible ELPH-NQS caches.
+    """
+    if overwrite_elph_nqs or (
+        export_if_missing and not _elph_nqs_artifacts_present(data_name, path_root)
+    ):
+        export_mkct_elph_nqs_artifacts(
+            data_name,
+            path_root=path_root,
+            couplings=electron_phonon_couplings,
+            phonon_frequencies=electron_phonon_frequencies,
+            phonon_cutoffs=phonon_cutoffs,
+            train_epochs=elph_nqs_train_epochs,
+            lr=elph_nqs_lr,
+            seed=elph_nqs_seed,
+            use_mixed_nqs=elph_nqs_mixed and int(elph_nqs_train_epochs) > 0,
+            nqs_hidden_size=elph_nqs_hidden_size,
+            max_dense_dimension=elph_nqs_max_dense_dimension,
+        )
+    return MKCT_AS(
+        data_name,
+        N_cutoff=N_cutoff,
+        XLIM=XLIM,
+        PLOT=PLOT,
+        SAVE=SAVE,
+        path_root=path_root,
+        n_points=n_points,
+        cutoff_tolerance=cutoff_tolerance,
+        max_cutoff=max_cutoff,
+        use_nqs=True,
+        return_info=return_info,
+        electron_phonon_coupling=True,
+        electron_phonon_couplings=electron_phonon_couplings,
+        electron_phonon_frequencies=electron_phonon_frequencies,
+        phonon_cutoffs=phonon_cutoffs,
+        moment_alpha=moment_alpha,
+        moment_alpha_basis=moment_alpha_basis,
+        lanczos_scaling=lanczos_scaling,
+    )

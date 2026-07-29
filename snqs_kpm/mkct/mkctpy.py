@@ -32,10 +32,10 @@ class CFMKCT:
         UCMC_low_cutoff: Number of direct low-order moments for the UCMC closure.
         UCMC: Use the UCMC tail closure instead of direct Lanczos propagation.
         moment_alpha: Generate Lanczos diagonal coefficients from monomial
-            moments using Eq. 33 of MKCT_spaces.pdf.
+            moments using moment-alpha formula of MKCT_spaces.pdf.
         moment_alpha_basis: Moment basis used when ``moment_alpha`` is true.
-            ``"raw"`` preserves the historical unscaled Eq. 33 path,
-            ``"scaled_power"`` applies Eq. 33 to scaled power moments, and
+            ``"raw"`` preserves the historical unscaled moment-alpha formula path,
+            ``"scaled_power"`` applies moment-alpha formula to scaled power moments, and
             ``"chebyshev"`` contracts bounded Chebyshev moments directly.
         lanczos_scaling: Run the direct Lanczos recurrence on a scaled shifted
             Hamiltonian and map the coefficients back to Hartree units.
@@ -187,18 +187,18 @@ class CFMKCT:
 
     @staticmethod
     def _alpha_from_moments(polynomial, raw_moments):
-        """Evaluate alpha_n from Eq. 33 using q_n polynomial coefficients."""
+        """Evaluate alpha_n from moment-alpha formula using q_n polynomial coefficients."""
         polynomial = np.asarray(polynomial, dtype=np.complex128).reshape(-1)
         raw_moments = np.asarray(raw_moments, dtype=np.complex128).reshape(-1)
         required = 2 * polynomial.size
         if raw_moments.size < required:
-            raise ValueError("Eq. 33 alpha generation needs more monomial moments.")
+            raise ValueError("moment-alpha generation needs more monomial moments.")
         value = 0.0j
         for j, coeff_j in enumerate(polynomial):
             for k, coeff_k in enumerate(polynomial):
                 value += np.conjugate(coeff_j) * coeff_k * raw_moments[j + k + 1]
         if abs(value.imag) > 1e-10 * max(1.0, abs(value.real)):
-            raise ValueError("Eq. 33 alpha has a significant imaginary component.")
+            raise ValueError("moment-alpha has a significant imaginary component.")
         return float(value.real)
 
     @staticmethod
@@ -488,7 +488,7 @@ class CFMKCT:
                                 current_poly, chebyshev_moments
                             )
                         else:
-                            # Eq. 33 contracts moments with the current
+                            # moment-alpha formula contracts moments with the current
                             # normalized Krylov polynomial q_n=sum_j c_j G^j q_0.
                             moment = self._alpha_from_moments(current_poly, raw_moments)
                     else:

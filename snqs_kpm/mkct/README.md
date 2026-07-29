@@ -41,7 +41,7 @@ never launches an FCI calculation. Results are also written to
 For each Cartesian dipole, the elastic contribution is removed from
 `mu |psi0>`. A Hermitian Lanczos recurrence for `H - E0` then constructs the
 Jacobi coefficients of the continued fraction. This is the conditioned form of
-the moment construction in Eqs. (21)--(23): it avoids explicitly forming large
+the moment construction in the stable Jacobi recurrence: it avoids explicitly forming large
 power moments and avoids the unstable polynomial cancellation in Eq. (18).
 
 The class supports two evaluations:
@@ -56,7 +56,7 @@ The class supports two evaluations:
 `N = 10, 30, 50, 70, ...` and compares successive normalized spectra using mean
 absolute change. The first change below the requested `cutoff_tolerance` is
 accepted. The scan continues up to the Hilbert dimension or `max_cutoff`. The
-finite hierarchy uses the paper's closure `K_(N+1)=0`.
+finite hierarchy uses the MKCT formulation's closure `K_(N+1)=0`.
 
 An explicit `N_cutoff` still bypasses automatic selection. The convergence
 threshold can be changed with `cutoff_tolerance`, and `max_cutoff` can impose a
@@ -84,7 +84,7 @@ check with the repository's conda interpreter:
 /home/ah494165/miniforge3/envs/KPNQS/bin/python analysis_cfmkct_nh3.py
 ```
 
-With `N_cutoff=None`, the paper-based convergence scan selected `N=320` for
+With `N_cutoff=None`, the method-based convergence scan selected `N=320` for
 NH3. It took 3.17 s and gave maximum reference error `9.532e-12` and mean error
 `1.832e-13` in this workspace.
 
@@ -94,7 +94,7 @@ The initial implementation formed the rational numerator and denominator from
 raw moments, converted them with polynomial division, and selected a default
 order proportional to the absolute ground-state energy (roughly tens of
 thousands for NH3). Its peaks moved away from the FCI result as the cutoff grew.
-The paper explicitly identifies this polynomial representation as
+The MKCT reference derivation explicitly identifies this polynomial representation as
 ill-conditioned. Replacing it with the equivalent Jacobi/Lanczos continued
 fraction removed that cancellation. Full reorthogonalization was retained to
 prevent duplicate (ghost) poles at the molecular Krylov orders used here.

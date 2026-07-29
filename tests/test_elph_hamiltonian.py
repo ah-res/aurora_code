@@ -81,23 +81,28 @@ def test_build_conventional_electron_phonon_hamiltonian_matches_dense_reference(
     states = np.array([[1, 0], [0, 1]])
     couplings = np.array([[0.3], [1.2]])
     cutoff = 2
+    frequency = 0.7
 
     hamiltonian = build_conventional_electron_phonon_hamiltonian(
         electronic_hamiltonian,
         states,
         couplings,
         [cutoff],
+        phonon_frequencies=[frequency],
     )
 
     displacement = phonon_displacement(cutoff).toarray()
+    number = np.diag(np.arange(cutoff + 1, dtype=float))
     expected = sp.block_diag(
         [
             sp.csr_matrix(
                 electron_energies[0] * np.eye(cutoff + 1)
+                + frequency * number
                 + couplings[0, 0] * displacement
             ),
             sp.csr_matrix(
                 electron_energies[1] * np.eye(cutoff + 1)
+                + frequency * number
                 + couplings[1, 0] * displacement
             ),
         ],
@@ -117,6 +122,7 @@ def test_multimode_dimensions_and_cutoff_parsing():
         states,
         couplings,
         parse_phonon_cutoffs("1,2", n_modes=2),
+        phonon_frequencies=[0.5, 0.7],
     )
 
     assert parse_phonon_cutoffs("1", n_modes=2) == (1, 1)
@@ -140,12 +146,17 @@ def test_dataset_builder_loads_hamiltonian_and_active_space_states(tmp_path):
         couplings,
         [1],
         path_root=tmp_path,
+        phonon_frequencies=[0.01],
     )
 
     assert states.shape == (4, 4)
     assert np.all(states[:, 0::2].sum(axis=1) == 1)
     assert np.all(states[:, 1::2].sum(axis=1) == 1)
     assert elph_hamiltonian.shape == (8, 8)
+    np.testing.assert_allclose(
+        np.diag(elph_hamiltonian.toarray()),
+        np.array([1.0, 1.01, 1.0, 1.01, 1.0, 1.01, 1.0, 1.01]),
+    )
 
 
 def test_dataset_builder_calculates_pyscf_eph_couplings_when_none(
@@ -201,6 +212,10 @@ def test_dataset_builder_calculates_pyscf_eph_couplings_when_none(
     np.testing.assert_allclose(couplings_with_freq, couplings)
     np.testing.assert_allclose(frequencies, np.array([0.01, 0.02]))
     assert hamiltonian.shape == (16, 16)
+    np.testing.assert_allclose(
+        np.diag(hamiltonian.toarray())[:4],
+        np.array([1.0, 1.02, 1.01, 1.03]),
+    )
 
 
 def test_select_modes_huang_rhys_keeps_cumulative_weight(capsys):

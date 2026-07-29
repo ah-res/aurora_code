@@ -103,6 +103,7 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", _xla_preallocate_default(
 from snqs_kpm.filenames import (
     active_space_tag,
     basis_tag,
+    elph_nqs_artifact_name,
     molecule_basis_name,
     nqs_artifact_name,
     nqs_tagged_stem,
@@ -190,6 +191,7 @@ from snqs_kpm.kpm import (
 from snqs_kpm.mkct import (
     MKCT,
     MKCT_AS,
+    MKCT_NQS_ELPH_AS,
 )
 
 from snqs_kpm.utils import (
