@@ -10,9 +10,11 @@ import scipy.sparse.linalg as spla
 
 from snqs_kpm.elph import (
     ProductElectronPhononBasis,
+    build_encoded_conventional_electron_phonon_hamiltonian,
     build_electron_phonon_hamiltonian,
     calculate_pyscf_eph_couplings_and_frequencies,
     export_elph_nqs_artifacts,
+    lift_electronic_state_to_elph,
     load_active_space_states,
     parse_phonon_cutoffs,
     phonon_basis,
@@ -194,6 +196,9 @@ def export_mkct_elph_nqs_artifacts(
     use_mixed_nqs: bool = False,
     nqs_hidden_size=(16,),
     max_dense_dimension: int | None = 200000,
+    electronic_initial_state=None,
+    init_epochs: int = 0,
+    phonon_encoders=None,
 ):
     """Build molecular MKCT-ELPH operators and export ELPH-NQS caches.
 
@@ -226,14 +231,29 @@ def export_mkct_elph_nqs_artifacts(
     resolved_frequencies = np.asarray(resolved_frequencies, dtype=float).reshape(-1)
     if resolved_frequencies.size != resolved_couplings.shape[1]:
         raise ValueError("phonon_frequencies must match selected coupling modes.")
-    hamiltonian = build_electron_phonon_hamiltonian(
-        data_name,
-        couplings=resolved_couplings,
-        phonon_cutoffs=resolved_cutoffs,
-        phonon_frequencies=resolved_frequencies,
-        path_root=path_root,
-        nqs=False,
-    )
+    states = load_active_space_states(data_name, path_root=path_root)
+    if phonon_encoders is None:
+        hamiltonian = build_electron_phonon_hamiltonian(
+            data_name,
+            couplings=resolved_couplings,
+            phonon_cutoffs=resolved_cutoffs,
+            phonon_frequencies=resolved_frequencies,
+            path_root=path_root,
+            nqs=False,
+        )
+        basis_phonon_cutoffs = resolved_cutoffs
+    else:
+        hamiltonian = build_encoded_conventional_electron_phonon_hamiltonian(
+            electronic_hamiltonian,
+            states,
+            resolved_couplings,
+            resolved_frequencies,
+            phonon_encoders,
+            nqs=False,
+        )
+        basis_phonon_cutoffs = tuple(
+            np.asarray(encoder).shape[1] - 1 for encoder in phonon_encoders
+        )
     if hamiltonian.shape[0] % electronic_hamiltonian.shape[0] != 0:
         raise ValueError("Coupled Hamiltonian dimension is inconsistent.")
     phonon_dimension = hamiltonian.shape[0] // electronic_hamiltonian.shape[0]
@@ -244,11 +264,13 @@ def export_mkct_elph_nqs_artifacts(
         sp.kron(dipole, phonon_identity, format="csr")
         for dipole in electronic_dipoles
     ]
-    states = load_active_space_states(data_name, path_root=path_root)
     basis = ProductElectronPhononBasis(
         states,
-        phonon_basis(resolved_cutoffs),
+        phonon_basis(basis_phonon_cutoffs),
     )
+    initial_state = None
+    if electronic_initial_state is not None:
+        initial_state = lift_electronic_state_to_elph(electronic_initial_state, basis)
     return export_elph_nqs_artifacts(
         data_name,
         hamiltonian,
@@ -261,6 +283,8 @@ def export_mkct_elph_nqs_artifacts(
         lr=lr,
         seed=seed,
         max_dense_dimension=max_dense_dimension,
+        initial_state=initial_state,
+        init_epochs=init_epochs,
     )
 
 
@@ -661,6 +685,9 @@ def MKCT_NQS_ELPH_AS(
     elph_nqs_mixed: bool = False,
     elph_nqs_hidden_size=(16,),
     elph_nqs_max_dense_dimension: int | None = 200000,
+    elph_nqs_initial_state=None,
+    elph_nqs_init_epochs: int = 0,
+    elph_phonon_encoders=None,
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
@@ -687,6 +714,9 @@ def MKCT_NQS_ELPH_AS(
             use_mixed_nqs=elph_nqs_mixed and int(elph_nqs_train_epochs) > 0,
             nqs_hidden_size=elph_nqs_hidden_size,
             max_dense_dimension=elph_nqs_max_dense_dimension,
+            electronic_initial_state=elph_nqs_initial_state,
+            init_epochs=elph_nqs_init_epochs,
+            phonon_encoders=elph_phonon_encoders,
         )
     return MKCT_AS(
         data_name,

@@ -76,6 +76,27 @@ class ProductElectronPhononBasis:
         return np.concatenate([electron, phonon], axis=1)
 
 
+def lift_electronic_state_to_elph(electronic_state, basis):
+    """Lift ``psi_e(x)`` to ``psi_ep(x,m)`` with phonons in the vacuum."""
+    if not isinstance(basis, ProductElectronPhononBasis):
+        raise TypeError("basis must be a ProductElectronPhononBasis.")
+    electronic_state = np.asarray(electronic_state, dtype=np.complex128).reshape(-1)
+    if electronic_state.size != basis.n_electron_states:
+        raise ValueError("electronic_state dimension does not match the basis.")
+    norm = np.linalg.norm(electronic_state)
+    if norm == 0:
+        raise ValueError("electronic_state must not be zero.")
+    electronic_state = electronic_state / norm
+    vacuum_matches = np.flatnonzero(np.all(basis.phonon_states == 0, axis=1))
+    if vacuum_matches.size != 1:
+        raise ValueError("phonon basis must contain exactly one vacuum state.")
+    lifted = np.zeros(basis.size, dtype=np.complex128)
+    vacuum_index = int(vacuum_matches[0])
+    for electron_index, amplitude in enumerate(electronic_state):
+        lifted[basis.flat_index(electron_index, vacuum_index)] = amplitude
+    return lifted
+
+
 @dataclass(frozen=True)
 class MixedRadixVariable:
     """One categorical variable in a combined electron-phonon sequence."""
@@ -809,6 +830,8 @@ def train_mixed_radix_elph_nqs(
     hidden_size=(16,),
     seed=0,
     max_dense_dimension=200000,
+    initial_state=None,
+    init_epochs=0,
 ):
     """Train the mixed-radix NQS by exact sparse expectation on an enumerated basis."""
     hamiltonian = sp.csr_matrix(hamiltonian, dtype=np.complex128)
@@ -826,6 +849,20 @@ def train_mixed_radix_elph_nqs(
     sparse_h = _torch_sparse_from_scipy(hamiltonian)
     label_tensor = torch.as_tensor(labels, dtype=torch.long)
     optimizer = torch.optim.Adam(model.parameters(), lr=float(lr))
+    if initial_state is not None and int(init_epochs) > 0:
+        target = np.asarray(initial_state, dtype=np.complex128).reshape(-1)
+        if target.size != hamiltonian.shape[0]:
+            raise ValueError("initial_state dimension does not match Hamiltonian.")
+        target_norm = np.linalg.norm(target)
+        if target_norm == 0:
+            raise ValueError("initial_state must not be zero.")
+        target = torch.as_tensor(target / target_norm, dtype=torch.complex128)
+        for _ in range(int(init_epochs)):
+            optimizer.zero_grad()
+            psi = model.psi(label_tensor, normalize=True)
+            loss = torch.mean(torch.abs(psi - target) ** 2)
+            loss.backward()
+            optimizer.step()
     history = []
     for _ in range(int(n_epochs)):
         optimizer.zero_grad()
@@ -848,11 +885,28 @@ class FullProductNQS(torch.nn.Module):
     artifact export before the autoregressive mixed-radix model is introduced.
     """
 
-    def __init__(self, dimension, seed=0):
+    def __init__(self, dimension, seed=0, initial_state=None):
         super().__init__()
         generator = torch.Generator().manual_seed(int(seed))
         self.logits = torch.nn.Parameter(1e-3 * torch.randn(int(dimension), generator=generator))
         self.phases = torch.nn.Parameter(1e-3 * torch.randn(int(dimension), generator=generator))
+        if initial_state is not None:
+            state = np.asarray(initial_state, dtype=np.complex128).reshape(-1)
+            if state.size != int(dimension):
+                raise ValueError("initial_state dimension does not match model.")
+            norm = np.linalg.norm(state)
+            if norm == 0:
+                raise ValueError("initial_state must not be zero.")
+            state = state / norm
+            probabilities = np.maximum(np.abs(state) ** 2, 1e-12)
+            probabilities = probabilities / np.sum(probabilities)
+            with torch.no_grad():
+                self.logits.copy_(
+                    torch.as_tensor(np.log(probabilities), dtype=torch.float64)
+                )
+                self.phases.copy_(
+                    torch.as_tensor(np.angle(state), dtype=torch.float64)
+                )
 
     def psi(self):
         probabilities = torch.softmax(self.logits, dim=0)
@@ -866,6 +920,7 @@ def train_full_product_nqs(
     lr=0.05,
     seed=0,
     max_dense_dimension=200000,
+    initial_state=None,
 ):
     """Train the reference full-product NQS by exact sparse expectation."""
     hamiltonian = sp.csr_matrix(hamiltonian, dtype=np.complex128)
@@ -873,7 +928,9 @@ def train_full_product_nqs(
         hamiltonian.shape[0], max_dense_dimension, "full-product ELPH NQS"
     )
     sparse_h = _torch_sparse_from_scipy(hamiltonian)
-    model = FullProductNQS(hamiltonian.shape[0], seed=seed).double()
+    model = FullProductNQS(
+        hamiltonian.shape[0], seed=seed, initial_state=initial_state
+    ).double()
     optimizer = torch.optim.Adam(model.parameters(), lr=float(lr))
     history = []
     for _ in range(int(n_epochs)):
@@ -889,13 +946,22 @@ def train_full_product_nqs(
     return model, psi, energy, history
 
 
-def exact_ground_state(hamiltonian):
+def exact_ground_state(hamiltonian, initial_state=None):
     """Return the lowest eigenpair for a small or sparse Hamiltonian."""
     hamiltonian = sp.csr_matrix(hamiltonian, dtype=np.complex128)
+    v0 = None
+    if initial_state is not None:
+        v0 = np.asarray(initial_state, dtype=np.complex128).reshape(-1)
+        if v0.size != hamiltonian.shape[0]:
+            raise ValueError("initial_state dimension does not match Hamiltonian.")
+        norm = np.linalg.norm(v0)
+        if norm == 0:
+            raise ValueError("initial_state must not be zero.")
+        v0 = v0 / norm
     if hamiltonian.shape[0] <= 64:
         values, vectors = np.linalg.eigh(hamiltonian.toarray())
         return float(values[0]), vectors[:, 0].astype(np.complex128)
-    values, vectors = spla.eigsh(hamiltonian, k=1, which="SA")
+    values, vectors = spla.eigsh(hamiltonian, k=1, which="SA", v0=v0)
     return float(values[0]), vectors[:, 0].astype(np.complex128)
 
 
@@ -946,6 +1012,8 @@ def export_elph_nqs_artifacts(
     lr=0.05,
     seed=0,
     max_dense_dimension=200000,
+    initial_state=None,
+    init_epochs=0,
 ):
     """Export MKCT-compatible NQS artifacts for an ELPH Hamiltonian."""
     dataset_dir = os.path.join(path_root, str(data_name))
@@ -967,6 +1035,8 @@ def export_elph_nqs_artifacts(
                 hidden_size=nqs_hidden_size,
                 seed=seed,
                 max_dense_dimension=max_dense_dimension,
+                initial_state=initial_state,
+                init_epochs=init_epochs,
             )
         elif int(train_epochs) > 0:
             _, psi0, energy, _ = train_full_product_nqs(
@@ -975,9 +1045,10 @@ def export_elph_nqs_artifacts(
                 lr=lr,
                 seed=seed,
                 max_dense_dimension=max_dense_dimension,
+                initial_state=initial_state,
             )
         else:
-            energy, psi0 = exact_ground_state(hamiltonian)
+            energy, psi0 = exact_ground_state(hamiltonian, initial_state=initial_state)
     else:
         psi0 = np.asarray(psi0, dtype=np.complex128).reshape(-1)
         norm = np.linalg.norm(psi0)

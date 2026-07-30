@@ -374,6 +374,42 @@ def _phonon_mode_operator(local_operator, mode_index, dimensions):
     return result
 
 
+def _orthonormalize_encoder(encoder, mode_index):
+    encoder = np.asarray(encoder, dtype=np.complex128)
+    if encoder.ndim != 2:
+        raise ValueError(f"encoder {mode_index} must be a 2D matrix.")
+    if encoder.shape[0] < 1 or encoder.shape[1] < 1:
+        raise ValueError(f"encoder {mode_index} must have nonzero dimensions.")
+    if encoder.shape[1] > encoder.shape[0]:
+        raise ValueError(
+            f"encoder {mode_index} cannot have more encoded than full levels."
+        )
+    q, r = np.linalg.qr(encoder)
+    signs = np.sign(np.real(np.diag(r)))
+    signs[signs == 0] = 1.0
+    return q[:, : encoder.shape[1]] * signs[: encoder.shape[1]]
+
+
+def _encoded_local_operator(local_operator, encoder):
+    local = sp.csr_matrix(local_operator, dtype=np.complex128).toarray()
+    return sp.csr_matrix(encoder.conj().T @ local @ encoder, dtype=np.complex128)
+
+
+def identity_phonon_encoders(n_modes, full_levels, encoded_levels):
+    """Return per-mode encoders selecting the lowest Fock levels."""
+    n_modes = int(n_modes)
+    full_levels = int(full_levels)
+    encoded_levels = int(encoded_levels)
+    if n_modes < 1:
+        raise ValueError("n_modes must be positive.")
+    if full_levels < 1 or encoded_levels < 1:
+        raise ValueError("full and encoded phonon levels must be positive.")
+    if encoded_levels > full_levels:
+        raise ValueError("encoded phonon levels cannot exceed full phonon levels.")
+    encoder = np.eye(full_levels, encoded_levels, dtype=np.complex128)
+    return tuple(encoder.copy() for _ in range(n_modes))
+
+
 def occupation_matrix(states, spin_orbital):
     """Build diagonal ``n_i`` from active-space bitstrings."""
     states = np.asarray(states)
@@ -471,6 +507,219 @@ def build_conventional_electron_phonon_hamiltonian(
         for spin_orbital in range(n_spin_orbitals)
     ]
 
+    for spin_orbital, occupation in enumerate(occupations):
+        for mode_index, displacement in enumerate(displacements):
+            coupling = couplings[spin_orbital, mode_index]
+            if coupling != 0:
+                hamiltonian += coupling * sp.kron(
+                    occupation, displacement, format="csr"
+                )
+    return hamiltonian.tocsr()
+
+
+def build_encoded_conventional_electron_phonon_hamiltonian(
+    electronic_hamiltonian,
+    states,
+    couplings,
+    phonon_frequencies,
+    encoders,
+    nqs=False,
+):
+    """Build the molecular elph Hamiltonian in an encoded phonon basis.
+
+    Each encoder maps a full local Fock basis into the retained local basis for
+    one mode. The molecular coupling convention is unchanged: ``couplings``
+    already contains the displacement prefactor in Hartree.
+    """
+    _reject_nqs(nqs)
+    electronic_hamiltonian = sp.csr_matrix(
+        electronic_hamiltonian, dtype=np.complex128
+    )
+    if electronic_hamiltonian.shape[0] != electronic_hamiltonian.shape[1]:
+        raise ValueError("electronic_hamiltonian must be square.")
+    electronic_dimension = electronic_hamiltonian.shape[0]
+
+    states = np.asarray(states)
+    if states.ndim != 2:
+        raise ValueError("states must be a 2D array.")
+    if states.shape[0] != electronic_dimension:
+        raise ValueError("states must have one row per electronic basis state.")
+
+    couplings = np.asarray(couplings, dtype=float)
+    if couplings.ndim == 1:
+        couplings = couplings[:, None]
+    if couplings.ndim != 2:
+        raise ValueError("couplings must be a 2D matrix.")
+    n_spin_orbitals, n_modes = couplings.shape
+    if states.shape[1] != n_spin_orbitals:
+        raise ValueError(
+            "coupling rows must match the number of spin-orbitals/qubits."
+        )
+
+    phonon_frequencies = np.asarray(phonon_frequencies, dtype=float).reshape(-1)
+    if phonon_frequencies.size != n_modes:
+        raise ValueError(
+            "phonon_frequencies must include one value per coupling mode."
+        )
+    if np.any(phonon_frequencies < 0):
+        raise ValueError("phonon_frequencies must be non-negative.")
+    if len(encoders) != n_modes:
+        raise ValueError("encoders must include one matrix per coupling mode.")
+
+    encoders = tuple(
+        _orthonormalize_encoder(encoder, mode_index)
+        for mode_index, encoder in enumerate(encoders)
+    )
+    full_cutoffs = tuple(encoder.shape[0] - 1 for encoder in encoders)
+    encoded_dimensions = tuple(encoder.shape[1] for encoder in encoders)
+    phonon_dimension = int(np.prod(encoded_dimensions, dtype=np.int64))
+    phonon_identity = sp.identity(
+        phonon_dimension, dtype=np.complex128, format="csr"
+    )
+
+    hamiltonian = sp.kron(electronic_hamiltonian, phonon_identity, format="csr")
+    electronic_identity = sp.identity(
+        electronic_dimension, dtype=np.complex128, format="csr"
+    )
+
+    encoded_numbers = []
+    encoded_displacements = []
+    for mode_index, (encoder, cutoff) in enumerate(zip(encoders, full_cutoffs)):
+        encoded_numbers.append(
+            _phonon_mode_operator(
+                _encoded_local_operator(phonon_number(cutoff), encoder),
+                mode_index,
+                encoded_dimensions,
+            )
+        )
+        encoded_displacements.append(
+            _phonon_mode_operator(
+                _encoded_local_operator(phonon_displacement(cutoff), encoder),
+                mode_index,
+                encoded_dimensions,
+            )
+        )
+
+    for frequency, number in zip(phonon_frequencies, encoded_numbers):
+        if frequency != 0:
+            hamiltonian += frequency * sp.kron(
+                electronic_identity, number, format="csr"
+            )
+
+    occupations = [
+        occupation_matrix(states, spin_orbital)
+        for spin_orbital in range(n_spin_orbitals)
+    ]
+    for spin_orbital, occupation in enumerate(occupations):
+        for mode_index, displacement in enumerate(encoded_displacements):
+            coupling = couplings[spin_orbital, mode_index]
+            if coupling != 0:
+                hamiltonian += coupling * sp.kron(
+                    occupation, displacement, format="csr"
+                )
+    return hamiltonian.tocsr()
+
+
+def build_half_encoded_conventional_electron_phonon_hamiltonian(
+    electronic_hamiltonian,
+    states,
+    couplings,
+    phonon_frequencies,
+    encoders,
+    target_mode,
+    nqs=False,
+):
+    """Build a molecular elph Hamiltonian with one full local phonon mode.
+
+    All modes except ``target_mode`` are projected by their encoders. The target
+    mode remains in the full local Fock basis so the encoder residual can test
+    directions outside the current retained subspace.
+    """
+    _reject_nqs(nqs)
+    target_mode = int(target_mode)
+    electronic_hamiltonian = sp.csr_matrix(
+        electronic_hamiltonian, dtype=np.complex128
+    )
+    if electronic_hamiltonian.shape[0] != electronic_hamiltonian.shape[1]:
+        raise ValueError("electronic_hamiltonian must be square.")
+    electronic_dimension = electronic_hamiltonian.shape[0]
+
+    states = np.asarray(states)
+    if states.ndim != 2:
+        raise ValueError("states must be a 2D array.")
+    if states.shape[0] != electronic_dimension:
+        raise ValueError("states must have one row per electronic basis state.")
+
+    couplings = np.asarray(couplings, dtype=float)
+    if couplings.ndim == 1:
+        couplings = couplings[:, None]
+    if couplings.ndim != 2:
+        raise ValueError("couplings must be a 2D matrix.")
+    n_spin_orbitals, n_modes = couplings.shape
+    if states.shape[1] != n_spin_orbitals:
+        raise ValueError(
+            "coupling rows must match the number of spin-orbitals/qubits."
+        )
+    if not 0 <= target_mode < n_modes:
+        raise ValueError("target_mode is out of range.")
+
+    phonon_frequencies = np.asarray(phonon_frequencies, dtype=float).reshape(-1)
+    if phonon_frequencies.size != n_modes:
+        raise ValueError(
+            "phonon_frequencies must include one value per coupling mode."
+        )
+    if np.any(phonon_frequencies < 0):
+        raise ValueError("phonon_frequencies must be non-negative.")
+    if len(encoders) != n_modes:
+        raise ValueError("encoders must include one matrix per coupling mode.")
+
+    encoders = tuple(
+        _orthonormalize_encoder(encoder, mode_index)
+        for mode_index, encoder in enumerate(encoders)
+    )
+    full_levels = tuple(encoder.shape[0] for encoder in encoders)
+    encoded_dimensions = tuple(encoder.shape[1] for encoder in encoders)
+    dimensions = tuple(
+        full_levels[index] if index == target_mode else encoded_dimensions[index]
+        for index in range(n_modes)
+    )
+    phonon_dimension = int(np.prod(dimensions, dtype=np.int64))
+    phonon_identity = sp.identity(
+        phonon_dimension, dtype=np.complex128, format="csr"
+    )
+
+    hamiltonian = sp.kron(electronic_hamiltonian, phonon_identity, format="csr")
+    electronic_identity = sp.identity(
+        electronic_dimension, dtype=np.complex128, format="csr"
+    )
+
+    numbers = []
+    displacements = []
+    for mode_index, encoder in enumerate(encoders):
+        cutoff = full_levels[mode_index] - 1
+        if mode_index == target_mode:
+            number_local = phonon_number(cutoff)
+            displacement_local = phonon_displacement(cutoff)
+        else:
+            number_local = _encoded_local_operator(phonon_number(cutoff), encoder)
+            displacement_local = _encoded_local_operator(
+                phonon_displacement(cutoff), encoder
+            )
+        numbers.append(_phonon_mode_operator(number_local, mode_index, dimensions))
+        displacements.append(
+            _phonon_mode_operator(displacement_local, mode_index, dimensions)
+        )
+
+    for frequency, number in zip(phonon_frequencies, numbers):
+        if frequency != 0:
+            hamiltonian += frequency * sp.kron(
+                electronic_identity, number, format="csr"
+            )
+
+    occupations = [
+        occupation_matrix(states, spin_orbital)
+        for spin_orbital in range(n_spin_orbitals)
+    ]
     for spin_orbital, occupation in enumerate(occupations):
         for mode_index, displacement in enumerate(displacements):
             coupling = couplings[spin_orbital, mode_index]

@@ -620,6 +620,24 @@ variational objective.  The architecture is therefore useful for intermediate
 enumerable molecular ELPH spaces, while a sampled local-energy implementation is
 still needed for genuinely large spaces.
 
+The electron-phonon workflow can be warm-started from an already exported
+fully electronic NQS state.  The electronic vector is lifted into the
+electron-major product basis with every phonon mode in the vacuum:
+
+```math
+\psi_{\mathrm{ep}}^{\mathrm{init}}(x,m)
+=
+\psi_{\mathrm{e}}(x)\delta_{m,0}.
+```
+
+This is a one-way initialization only.  The electronic `_NQS` artifacts and the
+electron-phonon `_elph_NQS` artifacts remain separate, and the ordinary
+electronic NQS model is not reused as a phonon-aware neural architecture.  For
+exact sparse export, the lifted state is passed as the eigensolver initial
+vector.  For full-product ELPH NQS training, it initializes the amplitude and
+phase parameters.  For mixed-radix ELPH NQS training, it can be used for a short
+supervised warm-start before energy optimization.
+
 ## 10. Combined Encoder and NQS Modes
 
 The variational basis encoder and the NQS backend can be combined because they
@@ -803,6 +821,17 @@ The top-level molecular workflow script also exposes MKCT-NQS-ELPH:
   --elph-nqs-train-epochs 0
 ```
 
+To initialize the coupled workflow from the electronic NQS state:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python py_scripts/main.py \
+  --methods MKCT-NQS-ELPH \
+  --mol-name NH3 \
+  --basis sto-3g \
+  --initialize-elph-from-electronic-nqs \
+  --retrain-elph-nqs
+```
+
 If `_elph_NQS` caches are missing, `py_scripts/main.py` generates them before
 running the spectrum.  Use `--retrain-elph-nqs` to rebuild those caches.
 For molecular spaces, `--elph-nqs-train-epochs 0` is the production-safe path:
@@ -811,7 +840,57 @@ then runs MKCT-NQS-ELPH from those caches.  Positive `--elph-nqs-train-epochs`
 uses the current exact-enumerated NQS trainer, which evaluates the NQS on every
 coupled basis state but uses sparse Hamiltonian matvecs.  The workflow refuses
 training above `--elph-nqs-max-enumerated-dim` to avoid accidental very large
-full-basis sweeps.
+full-basis sweeps.  With `--elph-nqs-mixed`, the warm-start supervised stage is
+controlled by `--elph-nqs-init-epochs`; it defaults to 100 when electronic
+initialization is enabled and 0 otherwise.
+
+The molecular MKCT-NQS-ELPH export can also project phonon operators into an
+encoded local basis:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python py_scripts/main.py \
+  --methods MKCT-NQS-ELPH \
+  --mol-name NH3 \
+  --basis sto-3g \
+  --elph-encoded-modes \
+  --elph-full-phonon-levels 4 \
+  --elph-encoded-phonon-levels 2 \
+  --retrain-elph-nqs
+```
+
+Without an encoder file, this command uses the lowest
+`--elph-encoded-phonon-levels` local Fock levels from a full operator built with
+`--elph-full-phonon-levels`.  With `--elph-encoder-file`, it instead loads a
+precomputed `.npz` containing either an `encoders` array with shape
+`(n_modes, full_levels, encoded_levels)` or keys `encoder_0`, `encoder_1`, ...
+for the selected Huang-Rhys modes.
+
+The molecular script can also optimize the encoders before cache export:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python py_scripts/main.py \
+  --methods MKCT-NQS-ELPH \
+  --mol-name NH3 \
+  --basis sto-3g \
+  --elph-encoded-modes \
+  --optimize-elph-encoders \
+  --elph-full-phonon-levels 4 \
+  --elph-encoded-phonon-levels 2 \
+  --elph-encoder-macroiterations 3 \
+  --retrain-elph-nqs
+```
+
+For each selected Huang-Rhys mode, the optimizer alternates between solving the
+exact ground state in the currently encoded molecular product space and updating
+one local encoder with the half-encoded residual.  After optimization, the
+molecular script projects each local `a†a` and `a† + a` matrix as
+`C[l]† h[l] C[l]`, assembles the coupled Hamiltonian in the encoded product
+basis, exports matching `_elph_NQS` caches, and runs MKCT-NQS-ELPH from those
+caches.  If `--elph-encoder-file` is also supplied, those encoders are used as
+the initial guess.  The optimized encoders are saved by default as
+`molecules/<data_name>/<data_name>_elph_encoders.npz`, with the macroiteration
+history beside it as CSV; `--elph-encoder-output` overrides the `.npz`
+destination.
 
 ## 13. Reference Benchmark Behavior
 
