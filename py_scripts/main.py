@@ -106,6 +106,88 @@ parser.add_argument(
     ),
 )
 parser.add_argument(
+    "--elph-encoded-modes",
+    action="store_true",
+    help=(
+        "Build MKCT-NQS-ELPH caches in an encoded local phonon basis. "
+        "Without --elph-encoder-file this keeps the lowest encoded levels "
+        "from a larger local Fock space."
+    ),
+)
+parser.add_argument(
+    "--elph-full-phonon-levels",
+    type=int,
+    default=None,
+    help=(
+        "Full local phonon levels used before encoding. Required with "
+        "--elph-encoded-modes unless --elph-encoder-file is provided."
+    ),
+)
+parser.add_argument(
+    "--elph-encoded-phonon-levels",
+    type=int,
+    default=None,
+    help=(
+        "Retained local encoded phonon levels. Required with "
+        "--elph-encoded-modes unless --elph-encoder-file is provided."
+    ),
+)
+parser.add_argument(
+    "--elph-encoder-file",
+    default=None,
+    help=(
+        "Optional .npz file for MKCT-NQS-ELPH encoded modes. Use either an "
+        "'encoders' array with shape (n_modes, full_levels, encoded_levels) "
+        "or keys encoder_0, encoder_1, ..."
+    ),
+)
+parser.add_argument(
+    "--optimize-elph-encoders",
+    action="store_true",
+    help=(
+        "Optimize molecular MKCT-NQS-ELPH phonon encoders before exporting "
+        "_elph_NQS caches. Requires --elph-encoded-modes."
+    ),
+)
+parser.add_argument(
+    "--elph-encoder-macroiterations",
+    type=int,
+    default=3,
+    help="Macroiterations for molecular ELPH encoder optimization (default: 3).",
+)
+parser.add_argument(
+    "--elph-encoder-dfsane-maxfev",
+    type=int,
+    default=100,
+    help="Maximum DF-SANE residual evaluations per encoder update (default: 100).",
+)
+parser.add_argument(
+    "--elph-encoder-energy-tol",
+    type=float,
+    default=1e-10,
+    help="Energy-change tolerance for molecular ELPH encoder optimization.",
+)
+parser.add_argument(
+    "--elph-encoder-c-tol",
+    type=float,
+    default=1e-8,
+    help="Maximum encoder-change tolerance for molecular ELPH encoder optimization.",
+)
+parser.add_argument(
+    "--elph-encoder-seed",
+    type=int,
+    default=0,
+    help="Random seed for molecular ELPH encoder optimization.",
+)
+parser.add_argument(
+    "--elph-encoder-output",
+    default=None,
+    help=(
+        "Optional .npz destination for optimized molecular ELPH encoders. "
+        "Defaults to the molecule dataset directory."
+    ),
+)
+parser.add_argument(
     "--electron-phonon-couplings",
     default=None,
     help=(
@@ -197,6 +279,24 @@ parser.add_argument(
     ),
 )
 parser.add_argument(
+    "--initialize-elph-from-electronic-nqs",
+    action="store_true",
+    help=(
+        "Warm-start MKCT-NQS-ELPH from the exported electronic NQS state "
+        "lifted into the phonon vacuum."
+    ),
+)
+parser.add_argument(
+    "--elph-nqs-init-epochs",
+    type=int,
+    default=None,
+    help=(
+        "Supervised warm-start epochs for mixed-radix ELPH NQS training. "
+        "Defaults to 100 when --initialize-elph-from-electronic-nqs is set, "
+        "otherwise 0."
+    ),
+)
+parser.add_argument(
     "--molecule-aware-nqs",
     action=argparse.BooleanOptionalAction,
     default=False,
@@ -279,6 +379,11 @@ from snqs_kpm import (
 from snqs_kpm import FCI_AS, MKCT_AS, MKCT_NQS_ELPH_AS, get_spe
 from snqs_kpm.elph import (
     calculate_pyscf_eph_couplings_and_frequencies,
+    identity_phonon_encoders,
+    load_active_space_states,
+    load_electronic_hamiltonian,
+    optimize_molecular_phonon_encoders,
+    save_molecular_phonon_encoder_result,
     select_huang_rhys_modes_for_couplings,
 )
 from py_scripts.nevergrad_nqs_search import resolve_sampling_defaults
@@ -293,7 +398,22 @@ convergence_tol = args.spectral_convergence
 selected_methods = set(args.methods)
 if "all" in selected_methods:
     selected_methods = set(ALL_METHODS)
-nqs_required = bool(selected_methods & {"MKCT-NQS"})
+if args.initialize_elph_from_electronic_nqs and "MKCT-NQS-ELPH" not in selected_methods:
+    raise ValueError(
+        "--initialize-elph-from-electronic-nqs requires MKCT-NQS-ELPH."
+    )
+if args.elph_encoded_modes and "MKCT-NQS-ELPH" not in selected_methods:
+    raise ValueError("--elph-encoded-modes requires MKCT-NQS-ELPH.")
+if args.optimize_elph_encoders and not args.elph_encoded_modes:
+    raise ValueError("--optimize-elph-encoders requires --elph-encoded-modes.")
+elph_nqs_init_epochs = (
+    100
+    if args.elph_nqs_init_epochs is None and args.initialize_elph_from_electronic_nqs
+    else (0 if args.elph_nqs_init_epochs is None else args.elph_nqs_init_epochs)
+)
+nqs_required = bool(
+    selected_methods & {"MKCT-NQS"} or args.initialize_elph_from_electronic_nqs
+)
 # Select "pyscf" for a Psi4-independent generation path or "psi4" for the
 # retained historical backend.
 electronic_structure_backend = "pyscf"
@@ -398,9 +518,9 @@ def nqs_artifact_exists(dataset_dir, data_name, suffix):
     return existing_nqs_artifact(dataset_dir, data_name, suffix).is_file()
 
 
-def required_nqs_artifacts(methods):
+def required_nqs_artifacts(methods, include_state=False):
     suffixes = {"e_gs_HSC_NOM.npy", "ham_sp.pkl"}
-    if "MKCT-NQS" in methods:
+    if "MKCT-NQS" in methods or include_state:
         suffixes.update({"dip_sp_XYZ.pkl", "psi0.npy"})
     return suffixes
 
@@ -417,6 +537,110 @@ def load_electron_phonon_couplings(path):
     if couplings.ndim != 2:
         raise ValueError("electron-phonon couplings must be a 2D array.")
     return couplings
+
+
+def load_elph_phonon_encoders(path, n_modes):
+    with np.load(path) as archive:
+        if "encoders" in archive:
+            encoders = np.asarray(archive["encoders"], dtype=np.complex128).copy()
+            if encoders.ndim != 3:
+                raise ValueError(
+                    "'encoders' must have shape (n_modes, full, encoded)."
+                )
+            if encoders.shape[0] != n_modes:
+                raise ValueError(
+                    f"Expected {n_modes} encoders, found {encoders.shape[0]}."
+                )
+            return tuple(encoders[mode_index] for mode_index in range(n_modes))
+
+        loaded = []
+        for mode_index in range(n_modes):
+            key = f"encoder_{mode_index}"
+            if key not in archive:
+                raise ValueError(
+                    "Encoder file must contain either 'encoders' or keys "
+                    f"encoder_0 through encoder_{n_modes - 1}."
+                )
+            loaded.append(np.asarray(archive[key], dtype=np.complex128).copy())
+    return tuple(loaded)
+
+
+def prepare_elph_phonon_encoders(n_modes):
+    if not args.elph_encoded_modes:
+        return None
+    if args.optimize_elph_encoders:
+        if (
+            args.elph_full_phonon_levels is None
+            or args.elph_encoded_phonon_levels is None
+        ):
+            raise ValueError(
+                "--elph-full-phonon-levels and --elph-encoded-phonon-levels "
+                "are required with --optimize-elph-encoders."
+            )
+        return None
+    if args.elph_encoder_file is not None:
+        encoders = load_elph_phonon_encoders(args.elph_encoder_file, n_modes)
+    else:
+        if (
+            args.elph_full_phonon_levels is None
+            or args.elph_encoded_phonon_levels is None
+        ):
+            raise ValueError(
+                "--elph-full-phonon-levels and --elph-encoded-phonon-levels "
+                "are required when --elph-encoded-modes is used without an "
+                "encoder file."
+            )
+        encoders = identity_phonon_encoders(
+            n_modes,
+            args.elph_full_phonon_levels,
+            args.elph_encoded_phonon_levels,
+        )
+    print(
+        "MKCT-NQS-ELPH encoded phonon modes enabled: "
+        + ", ".join(
+            f"mode {index}: full={np.asarray(encoder).shape[0]}, "
+            f"encoded={np.asarray(encoder).shape[1]}"
+            for index, encoder in enumerate(encoders)
+        )
+    )
+    return encoders
+
+
+def optimize_elph_phonon_encoders(data_name, couplings, frequencies):
+    initial_encoders = None
+    if args.elph_encoder_file is not None:
+        initial_encoders = load_elph_phonon_encoders(
+            args.elph_encoder_file, couplings.shape[1]
+        )
+    electronic_hamiltonian = load_electronic_hamiltonian(data_name)
+    states = load_active_space_states(data_name)
+    result = optimize_molecular_phonon_encoders(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        frequencies,
+        args.elph_full_phonon_levels,
+        args.elph_encoded_phonon_levels,
+        initial_encoders=initial_encoders,
+        macroiterations=args.elph_encoder_macroiterations,
+        energy_tol=args.elph_encoder_energy_tol,
+        c_tol=args.elph_encoder_c_tol,
+        dfsane_maxfev=args.elph_encoder_dfsane_maxfev,
+        seed=args.elph_encoder_seed,
+    )
+    output_path = (
+        Path(args.elph_encoder_output)
+        if args.elph_encoder_output is not None
+        else Path("molecules") / data_name / f"{data_name}_elph_encoders.npz"
+    )
+    encoder_path, history_path = save_molecular_phonon_encoder_result(
+        output_path, result
+    )
+    print(
+        "Saved optimized molecular ELPH encoders: "
+        f"{encoder_path}; history: {history_path}"
+    )
+    return result["encoders"]
 
 
 def prepare_mkct_elph_modes(data_name):
@@ -540,6 +764,7 @@ nqs_command = [
     ] + arc_command + direct_nqs_sampling_command + nn_command
 
 workflow_timings = {}
+electronic_nqs_initial_state = None
 
 if nqs_required:
     run_tag = (
@@ -551,7 +776,10 @@ if nqs_required:
     if not checkpoint.is_file() and legacy_checkpoint.is_file():
         checkpoint = legacy_checkpoint
     dataset_dir = Path("molecules") / data_name
-    required_artifacts = required_nqs_artifacts(selected_methods)
+    required_artifacts = required_nqs_artifacts(
+        selected_methods,
+        include_state=args.initialize_elph_from_electronic_nqs,
+    )
     artifacts_ready = all(
         nqs_artifact_exists(dataset_dir, data_name, suffix)
         for suffix in required_artifacts
@@ -624,6 +852,13 @@ if nqs_required:
             "Missing required NQS artifacts after training/export: "
             + ", ".join(missing_artifacts)
         )
+    if args.initialize_elph_from_electronic_nqs:
+        state_path = existing_nqs_artifact(dataset_dir, data_name, "psi0.npy")
+        electronic_nqs_initial_state = np.load(state_path)
+        print(
+            "Loaded electronic NQS state for ELPH warm-start: "
+            f"{state_path}"
+        )
 
 spectral_timings = {}
 spectra = {}
@@ -681,6 +916,15 @@ if "MKCT-NQS-ELPH" in selected_methods:
     electron_phonon_couplings, electron_phonon_frequencies, phonon_cutoffs = (
         prepare_mkct_elph_modes(data_name)
     )
+    elph_phonon_encoders = (
+        optimize_elph_phonon_encoders(
+            data_name,
+            electron_phonon_couplings,
+            electron_phonon_frequencies,
+        )
+        if args.optimize_elph_encoders
+        else prepare_elph_phonon_encoders(electron_phonon_couplings.shape[1])
+    )
     start = time.perf_counter()
     energy, intensity, mkct_nqs_elph_info = MKCT_NQS_ELPH_AS(
         data_name,
@@ -691,13 +935,19 @@ if "MKCT-NQS-ELPH" in selected_methods:
         electron_phonon_frequencies=electron_phonon_frequencies,
         phonon_cutoffs=phonon_cutoffs,
         export_if_missing=True,
-        overwrite_elph_nqs=args.retrain_elph_nqs,
+        overwrite_elph_nqs=(
+            args.retrain_elph_nqs or args.initialize_elph_from_electronic_nqs
+            or args.elph_encoded_modes
+        ),
         elph_nqs_train_epochs=args.elph_nqs_train_epochs,
         elph_nqs_lr=args.elph_nqs_lr,
         elph_nqs_seed=args.elph_nqs_seed,
         elph_nqs_mixed=args.elph_nqs_mixed,
         elph_nqs_hidden_size=(args.elph_nqs_hidden_size,),
         elph_nqs_max_dense_dimension=args.elph_nqs_max_enumerated_dim,
+        elph_nqs_initial_state=electronic_nqs_initial_state,
+        elph_nqs_init_epochs=elph_nqs_init_epochs,
+        elph_phonon_encoders=elph_phonon_encoders,
         N_cutoff=None,
         cutoff_tolerance=convergence_tol,
         return_info=True,

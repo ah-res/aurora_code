@@ -12,7 +12,13 @@ from snqs_kpm.mkct import (
     load_mkct_elph_data,
 )
 from snqs_kpm.elph import (
+    build_conventional_electron_phonon_hamiltonian,
+    build_encoded_conventional_electron_phonon_hamiltonian,
+    build_half_encoded_conventional_electron_phonon_hamiltonian,
     export_elph_nqs_artifacts,
+    identity_phonon_encoders,
+    load_active_space_states,
+    optimize_molecular_phonon_encoders,
 )
 from snqs_kpm.filenames import elph_nqs_artifact_name, nqs_artifact_name
 
@@ -84,6 +90,84 @@ def test_mkct_elph_hamiltonian_includes_pure_phonon_term(tmp_path):
     )
 
 
+def test_encoded_molecular_elph_hamiltonian_matches_identity_projection(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    states = load_active_space_states(data_name, path_root=tmp_path)
+    electronic_hamiltonian = sp.diags([0.0, 1.0, 2.0, 3.0], format="csr")
+    couplings = np.array([[0.1], [0.2], [0.3], [0.4]])
+
+    direct = build_conventional_electron_phonon_hamiltonian(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        phonon_cutoffs=[1],
+        phonon_frequencies=[0.25],
+    )
+    encoded = build_encoded_conventional_electron_phonon_hamiltonian(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        phonon_frequencies=[0.25],
+        encoders=identity_phonon_encoders(n_modes=1, full_levels=2, encoded_levels=2),
+    )
+
+    np.testing.assert_allclose(encoded.toarray(), direct.toarray(), atol=1e-12)
+
+
+def test_half_encoded_molecular_hamiltonian_matches_full_when_identity(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    states = load_active_space_states(data_name, path_root=tmp_path)
+    electronic_hamiltonian = sp.diags([0.0, 1.0, 2.0, 3.0], format="csr")
+    couplings = np.array([[0.1], [0.2], [0.3], [0.4]])
+
+    direct = build_conventional_electron_phonon_hamiltonian(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        phonon_cutoffs=[1],
+        phonon_frequencies=[0.25],
+    )
+    half = build_half_encoded_conventional_electron_phonon_hamiltonian(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        phonon_frequencies=[0.25],
+        encoders=identity_phonon_encoders(n_modes=1, full_levels=2, encoded_levels=2),
+        target_mode=0,
+    )
+
+    np.testing.assert_allclose(half.toarray(), direct.toarray(), atol=1e-12)
+
+
+def test_molecular_encoder_optimizer_returns_orthonormal_encoders(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    states = load_active_space_states(data_name, path_root=tmp_path)
+    electronic_hamiltonian = sp.diags([0.0, 1.0, 2.0, 3.0], format="csr")
+
+    result = optimize_molecular_phonon_encoders(
+        electronic_hamiltonian,
+        states,
+        couplings=np.array([[0.1], [0.2], [0.3], [0.4]]),
+        phonon_frequencies=[0.25],
+        full_phonon_levels=2,
+        encoded_phonon_levels=1,
+        macroiterations=1,
+        dfsane_maxfev=5,
+        seed=11,
+        verbose=False,
+    )
+
+    assert len(result["encoders"]) == 1
+    encoder = result["encoders"][0]
+    assert encoder.shape == (2, 1)
+    np.testing.assert_allclose(encoder.T @ encoder, np.eye(1), atol=1e-12)
+    assert result["history"][0]["macroiteration"] == 0
+    assert np.isfinite(result["energy"])
+
+
 def test_mkct_elph_and_nqs_export_use_same_hamiltonian(tmp_path):
     data_name = "toy"
     _write_mkct_dataset(tmp_path, data_name)
@@ -115,6 +199,60 @@ def test_mkct_elph_and_nqs_export_use_same_hamiltonian(tmp_path):
         direct_hamiltonian.toarray(),
         atol=1e-12,
     )
+
+
+def test_mkct_elph_nqs_export_accepts_encoded_phonon_basis(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    couplings = np.zeros((4, 1))
+
+    export_mkct_elph_nqs_artifacts(
+        data_name,
+        path_root=tmp_path,
+        couplings=couplings,
+        phonon_frequencies=[0.25],
+        phonon_cutoffs=[1],
+        phonon_encoders=identity_phonon_encoders(
+            n_modes=1, full_levels=3, encoded_levels=2
+        ),
+        train_epochs=0,
+    )
+    cached_path = tmp_path / data_name / elph_nqs_artifact_name(
+        data_name, "ham_sp.pkl"
+    )
+    with cached_path.open("rb") as handle:
+        cached_hamiltonian = sp.csr_matrix(pickle.load(handle))
+
+    assert cached_hamiltonian.shape == (8, 8)
+    np.testing.assert_allclose(
+        np.diag(cached_hamiltonian.toarray()),
+        np.array([0.0, 0.25, 1.0, 1.25, 2.0, 2.25, 3.0, 3.25]),
+        atol=1e-12,
+    )
+
+
+def test_mkct_elph_nqs_export_can_warm_start_from_electronic_state(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    couplings = np.zeros((4, 1))
+
+    export_mkct_elph_nqs_artifacts(
+        data_name,
+        path_root=tmp_path,
+        couplings=couplings,
+        phonon_frequencies=[0.25],
+        phonon_cutoffs=[1],
+        train_epochs=1,
+        lr=0.0,
+        electronic_initial_state=np.array([0.0, 1.0, 0.0, 0.0]),
+    )
+    psi0 = np.load(
+        tmp_path / data_name / elph_nqs_artifact_name(data_name, "psi0.npy")
+    )
+
+    expected = np.zeros(8, dtype=np.complex128)
+    expected[2] = 1.0
+    np.testing.assert_allclose(psi0, expected, atol=1e-6)
 
 
 def test_mkct_as_uses_elph_path_when_requested(tmp_path):

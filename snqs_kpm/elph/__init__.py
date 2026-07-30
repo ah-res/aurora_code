@@ -2,9 +2,12 @@
 
 from .hamiltonian import (
     build_electron_phonon_hamiltonian,
+    build_encoded_conventional_electron_phonon_hamiltonian,
+    build_half_encoded_conventional_electron_phonon_hamiltonian,
     build_conventional_electron_phonon_hamiltonian,
     calculate_pyscf_eph_couplings,
     calculate_pyscf_eph_couplings_and_frequencies,
+    identity_phonon_encoders,
     load_active_space_states,
     load_electronic_hamiltonian,
     load_vibrational_modes,
@@ -28,6 +31,7 @@ from .elph_nqs import (
     exact_ground_state,
     export_elph_nqs_artifacts,
     electron_count_mask,
+    lift_electronic_state_to_elph,
     mixed_radix_specs_for_basis,
     mixed_radix_state_table,
     phonon_basis,
@@ -37,6 +41,10 @@ from .elph_nqs import (
     train_full_product_nqs,
     train_mixed_radix_elph_nqs,
 )
+from .molecular_encoder import (
+    optimize_molecular_phonon_encoders,
+    save_molecular_phonon_encoder_result,
+)
 
 __all__ = [
     "FullProductNQS",
@@ -44,6 +52,8 @@ __all__ = [
     "MixedRadixVariable",
     "ProductElectronPhononBasis",
     "build_electron_phonon_hamiltonian",
+    "build_encoded_conventional_electron_phonon_hamiltonian",
+    "build_half_encoded_conventional_electron_phonon_hamiltonian",
     "build_conventional_electron_phonon_hamiltonian",
     "build_encoded_elph_hamiltonian",
     "build_half_encoded_elph_hamiltonian",
@@ -56,6 +66,8 @@ __all__ = [
     "exact_ground_state",
     "export_elph_nqs_artifacts",
     "electron_count_mask",
+    "lift_electronic_state_to_elph",
+    "identity_phonon_encoders",
     "load_active_space_states",
     "load_electronic_hamiltonian",
     "load_vibrational_modes",
@@ -63,12 +75,14 @@ __all__ = [
     "mixed_radix_state_table",
     "phonon_basis",
     "occupation_matrix",
+    "optimize_molecular_phonon_encoders",
     "parse_phonon_cutoffs",
     "phonon_displacement",
     "phonon_number",
     "run_variational_encoder_macroiterations",
     "select_huang_rhys_modes_for_couplings",
     "select_modes_huang_rhys",
+    "save_molecular_phonon_encoder_result",
     "spinless_electron_basis",
     "train_full_product_nqs",
     "train_mixed_radix_elph_nqs",

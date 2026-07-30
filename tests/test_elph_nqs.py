@@ -13,6 +13,7 @@ from snqs_kpm.elph import (
     encoder_orthonormality_error,
     exact_ground_state,
     export_elph_nqs_artifacts,
+    lift_electronic_state_to_elph,
     mixed_radix_specs_for_basis,
     mixed_radix_state_table,
     phonon_number,
@@ -206,6 +207,50 @@ def test_mixed_radix_nqs_training_refuses_large_enumerated_basis():
         assert "train_epochs=0" in str(error)
     else:
         raise AssertionError("large enumerated mixed-radix training did not fail")
+
+
+def test_lift_electronic_state_to_elph_uses_phonon_vacuum():
+    _, basis = build_spinless_holstein_hamiltonian(
+        n_sites=2,
+        phonon_cutoff=1,
+        n_electrons=1,
+        hopping=1.0,
+        omega=1.0,
+        coupling=0.2,
+        periodic=False,
+    )
+    electronic_state = np.array([0.6 + 0.2j, 0.3 - 0.1j], dtype=np.complex128)
+
+    lifted = lift_electronic_state_to_elph(electronic_state, basis)
+
+    expected = np.zeros(8, dtype=np.complex128)
+    expected[0] = electronic_state[0]
+    expected[4] = electronic_state[1]
+    expected = expected / np.linalg.norm(expected)
+    np.testing.assert_allclose(lifted, expected)
+    np.testing.assert_allclose(np.linalg.norm(lifted), 1.0, atol=1e-12)
+
+
+def test_full_product_nqs_can_start_from_lifted_state():
+    hamiltonian, basis = build_spinless_holstein_hamiltonian(
+        n_sites=2,
+        phonon_cutoff=1,
+        n_electrons=1,
+        hopping=1.0,
+        omega=1.0,
+        coupling=0.2,
+        periodic=False,
+    )
+    initial_state = lift_electronic_state_to_elph(np.array([1.0, 0.0]), basis)
+
+    _, psi, _, _ = train_full_product_nqs(
+        hamiltonian,
+        n_epochs=0,
+        initial_state=initial_state,
+    )
+
+    overlap = abs(np.vdot(initial_state, psi))
+    assert overlap > 0.999999
 
 
 def test_torch_sparse_energy_matches_dense_reference():
