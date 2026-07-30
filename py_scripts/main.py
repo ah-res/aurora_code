@@ -236,7 +236,7 @@ parser.add_argument(
 parser.add_argument(
     "--elph-nqs-train-epochs",
     type=int,
-    default=0,
+    default=3000,
     help=(
         "Training epochs for generated ELPH-NQS caches. Zero exports the exact "
         "coupled state; positive values train an ELPH NQS before export."
@@ -299,7 +299,7 @@ parser.add_argument(
 parser.add_argument(
     "--molecule-aware-nqs",
     action=argparse.BooleanOptionalAction,
-    default=False,
+    default=True,
     help=(
         "Apply active-sector-size sampling defaults to the normal direct NQS "
         "Adam training/export path."
