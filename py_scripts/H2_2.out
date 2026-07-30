@@ -1,371 +1,42 @@
-Running Nevergrad NQS search via normal workflow.
-Results will be saved to: data/H2_2_sto3g_4_4_pyscf/nevergrad_search/
-
-Nevergrad options:
-	base_checkpoint : None
-	budget : 4
-	num_workers : 1
-	base_seed : 111
-	optimizer : NGOpt
-	repeats_per_candidate : 1
-	uncertainty_weight : 0.0
-	eval_batches : 2
-	report_pdf : None
-
-trial 0000: loss=-2.1662052869796753 status=success candidate={'lr': 0.0009999999999999996, 'lr_lut': 0.0009999999999999996, 'reset_optimizer': True, 'noise_scale': 0.0, 'probe_epochs': 3000}
-trial 0001: loss=-2.1662189960479736 status=success candidate={'lr': 0.0021736465035251495, 'lr_lut': 0.0009885757602289703, 'reset_optimizer': False, 'noise_scale': 0.0, 'probe_epochs': 3000}
-trial 0002: loss=-2.166229248046875 status=success candidate={'lr': 0.0003322248820504934, 'lr_lut': 0.009700881773909082, 'reset_optimizer': False, 'noise_scale': 0.0, 'probe_epochs': 3000}
-trial 0003: loss=-2.1662487983703613 status=success candidate={'lr': 0.0017320508075688759, 'lr_lut': 0.0017320508075688759, 'reset_optimizer': True, 'noise_scale': 0.0, 'probe_epochs': 3000}
-
-Ranked candidates:
-01. loss=-2.1662487983703613 status=success candidate={'lr': 0.0017320508075688759, 'lr_lut': 0.0017320508075688759, 'reset_optimizer': True, 'noise_scale': 0.0, 'probe_epochs': 3000}
-02. loss=-2.166229248046875 status=success candidate={'lr': 0.0003322248820504934, 'lr_lut': 0.009700881773909082, 'reset_optimizer': False, 'noise_scale': 0.0, 'probe_epochs': 3000}
-03. loss=-2.1662189960479736 status=success candidate={'lr': 0.0021736465035251495, 'lr_lut': 0.0009885757602289703, 'reset_optimizer': False, 'noise_scale': 0.0, 'probe_epochs': 3000}
-04. loss=-2.1662052869796753 status=success candidate={'lr': 0.0009999999999999996, 'lr_lut': 0.0009999999999999996, 'reset_optimizer': True, 'noise_scale': 0.0, 'probe_epochs': 3000}
-
-Continue command:
-/Users/alan/miniforge3/envs/KPNQS/bin/python -u -m snqs_kpm.nqs.run_training -m ./molecules/H2_2_sto3g_4_4_pyscf -o <output-dir> -l data/H2_2_sto3g_4_4_pyscf/nevergrad_search/best/checkpoint.pt -lr 0.0017320508075688759 -lr_lut 0.0017320508075688759 -n_train <epochs>
-                                                                                                      
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@:.   .:..+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%.  .==:. .#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*.  .-+%%**@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@=.       .#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@+-=%%#*.   :%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@-  .###*.  -@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%: ..      =@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@%.  .... .*@*. ..... :%@@@#:.     .=%@@@@@@*.    .== .*@@@@@@@@@@@@
-        @@@@@@@@@@@#         .#=        .#@%..         .-@@@@:.   ..     *@@@@@@@@@@@@
-        @@@@@@@@@@@@@@%   ..  :@@@.  .%@@@@.   :@@@@#.   :@@%.  .@@@@#.  *@@@@@@@@@@@@
-        @@@@@@@@@@@@@@%   -=   -@@.  .%@@@-   .*@@@@@-   .*@%.   .-=*%#=+@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@%   =@:  .+@.  .%@@@:   :%@@@@@=   .+@@#:.       .*@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@%   =@@:  .%.  .%@@@:   .#@#*%@=   .+@@*+#%*=:     =@@@@@@@@@@@@
-        @@@@@@@@@@@@@@%   =@@#.  ..  .%@@@*    *:  .=:   .%@:  .#@@@@=   .@@@@@@@@@@@@
-        @@@@@@@@@@@@*+=   :++%*      .%@@@@=   .-:       #@@:   :+##=.   =@@@@@@@@@@@@
-        @@@@@@@@@@@+         =@+     .%@@@@@+.        .-%@@@.  ..      .=@@@@@@@@@@@@@
-        @@@@@@@@@@@@###%%%###@@@%####%@@@@@@@@%#=-:   +*..*@%**@%#=--+#@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@.     .*@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#=-=#%@@by Wei Liu & Xinchen He@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@+--=++--+@@*--=+=--%@=--=+++=---=#@@@@#---=+++--=@@@@@*--=++=--=@@@@@@@
-        @@@@@@+        .*@:.      :+.             -@@:         .*@@@#          +@@@@@@
-        @@@@@@@%%*   .#%@@-.  .=%%@@%%=.   =%%+.   .@@%%:   ..  -@@@.  ..   +%%@@@@@@@
-        @@@@@@@@@%   .%@-.  .+@@@@@@@@*.   #@@@=   .*@@@-   :=.  %@*   #:   #@@@@@@@@@
-        @@@@@@@@@%   .:.   .@@@@@@@@@@*.   *@@#.   .@@@@-   :#.  -@-  -@:   #@@@@@@@@@
-        @@@@@@@@@%     ...  .%@@@@@@@@*.         .:@@@@@-   :@-   *. .#@:   #@@@@@@@@@
-        @@@@@@@@@%   .=%@.   .#@@@@@@@*.   .:::=#%@@@@@@-   :@@.  .  -@@:   #@@@@@@@@@
-        @@@@@@@@@#   .%@@@-   .#@@@@@@+.   *@@@@@@@@@@@@-   :@@-     #@@:   *@@@@@@@@@
-        @@@@@@*.       .#@:       :+.         :#@@@@@-        -%.   :%:       .+@@@@@@
-        @@@@@@%:::---::-%@:::--:::*#:::----:::+@@@@@@+:::--:::%@*---@@+:::--:::%@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                                                                                                                                                                                                                                                                        
-    
-Running experimental script: /Users/alan/KPNQS/snqs_kpm/nqs/_base_moments.py
-Results will be saved to: ./data/H2_2_sto3g_4_4_pyscf/
-
-script options:
-	molecule_fname : ./molecules/H2_2_sto3g_4_4_pyscf
-	hamiltonian_fname : None
-	exp_name : ./data/H2_2_sto3g_4_4_pyscf
-	H_SCALE : None
-	H_CENTER : None
-	N_moments : 0
-	num_experiments : 1
-	load (pre_trained model) : None
-	continue_experiment : True
-	qubit_ordering : -1
-	lr : 0.001
-	lr_lut : 0.01
-	n_samps : 1000000.0
-	n_samps_max : 1000000000000
-	n_unq_samps_max : 100000
-	n_unq_samps_min : 50000
-	weight_by_psi : False
-	no_mask_psi : False
-	full_mask_psi : False
-	n_train : 3000
-	n_pretrain : 0
-	n_lut : 0
-	n_hid : 64
-	n_layer : 1
-	n_hid_phase : 128
-	n_layer_phase : 1
-	output_freq : 25
-	save_freq : -1
-	comb_amp_phase : False
-	no_amp_sym : False
-	phase_sym : False
-	single_phase : False
-	loadH : False
-	overwriteH : False
-	presolveH : False
-	n_excitations_max : -1
-	no_restrictedH : False
-	reset_optimizer : False
-	device : torch_cpu
-	verbose : False
-	seed : 111
-
-
-------------------------------------------
-	Setting global seed using 111.
-------------------------------------------
-
-Loading molecule from ./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5...done.
-Loading molecule from ./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_qubit_hamiltonian.pkl...done.
-./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5 has:
-	Hartree-Fock energy of -2.0985459369977173 Hartree.
-	MP2 energy of None Hartree.
-	CCSD energy of -2.1663795216395307 Hartree.
-	CCSD(T) energy of -2.166430395853474 Hartree.
-	FCI energy of -2.1663874486347616 Hartree.
-
-Hamiltonian for ./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf.hdf5 has:
-	8 qubits (orbitals), with 4 electrons (2/2 alpha/beta).
-Loading molecule from ./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_qubit_dipole_series.pkl...done.
-
-Running experiment 1/1
-
---- Initialising Hilbert ---
-
-Initialised Hilbert space with N=8, and 36 physically valid configurations.
-
---- Initialising NQSComplex ---
-
-model device : cpu, out device : cpu
-	ComplexAutoregressiveMachine1D_OrbitalNade configured for 4 total electrons ([2]/[2] spin up/down).
-Configuring spin symettries:
-	--> use for amplitude = True
-	--> use for phase = False
-model prepared.
-self.qubit2model_permutation (overwritten) : tensor([6, 7, 4, 5, 2, 3, 0, 1])
-self.model2qubit_permutation (overwritten) : tensor([6, 7, 4, 5, 2, 3, 0, 1])
-self.state2model_permutation_shell : tensor([3, 2, 1, 0])
-self.model2state_permutation_shell : tensor([3, 2, 1, 0])
-
----Preparing Optimizer---
-
-qubit_hamiltonian_shape: 185
-	pre-processing Hamiltonian terms and coupling lookups...
-	Pauli Hamiltonian has K=185 terms:
-		--> there are 27 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 85 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Pauli dipole_0_1 has K=25 terms:
-		--> there are 9 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 19 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Resetting optimizer...done.
-pauli_hamiltonian_shape: (36, 36)
-pauli_dipole_0_1_shape: (36, 36)
-pauli_dipole_0_1: []
-
----System summary---
-
-Size of restricted subspace : 36.
-Qubit ordering in model : tensor([6, 7, 4, 5, 2, 3, 0, 1])
-
-ComplexAutoregressiveMachine1D_OrbitalNade(
-  (amp_layers): ModuleList(
-    (0): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=1, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (1): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=2, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (2): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=4, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (3): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=6, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-  )
-  (phase_layers): ModuleList(
-    (0): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=1, out_features=128, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=128, out_features=4, bias=True)
-        )
-      )
-    )
-    (1): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=2, out_features=128, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=128, out_features=4, bias=True)
-        )
-      )
-    )
-    (2): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=4, out_features=128, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=128, out_features=4, bias=True)
-        )
-      )
-    )
-    (3): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=6, out_features=128, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=128, out_features=4, bias=True)
-        )
-      )
-    )
-  )
-  (amplitude_activation): SoftmaxLogProbAmps()
-)
-
----modules : parameters---
-
-amp_layers.0.layers.0.0.weight : 64
-amp_layers.0.layers.0.0.bias : 64
-amp_layers.0.layers.1.0.weight : 320
-amp_layers.0.layers.1.0.bias : 5
-amp_layers.1.layers.0.0.weight : 128
-amp_layers.1.layers.0.0.bias : 64
-amp_layers.1.layers.1.0.weight : 320
-amp_layers.1.layers.1.0.bias : 5
-amp_layers.2.layers.0.0.weight : 256
-amp_layers.2.layers.0.0.bias : 64
-amp_layers.2.layers.1.0.weight : 320
-amp_layers.2.layers.1.0.bias : 5
-amp_layers.3.layers.0.0.weight : 384
-amp_layers.3.layers.0.0.bias : 64
-amp_layers.3.layers.1.0.weight : 320
-amp_layers.3.layers.1.0.bias : 5
-phase_layers.0.layers.0.0.weight : 128
-phase_layers.0.layers.0.0.bias : 128
-phase_layers.0.layers.1.0.weight : 512
-phase_layers.0.layers.1.0.bias : 4
-phase_layers.1.layers.0.0.weight : 256
-phase_layers.1.layers.0.0.bias : 128
-phase_layers.1.layers.1.0.weight : 512
-phase_layers.1.layers.1.0.bias : 4
-phase_layers.2.layers.0.0.weight : 512
-phase_layers.2.layers.0.0.bias : 128
-phase_layers.2.layers.1.0.weight : 512
-phase_layers.2.layers.1.0.bias : 4
-phase_layers.3.layers.0.0.weight : 768
-phase_layers.3.layers.0.0.bias : 128
-phase_layers.3.layers.1.0.weight : 512
-phase_layers.3.layers.1.0.bias : 4
-
---> Total trainable params: 6628
-
-
-----------Loading previous optimizer----------
-
-Loading checkpoint ./data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS.pth....Loaded NAQSComplex wavefunction from data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS_naqs.pth.
-done.
-H_SCALE: 8
-e_gs: (-2.1663007801002676-3.2590238872707944e-16j)
-N_moments: 1200
-Removed elastic dipole expectations: [-11.33845158+2.87692368e-15j]
-                                                                                                      
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@:.   .:..+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%.  .==:. .#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*.  .-+%%**@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@=.       .#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@+-=%%#*.   :%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@-  .###*.  -@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%: ..      =@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@%.  .... .*@*. ..... :%@@@#:.     .=%@@@@@@*.    .== .*@@@@@@@@@@@@
-        @@@@@@@@@@@#         .#=        .#@%..         .-@@@@:.   ..     *@@@@@@@@@@@@
-        @@@@@@@@@@@@@@%   ..  :@@@.  .%@@@@.   :@@@@#.   :@@%.  .@@@@#.  *@@@@@@@@@@@@
-        @@@@@@@@@@@@@@%   -=   -@@.  .%@@@-   .*@@@@@-   .*@%.   .-=*%#=+@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@%   =@:  .+@.  .%@@@:   :%@@@@@=   .+@@#:.       .*@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@%   =@@:  .%.  .%@@@:   .#@#*%@=   .+@@*+#%*=:     =@@@@@@@@@@@@
-        @@@@@@@@@@@@@@%   =@@#.  ..  .%@@@*    *:  .=:   .%@:  .#@@@@=   .@@@@@@@@@@@@
-        @@@@@@@@@@@@*+=   :++%*      .%@@@@=   .-:       #@@:   :+##=.   =@@@@@@@@@@@@
-        @@@@@@@@@@@+         =@+     .%@@@@@+.        .-%@@@.  ..      .=@@@@@@@@@@@@@
-        @@@@@@@@@@@@###%%%###@@@%####%@@@@@@@@%#=-:   +*..*@%**@%#=--+#@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@.     .*@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#=-=#%@@by Wei Liu & Xinchen He@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-        @@@@@@@+--=++--+@@*--=+=--%@=--=+++=---=#@@@@#---=+++--=@@@@@*--=++=--=@@@@@@@
-        @@@@@@+        .*@:.      :+.             -@@:         .*@@@#          +@@@@@@
-        @@@@@@@%%*   .#%@@-.  .=%%@@%%=.   =%%+.   .@@%%:   ..  -@@@.  ..   +%%@@@@@@@
-        @@@@@@@@@%   .%@-.  .+@@@@@@@@*.   #@@@=   .*@@@-   :=.  %@*   #:   #@@@@@@@@@
-        @@@@@@@@@%   .:.   .@@@@@@@@@@*.   *@@#.   .@@@@-   :#.  -@-  -@:   #@@@@@@@@@
-        @@@@@@@@@%     ...  .%@@@@@@@@*.         .:@@@@@-   :@-   *. .#@:   #@@@@@@@@@
-        @@@@@@@@@%   .=%@.   .#@@@@@@@*.   .:::=#%@@@@@@-   :@@.  .  -@@:   #@@@@@@@@@
-        @@@@@@@@@#   .%@@@-   .#@@@@@@+.   *@@@@@@@@@@@@-   :@@-     #@@:   *@@@@@@@@@
-        @@@@@@*.       .#@:       :+.         :#@@@@@-        -%.   :%:       .+@@@@@@
-        @@@@@@%:::---::-%@:::--:::*#:::----:::+@@@@@@+:::--:::%@*---@@+:::--:::%@@@@@@
-        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                                                                                                                                                                                                                                                                        
-    
-Skipping base NQS checkpoint training/loading; Nevergrad will start each candidate from the same deterministic random initialization.
-Running Nevergrad NQS from-scratch search: data/H2_2_sto3g_4_4_pyscf/nevergrad_search
-Nevergrad probe sampling: n_samps=1800, n_samps_max=18000, n_unq_samps_min=18, n_unq_samps_max=36
-Nevergrad NQS search time: 95.911 s
-Installed Nevergrad best checkpoint at: data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS.pth
-Running NQS moment/export (missing NQS artifacts).
-NQS moment/export time: 7.956 s
-FCI spectrum production time: 0.012 s
+Direct NQS molecule-aware hyperparameters enabled: n_samps=1800, n_samps_max=18000, n_unq_samps_min=18, n_unq_samps_max=36, output_freq=1000, lr_lut=0.001
+Using existing NQS checkpoint: data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS.pth
+Using existing NQS artifacts: dip_sp_XYZ.pkl, e_gs_HSC_NOM.npy, ham_sp.pkl, psi0.npy
+FCI spectrum production time: 0.004 s
 CF-MKCT selected N_cutoff = 30
-MKCT spectrum production time: 0.010 s
+MKCT spectrum production time: 0.004 s
+Huang-Rhys mode selection (cutoff=0.01, total_S=6.43315595e+02, target=6.36882439e+02)
+mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
+6, 1517.31433625, 1.670441511027e-02, 4.222394945596e+02, 4.222394945596e+02, KEPT
+1, 2317.26611206, 2.281252034256e-02, 2.210761005736e+02, 6.433155951332e+02, KEPT
+0, 2540.58857535, 1.458770618912e-16, 6.859524031289e-27, 6.433155951332e+02, DISCARDED
+5, 1892.67847686, 5.748156373098e-18, 2.576022233890e-29, 6.433155951332e+02, DISCARDED
+3, 1969.52433909, 4.807783833346e-18, 1.599295805685e-29, 6.433155951332e+02, DISCARDED
+4, 1892.67847686, 3.484763047601e-18, 9.467579583706e-30, 6.433155951332e+02, DISCARDED
+2, 1969.52433909, 3.206691359014e-18, 7.114645340961e-30, 6.433155951332e+02, DISCARDED
+MKCT-ELPH Huang-Rhys mode filter: selected 2/7 modes.
+  mode 0: omega=1.15757733e-02 Eh, g_rms=1.45877062e-16 Eh, S=6.85952403e-27, drop
+  mode 1: omega=1.05582413e-02 Eh, g_rms=2.28125203e-02 Eh, S=2.21076101e+02, keep
+  mode 2: omega=8.97381318e-03 Eh, g_rms=3.20669136e-18 Eh, S=7.11464534e-30, drop
+  mode 3: omega=8.97381318e-03 Eh, g_rms=4.80778383e-18 Eh, S=1.59929581e-29, drop
+  mode 4: omega=8.62367767e-03 Eh, g_rms=3.48476305e-18 Eh, S=9.46757958e-30, drop
+  mode 5: omega=8.62367767e-03 Eh, g_rms=5.74815637e-18 Eh, S=2.57602223e-29, drop
+  mode 6: omega=6.91339280e-03 Eh, g_rms=1.67044151e-02 Eh, S=4.22239495e+02, keep
 CF-MKCT selected N_cutoff = 30
-MKCT-NQS spectrum production time: 0.003 s
+MKCT-NQS-ELPH N_cutoff/moments used: 30
+MKCT-NQS-ELPH spectrum production time: 0.004 s
+CF-MKCT selected N_cutoff = 30
+MKCT-NQS spectrum production time: 0.002 s
 Spectrum production benchmark:
-  FCI     : 0.012 s
-  MKCT    : 0.010 s
-  MKCT-NQS: 0.003 s
-  Total   : 0.025 s
+  FCI     : 0.004 s
+  MKCT    : 0.004 s
+  MKCT-NQS-ELPH: 0.004 s
+  MKCT-NQS: 0.002 s
+  Total   : 0.014 s
 Workflow benchmark:
-  Nevergrad NQS search: 95.911 s
-  NQS moment export : 7.956 s
-  Spectrum total    : 0.025 s
+  Spectrum total    : 0.014 s
 MKCT vs MKCT-NQS intensity difference:
   max_abs : 1.191238e-02
   mae     : 1.031971e-04
   rms     : 8.714744e-04
-Selected spectra saved in result/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_spectra_FCI_MKCT_MKCT_NQS.png
-MKCT comparison plot saved in result/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_mkct_vs_nqs_mkct.png - TERMINATED!
+Selected spectra saved in result/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_spectra_FCI_MKCT_MKCT_NQS_ELPH_MKCT_NQS_0.001.png
+MKCT comparison plot saved in result/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_mkct_vs_nqs_mkct_tol_0.001.png - TERMINATED!
