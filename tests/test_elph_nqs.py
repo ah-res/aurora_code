@@ -290,6 +290,7 @@ def test_export_elph_nqs_artifacts(tmp_path):
         hamiltonian,
         [dipole],
         path_root=tmp_path,
+        train_epochs=0,
     )
 
     dataset_dir = tmp_path / data_name

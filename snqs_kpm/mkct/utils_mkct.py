@@ -190,7 +190,8 @@ def export_mkct_elph_nqs_artifacts(
     couplings=None,
     phonon_frequencies=None,
     phonon_cutoffs=1,
-    train_epochs: int = 0,
+    # Keep the molecular wrapper aligned with the ELPH-NQS trainer default.
+    train_epochs: int = 3000,
     lr: float = 0.05,
     seed: int = 0,
     use_mixed_nqs: bool = False,
@@ -679,7 +680,8 @@ def MKCT_NQS_ELPH_AS(
     phonon_cutoffs=1,
     export_if_missing: bool = False,
     overwrite_elph_nqs: bool = False,
-    elph_nqs_train_epochs: int = 0,
+    # Positive by default so MKCT-NQS-ELPH uses a trained ELPH-NQS cache.
+    elph_nqs_train_epochs: int = 3000,
     elph_nqs_lr: float = 0.05,
     elph_nqs_seed: int = 0,
     elph_nqs_mixed: bool = False,

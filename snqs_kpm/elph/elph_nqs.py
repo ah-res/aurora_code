@@ -1008,7 +1008,8 @@ def export_elph_nqs_artifacts(
     basis=None,
     use_mixed_nqs=False,
     nqs_hidden_size=(16,),
-    train_epochs=0,
+    # Default ELPH-NQS exports train before writing MKCT-compatible caches.
+    train_epochs=3000,
     lr=0.05,
     seed=0,
     max_dense_dimension=200000,

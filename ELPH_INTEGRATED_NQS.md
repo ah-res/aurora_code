@@ -498,13 +498,13 @@ The default tolerances are `epsilon_E = 1e-10` and `epsilon_C = 1e-8`.
 ## 9. NQS Components
 
 The module includes two trainable NQS choices for the electron-phonon basis, plus
-exact diagonalization as the default small-system source of `psi0`.
+exact diagonalization when `train_epochs=0` is requested explicitly.
 
 The current state-backend choices are:
 
 | Backend | CLI path | Parameter count | Main use |
 | --- | --- | --- | --- |
-| Exact diagonalization | default when `psi0=None` and `--train-epochs 0` | none | reference `psi0` for small matrices |
+| Exact diagonalization | `--train-epochs 0` | none | reference `psi0` for small matrices |
 | `FullProductNQS` | `--train-epochs > 0` without `--mixed-nqs` | `2D` scalar parameters | dense correctness reference over the flattened basis |
 | `MixedRadixAutoregressiveNQS` | `--mixed-nqs --train-epochs > 0` | conditional MLP parameters | structured electron-phonon NQS over occupation and phonon labels |
 
@@ -723,7 +723,7 @@ energy, intensity, info = MKCT_NQS_ELPH_AS(
     electron_phonon_couplings=couplings,
     phonon_cutoffs=[1],
     export_if_missing=True,
-    elph_nqs_train_epochs=0,
+    elph_nqs_train_epochs=3000,
     return_info=True,
 )
 ```
@@ -817,8 +817,7 @@ The top-level molecular workflow script also exposes MKCT-NQS-ELPH:
 /home/ah494165/miniforge3/envs/KPNQS/bin/python py_scripts/main.py \
   --methods MKCT-NQS-ELPH \
   --mol-name NH3 \
-  --basis sto-3g \
-  --elph-nqs-train-epochs 0
+  --basis sto-3g
 ```
 
 To initialize the coupled workflow from the electronic NQS state:
@@ -834,11 +833,11 @@ To initialize the coupled workflow from the electronic NQS state:
 
 If `_elph_NQS` caches are missing, `py_scripts/main.py` generates them before
 running the spectrum.  Use `--retrain-elph-nqs` to rebuild those caches.
-For molecular spaces, `--elph-nqs-train-epochs 0` is the production-safe path:
-it exports the sparse exact coupled ground state into `_elph_NQS` caches and
-then runs MKCT-NQS-ELPH from those caches.  Positive `--elph-nqs-train-epochs`
-uses the current exact-enumerated NQS trainer, which evaluates the NQS on every
-coupled basis state but uses sparse Hamiltonian matvecs.  The workflow refuses
+For molecular spaces, `--elph-nqs-train-epochs` defaults to `3000`.  Positive
+values use the current exact-enumerated NQS trainer, which evaluates the NQS on
+every coupled basis state but uses sparse Hamiltonian matvecs.  Use
+`--elph-nqs-train-epochs 0` only when you want to export the sparse exact coupled
+ground state into `_elph_NQS` caches instead of training.  The workflow refuses
 training above `--elph-nqs-max-enumerated-dim` to avoid accidental very large
 full-basis sweeps.  With `--elph-nqs-mixed`, the warm-start supervised stage is
 controlled by `--elph-nqs-init-epochs`; it defaults to 100 when electronic
