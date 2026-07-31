@@ -644,7 +644,12 @@ def optimize_elph_phonon_encoders(data_name, couplings, frequencies):
     output_path = (
         Path(args.elph_encoder_output)
         if args.elph_encoder_output is not None
-        else Path("molecules") / data_name / f"{data_name}_elph_encoders.npz"
+        else Path("molecules")
+        / data_name
+        / (
+            f"{data_name}_elph_encoders_f{args.elph_full_phonon_levels}"
+            f"_r{args.elph_encoded_phonon_levels}.npz"
+        )
     )
     encoder_path, history_path = save_molecular_phonon_encoder_result(
         output_path, result
@@ -778,6 +783,7 @@ nqs_command = [
 
 workflow_timings = {}
 electronic_nqs_initial_state = None
+mkct_nqs_elph_info = None
 
 if nqs_required:
     run_tag = (
@@ -929,6 +935,7 @@ if "MKCT-NQS-ELPH" in selected_methods:
     electron_phonon_couplings, electron_phonon_frequencies, phonon_cutoffs = (
         prepare_mkct_elph_modes(data_name)
     )
+    encoding_start = time.perf_counter()
     elph_phonon_encoders = (
         optimize_elph_phonon_encoders(
             data_name,
@@ -938,6 +945,10 @@ if "MKCT-NQS-ELPH" in selected_methods:
         if args.optimize_elph_encoders
         else prepare_elph_phonon_encoders(electron_phonon_couplings.shape[1])
     )
+    elph_encoding_elapsed = time.perf_counter() - encoding_start
+    workflow_timings["MKCT-NQS-ELPH encoding"] = elph_encoding_elapsed
+    print(f"MKCT-NQS-ELPH encoding stage time: {elph_encoding_elapsed:.3f} s")
+
     start = time.perf_counter()
     energy, intensity, mkct_nqs_elph_info = MKCT_NQS_ELPH_AS(
         data_name,
@@ -966,9 +977,26 @@ if "MKCT-NQS-ELPH" in selected_methods:
         cutoff_tolerance=convergence_tol,
         return_info=True,
     )
+    mkct_nqs_elph_elapsed = time.perf_counter() - start
+    elph_export_elapsed = mkct_nqs_elph_info.get("elph_nqs_export_elapsed_s", 0.0)
+    elph_training_elapsed = mkct_nqs_elph_info.get(
+        "elph_nqs_training_elapsed_s", 0.0
+    )
+    workflow_timings["MKCT-NQS-ELPH cache export"] = elph_export_elapsed
+    workflow_timings["MKCT-NQS-ELPH NQS training"] = elph_training_elapsed
     spectra["MKCT-NQS-ELPH"] = (energy, intensity)
-    spectral_timings["MKCT-NQS-ELPH"] = time.perf_counter() - start
+    spectral_timings["MKCT-NQS-ELPH"] = max(
+        0.0, mkct_nqs_elph_elapsed - elph_export_elapsed
+    )
     print(f"MKCT-NQS-ELPH N_cutoff/moments used: {mkct_nqs_elph_info['N_cutoff']}")
+    print(
+        "MKCT-NQS-ELPH cache export time: "
+        f"{elph_export_elapsed:.3f} s"
+    )
+    print(
+        "MKCT-NQS-ELPH NQS training time: "
+        f"{elph_training_elapsed:.3f} s"
+    )
     print(
         "MKCT-NQS-ELPH spectrum production time: "
         f"{spectral_timings['MKCT-NQS-ELPH']:.3f} s"
@@ -1014,6 +1042,12 @@ if {"MKCT", "MKCT-NQS"}.issubset(spectra):
 result_dir = Path("result") / data_name
 result_dir.mkdir(parents=True, exist_ok=True)
 
+method_result_variants = {}
+if "MKCT-NQS-ELPH" in spectra and mkct_nqs_elph_info is not None:
+    variant = mkct_nqs_elph_info.get("elph_nqs_result_variant")
+    if variant is not None:
+        method_result_variants["MKCT-NQS-ELPH"] = variant
+
 method_filename_tags = {
     "FCI": "FCI",
     "MKCT": "MKCT",
@@ -1022,15 +1056,31 @@ method_filename_tags = {
     "MKCT-NQS": "MKCT_NQS",
 }
 
+def result_filename_tag(method):
+    tag = method_filename_tags[method]
+    variant = method_result_variants.get(method)
+    return f"{tag}_{variant}" if variant is not None else tag
+
+
+run_result_variant = "_".join(
+    variant for method, variant in method_result_variants.items() if method in spectra
+)
+
 if SAVE_SPECTRAL_DATA:
     for method, (energy, intensity) in spectra.items():
-        tag = method_filename_tags[method]
+        tag = result_filename_tag(method)
         write_spectrum_csv(
             result_dir / f"{data_name}_spectral_{tag}_{convergence_tol}.csv",
             energy,
             intensity,
         )
-    write_timings_csv(result_dir / f"{data_name}_workflow_timings_{convergence_tol}.csv", {
+    timings_suffix = (
+        f"{run_result_variant}_{convergence_tol}"
+        if run_result_variant
+        else str(convergence_tol)
+    )
+    timings_path = result_dir / f"{data_name}_workflow_timings_{timings_suffix}.csv"
+    write_timings_csv(timings_path, {
         **workflow_timings,
         **spectral_timings,
     })
@@ -1059,7 +1109,7 @@ if spectra:
     plt.title(f"Absorption Spectrum for {structure_name} @ {basis}")
     plt.xlabel("Energy (eV)")
     plt.ylabel("Intensity (a.u.)")
-    method_tag = "_".join(method_filename_tags[method] for method in spectra)
+    method_tag = "_".join(result_filename_tag(method) for method in spectra)
     figure_name = result_dir / f"{data_name}_spectra_{method_tag}_{convergence_tol}.png"
     plt.savefig(figure_name)
     print(f"Selected spectra saved in {figure_name}")
