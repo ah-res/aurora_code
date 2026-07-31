@@ -1206,6 +1206,11 @@ def export_elph_nqs_artifacts(
         if bool(use_qubit_phonon_nqs) and int(train_epochs) > 0:
             if basis is None:
                 raise ValueError("basis is required when use_qubit_phonon_nqs=True.")
+            print(
+                "ELPH-NQS training started: qubit-phonon labels, "
+                f"epochs={int(train_epochs)}, H dimension={hamiltonian.shape[0]}.",
+                flush=True,
+            )
             started = time.perf_counter()
             _, psi0, energy, training_history = train_qubit_phonon_elph_nqs(
                 hamiltonian,
@@ -1219,11 +1224,21 @@ def export_elph_nqs_artifacts(
                 init_epochs=init_epochs,
             )
             training_elapsed_s = time.perf_counter() - started
+            print(
+                "ELPH-NQS training finished: qubit-phonon labels "
+                f"in {training_elapsed_s:.3f} s; E0={float(np.real(energy)):.12f}.",
+                flush=True,
+            )
         elif bool(use_mixed_nqs):
             if basis is None:
                 raise ValueError("basis is required when use_mixed_nqs=True.")
             if int(train_epochs) <= 0:
                 raise ValueError("train_epochs must be positive for mixed NQS export.")
+            print(
+                "ELPH-NQS training started: mixed-radix labels, "
+                f"epochs={int(train_epochs)}, H dimension={hamiltonian.shape[0]}.",
+                flush=True,
+            )
             started = time.perf_counter()
             _, psi0, energy, training_history = train_mixed_radix_elph_nqs(
                 hamiltonian,
@@ -1237,7 +1252,17 @@ def export_elph_nqs_artifacts(
                 init_epochs=init_epochs,
             )
             training_elapsed_s = time.perf_counter() - started
+            print(
+                "ELPH-NQS training finished: mixed-radix labels "
+                f"in {training_elapsed_s:.3f} s; E0={float(np.real(energy)):.12f}.",
+                flush=True,
+            )
         elif int(train_epochs) > 0:
+            print(
+                "ELPH-NQS training started: full-product labels, "
+                f"epochs={int(train_epochs)}, H dimension={hamiltonian.shape[0]}.",
+                flush=True,
+            )
             started = time.perf_counter()
             _, psi0, energy, training_history = train_full_product_nqs(
                 hamiltonian,
@@ -1248,9 +1273,28 @@ def export_elph_nqs_artifacts(
                 initial_state=initial_state,
             )
             training_elapsed_s = time.perf_counter() - started
+            print(
+                "ELPH-NQS training finished: full-product labels "
+                f"in {training_elapsed_s:.3f} s; E0={float(np.real(energy)):.12f}.",
+                flush=True,
+            )
         else:
+            print(
+                "ELPH-NQS training skipped: exporting exact coupled ground state "
+                f"(H dimension={hamiltonian.shape[0]}).",
+                flush=True,
+            )
             energy, psi0 = exact_ground_state(hamiltonian, initial_state=initial_state)
+            print(
+                "Exact coupled ground state export prepared; "
+                f"E0={float(np.real(energy)):.12f}.",
+                flush=True,
+            )
     else:
+        print(
+            "ELPH-NQS training skipped: exporting provided psi0.",
+            flush=True,
+        )
         psi0 = np.asarray(psi0, dtype=np.complex128).reshape(-1)
         norm = np.linalg.norm(psi0)
         if norm == 0:
