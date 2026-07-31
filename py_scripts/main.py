@@ -935,7 +935,7 @@ if "MKCT-NQS-ELPH" in selected_methods:
     electron_phonon_couplings, electron_phonon_frequencies, phonon_cutoffs = (
         prepare_mkct_elph_modes(data_name)
     )
-    encoding_start = time.perf_counter()
+    encoder_prepare_start = time.perf_counter()
     elph_phonon_encoders = (
         optimize_elph_phonon_encoders(
             data_name,
@@ -945,9 +945,14 @@ if "MKCT-NQS-ELPH" in selected_methods:
         if args.optimize_elph_encoders
         else prepare_elph_phonon_encoders(electron_phonon_couplings.shape[1])
     )
-    elph_encoding_elapsed = time.perf_counter() - encoding_start
-    workflow_timings["MKCT-NQS-ELPH encoding"] = elph_encoding_elapsed
-    print(f"MKCT-NQS-ELPH encoding stage time: {elph_encoding_elapsed:.3f} s")
+    elph_encoder_prepare_elapsed = time.perf_counter() - encoder_prepare_start
+    workflow_timings[
+        "MKCT-NQS-ELPH encoder preparation"
+    ] = elph_encoder_prepare_elapsed
+    print(
+        "MKCT-NQS-ELPH encoder preparation time: "
+        f"{elph_encoder_prepare_elapsed:.3f} s"
+    )
 
     start = time.perf_counter()
     energy, intensity, mkct_nqs_elph_info = MKCT_NQS_ELPH_AS(
@@ -979,9 +984,13 @@ if "MKCT-NQS-ELPH" in selected_methods:
     )
     mkct_nqs_elph_elapsed = time.perf_counter() - start
     elph_export_elapsed = mkct_nqs_elph_info.get("elph_nqs_export_elapsed_s", 0.0)
+    elph_encoding_elapsed = mkct_nqs_elph_info.get(
+        "elph_nqs_encoding_elapsed_s", 0.0
+    )
     elph_training_elapsed = mkct_nqs_elph_info.get(
         "elph_nqs_training_elapsed_s", 0.0
     )
+    workflow_timings["MKCT-NQS-ELPH encoding"] = elph_encoding_elapsed
     workflow_timings["MKCT-NQS-ELPH cache export"] = elph_export_elapsed
     workflow_timings["MKCT-NQS-ELPH NQS training"] = elph_training_elapsed
     spectra["MKCT-NQS-ELPH"] = (energy, intensity)
@@ -989,6 +998,10 @@ if "MKCT-NQS-ELPH" in selected_methods:
         0.0, mkct_nqs_elph_elapsed - elph_export_elapsed
     )
     print(f"MKCT-NQS-ELPH N_cutoff/moments used: {mkct_nqs_elph_info['N_cutoff']}")
+    print(
+        "MKCT-NQS-ELPH encoding stage time: "
+        f"{elph_encoding_elapsed:.3f} s"
+    )
     print(
         "MKCT-NQS-ELPH cache export time: "
         f"{elph_export_elapsed:.3f} s"

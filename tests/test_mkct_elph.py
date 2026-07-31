@@ -521,6 +521,7 @@ def test_mkct_nqs_elph_wrapper_exports_and_loads_artifacts(tmp_path):
     assert info["workflow"] == "mkct_NQS_elph"
     assert info["elph_nqs_artifact_variant"] is None
     assert info["elph_nqs_exported"] is True
+    assert info["elph_nqs_encoding_elapsed_s"] == 0.0
     assert info["elph_nqs_export_elapsed_s"] >= info["elph_nqs_training_elapsed_s"]
     assert info["elph_nqs_training_elapsed_s"] >= 0.0
     assert info["use_nqs"] is True
@@ -556,6 +557,7 @@ def test_mkct_nqs_elph_wrapper_uses_encoded_artifact_variant(tmp_path):
     assert not (dataset_dir / elph_nqs_artifact_name(data_name, "ham_sp.pkl")).exists()
     assert energy.shape == intensity.shape == (20,)
     assert info["elph_nqs_artifact_variant"] == "enc_f3_r2"
+    assert info["elph_nqs_encoding_elapsed_s"] >= 0.0
 
 
 def test_mkct_nqs_elph_ignores_fully_electronic_nqs_cache(tmp_path):
