@@ -61,9 +61,14 @@ def nqs_artifact_name(data_name, suffix):
     return f"{data_name}_NQS_{suffix}"
 
 
-def elph_nqs_artifact_name(data_name, suffix):
+def elph_nqs_artifact_name(data_name, suffix, variant=None):
     """Return the ELPH-tagged NQS artifact basename."""
-    return f"{data_name}_elph_NQS_{suffix}"
+    if variant is None:
+        return f"{data_name}_elph_NQS_{suffix}"
+    variant = re.sub(r"[^A-Za-z0-9]+", "_", str(variant)).strip("_").lower()
+    if not variant:
+        raise ValueError("The ELPH-NQS variant must contain a letter or digit.")
+    return f"{data_name}_elph_NQS_{variant}_{suffix}"
 
 
 def nqs_tagged_stem(stem):

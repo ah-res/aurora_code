@@ -218,7 +218,7 @@ def test_mkct_elph_nqs_export_accepts_encoded_phonon_basis(tmp_path):
         train_epochs=0,
     )
     cached_path = tmp_path / data_name / elph_nqs_artifact_name(
-        data_name, "ham_sp.pkl"
+        data_name, "ham_sp.pkl", variant="enc_f3_r2"
     )
     with cached_path.open("rb") as handle:
         cached_hamiltonian = sp.csr_matrix(pickle.load(handle))
@@ -247,7 +247,9 @@ def test_mkct_elph_nqs_export_accepts_qubit_phonon_training(tmp_path):
         use_qubit_phonon_nqs=True,
     )
     psi0 = np.load(
-        tmp_path / data_name / elph_nqs_artifact_name(data_name, "psi0.npy")
+        tmp_path
+        / data_name
+        / elph_nqs_artifact_name(data_name, "psi0.npy", variant="qphonon")
     )
 
     assert psi0.shape == (8,)
@@ -517,8 +519,43 @@ def test_mkct_nqs_elph_wrapper_exports_and_loads_artifacts(tmp_path):
     assert energy.shape == intensity.shape == (20,)
     assert np.isfinite(intensity).all()
     assert info["workflow"] == "mkct_NQS_elph"
+    assert info["elph_nqs_artifact_variant"] is None
+    assert info["elph_nqs_exported"] is True
+    assert info["elph_nqs_export_elapsed_s"] >= info["elph_nqs_training_elapsed_s"]
+    assert info["elph_nqs_training_elapsed_s"] >= 0.0
     assert info["use_nqs"] is True
     assert info["electron_phonon_coupling"] is True
+
+
+def test_mkct_nqs_elph_wrapper_uses_encoded_artifact_variant(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    couplings = np.zeros((4, 1))
+    encoders = identity_phonon_encoders(n_modes=1, full_levels=3, encoded_levels=2)
+
+    energy, intensity, info = MKCT_NQS_ELPH_AS(
+        data_name,
+        N_cutoff=1,
+        SAVE=False,
+        path_root=tmp_path,
+        electron_phonon_couplings=couplings,
+        electron_phonon_frequencies=[0.0],
+        phonon_cutoffs=[1],
+        elph_phonon_encoders=encoders,
+        export_if_missing=True,
+        elph_nqs_train_epochs=0,
+        return_info=True,
+        n_points=20,
+    )
+    dataset_dir = tmp_path / data_name
+
+    assert (
+        dataset_dir
+        / elph_nqs_artifact_name(data_name, "ham_sp.pkl", variant="enc_f3_r2")
+    ).is_file()
+    assert not (dataset_dir / elph_nqs_artifact_name(data_name, "ham_sp.pkl")).exists()
+    assert energy.shape == intensity.shape == (20,)
+    assert info["elph_nqs_artifact_variant"] == "enc_f3_r2"
 
 
 def test_mkct_nqs_elph_ignores_fully_electronic_nqs_cache(tmp_path):

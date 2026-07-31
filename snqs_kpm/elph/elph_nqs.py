@@ -14,6 +14,7 @@ from itertools import combinations, product
 import math
 import os
 import pickle
+import time
 import warnings
 
 import numpy as np
@@ -1120,14 +1121,19 @@ def _check_enumerated_training_dimension(dimension, max_dense_dimension, backend
     )
 
 
-def _save_elph_nqs_training_curve(dataset_dir, data_name, history):
+def _save_elph_nqs_training_curve(
+    dataset_dir, data_name, history, artifact_variant=None
+):
     """Save ELPH-NQS variational energy history as CSV and plot files."""
     history = [float(value) for value in history]
     if not history:
         return {}
 
     csv_path = os.path.join(
-        dataset_dir, elph_nqs_artifact_name(data_name, "training_history.csv")
+        dataset_dir,
+        elph_nqs_artifact_name(
+            data_name, "training_history.csv", variant=artifact_variant
+        ),
     )
     with open(csv_path, "w") as handle:
         handle.write("epoch,energy\n")
@@ -1137,10 +1143,16 @@ def _save_elph_nqs_training_curve(dataset_dir, data_name, history):
     import matplotlib.pyplot as plt
 
     png_path = os.path.join(
-        dataset_dir, elph_nqs_artifact_name(data_name, "training_curve.png")
+        dataset_dir,
+        elph_nqs_artifact_name(
+            data_name, "training_curve.png", variant=artifact_variant
+        ),
     )
     pdf_path = os.path.join(
-        dataset_dir, elph_nqs_artifact_name(data_name, "training_curve.pdf")
+        dataset_dir,
+        elph_nqs_artifact_name(
+            data_name, "training_curve.pdf", variant=artifact_variant
+        ),
     )
     fig, axis = plt.subplots()
     axis.plot(np.arange(len(history)), history)
@@ -1176,20 +1188,25 @@ def export_elph_nqs_artifacts(
     initial_state=None,
     init_epochs=0,
     use_qubit_phonon_nqs=False,
+    artifact_variant=None,
 ):
     """Export MKCT-compatible NQS artifacts for an ELPH Hamiltonian."""
+    if artifact_variant is None and use_qubit_phonon_nqs:
+        artifact_variant = "qphonon"
     dataset_dir = os.path.join(path_root, str(data_name))
     if not os.path.isdir(dataset_dir):
         os.makedirs(dataset_dir)
     hamiltonian = sp.csr_matrix(hamiltonian, dtype=np.complex128)
     dipoles = [sp.csr_matrix(dipole, dtype=np.complex128) for dipole in dipoles]
     training_history = []
+    training_elapsed_s = 0.0
     if psi0 is None:
         if bool(use_mixed_nqs) and bool(use_qubit_phonon_nqs) and int(train_epochs) > 0:
             raise ValueError("choose either mixed-radix or qubit-phonon ELPH NQS.")
         if bool(use_qubit_phonon_nqs) and int(train_epochs) > 0:
             if basis is None:
                 raise ValueError("basis is required when use_qubit_phonon_nqs=True.")
+            started = time.perf_counter()
             _, psi0, energy, training_history = train_qubit_phonon_elph_nqs(
                 hamiltonian,
                 basis,
@@ -1201,11 +1218,13 @@ def export_elph_nqs_artifacts(
                 initial_state=initial_state,
                 init_epochs=init_epochs,
             )
+            training_elapsed_s = time.perf_counter() - started
         elif bool(use_mixed_nqs):
             if basis is None:
                 raise ValueError("basis is required when use_mixed_nqs=True.")
             if int(train_epochs) <= 0:
                 raise ValueError("train_epochs must be positive for mixed NQS export.")
+            started = time.perf_counter()
             _, psi0, energy, training_history = train_mixed_radix_elph_nqs(
                 hamiltonian,
                 basis,
@@ -1217,7 +1236,9 @@ def export_elph_nqs_artifacts(
                 initial_state=initial_state,
                 init_epochs=init_epochs,
             )
+            training_elapsed_s = time.perf_counter() - started
         elif int(train_epochs) > 0:
+            started = time.perf_counter()
             _, psi0, energy, training_history = train_full_product_nqs(
                 hamiltonian,
                 n_epochs=train_epochs,
@@ -1226,6 +1247,7 @@ def export_elph_nqs_artifacts(
                 max_dense_dimension=max_dense_dimension,
                 initial_state=initial_state,
             )
+            training_elapsed_s = time.perf_counter() - started
         else:
             energy, psi0 = exact_ground_state(hamiltonian, initial_state=initial_state)
     else:
@@ -1243,16 +1265,24 @@ def export_elph_nqs_artifacts(
         raise ValueError("dipole dimensions must match Hamiltonian.")
 
     hamiltonian_path = os.path.join(
-        dataset_dir, elph_nqs_artifact_name(data_name, "ham_sp.pkl")
+        dataset_dir,
+        elph_nqs_artifact_name(data_name, "ham_sp.pkl", variant=artifact_variant),
     )
     dipoles_path = os.path.join(
-        dataset_dir, elph_nqs_artifact_name(data_name, "dip_sp_XYZ.pkl")
+        dataset_dir,
+        elph_nqs_artifact_name(
+            data_name, "dip_sp_XYZ.pkl", variant=artifact_variant
+        ),
     )
     state_path = os.path.join(
-        dataset_dir, elph_nqs_artifact_name(data_name, "psi0.npy")
+        dataset_dir,
+        elph_nqs_artifact_name(data_name, "psi0.npy", variant=artifact_variant),
     )
     energy_path = os.path.join(
-        dataset_dir, elph_nqs_artifact_name(data_name, "e_gs_HSC_NOM.npy")
+        dataset_dir,
+        elph_nqs_artifact_name(
+            data_name, "e_gs_HSC_NOM.npy", variant=artifact_variant
+        ),
     )
 
     with open(hamiltonian_path, "wb") as handle:
@@ -1262,12 +1292,15 @@ def export_elph_nqs_artifacts(
     np.save(state_path, psi0)
     np.save(energy_path, np.asarray([energy, np.nan, 0], dtype=np.complex128))
     training_paths = _save_elph_nqs_training_curve(
-        dataset_dir, data_name, training_history
+        dataset_dir, data_name, training_history, artifact_variant=artifact_variant
     )
     summary = {
         "data_name": str(data_name),
         "energy": float(np.real(energy)),
         "dimension": int(hamiltonian.shape[0]),
+        "artifact_variant": artifact_variant,
+        "train_epochs": int(train_epochs),
+        "training_elapsed_s": float(training_elapsed_s),
     }
     summary.update(training_paths)
     return summary
