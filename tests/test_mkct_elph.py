@@ -446,6 +446,7 @@ def test_mkct_as_uses_exported_elph_nqs_artifacts(tmp_path):
         hamiltonian,
         [dipole],
         path_root=tmp_path,
+        train_epochs=0,
     )
     dataset_dir = tmp_path / data_name
     assert (dataset_dir / elph_nqs_artifact_name(data_name, "ham_sp.pkl")).is_file()
@@ -526,6 +527,7 @@ def test_mkct_nqs_elph_ignores_fully_electronic_nqs_cache(tmp_path):
         electron_phonon_frequencies=[0.25],
         phonon_cutoffs=[1],
         export_if_missing=True,
+        elph_nqs_train_epochs=0,
         n_points=20,
         return_info=True,
     )
@@ -586,6 +588,7 @@ def test_mkct_nqs_elph_rebuilds_invalid_existing_cache(tmp_path):
         electron_phonon_frequencies=[0.0],
         phonon_cutoffs=[0],
         export_if_missing=True,
+        elph_nqs_train_epochs=0,
         n_points=20,
         return_info=True,
     )
@@ -605,6 +608,7 @@ def test_mkct_nqs_elph_save_tag_is_distinct(tmp_path):
         couplings=couplings,
         phonon_frequencies=[0.0],
         phonon_cutoffs=[0],
+        train_epochs=0,
     )
 
     MKCT_NQS_ELPH_AS(

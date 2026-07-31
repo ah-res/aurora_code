@@ -39,7 +39,7 @@ def get_parser():
     parser.add_argument("--omega", type=float, default=1.0)
     parser.add_argument("--coupling", type=float, default=1.0)
     parser.add_argument("--open-boundary", action="store_true")
-    parser.add_argument("--train-epochs", type=int, default=0)
+    parser.add_argument("--train-epochs", type=int, default=3000)
     parser.add_argument("--lr", type=float, default=0.05)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
