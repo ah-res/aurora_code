@@ -449,9 +449,10 @@ class _PauliHamiltonianDynamic(__PauliHamiltonianBase):
                       end="\n\t--> ")
 
             # Finally, all that remains is to calculate the couplings.
+            couplings = np.asarray(self.couplings, dtype=self.dtype).reshape(-1)
             H_ij = get_Hij_cy(state_i_idx, self._unique_XY_sites_idx, self._unique2all_XY_sites_idx,
                               P_k_by_unique_YZ_sites, self._unique2all_YZ_sites_idx,
-                              self.couplings.squeeze())
+                              couplings)
 
             if self.verbose:
                 print(f"Calculated couplings (i.e. H_ij's) ({H_ij.shape}) ({time.time()-t:.4f}s).",
@@ -557,9 +558,10 @@ class _PauliHamiltonianDynamic(__PauliHamiltonianBase):
                       end="\n\t--> ")
 
             # Finally, all that remains is to calculate the couplings.
+            couplings = np.asarray(self.couplings_dip[n], dtype=self.dtype).reshape(-1)
             H_ij = get_Hij_cy(state_i_idx, self._unique_XY_sites_idx_dip[n], self._unique2all_XY_sites_idx_dip[n],
                               P_k_by_unique_YZ_sites, self._unique2all_YZ_sites_idx_dip[n],
-                              self.couplings_dip[n].squeeze())
+                              couplings)
 
             if self.verbose:
                 print(f"Calculated couplings (i.e. H_ij's) ({H_ij.shape}) ({time.time()-t:.4f}s).",

@@ -14,6 +14,7 @@ from snqs_kpm.elph import (
     build_electron_phonon_hamiltonian,
     calculate_pyscf_eph_couplings_and_frequencies,
     export_elph_nqs_artifacts,
+    export_elph_vmc_nqs_artifacts,
     lift_electronic_state_to_elph,
     load_active_space_states,
     parse_phonon_cutoffs,
@@ -252,6 +253,21 @@ def _electron_phonon_ground_guess(electronic_hamiltonian, phonon_dimension):
     return guess / norm, electronic_energies[0].item()
 
 
+def _load_qubit_operator_artifacts(data_name, path_root="./molecules"):
+    dataset_dir = os.path.join(path_root, data_name)
+    prefix = os.path.join(dataset_dir, data_name)
+    hamiltonian_path = prefix + "_qubit_hamiltonian.pkl"
+    dipoles_path = prefix + "_qubit_dipole_series.pkl"
+    for path in (hamiltonian_path, dipoles_path):
+        if not os.path.isfile(path):
+            raise FileNotFoundError(f"Missing ELPH VMC qubit artifact: {path}")
+    with open(hamiltonian_path, "rb") as handle:
+        qubit_hamiltonian = pickle.load(handle)
+    with open(dipoles_path, "rb") as handle:
+        qubit_dipoles = pickle.load(handle)
+    return qubit_hamiltonian, qubit_dipoles
+
+
 def export_mkct_elph_nqs_artifacts(
     data_name: str,
     path_root: str = "./molecules",
@@ -269,6 +285,13 @@ def export_mkct_elph_nqs_artifacts(
     init_epochs: int = 0,
     phonon_encoders=None,
     use_qubit_phonon_nqs: bool = False,
+    nqs_backend: str = "enumerated",
+    vmc_n_samples: int = 10000,
+    vmc_n_samples_max: int = 1000000,
+    vmc_n_unq_samples_min: int = 100,
+    vmc_n_unq_samples_max: int = 10000,
+    vmc_output_freq: int = 50,
+    vmc_max_export_dimension: int = 200000,
 ):
     """Build molecular MKCT-ELPH operators and export ELPH-NQS caches.
 
@@ -302,6 +325,56 @@ def export_mkct_elph_nqs_artifacts(
     if resolved_frequencies.size != resolved_couplings.shape[1]:
         raise ValueError("phonon_frequencies must match selected coupling modes.")
     states = load_active_space_states(data_name, path_root=path_root)
+    artifact_variant = _elph_nqs_encoder_variant_tag(
+        use_qubit_phonon_nqs=use_qubit_phonon_nqs,
+        phonon_encoders=phonon_encoders,
+    )
+    if nqs_backend == "vmc":
+        if not use_qubit_phonon_nqs:
+            raise ValueError("ELPH VMC backend requires use_qubit_phonon_nqs=True.")
+        variant_parts = ["qphonon", "vmc"]
+        encoded_tag = _elph_nqs_encoder_variant_tag(
+            use_qubit_phonon_nqs=False,
+            phonon_encoders=phonon_encoders,
+        )
+        if encoded_tag is not None:
+            variant_parts.append(encoded_tag)
+        artifact_variant = "_".join(variant_parts)
+        qubit_hamiltonian, qubit_dipoles = _load_qubit_operator_artifacts(
+            data_name, path_root=path_root
+        )
+        result = export_elph_vmc_nqs_artifacts(
+            data_name,
+            qubit_hamiltonian,
+            qubit_dipoles,
+            states,
+            electronic_hamiltonian,
+            electronic_dipoles,
+            resolved_couplings,
+            resolved_frequencies,
+            resolved_cutoffs,
+            path_root=path_root,
+            phonon_encoders=phonon_encoders,
+            train_epochs=train_epochs,
+            lr=lr,
+            seed=seed,
+            hidden_size=nqs_hidden_size,
+            n_samples=vmc_n_samples,
+            n_samples_max=vmc_n_samples_max,
+            n_unq_samples_min=vmc_n_unq_samples_min,
+            n_unq_samples_max=vmc_n_unq_samples_max,
+            output_freq=vmc_output_freq,
+            max_export_dimension=vmc_max_export_dimension,
+            artifact_variant=artifact_variant,
+        )
+        return {
+            "data_name": str(data_name),
+            "energy": float(result.energy),
+            "dimension": int(result.psi0.size),
+            "artifact_variant": artifact_variant,
+            "training_elapsed_s": float(result.training_elapsed_s),
+            "backend": "vmc",
+        }
     encoding_elapsed_s = 0.0
     if phonon_encoders is None:
         print(
@@ -365,10 +438,6 @@ def export_mkct_elph_nqs_artifacts(
     initial_state = None
     if electronic_initial_state is not None:
         initial_state = lift_electronic_state_to_elph(electronic_initial_state, basis)
-    artifact_variant = _elph_nqs_encoder_variant_tag(
-        use_qubit_phonon_nqs=use_qubit_phonon_nqs,
-        phonon_encoders=phonon_encoders,
-    )
     summary = export_elph_nqs_artifacts(
         data_name,
         hamiltonian,
@@ -804,6 +873,13 @@ def MKCT_NQS_ELPH_AS(
     elph_nqs_init_epochs: int = 0,
     elph_phonon_encoders=None,
     elph_nqs_qubit_phonons: bool = False,
+    elph_nqs_backend: str = "enumerated",
+    elph_vmc_n_samples: int = 10000,
+    elph_vmc_n_samples_max: int = 1000000,
+    elph_vmc_n_unq_samples_min: int = 100,
+    elph_vmc_n_unq_samples_max: int = 10000,
+    elph_vmc_output_freq: int = 50,
+    elph_vmc_max_export_dimension: int = 200000,
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
@@ -815,10 +891,23 @@ def MKCT_NQS_ELPH_AS(
     ``overwrite_elph_nqs``, it first builds the molecular MKCT-ELPH Hamiltonian
     and exports compatible ELPH-NQS caches.
     """
+    if elph_nqs_backend not in {"enumerated", "vmc"}:
+        raise ValueError("elph_nqs_backend must be either 'enumerated' or 'vmc'.")
+    if elph_nqs_backend == "vmc" and not elph_nqs_qubit_phonons:
+        raise ValueError("ELPH VMC backend requires elph_nqs_qubit_phonons=True.")
     artifact_variant = _elph_nqs_encoder_variant_tag(
         use_qubit_phonon_nqs=elph_nqs_qubit_phonons,
         phonon_encoders=elph_phonon_encoders,
     )
+    if elph_nqs_backend == "vmc":
+        variant_parts = ["qphonon", "vmc"]
+        encoded_tag = _elph_nqs_encoder_variant_tag(
+            use_qubit_phonon_nqs=False,
+            phonon_encoders=elph_phonon_encoders,
+        )
+        if encoded_tag is not None:
+            variant_parts.append(encoded_tag)
+        artifact_variant = "_".join(variant_parts)
     export_summary = None
     export_elapsed_s = 0.0
     if overwrite_elph_nqs or (
@@ -844,6 +933,13 @@ def MKCT_NQS_ELPH_AS(
             init_epochs=elph_nqs_init_epochs,
             phonon_encoders=elph_phonon_encoders,
             use_qubit_phonon_nqs=elph_nqs_qubit_phonons,
+            nqs_backend=elph_nqs_backend,
+            vmc_n_samples=elph_vmc_n_samples,
+            vmc_n_samples_max=elph_vmc_n_samples_max,
+            vmc_n_unq_samples_min=elph_vmc_n_unq_samples_min,
+            vmc_n_unq_samples_max=elph_vmc_n_unq_samples_max,
+            vmc_output_freq=elph_vmc_output_freq,
+            vmc_max_export_dimension=elph_vmc_max_export_dimension,
         )
         export_elapsed_s = time.perf_counter() - started
     result = MKCT_AS(
@@ -871,6 +967,7 @@ def MKCT_NQS_ELPH_AS(
         result[2]["elph_nqs_artifact_variant"] = artifact_variant
         result[2]["elph_nqs_result_variant"] = artifact_variant
         result[2]["elph_nqs_exported"] = export_summary is not None
+        result[2]["elph_nqs_backend"] = elph_nqs_backend
         result[2]["elph_nqs_export_elapsed_s"] = float(export_elapsed_s)
         result[2]["elph_nqs_encoding_elapsed_s"] = (
             0.0

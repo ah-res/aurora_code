@@ -253,6 +253,15 @@ parser.add_argument(
     help="Use binary phonon labels for ELPH-NQS training.",
 )
 parser.add_argument(
+    "--elph-nqs-backend",
+    choices=("enumerated", "vmc"),
+    default="enumerated",
+    help=(
+        "ELPH-NQS training backend. 'enumerated' evaluates every coupled basis "
+        "state; 'vmc' uses sampled local-energy training with phonon qubits."
+    ),
+)
+parser.add_argument(
     "--elph-nqs-hidden-size",
     type=int,
     default=16,
@@ -282,6 +291,42 @@ parser.add_argument(
         "still evaluates the NQS on every basis state each step. Use "
         "--elph-nqs-train-epochs 0 for sparse exact cache export."
     ),
+)
+parser.add_argument(
+    "--elph-nqs-vmc-samples",
+    type=int,
+    default=10000,
+    help="Initial number of ELPH VMC samples per epoch.",
+)
+parser.add_argument(
+    "--elph-nqs-vmc-samples-max",
+    type=int,
+    default=1000000,
+    help="Maximum ELPH VMC samples per epoch after adaptive increases.",
+)
+parser.add_argument(
+    "--elph-nqs-vmc-unique-min",
+    type=int,
+    default=100,
+    help="Minimum unique ELPH VMC samples before increasing sample count.",
+)
+parser.add_argument(
+    "--elph-nqs-vmc-unique-max",
+    type=int,
+    default=10000,
+    help="Maximum unique ELPH VMC samples before decreasing sample count.",
+)
+parser.add_argument(
+    "--elph-nqs-vmc-output-freq",
+    type=int,
+    default=50,
+    help="Epoch interval for ELPH VMC optimizer progress output.",
+)
+parser.add_argument(
+    "--elph-nqs-vmc-max-export-dim",
+    type=int,
+    default=200000,
+    help="Maximum full restricted ELPH qubit dimension allowed for MKCT export.",
 )
 parser.add_argument(
     "--initialize-elph-from-electronic-nqs",
@@ -419,6 +464,15 @@ if (
     raise ValueError(
         "Choose either --elph-nqs-mixed or --elph-nqs-qubit-phonons."
     )
+if args.elph_nqs_backend == "vmc":
+    if args.elph_nqs_mixed:
+        raise ValueError("--elph-nqs-backend vmc is incompatible with mixed-radix NQS.")
+    if not args.elph_nqs_qubit_phonons:
+        print(
+            "ELPH VMC backend selected; enabling --elph-nqs-qubit-phonons.",
+            flush=True,
+        )
+        args.elph_nqs_qubit_phonons = True
 elph_nqs_init_epochs = (
     100
     if args.elph_nqs_init_epochs is None and args.initialize_elph_from_electronic_nqs
@@ -978,6 +1032,13 @@ if "MKCT-NQS-ELPH" in selected_methods:
         elph_nqs_init_epochs=elph_nqs_init_epochs,
         elph_phonon_encoders=elph_phonon_encoders,
         elph_nqs_qubit_phonons=args.elph_nqs_qubit_phonons,
+        elph_nqs_backend=args.elph_nqs_backend,
+        elph_vmc_n_samples=args.elph_nqs_vmc_samples,
+        elph_vmc_n_samples_max=args.elph_nqs_vmc_samples_max,
+        elph_vmc_n_unq_samples_min=args.elph_nqs_vmc_unique_min,
+        elph_vmc_n_unq_samples_max=args.elph_nqs_vmc_unique_max,
+        elph_vmc_output_freq=args.elph_nqs_vmc_output_freq,
+        elph_vmc_max_export_dimension=args.elph_nqs_vmc_max_export_dim,
         N_cutoff=None,
         cutoff_tolerance=convergence_tol,
         return_info=True,

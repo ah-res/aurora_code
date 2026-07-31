@@ -1,15 +1,22 @@
 # Electron-Phonon Integrated NQS
 
 This note documents the electron-phonon NQS workflow implemented in
-`snqs_kpm.elph.elph_nqs` and exposed by `snqs_kpm.nqs.run_elph`.  The workflow
-uses a Holstein-style electron-phonon model and a variational basis-state
-encoder.  When this workflow and the older molecular electron-phonon helper use
-different conventions, this workflow's local definitions are authoritative.
+`snqs_kpm.elph`.  The original exact-enumerated reference backend lives in
+`snqs_kpm.elph.elph_nqs` and is exposed by `snqs_kpm.nqs.run_elph`.  The
+molecular VMC backend lives in `snqs_kpm.elph.elph_vmc`, is exposed through
+`py_scripts/main.py --elph-nqs-backend vmc`, and can also be called directly with
+`python -m snqs_kpm.nqs.run_elph_vmc`.
 
-The current implementation is a small-reference workflow.  It builds explicit
-sparse Hamiltonians, optionally compresses the phonon basis with the variational
-encoder, solves the ground state exactly or with an NQS model, and exports
+This is now a two-backend ELPH-NQS workflow.  The enumerated backend builds
+explicit sparse Hamiltonians, optionally compresses the phonon basis with the
+variational encoder, trains by evaluating every coupled basis state, and exports
+MKCT-compatible artifacts.  The VMC backend maps retained phonon levels to
+qubits, builds a coupled electron-phonon `QubitOperator`, trains through the
+existing sampled local-energy NQS optimizer stack, and then exports the same
 MKCT-compatible artifacts.
+
+When this workflow and the older molecular electron-phonon helper use different
+conventions, this workflow's local definitions are authoritative.
 
 The architecture has four separable layers:
 
@@ -18,13 +25,41 @@ The architecture has four separable layers:
 2. Hamiltonian builders assemble either the full truncated Holstein matrix or a
    variationally encoded matrix in that same ordering.
 3. The state backend supplies `psi0`: exact diagonalization, the dense
-   full-product NQS reference, or an autoregressive ELPH NQS.
+   full-product NQS reference, an exact-enumerated autoregressive ELPH NQS, or
+   the sampled VMC ELPH-NQS backend.
 4. `export_elph_nqs_artifacts` writes the Hamiltonian, dipoles, energy, and
    `psi0` with an `_elph_NQS` filename tag so MKCT can load the coupled system.
 
 These layers are intentionally independent.  For example, `--variational-encoder`
 changes the Hamiltonian basis, while `--mixed-nqs` changes only how `psi0` is
 generated for the chosen basis.
+
+## Major Version Change: VMC ELPH-NQS Backend
+
+The major workflow change is that ELPH-NQS is no longer limited to the
+small-system exact-enumerated training loop.  A VMC backend now reuses the
+existing electronic NQS optimizer machinery:
+
+```text
+electron qubits | phonon qubits
+       ↓
+coupled ELPH QubitOperator
+       ↓
+PartialSamplingOptimizer sampled local-energy training
+       ↓
+_elph_NQS_qphonon_vmc_* MKCT caches
+```
+
+The VMC backend is selected explicitly:
+
+```bash
+--elph-nqs-backend vmc --elph-nqs-qubit-phonons
+```
+
+It is a training-backend change, not a spectrum-backend change.  MKCT still
+loads exported sparse Hamiltonian, dipole, `psi0`, and energy artifacts.  For
+this reason the VMC backend enumerates the final restricted coupled qubit basis
+at export time, guarded by `--elph-nqs-vmc-max-export-dim`.
 
 ## 1. Product Electron-Phonon Basis
 
@@ -682,7 +717,7 @@ diagonalization, the dense reference NQS, or the mixed-radix NQS.
 
 ## 11. MKCT Export
 
-The workflow exports the objects expected by the MKCT NQS loader:
+Every backend exports the objects expected by the MKCT NQS loader:
 
 ```text
 <data_name>_elph_NQS_ham_sp.pkl
@@ -691,12 +726,26 @@ The workflow exports the objects expected by the MKCT NQS loader:
 <data_name>_elph_NQS_e_gs_HSC_NOM.npy
 ```
 
-The exported Hamiltonian can be either the explicit full electron-phonon
-Hamiltonian or the variationally encoded Hamiltonian.  The exported ground state
-must match that Hamiltonian's dimension.
+The exported Hamiltonian can be the explicit full electron-phonon Hamiltonian,
+the variationally encoded Hamiltonian, or the restricted coupled qubit-basis
+Hamiltonian generated after VMC training.  The exported ground state must always
+match that Hamiltonian's dimension and ordering.
 
 The `_elph` tag is intentional.  It prevents electron-phonon NQS caches from
 colliding with fully electronic NQS caches for the same dataset name.
+
+Backends and encodings extend the filename stem:
+
+```text
+<data_name>_elph_NQS_qphonon_psi0.npy
+<data_name>_elph_NQS_enc_f4_r2_psi0.npy
+<data_name>_elph_NQS_qphonon_enc_f4_r2_psi0.npy
+<data_name>_elph_NQS_qphonon_vmc_psi0.npy
+<data_name>_elph_NQS_qphonon_vmc_enc_f4_r2_psi0.npy
+```
+
+The same variant tag is propagated to result CSV/plot filenames so VMC,
+enumerated, encoded, and unencoded spectra do not overwrite each other.
 
 The default toy dipole used by `run_elph.py` is an electronic position operator:
 
@@ -739,8 +788,41 @@ This wrapper first ensures that `_elph_NQS` caches exist when
 `electron_phonon_coupling=True`.  Saved spectra use the distinct
 `mkct_NQS_elph` tag, so they do not overwrite exact MKCT-ELPH spectra.
 
+For VMC-trained caches, use:
+
+```python
+energy, intensity, info = MKCT_NQS_ELPH_AS(
+    data_name,
+    electron_phonon_couplings=couplings,
+    phonon_cutoffs=[1],
+    export_if_missing=True,
+    elph_nqs_backend="vmc",
+    elph_nqs_qubit_phonons=True,
+    return_info=True,
+)
+```
+
+The returned `info` dictionary includes `elph_nqs_backend`,
+`elph_nqs_artifact_variant`, export timing, training timing, and the selected
+MKCT cutoff metadata.
+
 The `SAVE=False` setting should be used in tests to avoid writing spectra into
 the repository result tree.
+
+### Backend Interface Summary
+
+The molecular wrapper accepts two ELPH-NQS training backends:
+
+```python
+MKCT_NQS_ELPH_AS(..., elph_nqs_backend="enumerated")
+MKCT_NQS_ELPH_AS(..., elph_nqs_backend="vmc", elph_nqs_qubit_phonons=True)
+```
+
+The enumerated backend is implemented by `export_elph_nqs_artifacts` and the
+trainers in `snqs_kpm.elph.elph_nqs`.  The VMC backend is implemented by
+`export_elph_vmc_nqs_artifacts` in `snqs_kpm.elph.elph_vmc`; it uses
+`ElphQubitHilbert`, `ElphQubitWavefunction`, and the existing
+`PartialSamplingOptimizer`.
 
 ## 12. Command-Line Usage
 
@@ -907,6 +989,72 @@ by default as
 macroiteration history beside it as CSV; `--elph-encoder-output` overrides the
 `.npz` destination.
 
+### VMC ELPH-NQS Backend
+
+The major molecular backend addition is sampled VMC training for ELPH-NQS:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python py_scripts/main.py \
+  --methods MKCT-NQS-ELPH \
+  --mol-name NH3 \
+  --basis sto-3g \
+  --elph-nqs-backend vmc \
+  --elph-nqs-qubit-phonons \
+  --retrain-elph-nqs
+```
+
+When `--elph-nqs-backend vmc` is selected, `py_scripts/main.py` enables
+qubit-phonon labels if they were not already requested.  The VMC backend appends
+phonon qubits after the electronic qubits, builds a coupled electron-phonon
+`QubitOperator`, and trains through the existing `PartialSamplingOptimizer`
+local-energy machinery.  This is the first ELPH-NQS path that uses the original
+sampled VMC stack rather than exact full-basis energy evaluation.
+
+Important VMC controls:
+
+- `--elph-nqs-vmc-samples`: initial sample count per epoch.
+- `--elph-nqs-vmc-samples-max`: maximum adaptive sample count.
+- `--elph-nqs-vmc-unique-min`: increase sample count below this many unique
+  sampled states.
+- `--elph-nqs-vmc-unique-max`: decrease sample count above this many unique
+  sampled states.
+- `--elph-nqs-vmc-output-freq`: optimizer progress-print interval.
+- `--elph-nqs-vmc-max-export-dim`: maximum final restricted ELPH qubit basis
+  dimension allowed for MKCT artifact export.
+
+The VMC backend has stricter phonon-basis requirements than the enumerated
+backend.  Each retained local phonon dimension must be a power of two so it maps
+cleanly to binary qubits.  For example, `--phonon-cutoffs 1` gives two local
+levels and one phonon qubit per mode.  Encoded runs with
+`--elph-encoded-phonon-levels 2` are also valid.  Retained level counts such as
+3 are rejected for VMC; use the enumerated backend for those cases.
+
+The VMC backend still exports full MKCT-compatible artifacts after training:
+
+```text
+<data_name>_elph_NQS_qphonon_vmc_ham_sp.pkl
+<data_name>_elph_NQS_qphonon_vmc_dip_sp_XYZ.pkl
+<data_name>_elph_NQS_qphonon_vmc_psi0.npy
+<data_name>_elph_NQS_qphonon_vmc_e_gs_HSC_NOM.npy
+```
+
+With encoded modes the tag becomes, for example,
+`qphonon_vmc_enc_f4_r2`.  The export step must enumerate the final restricted
+coupled qubit basis because MKCT consumes sparse matrices and a full `psi0`
+vector.  This export enumeration is separate from the VMC training protocol and
+is protected by `--elph-nqs-vmc-max-export-dim`.
+
+The same VMC export can be run directly when spectra are not needed immediately:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -m snqs_kpm.nqs.run_elph_vmc \
+  <data_name> \
+  --path-root ./molecules \
+  --phonon-cutoffs 1 \
+  --train-epochs 3000 \
+  --samples 10000
+```
+
 ## 13. Reference Benchmark Behavior
 
 For a two-site open-boundary Holstein model with
@@ -1006,14 +1154,24 @@ choose another path, or `--no-output` for terminal-only runs.
 - The variational encoder currently uses exact diagonalization for `|\phi>` in
   the macroiteration.  This isolates the encoder mathematics, but it is not yet a
   scalable NQS/VQE training loop.
-- The mixed-radix NQS trainer currently enumerates all valid basis states.  It
-  uses sparse Hamiltonian matvecs, but it is not yet a sampled large-system
-  training backend.
+- The enumerated mixed-radix and qubit-phonon NQS trainers still enumerate all
+  valid basis states.  They use sparse Hamiltonian matvecs, but they are
+  reference backends rather than sampled large-system training backends.
+- The VMC backend trains with sampled local energies, but MKCT artifact export
+  still enumerates the final restricted coupled qubit basis.  This is required
+  because the current MKCT path consumes sparse matrices and a full `psi0`
+  vector.
+- VMC phonon dimensions must be powers of two.  Non-power-of-two retained
+  phonon levels remain supported by the enumerated backend.
+- Direct electronic NQS checkpoint parameter migration is not implemented.
+  Electronic compatibility is currently via exported electronic `psi0.npy`
+  warm-starts and the new shared VMC optimizer stack.
 - Encoders are real-valued.  Complex `C[l]` support is reserved for time-dependent
   problems; this implementation targets real ground-state Holstein references.
 - The built-in dipole is a toy electronic position operator.
 - The Holstein helper uses site-local phonon modes and diagonal site-mode
   couplings by default.  More general coupling matrices are supported by the
   lower-level Hamiltonian builder.
-- The workflow is intended for small correctness and MKCT integration tests
-  before scaling to production electron-phonon NQS architectures.
+- The VMC molecular backend is a major architecture step, but large production
+  runs still need benchmark-driven choices of sample count, cutoff dimension,
+  encoded phonon levels, and optimizer settings.
