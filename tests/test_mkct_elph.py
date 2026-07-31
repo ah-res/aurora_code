@@ -13,6 +13,7 @@ from snqs_kpm.mkct import (
 )
 from snqs_kpm.elph import (
     ElphQubitHilbert,
+    ElphQubitWavefunction,
     build_elph_vmc_qubit_hamiltonian,
     build_conventional_electron_phonon_hamiltonian,
     build_encoded_conventional_electron_phonon_hamiltonian,
@@ -674,6 +675,29 @@ def test_elph_qubit_hilbert_returns_full_indices_for_pauli_update():
     dense = hamiltonian.get_restricted_H().toarray()
     assert dense.shape == (len(states), len(states))
     np.testing.assert_allclose(np.diag(dense), [0.0, 0.0, 0.25, 0.25])
+
+
+def test_elph_vmc_normalized_psi_uses_shifted_log_amplitudes():
+    electronic_states = np.array([[1, 0], [0, 1]], dtype=np.int8)
+    hilbert = ElphQubitHilbert(electronic_states, n_phonon_qubits=1)
+    wavefunction = ElphQubitWavefunction(hilbert, hidden_size=(4,), seed=19)
+    states = hilbert.get_subspace(ret_states=True, ret_idxs=False)
+    raw_log_psi = wavefunction.log_psi
+
+    def shifted_log_psi(input_states, ret_complex=False):
+        values = raw_log_psi(input_states, ret_complex=ret_complex)
+        if ret_complex:
+            return values - 1000.0
+        values = values.clone()
+        values[:, 0] -= 1000.0
+        return values
+
+    wavefunction.log_psi = shifted_log_psi
+
+    psi0 = wavefunction.normalized_psi(states)
+
+    assert np.isfinite(psi0).all()
+    np.testing.assert_allclose(np.linalg.norm(psi0), 1.0, atol=1e-12)
 
 
 def test_mkct_nqs_elph_ignores_fully_electronic_nqs_cache(tmp_path):
