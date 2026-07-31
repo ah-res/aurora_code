@@ -12,6 +12,7 @@ from snqs_kpm.mkct import (
     load_mkct_elph_data,
 )
 from snqs_kpm.elph import (
+    build_elph_vmc_qubit_hamiltonian,
     build_conventional_electron_phonon_hamiltonian,
     build_encoded_conventional_electron_phonon_hamiltonian,
     build_half_encoded_conventional_electron_phonon_hamiltonian,
@@ -21,6 +22,7 @@ from snqs_kpm.elph import (
     optimize_molecular_phonon_encoders,
 )
 from snqs_kpm.filenames import elph_nqs_artifact_name, nqs_artifact_name
+from snqs_kpm.ops import QubitOperator
 
 
 def _write_mkct_dataset(tmp_path, data_name):
@@ -49,6 +51,33 @@ def _write_mkct_dataset(tmp_path, data_name):
     }
     with (dataset_dir / f"{data_name}_active_space.json").open("w") as handle:
         json.dump(metadata, handle)
+
+
+def _write_elph_vmc_qubit_artifacts(tmp_path, data_name):
+    dataset_dir = tmp_path / data_name
+    with (dataset_dir / f"{data_name}_qubit_hamiltonian.pkl").open("wb") as handle:
+        pickle.dump(QubitOperator((), 0.0), handle)
+    with (dataset_dir / f"{data_name}_qubit_dipole_series.pkl").open("wb") as handle:
+        pickle.dump([QubitOperator((), 1.0)], handle)
+
+
+def _qubit_operator_matrix(operator, n_qubits):
+    paulis = {
+        "I": np.eye(2, dtype=np.complex128),
+        "X": np.array([[0, 1], [1, 0]], dtype=np.complex128),
+        "Y": np.array([[0, -1j], [1j, 0]], dtype=np.complex128),
+        "Z": np.array([[1, 0], [0, -1]], dtype=np.complex128),
+    }
+    matrix = np.zeros((2**n_qubits, 2**n_qubits), dtype=np.complex128)
+    for term, coefficient in operator.terms.items():
+        labels = ["I"] * n_qubits
+        for index, pauli in term:
+            labels[index] = pauli
+        term_matrix = np.array([[1.0]], dtype=np.complex128)
+        for label in labels:
+            term_matrix = np.kron(term_matrix, paulis[label])
+        matrix += coefficient * term_matrix
+    return matrix
 
 
 def test_load_mkct_elph_data_extends_hamiltonian_and_dipoles(tmp_path):
@@ -558,6 +587,43 @@ def test_mkct_nqs_elph_wrapper_uses_encoded_artifact_variant(tmp_path):
     assert energy.shape == intensity.shape == (20,)
     assert info["elph_nqs_artifact_variant"] == "enc_f3_r2"
     assert info["elph_nqs_encoding_elapsed_s"] >= 0.0
+
+
+def test_mkct_nqs_elph_wrapper_exports_vmc_qubit_phonon_artifacts(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    _write_elph_vmc_qubit_artifacts(tmp_path, data_name)
+    couplings = np.zeros((4, 1))
+
+    energy, intensity, info = MKCT_NQS_ELPH_AS(
+        data_name,
+        N_cutoff=1,
+        SAVE=False,
+        path_root=tmp_path,
+        electron_phonon_couplings=couplings,
+        electron_phonon_frequencies=[0.25],
+        phonon_cutoffs=[1],
+        export_if_missing=True,
+        elph_nqs_train_epochs=1,
+        elph_nqs_backend="vmc",
+        elph_nqs_qubit_phonons=True,
+        elph_vmc_n_samples=10,
+        elph_vmc_n_unq_samples_min=1,
+        elph_vmc_n_unq_samples_max=100,
+        elph_vmc_output_freq=1,
+        return_info=True,
+        n_points=20,
+    )
+    dataset_dir = tmp_path / data_name
+
+    assert (
+        dataset_dir
+        / elph_nqs_artifact_name(data_name, "ham_sp.pkl", variant="qphonon_vmc")
+    ).is_file()
+    assert energy.shape == intensity.shape == (20,)
+    assert np.isfinite(intensity).all()
+    assert info["elph_nqs_backend"] == "vmc"
+    assert info["elph_nqs_artifact_variant"] == "qphonon_vmc"
 
 
 def test_mkct_nqs_elph_ignores_fully_electronic_nqs_cache(tmp_path):

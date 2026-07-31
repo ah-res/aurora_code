@@ -48,8 +48,16 @@ from .molecular_encoder import (
     optimize_molecular_phonon_encoders,
     save_molecular_phonon_encoder_result,
 )
+from .elph_vmc import (
+    ElphQubitHilbert,
+    ElphQubitWavefunction,
+    build_elph_vmc_qubit_hamiltonian,
+    export_elph_vmc_nqs_artifacts,
+)
 
 __all__ = [
+    "ElphQubitHilbert",
+    "ElphQubitWavefunction",
     "FullProductNQS",
     "MixedRadixAutoregressiveNQS",
     "MixedRadixVariable",
@@ -61,6 +69,7 @@ __all__ = [
     "build_encoded_elph_hamiltonian",
     "build_half_encoded_elph_hamiltonian",
     "build_elph_hamiltonian",
+    "build_elph_vmc_qubit_hamiltonian",
     "build_spinless_holstein_electronic_hamiltonian",
     "build_spinless_holstein_hamiltonian",
     "calculate_pyscf_eph_couplings",
@@ -68,6 +77,7 @@ __all__ = [
     "encoder_orthonormality_error",
     "exact_ground_state",
     "export_elph_nqs_artifacts",
+    "export_elph_vmc_nqs_artifacts",
     "electron_count_mask",
     "lift_electronic_state_to_elph",
     "identity_phonon_encoders",

@@ -838,6 +838,10 @@ class MixedRadixAutoregressiveNQS(torch.nn.Module):
         layers.append(layer)
         return torch.nn.Sequential(*layers)
 
+    def clear_cache(self):
+        """Compatibility hook for the legacy VMC optimizer interface."""
+        return None
+
     def _prefix_features(self, labels, index):
         if index == 0:
             return torch.zeros(
