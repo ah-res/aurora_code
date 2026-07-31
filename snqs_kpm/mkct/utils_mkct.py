@@ -39,18 +39,52 @@ def _existing_nqs_artifact(prefix, data_name, suffix):
     return path
 
 
-def _existing_elph_nqs_artifact(prefix, data_name, suffix):
+def _elph_nqs_encoder_variant_tag(use_qubit_phonon_nqs=False, phonon_encoders=None):
+    """Return the ELPH-NQS cache/result variant for phonon encoding choices."""
+    parts = []
+    if use_qubit_phonon_nqs:
+        parts.append("qphonon")
+    if phonon_encoders is not None:
+        shapes = []
+        for encoder in phonon_encoders:
+            matrix = np.asarray(encoder)
+            if matrix.ndim != 2:
+                raise ValueError("phonon encoders must be two-dimensional matrices.")
+            shapes.append((int(matrix.shape[0]), int(matrix.shape[1])))
+        full_levels = tuple(shape[0] for shape in shapes)
+        result_levels = tuple(shape[1] for shape in shapes)
+        full_tag = (
+            str(full_levels[0])
+            if len(set(full_levels)) == 1
+            else "x".join(str(level) for level in full_levels)
+        )
+        result_tag = (
+            str(result_levels[0])
+            if len(set(result_levels)) == 1
+            else "x".join(str(level) for level in result_levels)
+        )
+        # full/result levels identify the projected basis used by this cache.
+        parts.append(f"enc_f{full_tag}_r{result_tag}")
+    return "_".join(parts) if parts else None
+
+
+def _existing_elph_nqs_artifact(prefix, data_name, suffix, artifact_variant=None):
     """Return the ELPH-tagged NQS cache path for a coupled Hamiltonian."""
     return os.path.join(
-        os.path.dirname(prefix), elph_nqs_artifact_name(data_name, suffix)
+        os.path.dirname(prefix),
+        elph_nqs_artifact_name(data_name, suffix, variant=artifact_variant),
     )
 
 
-def _elph_nqs_artifacts_present(data_name, path_root="./molecules"):
+def _elph_nqs_artifacts_present(
+    data_name, path_root="./molecules", artifact_variant=None
+):
     dataset_dir = os.path.join(path_root, data_name)
     prefix = os.path.join(dataset_dir, data_name)
     paths = {
-        suffix: _existing_elph_nqs_artifact(prefix, data_name, suffix)
+        suffix: _existing_elph_nqs_artifact(
+            prefix, data_name, suffix, artifact_variant=artifact_variant
+        )
         for suffix in (
             "ham_sp.pkl",
             "dip_sp_XYZ.pkl",
@@ -87,13 +121,27 @@ def _load_mkct_operators(
     path_root: str = "./molecules",
     use_nqs: bool = False,
     elph_nqs: bool = False,
+    elph_nqs_artifact_variant=None,
 ):
     dataset_dir = os.path.join(path_root, data_name)
     prefix = os.path.join(dataset_dir, data_name)
     if use_nqs:
-        artifact = _existing_elph_nqs_artifact if elph_nqs else _existing_nqs_artifact
-        hamiltonian_path = artifact(prefix, data_name, "ham_sp.pkl")
-        dipoles_path = artifact(prefix, data_name, "dip_sp_XYZ.pkl")
+        if elph_nqs:
+            hamiltonian_path = _existing_elph_nqs_artifact(
+                prefix,
+                data_name,
+                "ham_sp.pkl",
+                artifact_variant=elph_nqs_artifact_variant,
+            )
+            dipoles_path = _existing_elph_nqs_artifact(
+                prefix,
+                data_name,
+                "dip_sp_XYZ.pkl",
+                artifact_variant=elph_nqs_artifact_variant,
+            )
+        else:
+            hamiltonian_path = _existing_nqs_artifact(prefix, data_name, "ham_sp.pkl")
+            dipoles_path = _existing_nqs_artifact(prefix, data_name, "dip_sp_XYZ.pkl")
     else:
         hamiltonian_path = prefix + "_ham_sp.pkl"
         dipoles_path = prefix + "_dip_sp_XYZ.pkl"
@@ -127,6 +175,7 @@ def load_mkct_data(
     path_root: str = "./molecules",
     use_nqs: bool = False,
     elph_nqs: bool = False,
+    elph_nqs_artifact_variant=None,
 ):
     """Load CF-MKCT operators and its selected exact or neural state.
 
@@ -136,13 +185,32 @@ def load_mkct_data(
     dataset_dir = os.path.join(path_root, data_name)
     prefix = os.path.join(dataset_dir, data_name)
     hamiltonian, dipoles = _load_mkct_operators(
-        data_name, path_root=path_root, use_nqs=use_nqs, elph_nqs=elph_nqs
+        data_name,
+        path_root=path_root,
+        use_nqs=use_nqs,
+        elph_nqs=elph_nqs,
+        elph_nqs_artifact_variant=elph_nqs_artifact_variant,
     )
 
     if use_nqs:
-        artifact = _existing_elph_nqs_artifact if elph_nqs else _existing_nqs_artifact
-        state_path = artifact(prefix, data_name, "psi0.npy")
-        energy_path = artifact(prefix, data_name, "e_gs_HSC_NOM.npy")
+        if elph_nqs:
+            state_path = _existing_elph_nqs_artifact(
+                prefix,
+                data_name,
+                "psi0.npy",
+                artifact_variant=elph_nqs_artifact_variant,
+            )
+            energy_path = _existing_elph_nqs_artifact(
+                prefix,
+                data_name,
+                "e_gs_HSC_NOM.npy",
+                artifact_variant=elph_nqs_artifact_variant,
+            )
+        else:
+            state_path = _existing_nqs_artifact(prefix, data_name, "psi0.npy")
+            energy_path = _existing_nqs_artifact(
+                prefix, data_name, "e_gs_HSC_NOM.npy"
+            )
         for path in (state_path, energy_path):
             if not os.path.isfile(path):
                 export_hint = (
@@ -273,6 +341,10 @@ def export_mkct_elph_nqs_artifacts(
     initial_state = None
     if electronic_initial_state is not None:
         initial_state = lift_electronic_state_to_elph(electronic_initial_state, basis)
+    artifact_variant = _elph_nqs_encoder_variant_tag(
+        use_qubit_phonon_nqs=use_qubit_phonon_nqs,
+        phonon_encoders=phonon_encoders,
+    )
     return export_elph_nqs_artifacts(
         data_name,
         hamiltonian,
@@ -288,6 +360,7 @@ def export_mkct_elph_nqs_artifacts(
         initial_state=initial_state,
         init_epochs=init_epochs,
         use_qubit_phonon_nqs=use_qubit_phonon_nqs,
+        artifact_variant=artifact_variant,
     )
 
 
@@ -298,13 +371,18 @@ def load_mkct_elph_data(
     phonon_frequencies=None,
     phonon_cutoffs=1,
     use_nqs: bool = False,
+    elph_nqs_artifact_variant=None,
     eigsh_tol: float = 1e-6,
     eigsh_maxiter: int | None = 1000,
 ):
     """Load electronic data, build elph Hamiltonian, and extend dipoles."""
     if use_nqs:
         return load_mkct_data(
-            data_name, path_root=path_root, use_nqs=True, elph_nqs=True
+            data_name,
+            path_root=path_root,
+            use_nqs=True,
+            elph_nqs=True,
+            elph_nqs_artifact_variant=elph_nqs_artifact_variant,
         )
     electronic_hamiltonian, electronic_dipoles = _load_mkct_operators(
         data_name, path_root=path_root, use_nqs=False
@@ -513,6 +591,7 @@ def MKCT_AS(
     phonon_cutoffs=1,
     elph_eigsh_tol: float = 1e-6,
     elph_eigsh_maxiter: int | None = 1000,
+    elph_nqs_artifact_variant=None,
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
@@ -571,6 +650,7 @@ def MKCT_AS(
             phonon_frequencies=electron_phonon_frequencies,
             phonon_cutoffs=phonon_cutoffs,
             use_nqs=use_nqs,
+            elph_nqs_artifact_variant=elph_nqs_artifact_variant,
             eigsh_tol=elph_eigsh_tol,
             eigsh_maxiter=elph_eigsh_maxiter,
         )
@@ -632,6 +712,8 @@ def MKCT_AS(
         if not os.path.isdir(output_dir):
             raise FileNotFoundError(f"Dataset directory does not exist: {output_dir}")
         output_tag = _mkct_workflow_tag(use_nqs, electron_phonon_coupling)
+        if elph_nqs_artifact_variant is not None and electron_phonon_coupling:
+            output_tag = f"{output_tag}_{elph_nqs_artifact_variant}"
         np.save(
             os.path.join(output_dir, f"{data_name}_energy_{output_tag}.npy"),
             x_energy,
@@ -655,6 +737,9 @@ def MKCT_AS(
             "lanczos_center": float(mkct.lanczos_center),
             "lanczos_scale": float(mkct.lanczos_scale),
             "workflow": _mkct_workflow_tag(use_nqs, electron_phonon_coupling),
+            "elph_nqs_artifact_variant": (
+                elph_nqs_artifact_variant if electron_phonon_coupling else None
+            ),
             "elph_eigsh_tol": (
                 float(elph_eigsh_tol) if electron_phonon_coupling else None
             ),
@@ -704,10 +789,20 @@ def MKCT_NQS_ELPH_AS(
     ``overwrite_elph_nqs``, it first builds the molecular MKCT-ELPH Hamiltonian
     and exports compatible ELPH-NQS caches.
     """
+    artifact_variant = _elph_nqs_encoder_variant_tag(
+        use_qubit_phonon_nqs=elph_nqs_qubit_phonons,
+        phonon_encoders=elph_phonon_encoders,
+    )
+    export_summary = None
+    export_elapsed_s = 0.0
     if overwrite_elph_nqs or (
-        export_if_missing and not _elph_nqs_artifacts_present(data_name, path_root)
+        export_if_missing
+        and not _elph_nqs_artifacts_present(
+            data_name, path_root, artifact_variant=artifact_variant
+        )
     ):
-        export_mkct_elph_nqs_artifacts(
+        started = time.perf_counter()
+        export_summary = export_mkct_elph_nqs_artifacts(
             data_name,
             path_root=path_root,
             couplings=electron_phonon_couplings,
@@ -724,7 +819,8 @@ def MKCT_NQS_ELPH_AS(
             phonon_encoders=elph_phonon_encoders,
             use_qubit_phonon_nqs=elph_nqs_qubit_phonons,
         )
-    return MKCT_AS(
+        export_elapsed_s = time.perf_counter() - started
+    result = MKCT_AS(
         data_name,
         N_cutoff=N_cutoff,
         XLIM=XLIM,
@@ -740,7 +836,19 @@ def MKCT_NQS_ELPH_AS(
         electron_phonon_couplings=electron_phonon_couplings,
         electron_phonon_frequencies=electron_phonon_frequencies,
         phonon_cutoffs=phonon_cutoffs,
+        elph_nqs_artifact_variant=artifact_variant,
         moment_alpha=moment_alpha,
         moment_alpha_basis=moment_alpha_basis,
         lanczos_scaling=lanczos_scaling,
     )
+    if return_info:
+        result[2]["elph_nqs_artifact_variant"] = artifact_variant
+        result[2]["elph_nqs_result_variant"] = artifact_variant
+        result[2]["elph_nqs_exported"] = export_summary is not None
+        result[2]["elph_nqs_export_elapsed_s"] = float(export_elapsed_s)
+        result[2]["elph_nqs_training_elapsed_s"] = (
+            0.0
+            if export_summary is None
+            else float(export_summary.get("training_elapsed_s", 0.0))
+        )
+    return result

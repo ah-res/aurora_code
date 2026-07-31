@@ -475,6 +475,7 @@ def test_export_qubit_phonon_elph_nqs_artifacts_loads_mkct(tmp_path):
         path_root=tmp_path,
         electron_phonon_coupling=True,
         use_nqs=True,
+        elph_nqs_artifact_variant="qphonon",
         N_cutoff=1,
         SAVE=False,
         n_points=20,
@@ -483,13 +484,25 @@ def test_export_qubit_phonon_elph_nqs_artifacts_loads_mkct(tmp_path):
 
     assert summary["dimension"] == hamiltonian.shape[0]
     assert (
-        tmp_path / data_name / elph_nqs_artifact_name(data_name, "training_history.csv")
+        tmp_path
+        / data_name
+        / elph_nqs_artifact_name(
+            data_name, "training_history.csv", variant="qphonon"
+        )
     ).is_file()
     assert (
-        tmp_path / data_name / elph_nqs_artifact_name(data_name, "training_curve.png")
+        tmp_path
+        / data_name
+        / elph_nqs_artifact_name(
+            data_name, "training_curve.png", variant="qphonon"
+        )
     ).is_file()
     assert (
-        tmp_path / data_name / elph_nqs_artifact_name(data_name, "training_curve.pdf")
+        tmp_path
+        / data_name
+        / elph_nqs_artifact_name(
+            data_name, "training_curve.pdf", variant="qphonon"
+        )
     ).is_file()
     assert energy.shape == intensity.shape == (20,)
     assert np.isfinite(intensity).all()
@@ -600,12 +613,14 @@ def test_variational_encoder_macroiteration_exports_mkct_artifacts(tmp_path):
         path_root=tmp_path,
         psi0=result["psi0"],
         energy=result["energy"],
+        artifact_variant="enc_f3_r2",
     )
     energy, intensity, info = MKCT_AS(
         data_name,
         path_root=tmp_path,
         electron_phonon_coupling=True,
         use_nqs=True,
+        elph_nqs_artifact_variant="enc_f3_r2",
         N_cutoff=1,
         SAVE=False,
         n_points=20,

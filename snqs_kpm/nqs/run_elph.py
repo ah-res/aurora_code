@@ -136,6 +136,12 @@ def main(argv=None):
         dipoles = [_electron_position_dipole(basis)]
         psi0 = None
         energy = None
+    artifact_variant = "qphonon" if args.qubit_phonon_nqs else None
+    if args.variational_encode:
+        variant_parts = [f"enc_f{full_levels}_r{encoded_levels}"]
+        if artifact_variant is not None:
+            variant_parts.insert(0, artifact_variant)
+        artifact_variant = "_".join(variant_parts)
     summary = export_elph_nqs_artifacts(
         args.data_name,
         hamiltonian,
@@ -150,6 +156,7 @@ def main(argv=None):
         train_epochs=args.train_epochs,
         lr=args.lr,
         seed=args.seed,
+        artifact_variant=artifact_variant,
     )
     output_dir = os.path.join(args.path_root, args.data_name)
     print(

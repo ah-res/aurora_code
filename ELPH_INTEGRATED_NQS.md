@@ -896,11 +896,16 @@ one local encoder with the half-encoded residual.  After optimization, the
 molecular script projects each local `a†a` and `a† + a` matrix as
 `C[l]† h[l] C[l]`, assembles the coupled Hamiltonian in the encoded product
 basis, exports matching `_elph_NQS` caches, and runs MKCT-NQS-ELPH from those
-caches.  If `--elph-encoder-file` is also supplied, those encoders are used as
-the initial guess.  The optimized encoders are saved by default as
-`molecules/<data_name>/<data_name>_elph_encoders.npz`, with the macroiteration
-history beside it as CSV; `--elph-encoder-output` overrides the `.npz`
-destination.
+caches.  Encoded caches include the full/result local levels in the artifact
+name, for example
+`<data_name>_elph_NQS_enc_f4_r2_ham_sp.pkl`; qubit-phonon NQS labels add a
+`qphonon` prefix.  Result CSV/plot filenames use the same variant tag so encoded
+and unencoded spectra do not collide.  If `--elph-encoder-file` is also supplied,
+those encoders are used as the initial guess.  The optimized encoders are saved
+by default as
+`molecules/<data_name>/<data_name>_elph_encoders_f4_r2.npz`, with the
+macroiteration history beside it as CSV; `--elph-encoder-output` overrides the
+`.npz` destination.
 
 ## 13. Reference Benchmark Behavior
 
