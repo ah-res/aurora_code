@@ -302,6 +302,7 @@ def export_mkct_elph_nqs_artifacts(
     if resolved_frequencies.size != resolved_couplings.shape[1]:
         raise ValueError("phonon_frequencies must match selected coupling modes.")
     states = load_active_space_states(data_name, path_root=path_root)
+    encoding_elapsed_s = 0.0
     if phonon_encoders is None:
         hamiltonian = build_electron_phonon_hamiltonian(
             data_name,
@@ -313,6 +314,7 @@ def export_mkct_elph_nqs_artifacts(
         )
         basis_phonon_cutoffs = resolved_cutoffs
     else:
+        started = time.perf_counter()
         hamiltonian = build_encoded_conventional_electron_phonon_hamiltonian(
             electronic_hamiltonian,
             states,
@@ -321,6 +323,7 @@ def export_mkct_elph_nqs_artifacts(
             phonon_encoders,
             nqs=False,
         )
+        encoding_elapsed_s = time.perf_counter() - started
         basis_phonon_cutoffs = tuple(
             np.asarray(encoder).shape[1] - 1 for encoder in phonon_encoders
         )
@@ -345,7 +348,7 @@ def export_mkct_elph_nqs_artifacts(
         use_qubit_phonon_nqs=use_qubit_phonon_nqs,
         phonon_encoders=phonon_encoders,
     )
-    return export_elph_nqs_artifacts(
+    summary = export_elph_nqs_artifacts(
         data_name,
         hamiltonian,
         dipoles,
@@ -362,6 +365,8 @@ def export_mkct_elph_nqs_artifacts(
         use_qubit_phonon_nqs=use_qubit_phonon_nqs,
         artifact_variant=artifact_variant,
     )
+    summary["encoding_elapsed_s"] = float(encoding_elapsed_s)
+    return summary
 
 
 def load_mkct_elph_data(
@@ -846,6 +851,11 @@ def MKCT_NQS_ELPH_AS(
         result[2]["elph_nqs_result_variant"] = artifact_variant
         result[2]["elph_nqs_exported"] = export_summary is not None
         result[2]["elph_nqs_export_elapsed_s"] = float(export_elapsed_s)
+        result[2]["elph_nqs_encoding_elapsed_s"] = (
+            0.0
+            if export_summary is None
+            else float(export_summary.get("encoding_elapsed_s", 0.0))
+        )
         result[2]["elph_nqs_training_elapsed_s"] = (
             0.0
             if export_summary is None
