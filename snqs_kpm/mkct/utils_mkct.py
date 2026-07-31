@@ -304,6 +304,11 @@ def export_mkct_elph_nqs_artifacts(
     states = load_active_space_states(data_name, path_root=path_root)
     encoding_elapsed_s = 0.0
     if phonon_encoders is None:
+        print(
+            "MKCT-NQS-ELPH encoding stage skipped: "
+            "using unencoded phonon basis.",
+            flush=True,
+        )
         hamiltonian = build_electron_phonon_hamiltonian(
             data_name,
             couplings=resolved_couplings,
@@ -314,6 +319,16 @@ def export_mkct_elph_nqs_artifacts(
         )
         basis_phonon_cutoffs = resolved_cutoffs
     else:
+        encoder_shapes = ", ".join(
+            f"mode {index}: full={np.asarray(encoder).shape[0]}, "
+            f"result={np.asarray(encoder).shape[1]}"
+            for index, encoder in enumerate(phonon_encoders)
+        )
+        print(
+            "MKCT-NQS-ELPH encoding stage started "
+            f"({encoder_shapes}).",
+            flush=True,
+        )
         started = time.perf_counter()
         hamiltonian = build_encoded_conventional_electron_phonon_hamiltonian(
             electronic_hamiltonian,
@@ -324,6 +339,12 @@ def export_mkct_elph_nqs_artifacts(
             nqs=False,
         )
         encoding_elapsed_s = time.perf_counter() - started
+        print(
+            "MKCT-NQS-ELPH encoding stage finished "
+            f"in {encoding_elapsed_s:.3f} s; "
+            f"H dimension = {hamiltonian.shape[0]}.",
+            flush=True,
+        )
         basis_phonon_cutoffs = tuple(
             np.asarray(encoder).shape[1] - 1 for encoder in phonon_encoders
         )
