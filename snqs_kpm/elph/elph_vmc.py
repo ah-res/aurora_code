@@ -139,12 +139,25 @@ class ElphQubitHilbert:
     def get_idx_dtype(self, kind):
         return self._idx_np_dtype if kind == "np" else self._idx_torch_dtype
 
-    def get_subspace(self, ret_states=True, ret_idxs=False, **_):
+    def get_subspace(
+        self,
+        ret_states=True,
+        ret_idxs=False,
+        use_restricted_idxs=False,
+        **_,
+    ):
         values = []
         if ret_states:
             values.append(self.basis_states.clone())
         if ret_idxs:
-            values.append(self.basis_idxs.clone())
+            # The shared PauliHamiltonian updater expects full bitstring indices
+            # unless a caller explicitly asks for restricted matrix rows.
+            idxs = (
+                self.basis_idxs
+                if use_restricted_idxs
+                else self.to_idx_tensor(self.restricted2full_basis_idxs)
+            )
+            values.append(idxs.clone())
         if len(values) == 1:
             return values[0]
         return tuple(values)
@@ -258,12 +271,28 @@ class ElphQubitWavefunction:
             return values.detach().cpu().numpy().astype(np.complex64)
         return torch.stack([values.real, values.imag], dim=-1)
 
+    def normalized_psi(self, states):
+        """Return a normalized complex128 state from shifted log-amplitudes."""
+        log_psi = self.log_psi(states)
+        log_amplitude = log_psi[:, 0].detach().cpu().numpy().astype(np.float64)
+        phase = log_psi[:, 1].detach().cpu().numpy().astype(np.float64)
+        shifted = log_amplitude - np.max(log_amplitude)
+        values = np.exp(shifted) * np.exp(1j * phase)
+        norm = np.linalg.norm(values)
+        if not np.isfinite(norm) or norm == 0.0:
+            raise ValueError(
+                "ELPH VMC wavefunction produced no finite amplitudes after "
+                "log-amplitude shifting."
+            )
+        return values.astype(np.complex128) / norm
+
     def sample(self, n_samps, max_batch_size=None):
         del max_batch_size
         basis = self.hilbert.basis_states
         with torch.no_grad():
             log_psi = self.log_psi(basis)
-            probabilities = torch.exp(2.0 * log_psi[:, 0])
+            log_prob = 2.0 * (log_psi[:, 0] - torch.max(log_psi[:, 0]))
+            probabilities = torch.exp(log_prob)
             probabilities = probabilities / probabilities.sum()
             draw = torch.multinomial(
                 probabilities,
@@ -445,7 +474,8 @@ def export_elph_vmc_nqs_artifacts(
 ):
     """Train ELPH-NQS with VMC sampling and export MKCT-compatible artifacts."""
     dataset_dir = os.path.join(path_root, str(data_name))
-    os.makedirs(dataset_dir, exist_ok=True)
+    dataset_dir_abs = os.path.abspath(dataset_dir)
+    os.makedirs(dataset_dir_abs, exist_ok=True)
     electronic_states = np.asarray(electronic_states, dtype=np.int8)
     cutoffs = tuple(int(value) for value in np.atleast_1d(phonon_cutoffs))
     elph_qubit_hamiltonian, phonon_widths = build_elph_vmc_qubit_hamiltonian(
@@ -477,12 +507,12 @@ def export_elph_vmc_nqs_artifacts(
         normalise_psi=True,
         optimizer=torch.optim.Adam,
         optimizer_args={"lr": float(lr)},
-        save_loc=dataset_dir,
+        save_loc=dataset_dir_abs,
         n_samples=int(n_samples),
         n_samples_max=int(n_samples_max),
         n_unq_samples_min=int(n_unq_samples_min),
         n_unq_samples_max=int(n_unq_samples_max),
-        log_exact_energy=hilbert.size <= 4096,
+        log_exact_energy=False,
     )
     started = time.perf_counter()
     if int(train_epochs) > 0:
@@ -498,11 +528,7 @@ def export_elph_vmc_nqs_artifacts(
     full_idxs = hilbert.restricted2full_basis_idxs
     opt.pauli_hamiltonian.update_H(full_idxs, check_unseen=True, assume_unique=True)
     opt.pauli_hamiltonian.freeze_H()
-    psi0 = wavefunction.psi(states, ret_complex=True).astype(np.complex128)
-    norm = np.linalg.norm(psi0)
-    if norm == 0:
-        raise ValueError("ELPH VMC wavefunction produced a zero state.")
-    psi0 = psi0 / norm
+    psi0 = wavefunction.normalized_psi(states)
     ham_sp = opt.pauli_hamiltonian.get_restricted_H().tocsr()
     dipoles = [
         _lift_electronic_sparse_operator_to_hilbert(dipole, hilbert)

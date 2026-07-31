@@ -442,6 +442,14 @@ class _PauliHamiltonianDynamic(__PauliHamiltonianBase):
                 print(f"Converted states from full --> restricted idxs ({time.time()-t:.4f}s).",
                       end="\n\t--> ")
 
+            if np.any(i_idx < 0):
+                invalid = state_i_idx[i_idx < 0][:5]
+                raise ValueError(
+                    "PauliHamiltonian.update_H received source states outside "
+                    "the restricted Hilbert basis. Pass full bitstring indices, "
+                    f"not restricted matrix rows. Example invalid indices: {invalid}."
+                )
+
             physical_coupling_mask = np.where(j_idx >= 0)[0]
 
             if self.verbose:
@@ -550,6 +558,14 @@ class _PauliHamiltonianDynamic(__PauliHamiltonianBase):
             if self.verbose:
                 print(f"Converted states from full --> restricted idxs ({time.time()-t:.4f}s).",
                       end="\n\t--> ")
+
+            if np.any(i_idx < 0):
+                invalid = state_i_idx[i_idx < 0][:5]
+                raise ValueError(
+                    "PauliHamiltonian.update_dip_series received source states "
+                    "outside the restricted Hilbert basis. Pass full bitstring "
+                    f"indices, not restricted matrix rows. Example invalid indices: {invalid}."
+                )
 
             physical_coupling_mask = np.where(j_idx >= 0)[0]
 

@@ -12,6 +12,8 @@ from snqs_kpm.mkct import (
     load_mkct_elph_data,
 )
 from snqs_kpm.elph import (
+    ElphQubitHilbert,
+    ElphQubitWavefunction,
     build_elph_vmc_qubit_hamiltonian,
     build_conventional_electron_phonon_hamiltonian,
     build_encoded_conventional_electron_phonon_hamiltonian,
@@ -22,6 +24,7 @@ from snqs_kpm.elph import (
     optimize_molecular_phonon_encoders,
 )
 from snqs_kpm.filenames import elph_nqs_artifact_name, nqs_artifact_name
+from snqs_kpm.nqs.optimizer.hamiltonian import PauliHamiltonian
 from snqs_kpm.ops import QubitOperator
 
 
@@ -624,6 +627,77 @@ def test_mkct_nqs_elph_wrapper_exports_vmc_qubit_phonon_artifacts(tmp_path):
     assert np.isfinite(intensity).all()
     assert info["elph_nqs_backend"] == "vmc"
     assert info["elph_nqs_artifact_variant"] == "qphonon_vmc"
+
+
+def test_elph_qubit_hilbert_returns_full_indices_for_pauli_update():
+    electronic_states = np.array(
+        [
+            [1, 1, 0, 0],
+            [1, 0, 1, 0],
+        ],
+        dtype=np.int8,
+    )
+    hilbert = ElphQubitHilbert(electronic_states, n_phonon_qubits=1)
+
+    states, full_idxs = hilbert.get_subspace(
+        ret_states=True,
+        ret_idxs=True,
+        use_restricted_idxs=False,
+    )
+    restricted_idxs = hilbert.get_subspace(
+        ret_states=False,
+        ret_idxs=True,
+        use_restricted_idxs=True,
+    )
+
+    np.testing.assert_array_equal(
+        full_idxs.numpy(),
+        hilbert.restricted2full_basis_idxs,
+    )
+    np.testing.assert_array_equal(restricted_idxs.numpy(), np.arange(hilbert.size))
+    assert not np.array_equal(full_idxs.numpy(), np.arange(hilbert.size))
+
+    qubit_hamiltonian, _ = build_elph_vmc_qubit_hamiltonian(
+        QubitOperator((), 0.0),
+        couplings=np.zeros((hilbert.n_electronic_qubits, 1)),
+        phonon_frequencies=[0.25],
+        phonon_cutoffs=[1],
+        n_electronic_qubits=hilbert.n_electronic_qubits,
+    )
+    hamiltonian = PauliHamiltonian.get(
+        hilbert,
+        qubit_hamiltonian,
+        [],
+        restricted_idxs=full_idxs,
+    )
+    hamiltonian.update_H(full_idxs, check_unseen=True, assume_unique=True)
+
+    dense = hamiltonian.get_restricted_H().toarray()
+    assert dense.shape == (len(states), len(states))
+    np.testing.assert_allclose(np.diag(dense), [0.0, 0.0, 0.25, 0.25])
+
+
+def test_elph_vmc_normalized_psi_uses_shifted_log_amplitudes():
+    electronic_states = np.array([[1, 0], [0, 1]], dtype=np.int8)
+    hilbert = ElphQubitHilbert(electronic_states, n_phonon_qubits=1)
+    wavefunction = ElphQubitWavefunction(hilbert, hidden_size=(4,), seed=19)
+    states = hilbert.get_subspace(ret_states=True, ret_idxs=False)
+    raw_log_psi = wavefunction.log_psi
+
+    def shifted_log_psi(input_states, ret_complex=False):
+        values = raw_log_psi(input_states, ret_complex=ret_complex)
+        if ret_complex:
+            return values - 1000.0
+        values = values.clone()
+        values[:, 0] -= 1000.0
+        return values
+
+    wavefunction.log_psi = shifted_log_psi
+
+    psi0 = wavefunction.normalized_psi(states)
+
+    assert np.isfinite(psi0).all()
+    np.testing.assert_allclose(np.linalg.norm(psi0), 1.0, atol=1e-12)
 
 
 def test_mkct_nqs_elph_ignores_fully_electronic_nqs_cache(tmp_path):
