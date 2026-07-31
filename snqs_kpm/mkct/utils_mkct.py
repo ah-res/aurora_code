@@ -200,6 +200,7 @@ def export_mkct_elph_nqs_artifacts(
     electronic_initial_state=None,
     init_epochs: int = 0,
     phonon_encoders=None,
+    use_qubit_phonon_nqs: bool = False,
 ):
     """Build molecular MKCT-ELPH operators and export ELPH-NQS caches.
 
@@ -286,6 +287,7 @@ def export_mkct_elph_nqs_artifacts(
         max_dense_dimension=max_dense_dimension,
         initial_state=initial_state,
         init_epochs=init_epochs,
+        use_qubit_phonon_nqs=use_qubit_phonon_nqs,
     )
 
 
@@ -690,6 +692,7 @@ def MKCT_NQS_ELPH_AS(
     elph_nqs_initial_state=None,
     elph_nqs_init_epochs: int = 0,
     elph_phonon_encoders=None,
+    elph_nqs_qubit_phonons: bool = False,
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
@@ -719,6 +722,7 @@ def MKCT_NQS_ELPH_AS(
             electronic_initial_state=elph_nqs_initial_state,
             init_epochs=elph_nqs_init_epochs,
             phonon_encoders=elph_phonon_encoders,
+            use_qubit_phonon_nqs=elph_nqs_qubit_phonons,
         )
     return MKCT_AS(
         data_name,

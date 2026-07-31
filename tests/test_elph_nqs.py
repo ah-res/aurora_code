@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 import scipy.sparse as sp
 import torch
 
@@ -17,10 +18,13 @@ from snqs_kpm.elph import (
     mixed_radix_specs_for_basis,
     mixed_radix_state_table,
     phonon_number,
+    qubit_phonon_specs_for_basis,
+    qubit_phonon_state_table,
     run_variational_encoder_macroiterations,
     spinless_electron_basis,
     train_full_product_nqs,
     train_mixed_radix_elph_nqs,
+    train_qubit_phonon_elph_nqs,
 )
 from snqs_kpm.elph.elph_nqs import _torch_sparse_from_scipy
 from snqs_kpm.filenames import elph_nqs_artifact_name
@@ -183,6 +187,92 @@ def test_mixed_radix_nqs_training_improves_energy():
     np.testing.assert_allclose(np.linalg.norm(psi), 1.0, atol=1e-12)
 
 
+def test_qubit_phonon_labels_encode_non_power_of_two_levels_with_warning():
+    hamiltonian, basis = build_spinless_holstein_hamiltonian(
+        n_sites=1,
+        phonon_cutoff=2,
+        n_electrons=1,
+        hopping=0.0,
+        omega=1.0,
+        coupling=0.0,
+        periodic=False,
+    )
+
+    with pytest.warns(UserWarning, match="unused bitstrings"):
+        specs = qubit_phonon_specs_for_basis(basis)
+    labels = qubit_phonon_state_table(basis)
+
+    assert hamiltonian.shape == (3, 3)
+    assert [variable.radix for variable in specs] == [2, 2, 2]
+    assert [variable.kind for variable in specs] == [
+        "electron_site",
+        "phonon_qubit",
+        "phonon_qubit",
+    ]
+    np.testing.assert_array_equal(
+        labels,
+        np.array(
+            [
+                [1, 0, 0],
+                [1, 0, 1],
+                [1, 1, 0],
+            ],
+            dtype=np.int64,
+        ),
+    )
+
+
+def test_qubit_phonon_nqs_training_improves_energy():
+    hamiltonian, basis = build_spinless_holstein_hamiltonian(
+        n_sites=2,
+        phonon_cutoff=1,
+        n_electrons=1,
+        hopping=1.0,
+        omega=1.0,
+        coupling=0.2,
+        periodic=False,
+    )
+    exact_energy, _ = exact_ground_state(hamiltonian)
+
+    _, psi, trained_energy, history = train_qubit_phonon_elph_nqs(
+        hamiltonian,
+        basis,
+        n_epochs=300,
+        lr=0.05,
+        hidden_size=(8,),
+        seed=5,
+    )
+
+    assert history[-1] < history[0]
+    assert trained_energy < exact_energy + 5e-2
+    np.testing.assert_allclose(np.linalg.norm(psi), 1.0, atol=1e-12)
+
+
+def test_qubit_phonon_nqs_can_start_from_lifted_state():
+    hamiltonian, basis = build_spinless_holstein_hamiltonian(
+        n_sites=2,
+        phonon_cutoff=1,
+        n_electrons=1,
+        hopping=1.0,
+        omega=1.0,
+        coupling=0.2,
+        periodic=False,
+    )
+    initial_state = lift_electronic_state_to_elph(np.array([1.0, 0.0]), basis)
+
+    _, psi, _, _ = train_qubit_phonon_elph_nqs(
+        hamiltonian,
+        basis,
+        n_epochs=0,
+        initial_state=initial_state,
+        init_epochs=1,
+        hidden_size=(8,),
+    )
+
+    assert abs(np.vdot(initial_state, psi)) > 0.1
+    np.testing.assert_allclose(np.linalg.norm(psi), 1.0, atol=1e-12)
+
+
 def test_mixed_radix_nqs_training_refuses_large_enumerated_basis():
     hamiltonian, basis = build_spinless_holstein_hamiltonian(
         n_sites=2,
@@ -303,6 +393,7 @@ def test_export_elph_nqs_artifacts(tmp_path):
     assert (
         dataset_dir / elph_nqs_artifact_name(data_name, "e_gs_HSC_NOM.npy")
     ).is_file()
+    assert "training_history" not in summary
 
 
 def test_export_mixed_radix_elph_nqs_artifacts_loads_mkct(tmp_path):
@@ -342,6 +433,64 @@ def test_export_mixed_radix_elph_nqs_artifacts_loads_mkct(tmp_path):
     )
 
     assert summary["dimension"] == hamiltonian.shape[0]
+    dataset_dir = tmp_path / data_name
+    assert (dataset_dir / elph_nqs_artifact_name(data_name, "training_history.csv")).is_file()
+    assert (dataset_dir / elph_nqs_artifact_name(data_name, "training_curve.png")).is_file()
+    assert (dataset_dir / elph_nqs_artifact_name(data_name, "training_curve.pdf")).is_file()
+    assert energy.shape == intensity.shape == (20,)
+    assert np.isfinite(intensity).all()
+    assert info["electron_phonon_coupling"] is True
+
+
+def test_export_qubit_phonon_elph_nqs_artifacts_loads_mkct(tmp_path):
+    data_name = "qubit_phonon_elph_toy"
+    hamiltonian, basis = build_spinless_holstein_hamiltonian(
+        n_sites=1,
+        phonon_cutoff=2,
+        n_electrons=1,
+        hopping=0.0,
+        omega=1.0,
+        coupling=0.0,
+        periodic=False,
+    )
+    dipole = sp.csr_matrix(
+        [[0.0, 1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 0.0]],
+        dtype=np.complex128,
+    )
+
+    with pytest.warns(UserWarning, match="unused bitstrings"):
+        summary = export_elph_nqs_artifacts(
+            data_name,
+            hamiltonian,
+            [dipole],
+            path_root=tmp_path,
+            basis=basis,
+            use_qubit_phonon_nqs=True,
+            train_epochs=1,
+            lr=0.05,
+            seed=11,
+        )
+    energy, intensity, info = MKCT_AS(
+        data_name,
+        path_root=tmp_path,
+        electron_phonon_coupling=True,
+        use_nqs=True,
+        N_cutoff=1,
+        SAVE=False,
+        n_points=20,
+        return_info=True,
+    )
+
+    assert summary["dimension"] == hamiltonian.shape[0]
+    assert (
+        tmp_path / data_name / elph_nqs_artifact_name(data_name, "training_history.csv")
+    ).is_file()
+    assert (
+        tmp_path / data_name / elph_nqs_artifact_name(data_name, "training_curve.png")
+    ).is_file()
+    assert (
+        tmp_path / data_name / elph_nqs_artifact_name(data_name, "training_curve.pdf")
+    ).is_file()
     assert energy.shape == intensity.shape == (20,)
     assert np.isfinite(intensity).all()
     assert info["electron_phonon_coupling"] is True
