@@ -623,10 +623,25 @@ def test_mkct_nqs_elph_wrapper_exports_vmc_qubit_phonon_artifacts(tmp_path):
         dataset_dir
         / elph_nqs_artifact_name(data_name, "ham_sp.pkl", variant="qphonon_vmc")
     ).is_file()
+    history_path = dataset_dir / elph_nqs_artifact_name(
+        data_name, "training_history.csv", variant="qphonon_vmc"
+    )
+    png_path = dataset_dir / elph_nqs_artifact_name(
+        data_name, "training_curve.png", variant="qphonon_vmc"
+    )
+    pdf_path = dataset_dir / elph_nqs_artifact_name(
+        data_name, "training_curve.pdf", variant="qphonon_vmc"
+    )
+    assert history_path.is_file()
+    assert png_path.is_file()
+    assert pdf_path.is_file()
     assert energy.shape == intensity.shape == (20,)
     assert np.isfinite(intensity).all()
     assert info["elph_nqs_backend"] == "vmc"
     assert info["elph_nqs_artifact_variant"] == "qphonon_vmc"
+    assert info["elph_nqs_training_history"] == str(history_path)
+    assert info["elph_nqs_training_curve_png"] == str(png_path)
+    assert info["elph_nqs_training_curve_pdf"] == str(pdf_path)
 
 
 def test_elph_qubit_hilbert_returns_full_indices_for_pauli_update():

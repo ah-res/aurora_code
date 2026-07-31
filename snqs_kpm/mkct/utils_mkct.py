@@ -373,6 +373,9 @@ def export_mkct_elph_nqs_artifacts(
             "dimension": int(result.psi0.size),
             "artifact_variant": artifact_variant,
             "training_elapsed_s": float(result.training_elapsed_s),
+            "training_history": result.training_history_path,
+            "training_curve_png": result.training_curve_png_path,
+            "training_curve_pdf": result.training_curve_pdf_path,
             "backend": "vmc",
         }
     encoding_elapsed_s = 0.0
@@ -979,4 +982,14 @@ def MKCT_NQS_ELPH_AS(
             if export_summary is None
             else float(export_summary.get("training_elapsed_s", 0.0))
         )
+        if export_summary is not None:
+            result[2]["elph_nqs_training_history"] = export_summary.get(
+                "training_history"
+            )
+            result[2]["elph_nqs_training_curve_png"] = export_summary.get(
+                "training_curve_png"
+            )
+            result[2]["elph_nqs_training_curve_pdf"] = export_summary.get(
+                "training_curve_pdf"
+            )
     return result

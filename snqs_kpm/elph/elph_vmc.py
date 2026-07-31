@@ -50,6 +50,9 @@ class ElphVMCTrainingResult:
     dipoles_path: str
     state_path: str
     energy_path: str
+    training_history_path: str | None = None
+    training_curve_png_path: str | None = None
+    training_curve_pdf_path: str | None = None
 
 
 class ElphQubitHilbert:
@@ -448,6 +451,93 @@ def _lift_electronic_sparse_operator_to_hilbert(operator, hilbert):
     )
 
 
+def _real_scalar(value):
+    value = np.asarray(value)
+    if value.size == 0:
+        return np.nan
+    return float(np.real(value.reshape(-1)[0]))
+
+
+def _save_elph_vmc_training_curve(dataset_dir, data_name, opt, artifact_variant):
+    """Save sampled VMC ELPH-NQS training history as CSV and plot files."""
+    local_energy_log = list(opt.log.get(LogKey.E_LOC, []))
+    if not local_energy_log:
+        return {}
+
+    variance_by_step = {
+        int(step): _real_scalar(value)
+        for step, value in opt.log.get(LogKey.E_LOC_VAR, [])
+    }
+    unique_by_step = {
+        int(step): _real_scalar(value)
+        for step, value in opt.log.get(LogKey.N_UNIQUE_SAMP, [])
+    }
+    time_by_step = {
+        int(step): _real_scalar(value)
+        for step, value in opt.log.get(LogKey.TIME, [])
+    }
+    exact_by_step = {
+        int(step): _real_scalar(value)
+        for step, value in opt.log.get(LogKey.E, [])
+        if value is not None
+    }
+
+    csv_path = os.path.join(
+        dataset_dir,
+        elph_nqs_artifact_name(
+            data_name, "training_history.csv", variant=artifact_variant
+        ),
+    )
+    with open(csv_path, "w") as handle:
+        handle.write(
+            "epoch,step,local_energy,local_energy_variance,"
+            "n_unique_samples,time_s,exact_energy\n"
+        )
+        for epoch, (step, local_energy) in enumerate(local_energy_log, start=1):
+            step = int(step)
+            exact_energy = exact_by_step.get(step, np.nan)
+            handle.write(
+                f"{epoch},{step},{_real_scalar(local_energy):.16e},"
+                f"{variance_by_step.get(step, np.nan):.16e},"
+                f"{unique_by_step.get(step, np.nan):.16e},"
+                f"{time_by_step.get(step, np.nan):.16e},"
+                f"{exact_energy:.16e}\n"
+            )
+
+    import matplotlib.pyplot as plt
+
+    epochs = np.arange(1, len(local_energy_log) + 1)
+    local_energies = np.asarray(
+        [_real_scalar(value) for _, value in local_energy_log], dtype=float
+    )
+    png_path = os.path.join(
+        dataset_dir,
+        elph_nqs_artifact_name(
+            data_name, "training_curve.png", variant=artifact_variant
+        ),
+    )
+    pdf_path = os.path.join(
+        dataset_dir,
+        elph_nqs_artifact_name(
+            data_name, "training_curve.pdf", variant=artifact_variant
+        ),
+    )
+    fig, axis = plt.subplots()
+    axis.plot(epochs, local_energies)
+    axis.set_xlabel("Epoch")
+    axis.set_ylabel("Sampled local energy (Hartree)")
+    axis.set_title(f"{data_name} ELPH-VMC-NQS training")
+    fig.tight_layout()
+    fig.savefig(png_path, dpi=200)
+    fig.savefig(pdf_path)
+    plt.close(fig)
+    return {
+        "training_history": csv_path,
+        "training_curve_png": png_path,
+        "training_curve_pdf": pdf_path,
+    }
+
+
 def export_elph_vmc_nqs_artifacts(
     data_name,
     electronic_qubit_hamiltonian,
@@ -523,6 +613,16 @@ def export_elph_vmc_nqs_artifacts(
             output_freq=int(output_freq),
         )
     training_elapsed_s = time.perf_counter() - started
+    training_paths = _save_elph_vmc_training_curve(
+        dataset_dir, data_name, opt, artifact_variant
+    )
+    if training_paths:
+        print(
+            "Saved ELPH VMC training history: "
+            f"{training_paths['training_history']}; curves: "
+            f"{training_paths['training_curve_png']}, "
+            f"{training_paths['training_curve_pdf']}"
+        )
 
     states, state_idxs = hilbert.get_subspace(ret_states=True, ret_idxs=True)
     full_idxs = hilbert.restricted2full_basis_idxs
@@ -570,4 +670,7 @@ def export_elph_vmc_nqs_artifacts(
         dipoles_path=dipoles_path,
         state_path=state_path,
         energy_path=energy_path,
+        training_history_path=training_paths.get("training_history"),
+        training_curve_png_path=training_paths.get("training_curve_png"),
+        training_curve_pdf_path=training_paths.get("training_curve_pdf"),
     )
