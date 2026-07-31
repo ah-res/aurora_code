@@ -139,12 +139,25 @@ class ElphQubitHilbert:
     def get_idx_dtype(self, kind):
         return self._idx_np_dtype if kind == "np" else self._idx_torch_dtype
 
-    def get_subspace(self, ret_states=True, ret_idxs=False, **_):
+    def get_subspace(
+        self,
+        ret_states=True,
+        ret_idxs=False,
+        use_restricted_idxs=False,
+        **_,
+    ):
         values = []
         if ret_states:
             values.append(self.basis_states.clone())
         if ret_idxs:
-            values.append(self.basis_idxs.clone())
+            # The shared PauliHamiltonian updater expects full bitstring indices
+            # unless a caller explicitly asks for restricted matrix rows.
+            idxs = (
+                self.basis_idxs
+                if use_restricted_idxs
+                else self.to_idx_tensor(self.restricted2full_basis_idxs)
+            )
+            values.append(idxs.clone())
         if len(values) == 1:
             return values[0]
         return tuple(values)

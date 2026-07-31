@@ -30,9 +30,11 @@ The architecture has four separable layers:
 4. `export_elph_nqs_artifacts` writes the Hamiltonian, dipoles, energy, and
    `psi0` with an `_elph_NQS` filename tag so MKCT can load the coupled system.
 
-These layers are intentionally independent.  For example, `--variational-encoder`
-changes the Hamiltonian basis, while `--mixed-nqs` changes only how `psi0` is
-generated for the chosen basis.
+These layers are intentionally independent.  For example, encoded-mode options
+change the Hamiltonian basis, while NQS options change only how `psi0` is
+generated for the chosen basis.  The molecular `py_scripts/main.py` CLI uses
+`--elph-encoded-modes`; the toy `python -m snqs_kpm.nqs.run_elph` CLI uses
+`--variational-encoder`.
 
 ## Major Version Change: VMC ELPH-NQS Backend
 
