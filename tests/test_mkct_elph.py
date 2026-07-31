@@ -231,6 +231,29 @@ def test_mkct_elph_nqs_export_accepts_encoded_phonon_basis(tmp_path):
     )
 
 
+def test_mkct_elph_nqs_export_accepts_qubit_phonon_training(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    couplings = np.zeros((4, 1))
+
+    export_mkct_elph_nqs_artifacts(
+        data_name,
+        path_root=tmp_path,
+        couplings=couplings,
+        phonon_frequencies=[0.25],
+        phonon_cutoffs=[1],
+        train_epochs=1,
+        nqs_hidden_size=(4,),
+        use_qubit_phonon_nqs=True,
+    )
+    psi0 = np.load(
+        tmp_path / data_name / elph_nqs_artifact_name(data_name, "psi0.npy")
+    )
+
+    assert psi0.shape == (8,)
+    np.testing.assert_allclose(np.linalg.norm(psi0), 1.0, atol=1e-12)
+
+
 def test_mkct_elph_nqs_export_can_warm_start_from_electronic_state(tmp_path):
     data_name = "toy"
     _write_mkct_dataset(tmp_path, data_name)

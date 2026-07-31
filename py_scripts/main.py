@@ -248,10 +248,15 @@ parser.add_argument(
     help="Use the mixed-radix ELPH NQS when generating MKCT-NQS-ELPH caches.",
 )
 parser.add_argument(
+    "--elph-nqs-qubit-phonons",
+    action="store_true",
+    help="Use binary phonon labels for ELPH-NQS training.",
+)
+parser.add_argument(
     "--elph-nqs-hidden-size",
     type=int,
     default=16,
-    help="Hidden width for mixed-radix ELPH NQS cache generation.",
+    help="Hidden width for autoregressive ELPH NQS cache generation.",
 )
 parser.add_argument(
     "--elph-nqs-lr",
@@ -406,6 +411,14 @@ if args.elph_encoded_modes and "MKCT-NQS-ELPH" not in selected_methods:
     raise ValueError("--elph-encoded-modes requires MKCT-NQS-ELPH.")
 if args.optimize_elph_encoders and not args.elph_encoded_modes:
     raise ValueError("--optimize-elph-encoders requires --elph-encoded-modes.")
+if (
+    args.elph_nqs_mixed
+    and args.elph_nqs_qubit_phonons
+    and args.elph_nqs_train_epochs > 0
+):
+    raise ValueError(
+        "Choose either --elph-nqs-mixed or --elph-nqs-qubit-phonons."
+    )
 elph_nqs_init_epochs = (
     100
     if args.elph_nqs_init_epochs is None and args.initialize_elph_from_electronic_nqs
@@ -937,7 +950,7 @@ if "MKCT-NQS-ELPH" in selected_methods:
         export_if_missing=True,
         overwrite_elph_nqs=(
             args.retrain_elph_nqs or args.initialize_elph_from_electronic_nqs
-            or args.elph_encoded_modes
+            or args.elph_encoded_modes or args.elph_nqs_qubit_phonons
         ),
         elph_nqs_train_epochs=args.elph_nqs_train_epochs,
         elph_nqs_lr=args.elph_nqs_lr,
@@ -948,6 +961,7 @@ if "MKCT-NQS-ELPH" in selected_methods:
         elph_nqs_initial_state=electronic_nqs_initial_state,
         elph_nqs_init_epochs=elph_nqs_init_epochs,
         elph_phonon_encoders=elph_phonon_encoders,
+        elph_nqs_qubit_phonons=args.elph_nqs_qubit_phonons,
         N_cutoff=None,
         cutoff_tolerance=convergence_tol,
         return_info=True,

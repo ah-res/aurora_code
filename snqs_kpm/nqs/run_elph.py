@@ -48,10 +48,15 @@ def get_parser():
         help="Train the combined electron-phonon mixed-radix NQS before export.",
     )
     parser.add_argument(
+        "--qubit-phonon-nqs",
+        action="store_true",
+        help="Train ELPH NQS with phonon levels expanded into binary variables.",
+    )
+    parser.add_argument(
         "--nqs-hidden-size",
         type=int,
         default=16,
-        help="Hidden width for each mixed-radix NQS conditional block.",
+        help="Hidden width for each autoregressive ELPH NQS conditional block.",
     )
     parser.add_argument(
         "--variational-encoder",
@@ -78,6 +83,8 @@ def get_parser():
 
 def main(argv=None):
     args = get_parser().parse_args(argv)
+    if args.mixed_nqs and args.qubit_phonon_nqs and args.train_epochs > 0:
+        raise ValueError("Choose either --mixed-nqs or --qubit-phonon-nqs.")
     if args.variational_encoder:
         full_levels = (
             args.full_phonon_levels
@@ -105,8 +112,9 @@ def main(argv=None):
         hamiltonian = result["hamiltonian"]
         dipoles = result["dipoles"]
         basis = result["basis"]
-        psi0 = None if args.mixed_nqs else result["psi0"]
-        energy = None if args.mixed_nqs else result["energy"]
+        train_after_encoding = args.mixed_nqs or args.qubit_phonon_nqs
+        psi0 = None if train_after_encoding else result["psi0"]
+        energy = None if train_after_encoding else result["energy"]
         print("Variational encoder macroiterations:")
         for entry in result["history"]:
             print(
@@ -137,6 +145,7 @@ def main(argv=None):
         energy=energy,
         basis=basis,
         use_mixed_nqs=args.mixed_nqs,
+        use_qubit_phonon_nqs=args.qubit_phonon_nqs,
         nqs_hidden_size=(args.nqs_hidden_size,),
         train_epochs=args.train_epochs,
         lr=args.lr,

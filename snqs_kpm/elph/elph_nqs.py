@@ -14,6 +14,7 @@ from itertools import combinations, product
 import math
 import os
 import pickle
+import warnings
 
 import numpy as np
 import scipy.sparse as sp
@@ -721,6 +722,71 @@ def mixed_radix_state_table(basis):
     return basis.product_states().astype(np.int64, copy=False)
 
 
+def _qubit_width_for_levels(n_levels):
+    """Return binary bits needed to represent retained phonon levels."""
+    n_levels = int(n_levels)
+    if n_levels < 1:
+        raise ValueError("phonon levels must be positive.")
+    return 0 if n_levels == 1 else int(math.ceil(math.log2(n_levels)))
+
+
+def qubit_phonon_specs_for_basis(basis):
+    """Return binary variable specs with phonon levels encoded as qubits."""
+    if not isinstance(basis, ProductElectronPhononBasis):
+        raise TypeError("basis must be a ProductElectronPhononBasis.")
+    phonon_states = np.asarray(basis.phonon_states, dtype=np.int64)
+    if np.any(phonon_states < 0):
+        raise ValueError("phonon states must be non-negative.")
+    specs = [
+        MixedRadixVariable("electron_site", 2, f"e{site}")
+        for site in range(basis.electron_states.shape[1])
+    ]
+    for mode in range(phonon_states.shape[1]):
+        n_levels = int(np.max(phonon_states[:, mode], initial=0)) + 1
+        width = _qubit_width_for_levels(n_levels)
+        if width and 2 ** width != n_levels:
+            warnings.warn(
+                "Qubit phonon encoding has unused bitstrings for "
+                f"mode {mode}: {n_levels} levels use {width} qubits.",
+                UserWarning,
+                stacklevel=2,
+            )
+        specs.extend(
+            MixedRadixVariable("phonon_qubit", 2, f"ph{mode}_q{bit}")
+            for bit in range(width)
+        )
+    return specs
+
+
+def qubit_phonon_state_table(basis):
+    """Return product-basis labels with each phonon level expanded to bits."""
+    if not isinstance(basis, ProductElectronPhononBasis):
+        raise TypeError("basis must be a ProductElectronPhononBasis.")
+    electron = np.repeat(
+        np.asarray(basis.electron_states, dtype=np.int64),
+        basis.n_phonon_states,
+        axis=0,
+    )
+    phonon_states = np.tile(
+        np.asarray(basis.phonon_states, dtype=np.int64),
+        (basis.n_electron_states, 1),
+    )
+    if np.any(phonon_states < 0):
+        raise ValueError("phonon states must be non-negative.")
+    bit_columns = []
+    for mode in range(phonon_states.shape[1]):
+        values = phonon_states[:, mode]
+        n_levels = int(np.max(np.asarray(basis.phonon_states)[:, mode], initial=0)) + 1
+        width = _qubit_width_for_levels(n_levels)
+        if width == 0:
+            continue
+        shifts = np.arange(width - 1, -1, -1, dtype=np.int64)
+        bit_columns.append(((values[:, None] >> shifts) & 1).astype(np.int64))
+    if bit_columns:
+        return np.concatenate([electron, *bit_columns], axis=1)
+    return electron
+
+
 def electron_count_mask(labels, n_electron_variables, n_electrons):
     """Return labels satisfying a fixed spinless-electron count."""
     labels = np.asarray(labels, dtype=np.int64)
@@ -822,9 +888,10 @@ class MixedRadixAutoregressiveNQS(torch.nn.Module):
         return values
 
 
-def train_mixed_radix_elph_nqs(
+def _train_autoregressive_elph_nqs(
     hamiltonian,
-    basis,
+    labels,
+    variables,
     n_epochs=500,
     lr=0.03,
     hidden_size=(16,),
@@ -832,17 +899,18 @@ def train_mixed_radix_elph_nqs(
     max_dense_dimension=200000,
     initial_state=None,
     init_epochs=0,
+    backend_name="autoregressive ELPH NQS",
 ):
-    """Train the mixed-radix NQS by exact sparse expectation on an enumerated basis."""
+    """Train an autoregressive NQS by exact sparse expectation on labels."""
     hamiltonian = sp.csr_matrix(hamiltonian, dtype=np.complex128)
     _check_enumerated_training_dimension(
-        hamiltonian.shape[0], max_dense_dimension, "mixed-radix ELPH NQS"
+        hamiltonian.shape[0], max_dense_dimension, backend_name
     )
-    labels = mixed_radix_state_table(basis)
+    labels = np.asarray(labels, dtype=np.int64)
     if labels.shape[0] != hamiltonian.shape[0]:
-        raise ValueError("basis size does not match Hamiltonian dimension.")
+        raise ValueError("label count does not match Hamiltonian dimension.")
     model = MixedRadixAutoregressiveNQS(
-        mixed_radix_specs_for_basis(basis),
+        variables,
         hidden_size=hidden_size,
         seed=seed,
     ).double()
@@ -875,6 +943,60 @@ def train_mixed_radix_elph_nqs(
     psi = model.psi(label_tensor, normalize=True).detach().cpu().numpy()
     energy = float(np.real(np.vdot(psi, hamiltonian @ psi)))
     return model, psi.astype(np.complex128), energy, history
+
+
+def train_mixed_radix_elph_nqs(
+    hamiltonian,
+    basis,
+    n_epochs=500,
+    lr=0.03,
+    hidden_size=(16,),
+    seed=0,
+    max_dense_dimension=200000,
+    initial_state=None,
+    init_epochs=0,
+):
+    """Train the mixed-radix NQS by exact sparse expectation on an enumerated basis."""
+    return _train_autoregressive_elph_nqs(
+        hamiltonian,
+        mixed_radix_state_table(basis),
+        mixed_radix_specs_for_basis(basis),
+        n_epochs=n_epochs,
+        lr=lr,
+        hidden_size=hidden_size,
+        seed=seed,
+        max_dense_dimension=max_dense_dimension,
+        initial_state=initial_state,
+        init_epochs=init_epochs,
+        backend_name="mixed-radix ELPH NQS",
+    )
+
+
+def train_qubit_phonon_elph_nqs(
+    hamiltonian,
+    basis,
+    n_epochs=500,
+    lr=0.03,
+    hidden_size=(16,),
+    seed=0,
+    max_dense_dimension=200000,
+    initial_state=None,
+    init_epochs=0,
+):
+    """Train an ELPH NQS with phonon levels encoded into binary variables."""
+    return _train_autoregressive_elph_nqs(
+        hamiltonian,
+        qubit_phonon_state_table(basis),
+        qubit_phonon_specs_for_basis(basis),
+        n_epochs=n_epochs,
+        lr=lr,
+        hidden_size=hidden_size,
+        seed=seed,
+        max_dense_dimension=max_dense_dimension,
+        initial_state=initial_state,
+        init_epochs=init_epochs,
+        backend_name="qubit-phonon ELPH NQS",
+    )
 
 
 class FullProductNQS(torch.nn.Module):
@@ -998,6 +1120,44 @@ def _check_enumerated_training_dimension(dimension, max_dense_dimension, backend
     )
 
 
+def _save_elph_nqs_training_curve(dataset_dir, data_name, history):
+    """Save ELPH-NQS variational energy history as CSV and plot files."""
+    history = [float(value) for value in history]
+    if not history:
+        return {}
+
+    csv_path = os.path.join(
+        dataset_dir, elph_nqs_artifact_name(data_name, "training_history.csv")
+    )
+    with open(csv_path, "w") as handle:
+        handle.write("epoch,energy\n")
+        for epoch, energy in enumerate(history):
+            handle.write(f"{epoch},{energy:.16e}\n")
+
+    import matplotlib.pyplot as plt
+
+    png_path = os.path.join(
+        dataset_dir, elph_nqs_artifact_name(data_name, "training_curve.png")
+    )
+    pdf_path = os.path.join(
+        dataset_dir, elph_nqs_artifact_name(data_name, "training_curve.pdf")
+    )
+    fig, axis = plt.subplots()
+    axis.plot(np.arange(len(history)), history)
+    axis.set_xlabel("Epoch")
+    axis.set_ylabel("Energy (Hartree)")
+    axis.set_title(f"{data_name} ELPH-NQS training")
+    fig.tight_layout()
+    fig.savefig(png_path, dpi=200)
+    fig.savefig(pdf_path)
+    plt.close(fig)
+    return {
+        "training_history": csv_path,
+        "training_curve_png": png_path,
+        "training_curve_pdf": pdf_path,
+    }
+
+
 def export_elph_nqs_artifacts(
     data_name,
     hamiltonian,
@@ -1015,6 +1175,7 @@ def export_elph_nqs_artifacts(
     max_dense_dimension=200000,
     initial_state=None,
     init_epochs=0,
+    use_qubit_phonon_nqs=False,
 ):
     """Export MKCT-compatible NQS artifacts for an ELPH Hamiltonian."""
     dataset_dir = os.path.join(path_root, str(data_name))
@@ -1022,13 +1183,30 @@ def export_elph_nqs_artifacts(
         os.makedirs(dataset_dir)
     hamiltonian = sp.csr_matrix(hamiltonian, dtype=np.complex128)
     dipoles = [sp.csr_matrix(dipole, dtype=np.complex128) for dipole in dipoles]
+    training_history = []
     if psi0 is None:
-        if bool(use_mixed_nqs):
+        if bool(use_mixed_nqs) and bool(use_qubit_phonon_nqs) and int(train_epochs) > 0:
+            raise ValueError("choose either mixed-radix or qubit-phonon ELPH NQS.")
+        if bool(use_qubit_phonon_nqs) and int(train_epochs) > 0:
+            if basis is None:
+                raise ValueError("basis is required when use_qubit_phonon_nqs=True.")
+            _, psi0, energy, training_history = train_qubit_phonon_elph_nqs(
+                hamiltonian,
+                basis,
+                n_epochs=train_epochs,
+                lr=lr,
+                hidden_size=nqs_hidden_size,
+                seed=seed,
+                max_dense_dimension=max_dense_dimension,
+                initial_state=initial_state,
+                init_epochs=init_epochs,
+            )
+        elif bool(use_mixed_nqs):
             if basis is None:
                 raise ValueError("basis is required when use_mixed_nqs=True.")
             if int(train_epochs) <= 0:
                 raise ValueError("train_epochs must be positive for mixed NQS export.")
-            _, psi0, energy, _ = train_mixed_radix_elph_nqs(
+            _, psi0, energy, training_history = train_mixed_radix_elph_nqs(
                 hamiltonian,
                 basis,
                 n_epochs=train_epochs,
@@ -1040,7 +1218,7 @@ def export_elph_nqs_artifacts(
                 init_epochs=init_epochs,
             )
         elif int(train_epochs) > 0:
-            _, psi0, energy, _ = train_full_product_nqs(
+            _, psi0, energy, training_history = train_full_product_nqs(
                 hamiltonian,
                 n_epochs=train_epochs,
                 lr=lr,
@@ -1083,8 +1261,13 @@ def export_elph_nqs_artifacts(
         pickle.dump(dipoles, handle)
     np.save(state_path, psi0)
     np.save(energy_path, np.asarray([energy, np.nan, 0], dtype=np.complex128))
-    return {
+    training_paths = _save_elph_nqs_training_curve(
+        dataset_dir, data_name, training_history
+    )
+    summary = {
         "data_name": str(data_name),
         "energy": float(np.real(energy)),
         "dimension": int(hamiltonian.shape[0]),
     }
+    summary.update(training_paths)
+    return summary

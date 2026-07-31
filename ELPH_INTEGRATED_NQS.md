@@ -18,7 +18,7 @@ The architecture has four separable layers:
 2. Hamiltonian builders assemble either the full truncated Holstein matrix or a
    variationally encoded matrix in that same ordering.
 3. The state backend supplies `psi0`: exact diagonalization, the dense
-   full-product NQS reference, or the mixed-radix autoregressive NQS.
+   full-product NQS reference, or an autoregressive ELPH NQS.
 4. `export_elph_nqs_artifacts` writes the Hamiltonian, dipoles, energy, and
    `psi0` with an `_elph_NQS` filename tag so MKCT can load the coupled system.
 
@@ -507,6 +507,12 @@ The current state-backend choices are:
 | Exact diagonalization | `--train-epochs 0` | none | reference `psi0` for small matrices |
 | `FullProductNQS` | `--train-epochs > 0` without `--mixed-nqs` | `2D` scalar parameters | dense correctness reference over the flattened basis |
 | `MixedRadixAutoregressiveNQS` | `--mixed-nqs --train-epochs > 0` | conditional MLP parameters | structured electron-phonon NQS over occupation and phonon labels |
+| Qubit-phonon autoregressive NQS | `--qubit-phonon-nqs --train-epochs > 0` | conditional MLP parameters | first-step qubit-compatible phonon labels |
+
+Trained ELPH-NQS exports also save the variational energy curve in the dataset
+directory as `_elph_NQS_training_history.csv`, `_elph_NQS_training_curve.png`,
+and `_elph_NQS_training_curve.pdf`.  Exact exports with `train_epochs=0` do not
+create training-curve files because no optimizer history exists.
 
 `FullProductNQS` is a compact reference neural quantum state over the flattened
 product basis.  It assigns a trainable complex amplitude to each product-basis
@@ -839,7 +845,12 @@ every coupled basis state but uses sparse Hamiltonian matvecs.  Use
 `--elph-nqs-train-epochs 0` only when you want to export the sparse exact coupled
 ground state into `_elph_NQS` caches instead of training.  The workflow refuses
 training above `--elph-nqs-max-enumerated-dim` to avoid accidental very large
-full-basis sweeps.  With `--elph-nqs-mixed`, the warm-start supervised stage is
+full-basis sweeps.  With `--elph-nqs-mixed`, the NQS uses one categorical
+variable per phonon mode.  With `--elph-nqs-qubit-phonons`, each phonon level is
+expanded into binary variables for NQS training while the exported Hamiltonian and
+MKCT state remain in the physical product-basis ordering.  Non-power-of-two
+phonon level counts have unused bitstrings; those are warned about and masked by
+never entering the enumerated training labels.  The warm-start supervised stage is
 controlled by `--elph-nqs-init-epochs`; it defaults to 100 when electronic
 initialization is enabled and 0 otherwise.
 

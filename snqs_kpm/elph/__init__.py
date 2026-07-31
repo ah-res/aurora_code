@@ -36,10 +36,13 @@ from .elph_nqs import (
     mixed_radix_state_table,
     phonon_basis,
     phonon_number,
+    qubit_phonon_specs_for_basis,
+    qubit_phonon_state_table,
     run_variational_encoder_macroiterations,
     spinless_electron_basis,
     train_full_product_nqs,
     train_mixed_radix_elph_nqs,
+    train_qubit_phonon_elph_nqs,
 )
 from .molecular_encoder import (
     optimize_molecular_phonon_encoders,
@@ -79,6 +82,8 @@ __all__ = [
     "parse_phonon_cutoffs",
     "phonon_displacement",
     "phonon_number",
+    "qubit_phonon_specs_for_basis",
+    "qubit_phonon_state_table",
     "run_variational_encoder_macroiterations",
     "select_huang_rhys_modes_for_couplings",
     "select_modes_huang_rhys",
@@ -86,4 +91,5 @@ __all__ = [
     "spinless_electron_basis",
     "train_full_product_nqs",
     "train_mixed_radix_elph_nqs",
+    "train_qubit_phonon_elph_nqs",
 ]
