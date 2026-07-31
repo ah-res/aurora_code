@@ -63,6 +63,33 @@ loads exported sparse Hamiltonian, dipole, `psi0`, and energy artifacts.  For
 this reason the VMC backend enumerates the final restricted coupled qubit basis
 at export time, guarded by `--elph-nqs-vmc-max-export-dim`.
 
+## Major Version Change: VMC ELPH-NQS Backend
+
+The major workflow change is that ELPH-NQS is no longer limited to the
+small-system exact-enumerated training loop.  A VMC backend now reuses the
+existing electronic NQS optimizer machinery:
+
+```text
+electron qubits | phonon qubits
+       ↓
+coupled ELPH QubitOperator
+       ↓
+PartialSamplingOptimizer sampled local-energy training
+       ↓
+_elph_NQS_qphonon_vmc_* MKCT caches
+```
+
+The VMC backend is selected explicitly:
+
+```bash
+--elph-nqs-backend vmc --elph-nqs-qubit-phonons
+```
+
+It is a training-backend change, not a spectrum-backend change.  MKCT still
+loads exported sparse Hamiltonian, dipole, `psi0`, and energy artifacts.  For
+this reason the VMC backend enumerates the final restricted coupled qubit basis
+at export time, guarded by `--elph-nqs-vmc-max-export-dim`.
+
 ## 1. Product Electron-Phonon Basis
 
 For a lattice with `L` sites and fixed spinless electron number `N_e`, the

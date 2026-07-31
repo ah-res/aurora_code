@@ -27,7 +27,9 @@
   "n_beta": 4,
   "operator_hf_energy": -74.96444758277056,
   "orbital_basis": "canonical_mo",
+  "periodic_boundary": false,
   "sector_dimension": 225,
+  "structure_name": "H2O",
   "total_electrons": 10,
   "total_orbitals": 7
 }

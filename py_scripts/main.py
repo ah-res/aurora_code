@@ -99,7 +99,7 @@ parser.add_argument(
 )
 parser.add_argument(
     "--phonon-cutoffs",
-    default="1",
+    default="5",
     help=(
         "Per-mode phonon Fock cutoffs for MKCT-ELPH. Use an integer for all "
         "modes or a comma-separated list such as 1,1,2 (default: 1)."
