@@ -606,17 +606,19 @@ def build_encoded_conventional_electron_phonon_hamiltonian(
                 electronic_identity, number, format="csr"
             )
 
-    occupations = [
-        occupation_matrix(states, spin_orbital)
-        for spin_orbital in range(n_spin_orbitals)
-    ]
-    for spin_orbital, occupation in enumerate(occupations):
-        for mode_index, displacement in enumerate(encoded_displacements):
-            coupling = couplings[spin_orbital, mode_index]
-            if coupling != 0:
-                hamiltonian += coupling * sp.kron(
-                    occupation, displacement, format="csr"
-                )
+    for mode_index, displacement in enumerate(encoded_displacements):
+        # Contract Σ_p g[p,mode] n_p into one electronic diagonal per mode.
+        effective_coupling = states @ couplings[:, mode_index]
+        if np.any(effective_coupling != 0):
+            hamiltonian += sp.kron(
+                sp.diags(
+                    effective_coupling,
+                    dtype=np.complex128,
+                    format="csr",
+                ),
+                displacement,
+                format="csr",
+            )
     return hamiltonian.tocsr()
 
 
