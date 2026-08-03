@@ -908,6 +908,7 @@ def MKCT_NQS_ELPH_AS(
             use_qubit_phonon_nqs=False,
             phonon_encoders=elph_phonon_encoders,
         )
+        # use_qubit_phonon_nqs=False only to avoid unintended repeated prefix
         if encoded_tag is not None:
             variant_parts.append(encoded_tag)
         artifact_variant = "_".join(variant_parts)

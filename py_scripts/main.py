@@ -270,7 +270,7 @@ parser.add_argument(
 parser.add_argument(
     "--elph-nqs-lr",
     type=float,
-    default=0.05,
+    default=0.005,
     help="Learning rate for generated ELPH-NQS caches.",
 )
 parser.add_argument(

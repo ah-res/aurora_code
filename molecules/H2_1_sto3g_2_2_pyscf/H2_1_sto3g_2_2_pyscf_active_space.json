@@ -21,7 +21,9 @@
   "n_beta": 1,
   "operator_hf_energy": -1.066108649317936,
   "orbital_basis": "canonical_mo",
+  "periodic_boundary": false,
   "sector_dimension": 4,
+  "structure_name": "H2_1",
   "total_electrons": 2,
   "total_orbitals": 2
 }
