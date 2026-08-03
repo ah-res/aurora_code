@@ -5,13 +5,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-eval "$(~/miniforge3/bin/conda shell.bash hook)"
+eval "$(~/miniforge3/bin/conda shell.zsh hook)"
 conda activate KPNQS
 
 cd "${REPO_ROOT}"
 
 METHODS=(MKCT MKCT-NQS MKCT-NQS-ELPH)
-ELPH_FULL_PHONON_LEVELS="${ELPH_FULL_PHONON_LEVELS:-5}"
+ELPH_FULL_PHONON_LEVELS="${ELPH_FULL_PHONON_LEVELS:-4}"
 ELPH_ENCODED_PHONON_LEVELS="${ELPH_ENCODED_PHONON_LEVELS:-2}"
 
 # Keep VMC defaults explicit so this total run is reproducible from the log file.
@@ -47,7 +47,7 @@ run_case() {
         > "${out_file}" 2>&1
 }
 
-for i in {1..4}; do
+for i in {1..2}; do
     run_case "${i}" no_encoding_no_vmc
     run_case "${i}" no_encoding_vmc "${VMC_ARGS[@]}"
     run_case "${i}" encoding_no_vmc "${ENCODING_ARGS[@]}"
