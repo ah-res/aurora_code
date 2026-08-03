@@ -806,7 +806,14 @@ class PartialSamplingOptimizer(OptimizerBase):
         print(f"Diagonalising sampled Hilbert subspace of size: {n_unq}x{n_unq}", end="...")
 
         H = self.pauli_hamiltonian.get_H(self.hilbert.state2idx(states, use_restricted_idxs=False).squeeze())
-        eig_val, eig_vec = sp.sparse.linalg.eigs(H, k=1, which='SR', maxiter=1e9)
+        # ARPACK cannot handle k >= N - 1; tiny H2 sampled spaces need dense diagonalisation.
+        if H.shape[0] <= 2:
+            eig_vals, eig_vecs = sp.linalg.eig(H.toarray())
+            eig_index = np.argmin(eig_vals.real)
+            eig_val = np.asarray([eig_vals[eig_index]])
+            eig_vec = eig_vecs[:, [eig_index]]
+        else:
+            eig_val, eig_vec = sp.sparse.linalg.eigs(H, k=1, which='SR', maxiter=1e9)
         eig_vec = eig_vec * np.sign(eig_vec[0])
 
         print("done.")
