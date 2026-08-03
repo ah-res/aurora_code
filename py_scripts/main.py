@@ -3,6 +3,7 @@ import csv
 import json
 import os
 import pickle
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -96,6 +97,19 @@ parser.add_argument(
         "MKCT-NQS-ELPH, FCI, or all. Default: FCI MKCT MKCT-NQS. "
         "Use all to include the electron-phonon workflows."
     ),
+)
+parser.add_argument(
+    "--run-label",
+    default=None,
+    help=(
+        "Optional filesystem-safe result subfolder for this run. Use this to "
+        "keep spectra, plots, and timing CSVs from parameter sweeps separate."
+    ),
+)
+parser.add_argument(
+    "--result-root",
+    default="result",
+    help="Root directory for saved spectra, plots, and timing CSVs.",
 )
 parser.add_argument(
     "--phonon-cutoffs",
@@ -559,6 +573,13 @@ def write_timings_csv(path, timings):
         writer.writerow(["stage", "seconds"])
         for stage, elapsed in timings.items():
             writer.writerow([stage, f"{elapsed:.9f}"])
+
+
+def run_label_tag(label):
+    tag = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(label)).strip("._-")
+    if not tag:
+        raise ValueError("--run-label must contain a letter or digit.")
+    return tag
 
 
 def spectrum_difference(reference_energy, reference_intensity, energy, intensity):
@@ -1113,8 +1134,11 @@ if {"MKCT", "MKCT-NQS"}.issubset(spectra):
     for key, value in mkct_nqs_difference.items():
         print(f"  {key:8s}: {value:.6e}")
 
-result_dir = Path("result") / data_name
+result_dir = Path(args.result_root) / data_name
+if args.run_label is not None:
+    result_dir = result_dir / run_label_tag(args.run_label)
 result_dir.mkdir(parents=True, exist_ok=True)
+print(f"Run result directory: {result_dir}")
 
 method_result_variants = {}
 if "MKCT-NQS-ELPH" in spectra and mkct_nqs_elph_info is not None:
