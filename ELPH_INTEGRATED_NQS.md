@@ -207,6 +207,23 @@ and
 
 The explicit full-basis builder is `build_elph_hamiltonian`.
 
+### Phonon Cutoffs Versus Encoded Level Counts
+
+The unencoded and encoded command-line options use different conventions:
+
+- `--phonon-cutoffs C` is a maximum Fock occupation.  It keeps occupations
+  `0, 1, ..., C`, so the local phonon dimension is `C + 1`.
+- `--full-phonon-levels N` and `--elph-full-phonon-levels N` are already level
+  counts.  They build each local full phonon operator with dimension `N`.
+- `--encoded-phonon-levels R` and `--elph-encoded-phonon-levels R` are also
+  level counts.  They retain `R` encoded local basis states per selected mode.
+
+For example, `--phonon-cutoffs 3` gives four unencoded local levels per mode
+(`|0>`, `|1>`, `|2>`, `|3>`), while `--elph-encoded-phonon-levels 2` gives two
+retained encoded local states per selected mode.  The number of selected modes is
+set separately by the Huang-Rhys mode filter; encoded level counts do not select
+how many modes are kept.
+
 ## 3. Fully Electronic NQS Comparison
 
 The existing fully electronic NQS workflow represents molecular active-space
@@ -917,6 +934,8 @@ Combine the variational encoder and mixed-radix NQS:
 
 Important parameters:
 
+- `--phonon-cutoff`: maximum Fock occupation in the unencoded Holstein helper;
+  the local dimension is `phonon_cutoff + 1`.
 - `--full-phonon-levels`: number of Fock levels available inside each `C[l]`.
 - `--encoded-phonon-levels`: number of retained encoded local basis states.
 - `--macroiterations`: number of alternating `phi` and `C[l]` updates.
@@ -985,6 +1004,11 @@ Without an encoder file, this command uses the lowest
 precomputed `.npz` containing either an `encoders` array with shape
 `(n_modes, full_levels, encoded_levels)` or keys `encoder_0`, `encoder_1`, ...
 for the selected Huang-Rhys modes.
+
+For molecular runs, `--phonon-cutoffs` remains a maximum occupation and therefore
+uses `cutoff + 1` local levels before any encoding.  In contrast,
+`--elph-full-phonon-levels` and `--elph-encoded-phonon-levels` are direct level
+counts, with no `+1` conversion.
 
 The molecular script can also optimize the encoders before cache export:
 

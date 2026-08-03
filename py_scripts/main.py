@@ -115,8 +115,9 @@ parser.add_argument(
     "--phonon-cutoffs",
     default="5",
     help=(
-        "Per-mode phonon Fock cutoffs for MKCT-ELPH. Use an integer for all "
-        "modes or a comma-separated list such as 1,1,2 (default: 1)."
+        "Per-mode maximum phonon Fock occupations for MKCT-ELPH. The local "
+        "dimension is cutoff + 1. Use an integer for all modes or a "
+        "comma-separated list such as 1,1,2 (default: 5)."
     ),
 )
 parser.add_argument(
@@ -133,8 +134,9 @@ parser.add_argument(
     type=int,
     default=None,
     help=(
-        "Full local phonon levels used before encoding. Required with "
-        "--elph-encoded-modes unless --elph-encoder-file is provided."
+        "Full local phonon level count used before encoding. This is a direct "
+        "dimension, not a cutoff. Required with --elph-encoded-modes unless "
+        "--elph-encoder-file is provided."
     ),
 )
 parser.add_argument(
@@ -142,8 +144,9 @@ parser.add_argument(
     type=int,
     default=None,
     help=(
-        "Retained local encoded phonon levels. Required with "
-        "--elph-encoded-modes unless --elph-encoder-file is provided."
+        "Retained local encoded phonon level count. This is a direct "
+        "dimension, not a cutoff. Required with --elph-encoded-modes unless "
+        "--elph-encoder-file is provided."
     ),
 )
 parser.add_argument(
