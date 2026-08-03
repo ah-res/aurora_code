@@ -11,12 +11,15 @@ conda activate KPNQS
 cd "${REPO_ROOT}"
 
 METHODS=(MKCT MKCT-NQS MKCT-NQS-ELPH)
+RUN_OUTPUT_ROOT="${RUN_OUTPUT_ROOT:-${SCRIPT_DIR}/H2_total_outputs}"
 ELPH_FULL_PHONON_LEVELS="${ELPH_FULL_PHONON_LEVELS:-3}"
 ELPH_ENCODED_PHONON_LEVELS="${ELPH_ENCODED_PHONON_LEVELS:-2}"
+ELPH_VMC_PHONON_CUTOFF="${ELPH_VMC_PHONON_CUTOFF:-3}"
 
 # Keep VMC defaults explicit so this total run is reproducible from the log file.
 VMC_ARGS=(
     --elph-nqs-backend vmc
+    --phonon-cutoffs "${ELPH_VMC_PHONON_CUTOFF}"
     --elph-nqs-vmc-samples "${ELPH_NQS_VMC_SAMPLES:-10000}"
     --elph-nqs-vmc-samples-max "${ELPH_NQS_VMC_SAMPLES_MAX:-1000000}"
     --elph-nqs-vmc-unique-min "${ELPH_NQS_VMC_UNIQUE_MIN:-100}"
@@ -35,7 +38,9 @@ run_case() {
     shift 2
 
     local active_size=$((2 * i))
-    local out_file="${SCRIPT_DIR}/H2_${i}_${tag}.out"
+    local run_dir="${RUN_OUTPUT_ROOT}/H2_${i}/${tag}"
+    local out_file="${run_dir}/run.out"
+    mkdir -p "${run_dir}"
 
     echo "Running H2_${i} (${tag}); writing ${out_file}"
     python -u py_scripts/main.py \
@@ -43,6 +48,7 @@ run_case() {
         --active-orbitals "${active_size}" \
         --active-electrons "${active_size}" \
         --methods "${METHODS[@]}" \
+        --run-label "${tag}" \
         "$@" \
         > "${out_file}" 2>&1
 }
