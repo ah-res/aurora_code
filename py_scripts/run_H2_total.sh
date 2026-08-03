@@ -53,7 +53,7 @@ run_case() {
         > "${out_file}" 2>&1
 }
 
-for i in {1..2}; do
+for i in {1..4}; do
     run_case "${i}" no_encoding_no_vmc
     run_case "${i}" no_encoding_vmc "${VMC_ARGS[@]}"
     run_case "${i}" encoding_no_vmc "${ENCODING_ARGS[@]}"
