@@ -62,8 +62,8 @@ args = parser.parse_args()
 
 import numpy as np
 
-from snqs_kpm.mkct.mkctpy import CFMKCT
-from snqs_kpm.mkct.utils_mkct import HARTREE_TO_EV, load_mkct_data
+from aurora_mkct.mkct.mkctpy import CFMKCT
+from aurora_mkct.mkct.utils_mkct import HARTREE_TO_EV, load_mkct_data
 
 
 def load_saved_fci(data_name: str, path_root: str):

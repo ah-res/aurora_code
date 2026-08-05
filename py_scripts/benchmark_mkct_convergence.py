@@ -86,8 +86,8 @@ args = parser.parse_args()
 import matplotlib.pyplot as plt
 import numpy as np
 
-from snqs_kpm import FCI_AS, generate_mol_data, molecule_basis_name, nqs_artifact_name
-from snqs_kpm.mkct import MKCT_AS
+from aurora_mkct import FCI_AS, generate_mol_data, molecule_basis_name, nqs_artifact_name
+from aurora_mkct.mkct import MKCT_AS
 
 
 TOLERANCES = (1e-2, 1e-3, 1e-4, 1e-5, 1e-6)

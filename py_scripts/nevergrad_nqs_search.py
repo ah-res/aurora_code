@@ -170,7 +170,7 @@ def optimizer_state_summary(optimizer):
 
 def load_energy_probe_dipole_series(molecule_fname, dipole_series_fname=None):
     """Load optional dipole data, falling back to no dipoles for energy-only probes."""
-    from snqs_kpm.nqs.utils.system import load_dipole_series
+    from aurora_mkct.nqs.utils.system import load_dipole_series
 
     try:
         return load_dipole_series(
@@ -619,7 +619,7 @@ def build_arg_parser():
 
 
 def _masking_from_args(args):
-    from snqs_kpm.nqs.network.network.base import NadeMasking
+    from aurora_mkct.nqs.network.network.base import NadeMasking
 
     if args.no_mask_psi and args.full_mask_psi:
         raise ValueError("At most one of -no_mask_psi and -full_mask_psi can be specified.")
@@ -632,13 +632,13 @@ def _masking_from_args(args):
 
 def build_nqs_optimizer(args, save_loc, lr, lr_lut, seed):
     """Construct the existing NQS optimizer object without running pretraining."""
-    from snqs_kpm.filenames import active_space_tag, basis_tag, nqs_tagged_stem
-    from snqs_kpm.nqs.network.network.activations import SoftmaxLogProbAmps
-    from snqs_kpm.nqs.network.network.base import InputEncoding
-    from snqs_kpm.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
-    from snqs_kpm.nqs.optimizer.energy import PartialSamplingOptimizer
-    from snqs_kpm.nqs.utils.hilbert import Encoding, Hilbert
-    from snqs_kpm.nqs.utils.system import load_molecule, set_global_seed
+    from aurora_mkct.filenames import active_space_tag, basis_tag, nqs_tagged_stem
+    from aurora_mkct.nqs.network.network.activations import SoftmaxLogProbAmps
+    from aurora_mkct.nqs.network.network.base import InputEncoding
+    from aurora_mkct.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
+    from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
+    from aurora_mkct.nqs.utils.hilbert import Encoding, Hilbert
+    from aurora_mkct.nqs.utils.system import load_molecule, set_global_seed
 
     set_global_seed(seed)
     molecule, qubit_hamiltonian = load_molecule(
@@ -739,7 +739,7 @@ def build_nqs_optimizer(args, save_loc, lr, lr_lut, seed):
 
 
 def evaluate_optimizer(opt, n_batches=1):
-    from snqs_kpm.nqs.utils import complex as cplx
+    from aurora_mkct.nqs.utils import complex as cplx
 
     energies = []
     variances = []
@@ -781,7 +781,7 @@ def evaluate_optimizer(opt, n_batches=1):
 
 
 def training_metrics(opt):
-    from snqs_kpm.nqs.optimizer.utils import LogKey
+    from aurora_mkct.nqs.optimizer.utils import LogKey
 
     def log_curve(log_key):
         return [
@@ -1010,7 +1010,7 @@ def continue_command(args, best):
     candidate = best["candidate"]
     checkpoint = best.get("checkpoint") or "<best-checkpoint>"
     return (
-        f"{sys.executable} -u -m snqs_kpm.nqs.run_training "
+        f"{sys.executable} -u -m aurora_mkct.nqs.run_training "
         f"-m {args.molecule} -o <output-dir> -l {checkpoint} "
         f"-lr {candidate['lr']} -lr_lut {candidate['lr_lut']} "
         f"-n_train <epochs>"

@@ -5,12 +5,12 @@ import torch
 from torch import nn
 
 from py_scripts import nevergrad_nqs_search as ngs
-from snqs_kpm.nqs import _base
-from snqs_kpm.nqs.optimizer.utils import LogKey
+from aurora_mkct.nqs import _base
+from aurora_mkct.nqs.optimizer.utils import LogKey
 
 
 def test_energy_probe_dipole_series_falls_back_to_empty_list(monkeypatch):
-    import snqs_kpm.nqs.utils.system as system
+    import aurora_mkct.nqs.utils.system as system
 
     def exits(*args, **kwargs):
         raise SystemExit(1)

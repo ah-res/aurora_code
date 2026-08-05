@@ -161,7 +161,7 @@ def print_values(label, values, temperature_k, boltzmann_cutoff):
 
 
 def load_and_filter_elph_modes(args):
-    from snqs_kpm.elph import (
+    from aurora_mkct.elph import (
         calculate_pyscf_eph_couplings_and_frequencies,
         select_huang_rhys_modes_for_couplings,
     )
@@ -213,8 +213,8 @@ def main():
     if args.skip_electronic and args.skip_elph:
         raise ValueError("Cannot skip both electronic and electron-phonon solves.")
 
-    from snqs_kpm.elph import build_electron_phonon_hamiltonian
-    from snqs_kpm.mkct.utils_mkct import (
+    from aurora_mkct.elph import build_electron_phonon_hamiltonian
+    from aurora_mkct.mkct.utils_mkct import (
         _electron_phonon_ground_guess,
         _load_mkct_operators,
     )

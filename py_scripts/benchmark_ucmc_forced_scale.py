@@ -13,8 +13,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 
-from snqs_kpm.mkct.mkctpy import CFMKCT, EV_TO_HARTREE
-from snqs_kpm.mkct.utils_mkct import HARTREE_TO_EV, load_mkct_data
+from aurora_mkct.mkct.mkctpy import CFMKCT, EV_TO_HARTREE
+from aurora_mkct.mkct.utils_mkct import HARTREE_TO_EV, load_mkct_data
 
 
 def parse_args() -> argparse.Namespace:

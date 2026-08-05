@@ -5,7 +5,7 @@ import pytest
 import scipy.sparse as sp
 import torch
 
-from snqs_kpm.kpm.kpmpy import correlation_moments
+from aurora_mkct.kpm.kpmpy import correlation_moments
 
 
 def _reference_moments(hamiltonian, dipoles, state, n_moments,

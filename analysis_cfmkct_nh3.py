@@ -4,8 +4,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-from snqs_kpm import FCI_AS
-from snqs_kpm.mkct import MKCT_AS
+from aurora_mkct import FCI_AS
+from aurora_mkct.mkct import MKCT_AS
 
 
 DATA_NAME = "NH3_sto3g_8_7"

@@ -133,14 +133,14 @@ def main():
     import scipy.sparse as sp
     import scipy.sparse.linalg as spla
 
-    from snqs_kpm.elph import (
+    from aurora_mkct.elph import (
         build_conventional_electron_phonon_hamiltonian,
         calculate_pyscf_eph_couplings_and_frequencies,
         load_active_space_states,
         parse_phonon_cutoffs,
     )
-    from snqs_kpm.mkct.mkctpy import CFMKCT
-    from snqs_kpm.mkct.utils_mkct import _load_mkct_operators
+    from aurora_mkct.mkct.mkctpy import CFMKCT
+    from aurora_mkct.mkct.utils_mkct import _load_mkct_operators
 
     rows = []
     total_started = time.perf_counter()

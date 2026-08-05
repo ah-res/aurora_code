@@ -2,7 +2,7 @@ import torch
 from torch import nn
 from scipy import sparse
 
-from snqs_kpm.nqs.optimizer.energy import OptimizerBase
+from aurora_mkct.nqs.optimizer.energy import OptimizerBase
 
 
 class _ToyModel(nn.Module):

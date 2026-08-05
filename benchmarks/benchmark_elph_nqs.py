@@ -26,7 +26,7 @@ import numpy as np
 import scipy.sparse as sp
 import torch
 
-from snqs_kpm.elph import (
+from aurora_mkct.elph import (
     ProductElectronPhononBasis,
     build_spinless_holstein_hamiltonian,
     exact_ground_state,

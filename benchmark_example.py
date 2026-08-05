@@ -11,7 +11,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
-from snqs_kpm import (
+from aurora_mkct import (
     FCI_AS,
     KPM_AS,
     active_space_tag,
@@ -209,7 +209,7 @@ def main():
             "-n_train", str(N_TRAIN),
         ]
         nqs_command = [
-            sys.executable, "-u", "-m", "snqs_kpm.nqs.run", *common_arguments
+            sys.executable, "-u", "-m", "aurora_mkct.nqs.run", *common_arguments
         ]
         report["commands"]["nqs"] = nqs_command
         _, nqs_seconds = _time_call("nqs", _run_command, nqs_command)
@@ -225,7 +225,7 @@ def main():
             sys.executable,
             "-u",
             "-m",
-            "snqs_kpm.nqs.run_moments",
+            "aurora_mkct.nqs.run_moments",
             "-c",
             "-NOM",
             str(N_MOMENTS),

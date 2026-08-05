@@ -1,8 +1,8 @@
 # NQS Architecture Summary
 
 This note summarizes the neural quantum state (NQS) architecture implemented in
-`snqs_kpm/nqs`. The user request mentioned `snqs_npm`; this repository does not
-contain that folder, so this summary refers to the `snqs_kpm/nqs` package.
+`aurora_mkct/nqs`. The user request mentioned `snqs_npm`; this repository does not
+contain that folder, so this summary refers to the `aurora_mkct/nqs` package.
 
 ## Mathematical Pipeline
 
@@ -31,12 +31,12 @@ $$
 
 The main implementation path is:
 
-- `snqs_kpm/nqs/_base.py`: ground-state NQS training.
-- `snqs_kpm/nqs/_base_moments.py`: KPM/correlation-moment generation.
-- `snqs_kpm/nqs/network/wavefunction.py`: complex wavefunction wrapper.
-- `snqs_kpm/nqs/network/network/nade.py`: orbital NADE neural architecture.
-- `snqs_kpm/nqs/optimizer/energy.py`: variational optimization.
-- `snqs_kpm/nqs/optimizer/hamiltonian.py`: sparse Pauli Hamiltonian backend.
+- `aurora_mkct/nqs/_base.py`: ground-state NQS training.
+- `aurora_mkct/nqs/_base_moments.py`: KPM/correlation-moment generation.
+- `aurora_mkct/nqs/network/wavefunction.py`: complex wavefunction wrapper.
+- `aurora_mkct/nqs/network/network/nade.py`: orbital NADE neural architecture.
+- `aurora_mkct/nqs/optimizer/energy.py`: variational optimization.
+- `aurora_mkct/nqs/optimizer/hamiltonian.py`: sparse Pauli Hamiltonian backend.
 
 ## Fermionic Hamiltonian
 
@@ -70,7 +70,7 @@ uses them.
 
 ## Jordan-Wigner Transformation
 
-The Jordan-Wigner transform in `snqs_kpm/transforms/jordan_wigner.py` maps each
+The Jordan-Wigner transform in `aurora_mkct/transforms/jordan_wigner.py` maps each
 spin orbital to one qubit. The creation and annihilation operators are encoded as
 
 $$
@@ -132,7 +132,7 @@ with additional \(XY/YX\) terms when the coefficient is complex.
 
 ## Restricted Hilbert Space
 
-The Hilbert utilities in `snqs_kpm/nqs/utils/hilbert.py` represent computational
+The Hilbert utilities in `aurora_mkct/nqs/utils/hilbert.py` represent computational
 basis states as signed bit strings,
 
 $$
@@ -481,7 +481,7 @@ backpropagates the centered estimator through the neural log-wavefunction.
 
 ## Moment-generation Path
 
-The moment workflow in `snqs_kpm/nqs/_base_moments.py` reuses the same trained
+The moment workflow in `aurora_mkct/nqs/_base_moments.py` reuses the same trained
 wavefunction and Pauli backend. For KPM, the Hamiltonian is scaled to a
 Chebyshev domain:
 
