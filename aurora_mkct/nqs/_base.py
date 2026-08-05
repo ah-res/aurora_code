@@ -28,7 +28,6 @@ from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
 from aurora_mkct.nqs.optimizer.utils import LogKey
 
 from aurora_mkct.nqs.utils.functional import export_script, export_summary
-from aurora_mkct.nqs.utils.ascii import success
 from aurora_mkct.filenames import active_space_tag, basis_tag, nqs_tagged_stem
 import argparse
 
@@ -886,7 +885,6 @@ def run_from_parser(parser):
         print("")
         from py_scripts.nevergrad_nqs_search import run_search
         run_search(nevergrad_args)
-        success()
         return
 
     print(f"Running experimental script: {__file__}\nResults will be saved to: {exp_name}/")
@@ -946,8 +944,6 @@ def run_from_parser(parser):
          verbose=args.verbose,
          seed=args.seed,
          post_training_summary=args.post_training_summary)
-
-    success()
 
 def run(*args, **kwargs):
     run_from_parser(get_parser(*args, **kwargs))
