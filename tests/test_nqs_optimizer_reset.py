@@ -75,6 +75,18 @@ class _OneStateHamiltonian:
         return sparse.csr_matrix([[2.0]])
 
 
+class _TwoStateHamiltonian:
+    def __init__(self):
+        self.updated_indices = None
+
+    def update_H(self, states_idx, check_unseen=True, assume_unique=True):
+        self.updated_indices = states_idx
+
+    def get_H(self, states_idx):
+        assert states_idx.shape == (2,)
+        return sparse.eye(2, format="csr")
+
+
 def _all_parameters(wavefunction):
     return list(wavefunction.model.parameters())
 
@@ -141,3 +153,15 @@ def test_calculate_local_energy_keeps_single_sample_indices_one_dimensional():
 
     assert harness.pauli_hamiltonian.updated_indices.shape == (1,)
     torch.testing.assert_close(local_energy, torch.tensor([[2.0, -0.0]]))
+
+
+def test_calculate_local_energy_flattens_column_vector_indices():
+    harness = _OptimizerResetHarness(_ToyWavefunction())
+    harness.hilbert = _OneStateHilbert()
+    harness.pauli_hamiltonian = _TwoStateHamiltonian()
+
+    psi = torch.tensor([[1.0, 0.0], [1.0, 0.0]])
+    local_energy = harness.calculate_local_energy(torch.tensor([[0], [1]]), psi=psi)
+
+    assert harness.pauli_hamiltonian.updated_indices.shape == (2,)
+    torch.testing.assert_close(local_energy, torch.tensor([[1.0, -0.0], [1.0, -0.0]]))

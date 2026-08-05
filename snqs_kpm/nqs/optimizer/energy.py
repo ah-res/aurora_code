@@ -239,9 +239,9 @@ class OptimizerBase(ABC):
                                        states will be computed.
         ret_complex : Return as compelx numpy array (False) or complex torch array (True default).
         '''
-        # Keep a one-state sample as a length-one index array; sparse slicing
-        # below assumes array semantics even when sampling collapses to one basis state.
-        states_idx = np.atleast_1d(self.hilbert.to_idx_array(states_idx))
+        # Keep index inputs as a flat array; electronic Hilbert helpers may return
+        # shape (n, 1), while one-state samples can collapse to a scalar.
+        states_idx = np.ravel(self.hilbert.to_idx_array(states_idx))
 
         if psi is None:
             psi = self.wavefunction.psi(self.hilbert.idx2state(states_idx, use_restricted_idxs=False), ret_complex=True)
