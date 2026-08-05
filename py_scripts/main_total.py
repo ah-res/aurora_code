@@ -13,6 +13,7 @@ import csv
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -143,6 +144,40 @@ def write_timings_csv(path, timings):
         writer.writerow(["stage", "seconds"])
         for stage, elapsed in timings.items():
             writer.writerow([stage, f"{elapsed:.9f}"])
+
+
+def copy_existing_file(src, dst):
+    src = Path(src)
+    if not src.is_file():
+        return None
+    dst = Path(dst)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst)
+    return dst
+
+
+def copy_nqs_training_pdfs(result_dir, data_name, run_tag, nqs_dir, info):
+    copied = []
+    electronic_pdf = nqs_dir / f"training_{run_tag}_NQS.pdf"
+    copied_path = copy_existing_file(
+        electronic_pdf,
+        result_dir / f"{data_name}_training_electronic_NQS.pdf",
+    )
+    if copied_path is not None:
+        copied.append(copied_path)
+
+    for method, method_info in info.items():
+        pdf_path = method_info.get("elph_nqs_training_curve_pdf")
+        if not pdf_path:
+            continue
+        tag = re.sub(r"[^A-Za-z0-9]+", "_", method).strip("_")
+        copied_path = copy_existing_file(
+            pdf_path,
+            result_dir / f"{data_name}_training_{tag}.pdf",
+        )
+        if copied_path is not None:
+            copied.append(copied_path)
+    return copied
 
 
 def existing_nqs_artifact(dataset_dir, data_name, suffix, nqs_artifact_name):
@@ -730,6 +765,15 @@ def main():
     result_dir = Path(args.result_root) / data_name / run_label_tag(args.run_label)
     result_dir.mkdir(parents=True, exist_ok=True)
     print(f"Run result directory: {result_dir}")
+    copied_training_pdfs = copy_nqs_training_pdfs(
+        result_dir,
+        data_name,
+        run_tag,
+        nqs_dir,
+        info,
+    )
+    for pdf_path in copied_training_pdfs:
+        print(f"Copied NQS training PDF to {pdf_path}")
 
     filename_tags = {
         "FCI": "FCI",
