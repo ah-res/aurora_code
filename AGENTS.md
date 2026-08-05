@@ -4,15 +4,15 @@
 
 KPNQS is a research Python codebase for molecular electronic-structure calculations,
 neural quantum states, and Kernel Polynomial Method (KPM) absorption spectra. The
-main package is `snqs_kpm`; `tutorials.ipynb` demonstrates the end-to-end workflow.
+main package is `aurora_mkct`; `tutorials.ipynb` demonstrates the end-to-end workflow.
 
 ## Repository layout
 
-- `snqs_kpm/chem/`: molecule generation and electronic-structure utilities.
-- `snqs_kpm/kpm/`: KPM implementations and absorption-spectrum helpers.
-- `snqs_kpm/nqs/`: neural quantum-state training and moment-generation entry points.
-- `snqs_kpm/ops/`, `snqs_kpm/transforms/`: operator representations and mappings.
-- `snqs_kpm/src_cpp/`: Cython extensions used by NQS routines.
+- `aurora_mkct/chem/`: molecule generation and electronic-structure utilities.
+- `aurora_mkct/kpm/`: KPM implementations and absorption-spectrum helpers.
+- `aurora_mkct/nqs/`: neural quantum-state training and moment-generation entry points.
+- `aurora_mkct/ops/`, `aurora_mkct/transforms/`: operator representations and mappings.
+- `aurora_mkct/src_cpp/`: Cython extensions used by NQS routines.
 - `molecules/`: molecular inputs and generated Hamiltonian/dipole data.
 - `data/`: training checkpoints, logs, and generated plots.
 - `tutorials.ipynb`: primary executable tutorial.
@@ -36,7 +36,7 @@ conda activate KPNQS
 Build or rebuild the Cython extensions from the repository root with:
 
 ```bash
-python snqs_kpm/src_cpp/setup.py build_ext --inplace --force
+python aurora_mkct/src_cpp/setup.py build_ext --inplace --force
 ```
 
 On Linux, the build expects a compiler with OpenMP support.
@@ -46,8 +46,8 @@ On Linux, the build expects a compiler with OpenMP support.
 The primary command-line entry points are:
 
 ```bash
-python -u -m snqs_kpm.nqs.run
-python -u -m snqs_kpm.nqs.run_moments
+python -u -m aurora_mkct.nqs.run
+python -u -m aurora_mkct.nqs.run_moments
 ```
 
 Consult `tutorials.ipynb` for the required molecule, output, architecture, and
@@ -59,7 +59,7 @@ use paths relative to the current directory.
 There is currently no formal automated test suite. For Python changes, always run:
 
 ```bash
-python -m compileall -q snqs_kpm
+python -m compileall -q aurora_mkct
 git diff --check
 ```
 
@@ -89,8 +89,8 @@ was not run. Report the test result briefly, including some numerical data.
   equivalence before changing any of these.
 - `KPM_AS` intentionally selects `N_moments` and `N_division` internally. Do not
   alter that public behavior without an explicit request.
-- Keep public exports synchronized between `snqs_kpm/kpm/__init__.py` and
-  `snqs_kpm/__init__.py` when adding or removing public KPM functions.
+- Keep public exports synchronized between `aurora_mkct/kpm/__init__.py` and
+  `aurora_mkct/__init__.py` when adding or removing public KPM functions.
 - Maintain compatibility with the tutorial unless the task explicitly changes its
   workflow.
 
@@ -122,7 +122,7 @@ following behavior unless the user explicitly requests a change.
 
 - Persisted calculations use a sanitized basis and active-space identity, e.g.
   `NH3_sto3g_8_7`; punctuation is removed from basis tags (`def2-tzvp` becomes
-  `def2tzvp`). Helpers live in `snqs_kpm/filenames.py`.
+  `def2tzvp`). Helpers live in `aurora_mkct/filenames.py`.
 - `generate_mol_data()` returns this qualified dataset name and has
   `use_cache=True` by default. A cache is reused only when its required files,
   HDF5 container, basis, and actual finite results for every requested method
@@ -152,9 +152,9 @@ Algorithmic issue status:
 
 - **FIXED in this repository:** the absorption recurrence initializes
   `a0 = dipole @ psi` and uses the required `a1 = H_tilde @ a0` in
-  `snqs_kpm/kpm/kpmpy.py`. The publication reference at
+  `aurora_mkct/kpm/kpmpy.py`. The publication reference at
   <https://github.com/Weitheskmt/KPNQS> instead uses the incorrect
-  `a1 = H_tilde @ psi` in `snqs_kpm/nqs/_base_moments.py`; `psi` is not
+  `a1 = H_tilde @ psi` in `aurora_mkct/nqs/_base_moments.py`; `psi` is not
   dipole-transformed elsewhere.
 - **FIXED in this repository:** the dipole-excited state is centered before the
   recurrence, removing the elastic ground-state contribution that otherwise

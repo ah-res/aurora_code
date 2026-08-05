@@ -17,8 +17,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from snqs_kpm.mkct.mkctpy import CFMKCT  # noqa: E402
-from snqs_kpm.mkct.utils_mkct import (  # noqa: E402
+from aurora_mkct.mkct.mkctpy import CFMKCT  # noqa: E402
+from aurora_mkct.mkct.utils_mkct import (  # noqa: E402
     CUTOFF_START,
     CUTOFF_STEP,
     HARTREE_TO_EV,

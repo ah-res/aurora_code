@@ -300,15 +300,15 @@ args = parser.parse_args()
 import matplotlib.pyplot as plt
 import numpy as np
 
-from snqs_kpm import (
+from aurora_mkct import (
     active_space_tag,
     basis_tag,
     generate_mol_data,
     nqs_artifact_name,
     nqs_tagged_stem,
 )
-from snqs_kpm import FCI_AS, MKCT_AS, get_spe
-from snqs_kpm.elph import (
+from aurora_mkct import FCI_AS, MKCT_AS, get_spe
+from aurora_mkct.elph import (
     calculate_pyscf_eph_couplings_and_frequencies,
     select_huang_rhys_modes_for_couplings,
 )
@@ -525,7 +525,7 @@ nevergrad_sampling_command = [
 ]
 
 nqs_command = [
-    sys.executable, "-u", "-m", "snqs_kpm.nqs.run",
+    sys.executable, "-u", "-m", "aurora_mkct.nqs.run",
     # "-c",
     ] + arc_command + direct_nqs_sampling_command + nn_command
 
@@ -612,7 +612,7 @@ if nqs_required:
             sys.executable,
             "-u",
             "-m",
-            "snqs_kpm.nqs.run_training",
+            "aurora_mkct.nqs.run_training",
             "--nevergrad",
             "--nevergrad_budget",
             str(args.nevergrad_budget),
@@ -683,7 +683,7 @@ if nqs_required:
         sys.executable,
         "-u",
         "-m",
-        "snqs_kpm.nqs.run_moments",
+        "aurora_mkct.nqs.run_moments",
         "-c",
         "-NOM",
         "0",

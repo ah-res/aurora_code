@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from snqs_kpm import FCI_AS, generate_mol_data, get_spe
+from aurora_mkct import FCI_AS, generate_mol_data, get_spe
 
 
 pytestmark = [
@@ -77,7 +77,7 @@ def test_h2o_end_to_end_workflow(tmp_path, monkeypatch):
         "-output_freq", "100",
         "-save_freq", "-1",
     ]
-    _run_module(repo_root, "snqs_kpm.nqs.run", common_arguments)
+    _run_module(repo_root, "aurora_mkct.nqs.run", common_arguments)
 
     checkpoint = output_dir / "energy_optimizer_sto3g_8_6.pth"
     assert checkpoint.is_file()
@@ -86,7 +86,7 @@ def test_h2o_end_to_end_workflow(tmp_path, monkeypatch):
     # publication-resolution spectrum calculation.
     _run_module(
         repo_root,
-        "snqs_kpm.nqs.run_moments",
+        "aurora_mkct.nqs.run_moments",
         ["-c", "-NOM", "1000", *common_arguments],
     )
 

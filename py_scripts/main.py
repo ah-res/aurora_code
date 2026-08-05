@@ -436,15 +436,15 @@ args = parser.parse_args()
 import matplotlib.pyplot as plt
 import numpy as np
 
-from snqs_kpm import (
+from aurora_mkct import (
     active_space_tag,
     basis_tag,
     generate_mol_data,
     nqs_artifact_name,
     nqs_tagged_stem,
 )
-from snqs_kpm import FCI_AS, MKCT_AS, MKCT_NQS_ELPH_AS, get_spe
-from snqs_kpm.elph import (
+from aurora_mkct import FCI_AS, MKCT_AS, MKCT_NQS_ELPH_AS, get_spe
+from aurora_mkct.elph import (
     calculate_pyscf_eph_couplings_and_frequencies,
     identity_phonon_encoders,
     load_active_space_states,
@@ -855,7 +855,7 @@ if args.molecule_aware_nqs:
     ]
 
 nqs_command = [
-    sys.executable, "-u", "-m", "snqs_kpm.nqs.run",
+    sys.executable, "-u", "-m", "aurora_mkct.nqs.run",
     # "-c",
     ] + arc_command + direct_nqs_sampling_command + nn_command
 
@@ -917,7 +917,7 @@ if nqs_required:
         sys.executable,
         "-u",
         "-m",
-        "snqs_kpm.nqs.run_moments",
+        "aurora_mkct.nqs.run_moments",
         "-c",
         "-NOM",
         "0",

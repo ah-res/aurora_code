@@ -100,7 +100,7 @@ parser.add_argument(
     "--lr-lut",
     type=float,
     default=0.01,
-    help="LUT learning rate, matching snqs_kpm.nqs.run default.",
+    help="LUT learning rate, matching aurora_mkct.nqs.run default.",
 )
 parser.add_argument("--n-layer", type=int, default=1)
 parser.add_argument("--n-hid", type=int, default=64)
@@ -129,7 +129,7 @@ parser.add_argument(
 )
 args = parser.parse_args()
 
-from snqs_kpm import active_space_tag, basis_tag, generate_mol_data, nqs_tagged_stem
+from aurora_mkct import active_space_tag, basis_tag, generate_mol_data, nqs_tagged_stem
 
 
 data_name = generate_mol_data(
@@ -173,7 +173,7 @@ command = [
     sys.executable,
     "-u",
     "-m",
-    "snqs_kpm.nqs.run_training",
+    "aurora_mkct.nqs.run_training",
     "-o",
     out_dir,
     "-m",

@@ -42,13 +42,13 @@ REPO_ROOT = ROOT.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from snqs_kpm.chem import MolecularData, active_space, dipole_moments  # noqa: E402
-from snqs_kpm.chem._run_pyscf import run_pyscf  # noqa: E402
-from snqs_kpm.chem._run_psi4 import run_psi4  # noqa: E402
-from snqs_kpm.chem.utils_geometry import get_geometry  # noqa: E402
-from snqs_kpm.kpm.utils_kpm import gaussian_delta  # noqa: E402
-from snqs_kpm.ops import PauliStrings  # noqa: E402
-from snqs_kpm.transforms import get_fermion_operator, jordan_wigner  # noqa: E402
+from aurora_mkct.chem import MolecularData, active_space, dipole_moments  # noqa: E402
+from aurora_mkct.chem._run_pyscf import run_pyscf  # noqa: E402
+from aurora_mkct.chem._run_psi4 import run_psi4  # noqa: E402
+from aurora_mkct.chem.utils_geometry import get_geometry  # noqa: E402
+from aurora_mkct.kpm.utils_kpm import gaussian_delta  # noqa: E402
+from aurora_mkct.ops import PauliStrings  # noqa: E402
+from aurora_mkct.transforms import get_fermion_operator, jordan_wigner  # noqa: E402
 
 
 HARTREE_TO_EV = 27.211386245988
@@ -167,7 +167,7 @@ def sector_indices(n_orbitals: int, n_alpha: int, n_beta: int) -> tuple[object, 
 
 
 def to_sector_matrix(qubit_operator, hi, selected: np.ndarray):
-    matrix = PauliStrings.from_snqs_kpm(hi, qubit_operator).to_sparse()
+    matrix = PauliStrings.from_aurora_mkct(hi, qubit_operator).to_sparse()
     return matrix[selected][:, selected]
 
 

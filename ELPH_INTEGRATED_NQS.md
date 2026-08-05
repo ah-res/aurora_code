@@ -1,11 +1,11 @@
 # Electron-Phonon Integrated NQS
 
 This note documents the electron-phonon NQS workflow implemented in
-`snqs_kpm.elph`.  The original exact-enumerated reference backend lives in
-`snqs_kpm.elph.elph_nqs` and is exposed by `snqs_kpm.nqs.run_elph`.  The
-molecular VMC backend lives in `snqs_kpm.elph.elph_vmc`, is exposed through
+`aurora_mkct.elph`.  The original exact-enumerated reference backend lives in
+`aurora_mkct.elph.elph_nqs` and is exposed by `aurora_mkct.nqs.run_elph`.  The
+molecular VMC backend lives in `aurora_mkct.elph.elph_vmc`, is exposed through
 `py_scripts/main.py --elph-nqs-backend vmc`, and can also be called directly with
-`python -m snqs_kpm.nqs.run_elph_vmc`.
+`python -m aurora_mkct.nqs.run_elph_vmc`.
 
 This is now a two-backend ELPH-NQS workflow.  The enumerated backend builds
 explicit sparse Hamiltonians, optionally compresses the phonon basis with the
@@ -33,7 +33,7 @@ The architecture has four separable layers:
 These layers are intentionally independent.  For example, encoded-mode options
 change the Hamiltonian basis, while NQS options change only how `psi0` is
 generated for the chosen basis.  The molecular `py_scripts/main.py` CLI uses
-`--elph-encoded-modes`; the toy `python -m snqs_kpm.nqs.run_elph` CLI uses
+`--elph-encoded-modes`; the toy `python -m aurora_mkct.nqs.run_elph` CLI uses
 `--variational-encoder`.
 
 ## Major Version Change: VMC ELPH-NQS Backend
@@ -817,7 +817,7 @@ MKCT_AS(
 The explicit MKCT-NQS-ELPH convenience workflow is:
 
 ```python
-from snqs_kpm import MKCT_NQS_ELPH_AS
+from aurora_mkct import MKCT_NQS_ELPH_AS
 
 energy, intensity, info = MKCT_NQS_ELPH_AS(
     data_name,
@@ -870,8 +870,8 @@ MKCT_NQS_ELPH_AS(..., elph_nqs_backend="vmc", elph_nqs_qubit_phonons=True)
 ```
 
 The enumerated backend is implemented by `export_elph_nqs_artifacts` and the
-trainers in `snqs_kpm.elph.elph_nqs`.  The VMC backend is implemented by
-`export_elph_vmc_nqs_artifacts` in `snqs_kpm.elph.elph_vmc`; it uses
+trainers in `aurora_mkct.elph.elph_nqs`.  The VMC backend is implemented by
+`export_elph_vmc_nqs_artifacts` in `aurora_mkct.elph.elph_vmc`; it uses
 `ElphQubitHilbert`, `ElphQubitWavefunction`, and the existing
 `PartialSamplingOptimizer`.
 
@@ -881,7 +881,7 @@ Build and export a two-site open-boundary Holstein dataset without the
 variational encoder:
 
 ```bash
-/home/ah494165/miniforge3/envs/KPNQS/bin/python -m snqs_kpm.nqs.run_elph \
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -m aurora_mkct.nqs.run_elph \
   --data-name holstein_plain \
   --path-root /tmp \
   --n-sites 2 \
@@ -893,7 +893,7 @@ variational encoder:
 Build and export the same model with the variational encoder:
 
 ```bash
-/home/ah494165/miniforge3/envs/KPNQS/bin/python -m snqs_kpm.nqs.run_elph \
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -m aurora_mkct.nqs.run_elph \
   --data-name holstein_variational \
   --path-root /tmp \
   --n-sites 2 \
@@ -908,7 +908,7 @@ Build and export the same model with the variational encoder:
 Train the mixed-radix electron-phonon NQS before export:
 
 ```bash
-/home/ah494165/miniforge3/envs/KPNQS/bin/python -m snqs_kpm.nqs.run_elph \
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -m aurora_mkct.nqs.run_elph \
   --data-name holstein_mixed_nqs \
   --path-root /tmp \
   --n-sites 2 \
@@ -922,7 +922,7 @@ Train the mixed-radix electron-phonon NQS before export:
 Combine the variational encoder and mixed-radix NQS:
 
 ```bash
-/home/ah494165/miniforge3/envs/KPNQS/bin/python -m snqs_kpm.nqs.run_elph \
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -m aurora_mkct.nqs.run_elph \
   --data-name holstein_encoded_mixed_nqs \
   --path-root /tmp \
   --n-sites 2 \
@@ -1022,7 +1022,7 @@ MKCT-NQS-ELPH with phonon encoding
 
 `FCI` is disabled by default and can be included with `--run-fci`.  The
 electronic NQS is trained with the standard VMC path and exported with
-`snqs_kpm.nqs.run_moments`.  The ELPH-NQS backend defaults to sampled VMC:
+`aurora_mkct.nqs.run_moments`.  The ELPH-NQS backend defaults to sampled VMC:
 
 ```text
 --retrain-nqs
@@ -1177,7 +1177,7 @@ is protected by `--elph-nqs-vmc-max-export-dim`.
 The same VMC export can be run directly when spectra are not needed immediately:
 
 ```bash
-/home/ah494165/miniforge3/envs/KPNQS/bin/python -m snqs_kpm.nqs.run_elph_vmc \
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -m aurora_mkct.nqs.run_elph_vmc \
   <data_name> \
   --path-root ./molecules \
   --phonon-cutoffs 1 \

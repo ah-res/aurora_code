@@ -3,7 +3,7 @@ import pytest
 import scipy.sparse as sp
 import torch
 
-from snqs_kpm.elph import (
+from aurora_mkct.elph import (
     MixedRadixAutoregressiveNQS,
     build_encoded_elph_hamiltonian,
     build_half_encoded_elph_hamiltonian,
@@ -26,9 +26,9 @@ from snqs_kpm.elph import (
     train_mixed_radix_elph_nqs,
     train_qubit_phonon_elph_nqs,
 )
-from snqs_kpm.elph.elph_nqs import _torch_sparse_from_scipy
-from snqs_kpm.filenames import elph_nqs_artifact_name
-from snqs_kpm.mkct import MKCT_AS
+from aurora_mkct.elph.elph_nqs import _torch_sparse_from_scipy
+from aurora_mkct.filenames import elph_nqs_artifact_name
+from aurora_mkct.mkct import MKCT_AS
 
 
 def test_elph_hamiltonian_includes_harmonic_energy():

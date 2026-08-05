@@ -54,7 +54,7 @@ parser.add_argument("--n-unq-samps-max", type=int, default=None)
 args = parser.parse_args()
 
 from py_scripts.nevergrad_nqs_search import resolve_sampling_defaults
-from snqs_kpm import generate_mol_data
+from aurora_mkct import generate_mol_data
 
 
 inferred_electrons, inferred_orbitals = infer_h2_active_space(args.mol_name)
@@ -95,7 +95,7 @@ command = [
     sys.executable,
     "-u",
     "-m",
-    "snqs_kpm.nqs.run_training",
+    "aurora_mkct.nqs.run_training",
     "-o",
     str(out_dir),
     "-m",

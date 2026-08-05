@@ -31,9 +31,9 @@ the repository's existing PyTorch Adam/VMC code.
 ### 2.1 Complex Autoregressive Wavefunction
 
 The NQS ansatz is implemented by `NAQSComplex_NADE_orbitals` in
-`snqs_kpm/nqs/network/wavefunction.py`. The underlying neural model is
+`aurora_mkct/nqs/network/wavefunction.py`. The underlying neural model is
 `ComplexAutoregressiveMachine1D_OrbitalNade` in
-`snqs_kpm/nqs/network/network/nade.py`.
+`aurora_mkct/nqs/network/network/nade.py`.
 
 For a basis configuration `s`, the wavefunction is represented in polar form:
 
@@ -409,10 +409,10 @@ must not terminate the full search.
 The Nevergrad search is exposed through the normal training entrypoint:
 
 ```bash
-python -u -m snqs_kpm.nqs.run_training --nevergrad ...
+python -u -m aurora_mkct.nqs.run_training --nevergrad ...
 ```
 
-The parser in `snqs_kpm/nqs/_base.py` maps the normal NQS arguments into the
+The parser in `aurora_mkct/nqs/_base.py` maps the normal NQS arguments into the
 Nevergrad runner. This means molecule path, Hamiltonian path, architecture,
 sampling settings, masking settings, and output directory are supplied through
 the same user-facing workflow as standard NQS training.
@@ -580,7 +580,7 @@ Short H2_2 Nevergrad-enabled KPM-NQS test:
 Equivalent direct normal-entrypoint Nevergrad probe:
 
 ```bash
-/home/ah494165/miniforge3/envs/KPNQS/bin/python -u -m snqs_kpm.nqs.run_training \
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -u -m aurora_mkct.nqs.run_training \
   --nevergrad \
   --nevergrad_base_checkpoint data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS.pth \
   -m molecules/H2_2_sto3g_4_4_pyscf \

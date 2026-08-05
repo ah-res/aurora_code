@@ -303,7 +303,7 @@ def main():
 
     import matplotlib.pyplot as plt
     from py_scripts.nevergrad_nqs_search import resolve_sampling_defaults
-    from snqs_kpm import (
+    from aurora_mkct import (
         FCI_AS,
         MKCT_AS,
         MKCT_NQS_ELPH_AS,
@@ -313,7 +313,7 @@ def main():
         nqs_artifact_name,
         nqs_tagged_stem,
     )
-    from snqs_kpm.elph import (
+    from aurora_mkct.elph import (
         calculate_pyscf_eph_couplings_and_frequencies,
         identity_phonon_encoders,
         select_huang_rhys_modes_for_couplings,
@@ -395,7 +395,7 @@ def main():
         sys.executable,
         "-u",
         "-m",
-        "snqs_kpm.nqs.run",
+        "aurora_mkct.nqs.run",
         "-o",
         str(nqs_root),
         "-m",
@@ -436,7 +436,7 @@ def main():
         sys.executable,
         "-u",
         "-m",
-        "snqs_kpm.nqs.run_moments",
+        "aurora_mkct.nqs.run_moments",
         "-c",
         "-NOM",
         "0",

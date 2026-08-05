@@ -5,7 +5,7 @@ import h5py
 import numpy as np
 import scipy.sparse as sp
 
-from snqs_kpm.elph import (
+from aurora_mkct.elph import (
     build_conventional_electron_phonon_hamiltonian,
     build_electron_phonon_hamiltonian,
     calculate_pyscf_eph_couplings,

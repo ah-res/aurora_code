@@ -94,8 +94,8 @@ def print_rows(rows):
 def main():
     args = parser.parse_args()
 
-    from snqs_kpm.elph import load_vibrational_modes
-    from snqs_kpm.elph.hamiltonian import (
+    from aurora_mkct.elph import load_vibrational_modes
+    from aurora_mkct.elph.hamiltonian import (
         _load_active_space_metadata,
         _load_molecular_scf_data,
         _reject_psi4_vibrational_metadata,

@@ -37,7 +37,7 @@ def current_style_spectrum(
     dipoles: list[np.ndarray],
     sigma: float,
 ) -> np.ndarray:
-    """Vectorized version matching snqs_kpm.kpm.utils_kpm.spectral_density_many."""
+    """Vectorized version matching aurora_mkct.kpm.utils_kpm.spectral_density_many."""
     ground_index = int(np.argmin(eigenvalues))
     ground_state = eigenvectors[:, ground_index]
     dipole_states = np.column_stack([dipole @ ground_state for dipole in dipoles])

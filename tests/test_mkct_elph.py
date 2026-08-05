@@ -4,14 +4,14 @@ import pickle
 import numpy as np
 import scipy.sparse as sp
 
-from snqs_kpm.mkct import (
+from aurora_mkct.mkct import (
     CFMKCT,
     MKCT_AS,
     MKCT_NQS_ELPH_AS,
     export_mkct_elph_nqs_artifacts,
     load_mkct_elph_data,
 )
-from snqs_kpm.elph import (
+from aurora_mkct.elph import (
     ElphQubitHilbert,
     ElphQubitWavefunction,
     build_elph_vmc_qubit_hamiltonian,
@@ -23,9 +23,9 @@ from snqs_kpm.elph import (
     load_active_space_states,
     optimize_molecular_phonon_encoders,
 )
-from snqs_kpm.filenames import elph_nqs_artifact_name, nqs_artifact_name
-from snqs_kpm.nqs.optimizer.hamiltonian import PauliHamiltonian
-from snqs_kpm.ops import QubitOperator
+from aurora_mkct.filenames import elph_nqs_artifact_name, nqs_artifact_name
+from aurora_mkct.nqs.optimizer.hamiltonian import PauliHamiltonian
+from aurora_mkct.ops import QubitOperator
 
 
 def _write_mkct_dataset(tmp_path, data_name):

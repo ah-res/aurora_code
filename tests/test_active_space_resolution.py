@@ -2,7 +2,7 @@ import pytest
 import json
 import numpy as np
 
-from snqs_kpm import (
+from aurora_mkct import (
     FCI_AS,
     MKCT_AS,
     count_basis_spatial_orbitals,
@@ -11,8 +11,8 @@ from snqs_kpm import (
     resolve_active_space_convention,
     spatial_orbitals_for_shell,
 )
-import snqs_kpm.chem.utils_geometry as utils_geometry
-from snqs_kpm.chem._run_pyscf import _active_space_frozen_orbitals
+import aurora_mkct.chem.utils_geometry as utils_geometry
+from aurora_mkct.chem._run_pyscf import _active_space_frozen_orbitals
 
 
 @pytest.mark.parametrize(

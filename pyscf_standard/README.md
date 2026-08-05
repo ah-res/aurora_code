@@ -2,7 +2,7 @@
 
 This directory contains an independent H2O absorption-spectrum calculation.
 It imports only NumPy, Matplotlib, and PySCF; it does not import or call
-`snqs_kpm` code.
+`aurora_mkct` code.
 
 The workflow performs restricted Kohn-Sham DFT followed by full linear-response
 TDDFT, obtains length-gauge oscillator strengths from PySCF, and broadens each
