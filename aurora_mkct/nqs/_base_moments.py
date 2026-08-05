@@ -15,7 +15,6 @@ from aurora_mkct.nqs.network.network.base import InputEncoding, NadeMasking
 from aurora_mkct.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
 from aurora_mkct.nqs.network.network.activations import SoftmaxLogProbAmps
 from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
-from aurora_mkct.nqs.utils.ascii import success
 from aurora_mkct.nqs.utils.get_Omega import prep_Hamiltonian
 from aurora_mkct.kpm.kpmpy import correlation_moments
 from aurora_mkct.filenames import (
@@ -703,8 +702,6 @@ def run_from_parser(parser, args_list=None):
          device=args.device,
          verbose=args.verbose,
          seed=args.seed)
-
-    success()
 
 def run_moments(*args, **kwargs):
     run_from_parser(get_parser(*args, **kwargs))

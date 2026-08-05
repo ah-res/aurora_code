@@ -17,6 +17,7 @@ from aurora_mkct.chem import (run_psi4,
                            atomic_numbers,
                            basis_sets)
 from aurora_mkct.transforms import get_fermion_operator, jordan_wigner
+from aurora_mkct.logo import success
 import numpy as np
 
 MOLECULE_LIST = np.array(["H2O", "NH3", "C2", "N2", "O2", "H2S", "C2H4O", "Li2CO3", "C6H8", "CNa2O3"])
@@ -873,6 +874,8 @@ def generate_mol_data(mol_name,
         pbc_request,
     ):
         print(f"Using cached molecular data from {path}")
+        # AURORA-owned workflows begin after molecular data is available.
+        success()
         return data_name
 
     if not os.path.exists(path):
@@ -1137,4 +1140,6 @@ def generate_mol_data(mol_name,
     molecule.geometry_optimization = geometry_optimization
     molecule.vibrational_data = vibrational_data
     molecule.save()
+    # AURORA-owned workflows begin after molecular data is available.
+    success()
     return data_name
