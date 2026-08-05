@@ -94,7 +94,7 @@ def parse_args():
         help="Retrain ELPH-NQS artifacts before MKCT-NQS-ELPH; use --no-retrain-elph-nqs to reuse caches.",
     )
     parser.add_argument("--elph-nqs-train-epochs", type=int, default=3000)
-    parser.add_argument("--elph-nqs-lr", type=float, default=0.005)
+    parser.add_argument("--elph-nqs-lr", type=float, default=0.001)
     parser.add_argument("--elph-nqs-seed", type=int, default=0)
     parser.add_argument("--elph-nqs-hidden-size", type=int, default=16)
     parser.add_argument("--elph-nqs-max-enumerated-dim", type=int, default=200000)

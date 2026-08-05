@@ -481,10 +481,18 @@ def _encoder_stationarity_residual_matrix(
     # encoder orthonormality constraint after finite-precision root finding.
     residual = gradient - projector @ gradient
     max_imaginary = np.max(np.abs(residual.imag), initial=0.0)
-    if max_imaginary > 1e-9:
+    residual_scale = max(float(np.max(np.abs(residual.real), initial=0.0)), 1.0)
+    if max_imaginary > max(1e-4, 1e-4 * residual_scale):
         raise ValueError(
             "real variational encoder residual received non-negligible "
             f"imaginary components ({max_imaginary:.3e})."
+        )
+    if max_imaginary > 1e-9:
+        warnings.warn(
+            "Discarding small imaginary numerical noise in real variational "
+            f"encoder residual ({max_imaginary:.3e}).",
+            RuntimeWarning,
+            stacklevel=2,
         )
     return residual.real
 

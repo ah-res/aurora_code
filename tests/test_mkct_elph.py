@@ -1,5 +1,6 @@
 import json
 import pickle
+import warnings
 
 import numpy as np
 import scipy.sparse as sp
@@ -23,6 +24,7 @@ from aurora_mkct.elph import (
     load_active_space_states,
     optimize_molecular_phonon_encoders,
 )
+from aurora_mkct.elph.elph_nqs import _encoder_stationarity_residual_matrix
 from aurora_mkct.filenames import elph_nqs_artifact_name, nqs_artifact_name
 from aurora_mkct.nqs.optimizer.hamiltonian import PauliHamiltonian
 from aurora_mkct.ops import QubitOperator
@@ -198,6 +200,42 @@ def test_molecular_encoder_optimizer_returns_orthonormal_encoders(tmp_path):
     np.testing.assert_allclose(encoder.T @ encoder, np.eye(1), atol=1e-12)
     assert result["history"][0]["macroiteration"] == 0
     assert np.isfinite(result["energy"])
+
+
+def test_encoder_residual_discards_small_imaginary_noise():
+    encoded_state = np.array(
+        [0.7 + 1.0e-5j, 0.2 - 2.0e-5j, 0.6 + 3.0e-5j, 0.3 - 1.0e-5j],
+        dtype=np.complex128,
+    )
+    encoded_state /= np.linalg.norm(encoded_state)
+    encoders = [
+        np.array([[1.0], [0.0]]),
+        np.eye(2),
+    ]
+    hamiltonian = sp.lil_matrix((8, 8), dtype=np.complex128)
+    for electronic_index in range(2):
+        for second_mode_index in range(2):
+            col = np.ravel_multi_index(
+                (electronic_index, 0, second_mode_index), (2, 2, 2)
+            )
+            row = np.ravel_multi_index(
+                (electronic_index, 1, second_mode_index), (2, 2, 2)
+            )
+            hamiltonian[row, col] = 0.2 + 1.0e-5j
+    hamiltonian = hamiltonian.tocsr()
+
+    with warnings.catch_warnings(record=True) as records:
+        warnings.simplefilter("always")
+        residual = _encoder_stationarity_residual_matrix(
+            encoded_state,
+            n_electron_states=2,
+            encoders=encoders,
+            mode_index=0,
+            half_encoded_hamiltonian=hamiltonian,
+        )
+
+    assert residual.dtype == np.float64
+    assert any("Discarding small imaginary" in str(record.message) for record in records)
 
 
 def test_mkct_elph_and_nqs_export_use_same_hamiltonian(tmp_path):

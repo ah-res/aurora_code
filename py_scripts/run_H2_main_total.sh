@@ -11,7 +11,7 @@ LOG_ROOT="${LOG_ROOT:-${RESULT_ROOT}/logs}"
 cd "${REPO_ROOT}"
 mkdir -p "${LOG_ROOT}"
 
-for n in 1 2 3 4; do
+for n in 1 2 3 4 ; do
     active_size=$((2 * n))
     mol_name="H2_${n}"
     run_label="${RUN_LABEL_PREFIX:-main_total}_${mol_name}"
@@ -29,8 +29,8 @@ for n in 1 2 3 4; do
         --xlim "${XLIM:-50.0}" \
         --n-points "${N_POINTS:-1000}" \
         --spectral-convergence "${SPECTRAL_CONVERGENCE:-1e-3}" \
-        --phonon-cutoffs "${PHONON_CUTOFFS:-3}" \
-        --encoded-phonon-levels "${ENCODED_PHONON_LEVELS:-2}" \
+        --phonon-cutoffs "${PHONON_CUTOFFS:-7}" \
+        --encoded-phonon-levels "${ENCODED_PHONON_LEVELS:-4}" \
         --elph-nqs-init-epochs "${ELPH_NQS_INIT_EPOCHS:-100}" \
         --nqs-train-epochs "${NQS_TRAIN_EPOCHS:-3000}" \
         --elph-nqs-train-epochs "${ELPH_NQS_TRAIN_EPOCHS:-3000}" \
