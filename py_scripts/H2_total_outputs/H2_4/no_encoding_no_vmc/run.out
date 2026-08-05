@@ -57,7 +57,7 @@ Loading molecule from ./molecules/H2_4_sto3g_8_8_pyscf/H2_4_sto3g_8_8_pyscf_qubi
 	MP2 energy of None Hartree.
 	CCSD energy of -4.306498896299035 Hartree.
 	CCSD(T) energy of -4.307536237483201 Hartree.
-	FCI energy of -4.307571602006764 Hartree.
+	FCI energy of -4.307571602006766 Hartree.
 
 Hamiltonian for ./molecules/H2_4_sto3g_8_8_pyscf/H2_4_sto3g_8_8_pyscf.hdf5 has:
 	16 qubits (orbitals), with 8 electrons (4/4 alpha/beta).
@@ -267,9 +267,9 @@ Saved NAQSComplex wavefunction model to ./data/H2_4_sto3g_8_8_pyscf/./data/H2_4_
 done.
 Epoch 1 (1 SGD steps with 61.7k samples (4157 unq.) : <E>=N/A, <E_loc>=-0.54118 +/- 0.00000, var(<E_loc>)=1.53945, epoch time=0.00s, total time=0.2s			
 	...2374 unique samples generated --> increasing batch size to 2.5M at epoch 34.
-Epoch 1000 (999 SGD steps with 1.5M samples (269 unq.) : <E>=N/A, <E_loc>=-4.14872 +/- 0.45623, var(<E_loc>)=0.00457, epoch time=0.02s, total time=17.6s			
-Epoch 2000 (1000 SGD steps with 1.2M samples (195 unq.) : <E>=N/A, <E_loc>=-4.28936 +/- 0.00059, var(<E_loc>)=0.00010, epoch time=0.01s, total time=29.4s			
-Epoch 3000 (1000 SGD steps with 1.2M samples (204 unq.) : <E>=N/A, <E_loc>=-4.29015 +/- 0.00014, var(<E_loc>)=0.00008, epoch time=0.01s, total time=40.8s			
+Epoch 1000 (999 SGD steps with 1.5M samples (269 unq.) : <E>=N/A, <E_loc>=-4.14872 +/- 0.45623, var(<E_loc>)=0.00457, epoch time=0.02s, total time=17.8s			
+Epoch 2000 (1000 SGD steps with 1.2M samples (195 unq.) : <E>=N/A, <E_loc>=-4.28936 +/- 0.00059, var(<E_loc>)=0.00010, epoch time=0.01s, total time=30.2s			
+Epoch 3000 (1000 SGD steps with 1.2M samples (204 unq.) : <E>=N/A, <E_loc>=-4.29015 +/- 0.00014, var(<E_loc>)=0.00008, epoch time=0.01s, total time=42.5s			
 Saving checkpoint ./data/H2_4_sto3g_8_8_pyscf/energy_optimizer_sto3g_8_8_NQS.pth....directory already exists:  ./data/H2_4_sto3g_8_8_pyscf
 directory already exists:  ./data/H2_4_sto3g_8_8_pyscf
 Saved NAQSComplex wavefunction model to ./data/H2_4_sto3g_8_8_pyscf/energy_optimizer_sto3g_8_8_NQS_naqs.pth.
@@ -340,7 +340,7 @@ VMC+FCI-----
         @@@@@@%:::---::-%@:::--:::*#:::----:::+@@@@@@+:::--:::%@*---@@+:::--:::%@@@@@@
         @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                                                                                                                                                                                                                                                                        
     
-NQS training time: 48.258 s
+NQS training time: 50.388 s
 Running NQS moment/export (missing NQS artifacts).
 Running experimental script: /Users/alan/KPNQS/snqs_kpm/nqs/_base_moments.py
 Results will be saved to: ./data/H2_4_sto3g_8_8_pyscf/
@@ -400,7 +400,7 @@ Loading molecule from ./molecules/H2_4_sto3g_8_8_pyscf/H2_4_sto3g_8_8_pyscf_qubi
 	MP2 energy of None Hartree.
 	CCSD energy of -4.306498896299035 Hartree.
 	CCSD(T) energy of -4.307536237483201 Hartree.
-	FCI energy of -4.307571602006764 Hartree.
+	FCI energy of -4.307571602006766 Hartree.
 
 Hamiltonian for ./molecules/H2_4_sto3g_8_8_pyscf/H2_4_sto3g_8_8_pyscf.hdf5 has:
 	16 qubits (orbitals), with 8 electrons (4/4 alpha/beta).
@@ -639,7 +639,7 @@ Removed elastic dipole expectations: [-52.91180735-7.14979652e-15j]
         @@@@@@%:::---::-%@:::--:::*#:::----:::+@@@@@@+:::--:::%@*---@@+:::--:::%@@@@@@
         @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                                                                                                                                                                                                                                                                        
     
-NQS moment/export time: 17.299 s
+NQS moment/export time: 17.357 s
 CF-MKCT selected N_cutoff = 30
 MKCT spectrum production time: 0.210 s
 Huang-Rhys mode selection (cutoff=0.01, total_S=4.44677346e+02, target=4.40230573e+02)
@@ -675,9 +675,9 @@ MKCT-ELPH Huang-Rhys mode filter: selected 3/14 modes.
   mode 13: omega=3.93436173e-03 Eh, g_rms=6.98284506e-03 Eh, S=4.00324300e+02, keep
 MKCT-NQS-ELPH encoder preparation time: 0.000 s
 MKCT-NQS-ELPH encoding stage skipped: using unencoded phonon basis.
-ELPH-NQS training started: full-product labels, epochs=3000, H dimension=1058400.
+ELPH-NQS training started: full-product labels, epochs=3000, H dimension=313600.
 Traceback (most recent call last):
-  File "/Users/alan/KPNQS/py_scripts/main.py", line 1033, in <module>
+  File "/Users/alan/KPNQS/py_scripts/main.py", line 1036, in <module>
     energy, intensity, mkct_nqs_elph_info = MKCT_NQS_ELPH_AS(
                                             ^^^^^^^^^^^^^^^^^
   File "/Users/alan/KPNQS/snqs_kpm/mkct/utils_mkct.py", line 924, in MKCT_NQS_ELPH_AS
@@ -693,4 +693,4 @@ Traceback (most recent call last):
     _check_enumerated_training_dimension(
   File "/Users/alan/KPNQS/snqs_kpm/elph/elph_nqs.py", line 1118, in _check_enumerated_training_dimension
     raise ValueError(
-ValueError: full-product ELPH NQS training currently enumerates every coupled basis state. The requested dimension is 1058400, above the configured limit of 200000. Use train_epochs=0 to export the sparse exact coupled ground state for MKCT-NQS-ELPH, reduce phonon_cutoffs/modes, or increase max_dense_dimension for an intentional full-basis training run.
+ValueError: full-product ELPH NQS training currently enumerates every coupled basis state. The requested dimension is 313600, above the configured limit of 200000. Use train_epochs=0 to export the sparse exact coupled ground state for MKCT-NQS-ELPH, reduce phonon_cutoffs/modes, or increase max_dense_dimension for an intentional full-basis training run.

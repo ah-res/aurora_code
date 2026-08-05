@@ -207,9 +207,9 @@ Saved NAQSComplex wavefunction model to ./data/H2_2_sto3g_4_4_pyscf/./data/H2_2_
 done.
 Epoch 1 (1 SGD steps with 434.0 samples (36 unq.) : <E>=N/A, <E_loc>=-0.47226 +/- 0.00000, var(<E_loc>)=0.46396, epoch time=0.00s, total time=0.0s			
 	...17 unique samples generated --> increasing batch size to 0.0M at epoch 53.
-Epoch 1000 (999 SGD steps with 14.3k samples (14 unq.) : <E>=N/A, <E_loc>=-2.11707 +/- 0.19624, var(<E_loc>)=0.00008, epoch time=0.01s, total time=5.6s			
-Epoch 2000 (1000 SGD steps with 14.0k samples (14 unq.) : <E>=N/A, <E_loc>=-2.16624 +/- 0.00006, var(<E_loc>)=0.00000, epoch time=0.01s, total time=11.1s			
-Epoch 3000 (1000 SGD steps with 14.5k samples (15 unq.) : <E>=N/A, <E_loc>=-2.16625 +/- 0.00008, var(<E_loc>)=0.00001, epoch time=0.01s, total time=16.6s			
+Epoch 1000 (999 SGD steps with 14.3k samples (14 unq.) : <E>=N/A, <E_loc>=-2.11707 +/- 0.19624, var(<E_loc>)=0.00008, epoch time=0.01s, total time=5.8s			
+Epoch 2000 (1000 SGD steps with 14.0k samples (14 unq.) : <E>=N/A, <E_loc>=-2.16624 +/- 0.00006, var(<E_loc>)=0.00000, epoch time=0.01s, total time=11.5s			
+Epoch 3000 (1000 SGD steps with 14.5k samples (15 unq.) : <E>=N/A, <E_loc>=-2.16625 +/- 0.00008, var(<E_loc>)=0.00001, epoch time=0.01s, total time=17.0s			
 Saving checkpoint ./data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS.pth....directory already exists:  ./data/H2_2_sto3g_4_4_pyscf
 directory already exists:  ./data/H2_2_sto3g_4_4_pyscf
 Saved NAQSComplex wavefunction model to ./data/H2_2_sto3g_4_4_pyscf/energy_optimizer_sto3g_4_4_NQS_naqs.pth.
@@ -280,7 +280,7 @@ VMC+FCI-----
         @@@@@@%:::---::-%@:::--:::*#:::----:::+@@@@@@+:::--:::%@*---@@+:::--:::%@@@@@@
         @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                                                                                                                                                                                                                                                                        
     
-NQS training time: 23.810 s
+NQS training time: 24.312 s
 Running NQS moment/export (missing NQS artifacts).
 Running experimental script: /Users/alan/KPNQS/snqs_kpm/nqs/_base_moments.py
 Results will be saved to: ./data/H2_2_sto3g_4_4_pyscf/
@@ -519,9 +519,9 @@ Removed elastic dipole expectations: [-11.33936312-1.99435995e-16j]
         @@@@@@%:::---::-%@:::--:::*#:::----:::+@@@@@@+:::--:::%@*---@@+:::--:::%@@@@@@
         @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@                                                                                                                                                                                                                                                                        
     
-NQS moment/export time: 6.406 s
+NQS moment/export time: 6.490 s
 CF-MKCT selected N_cutoff = 30
-MKCT spectrum production time: 0.006 s
+MKCT spectrum production time: 0.007 s
 Huang-Rhys mode selection (cutoff=0.01, total_S=6.43315595e+02, target=6.36882439e+02)
 mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
 6, 1517.31433625, 1.670441511027e-02, 4.222394945596e+02, 4.222394945596e+02, KEPT
@@ -541,29 +541,29 @@ MKCT-ELPH Huang-Rhys mode filter: selected 2/7 modes.
   mode 6: omega=6.91339280e-03 Eh, g_rms=1.67044151e-02 Eh, S=4.22239495e+02, keep
 MKCT-NQS-ELPH encoder preparation time: 0.000 s
 MKCT-NQS-ELPH encoding stage skipped: using unencoded phonon basis.
-ELPH-NQS training started: full-product labels, epochs=3000, H dimension=1296.
-ELPH-NQS training finished: full-product labels in 3.579 s; E0=-2.436845536629.
-CF-MKCT selected N_cutoff = 70
-MKCT-NQS-ELPH N_cutoff/moments used: 70
+ELPH-NQS training started: full-product labels, epochs=3000, H dimension=576.
+ELPH-NQS training finished: full-product labels in 2.078 s; E0=-2.362728885926.
+CF-MKCT selected N_cutoff = 30
+MKCT-NQS-ELPH N_cutoff/moments used: 30
 MKCT-NQS-ELPH encoding stage time: 0.000 s
-MKCT-NQS-ELPH cache export time: 4.017 s
-MKCT-NQS-ELPH NQS training time: 3.579 s
-MKCT-NQS-ELPH spectrum production time: 0.034 s
+MKCT-NQS-ELPH cache export time: 2.503 s
+MKCT-NQS-ELPH NQS training time: 2.078 s
+MKCT-NQS-ELPH spectrum production time: 0.005 s
 CF-MKCT selected N_cutoff = 30
 MKCT-NQS spectrum production time: 0.002 s
 Spectrum production benchmark:
-  MKCT    : 0.006 s
-  MKCT-NQS-ELPH: 0.034 s
+  MKCT    : 0.007 s
+  MKCT-NQS-ELPH: 0.005 s
   MKCT-NQS: 0.002 s
-  Total   : 0.043 s
+  Total   : 0.015 s
 Workflow benchmark:
-  NQS training      : 23.810 s
-  NQS moment export : 6.406 s
+  NQS training      : 24.312 s
+  NQS moment export : 6.490 s
   MKCT-NQS-ELPH encoder preparation: 0.000 s
   MKCT-NQS-ELPH encoding: 0.000 s
-  MKCT-NQS-ELPH cache export: 4.017 s
-  MKCT-NQS-ELPH NQS training: 3.579 s
-  Spectrum total    : 0.043 s
+  MKCT-NQS-ELPH cache export: 2.503 s
+  MKCT-NQS-ELPH NQS training: 2.078 s
+  Spectrum total    : 0.015 s
 MKCT vs MKCT-NQS intensity difference:
   max_abs : 4.536639e-04
   mae     : 4.674982e-06

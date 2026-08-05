@@ -2,7 +2,7 @@ Direct NQS molecule-aware hyperparameters enabled: n_samps=20000, n_samps_max=20
 Using existing NQS checkpoint: data/H2_3_sto3g_6_6_pyscf/energy_optimizer_sto3g_6_6_NQS.pth
 Using existing NQS artifacts: dip_sp_XYZ.pkl, e_gs_HSC_NOM.npy, ham_sp.pkl, psi0.npy
 CF-MKCT selected N_cutoff = 30
-MKCT spectrum production time: 0.021 s
+MKCT spectrum production time: 0.019 s
 Huang-Rhys mode selection (cutoff=0.01, total_S=2.91205614e+03, target=2.88293558e+03)
 mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
 10, 984.17199671, 1.877017812085e-02, 1.953650019785e+03, 1.953650019785e+03, KEPT
@@ -33,29 +33,29 @@ MKCT-NQS-ELPH encoder preparation time: 0.000 s
 MKCT-NQS-ELPH encoding stage started (mode 0: full=3, result=2, mode 1: full=3, result=2).
 MKCT-NQS-ELPH encoding stage finished in 0.008 s; H dimension = 1600.
 ELPH-NQS training started: full-product labels, epochs=3000, H dimension=1600.
-ELPH-NQS training finished: full-product labels in 10.769 s; E0=-3.351745402438.
+ELPH-NQS training finished: full-product labels in 10.972 s; E0=-3.351745402438.
 CF-MKCT selected N_cutoff = 30
 MKCT-NQS-ELPH N_cutoff/moments used: 30
 MKCT-NQS-ELPH encoding stage time: 0.008 s
-MKCT-NQS-ELPH cache export time: 11.213 s
-MKCT-NQS-ELPH NQS training time: 10.769 s
+MKCT-NQS-ELPH cache export time: 11.409 s
+MKCT-NQS-ELPH NQS training time: 10.972 s
 MKCT-NQS-ELPH spectrum production time: 0.011 s
 CF-MKCT selected N_cutoff = 30
 MKCT-NQS spectrum production time: 0.006 s
 Spectrum production benchmark:
-  MKCT    : 0.021 s
+  MKCT    : 0.019 s
   MKCT-NQS-ELPH: 0.011 s
   MKCT-NQS: 0.006 s
-  Total   : 0.038 s
+  Total   : 0.036 s
 Workflow benchmark:
   MKCT-NQS-ELPH encoder preparation: 0.000 s
   MKCT-NQS-ELPH encoding: 0.008 s
-  MKCT-NQS-ELPH cache export: 11.213 s
-  MKCT-NQS-ELPH NQS training: 10.769 s
-  Spectrum total    : 0.038 s
+  MKCT-NQS-ELPH cache export: 11.409 s
+  MKCT-NQS-ELPH NQS training: 10.972 s
+  Spectrum total    : 0.036 s
 MKCT vs MKCT-NQS intensity difference:
   max_abs : 9.092797e-01
-  mae     : 9.908165e-03
+  mae     : 9.908167e-03
   rms     : 8.005717e-02
 Run result directory: result/H2_3_sto3g_6_6_pyscf/encoding_no_vmc
 Selected spectra saved in result/H2_3_sto3g_6_6_pyscf/encoding_no_vmc/H2_3_sto3g_6_6_pyscf_spectra_MKCT_MKCT_NQS_ELPH_enc_f3_r2_MKCT_NQS_0.001.png
