@@ -16,11 +16,11 @@
         ],
         [
           30,
-          0.002070991851097103
+          0.00206652610756151
         ],
         [
           50,
-          4.224620559887779e-05
+          3.5442343177673e-05
         ]
       ],
       "use_nqs": true,
@@ -38,15 +38,15 @@
       "elph_nqs_result_variant": "qphonon_vmc",
       "elph_nqs_exported": true,
       "elph_nqs_backend": "vmc",
-      "elph_nqs_export_elapsed_s": 69.83260566595709,
+      "elph_nqs_export_elapsed_s": 75.93577525002183,
       "elph_nqs_encoding_elapsed_s": 0.0,
-      "elph_nqs_training_elapsed_s": 67.39524895796785,
+      "elph_nqs_training_elapsed_s": 73.37464129197178,
       "elph_nqs_training_history": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_training_history.csv",
       "elph_nqs_training_curve_png": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_training_curve.png",
       "elph_nqs_training_curve_pdf": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_training_curve.pdf"
     },
     "MKCT-NQS-ELPH-ENC": {
-      "N_cutoff": 30,
+      "N_cutoff": 50,
       "cutoff_tolerance": 0.001,
       "history": [
         [
@@ -55,7 +55,11 @@
         ],
         [
           30,
-          0.00011193917099172749
+          0.0012612408193052945
+        ],
+        [
+          50,
+          4.9113580295817036e-05
         ]
       ],
       "use_nqs": true,
@@ -73,9 +77,9 @@
       "elph_nqs_result_variant": "qphonon_vmc_enc_f4_r2",
       "elph_nqs_exported": true,
       "elph_nqs_backend": "vmc",
-      "elph_nqs_export_elapsed_s": 45.060926917009056,
+      "elph_nqs_export_elapsed_s": 49.780056457966566,
       "elph_nqs_encoding_elapsed_s": 0.0,
-      "elph_nqs_training_elapsed_s": 44.25004237500252,
+      "elph_nqs_training_elapsed_s": 48.788535583007615,
       "elph_nqs_training_history": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_enc_f4_r2_training_history.csv",
       "elph_nqs_training_curve_png": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_enc_f4_r2_training_curve.png",
       "elph_nqs_training_curve_pdf": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_enc_f4_r2_training_curve.pdf"

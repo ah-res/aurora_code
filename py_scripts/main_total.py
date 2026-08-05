@@ -133,7 +133,7 @@ def parse_args():
     parser.add_argument("--elph-encoder-macroiterations", type=int, default=3)
     parser.add_argument("--elph-encoder-energy-tol", type=float, default=1e-10)
     parser.add_argument("--elph-encoder-c-tol", type=float, default=1e-8)
-    parser.add_argument("--elph-encoder-dfsane-maxfev", type=int, default=100)
+    parser.add_argument("--elph-encoder-dfsane-maxfev", type=int, default=1000)
     return parser.parse_args()
 
 
