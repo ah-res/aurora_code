@@ -121,6 +121,19 @@ def parse_args():
     parser.add_argument("--encoded-full-phonon-levels", type=int, default=None)
     parser.add_argument("--encoded-phonon-levels", type=int, default=2)
     parser.add_argument("--elph-encoder-file", default=None)
+    parser.add_argument(
+        "--optimize-elph-encoders",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help=(
+            "Optimize molecular phonon encoders before the encoded ELPH workflow; "
+            "use --no-optimize-elph-encoders for identity Fock-level truncation."
+        ),
+    )
+    parser.add_argument("--elph-encoder-macroiterations", type=int, default=3)
+    parser.add_argument("--elph-encoder-energy-tol", type=float, default=1e-10)
+    parser.add_argument("--elph-encoder-c-tol", type=float, default=1e-8)
+    parser.add_argument("--elph-encoder-dfsane-maxfev", type=int, default=100)
     return parser.parse_args()
 
 
@@ -316,6 +329,10 @@ def main():
     from aurora_mkct.elph import (
         calculate_pyscf_eph_couplings_and_frequencies,
         identity_phonon_encoders,
+        load_active_space_states,
+        load_electronic_hamiltonian,
+        optimize_molecular_phonon_encoders,
+        save_molecular_phonon_encoder_result,
         select_huang_rhys_modes_for_couplings,
     )
 
@@ -575,17 +592,20 @@ def main():
             "--encoded-phonon-levels must be a power of two for "
             "--elph-nqs-backend vmc."
         )
-    if args.elph_encoder_file is None:
-        encoded_phonon_encoders = identity_phonon_encoders(
-            elph_couplings.shape[1],
-            encoded_full_levels,
-            args.encoded_phonon_levels,
-        )
-    else:
+    encoder_result_dir = Path(args.result_root) / data_name / run_label_tag(args.run_label)
+    encoder_result_dir.mkdir(parents=True, exist_ok=True)
+    encoder_result_path = (
+        encoder_result_dir
+        / f"{data_name}_optimized_elph_encoders_f{encoded_full_levels}_r{args.encoded_phonon_levels}.npz"
+    )
+    encoder_history_path = encoder_result_path.with_suffix(".csv")
+    encoder_source = "identity"
+    if args.elph_encoder_file is not None:
         encoded_phonon_encoders = load_elph_phonon_encoders(
             args.elph_encoder_file,
             elph_couplings.shape[1],
         )
+        encoder_source = f"file:{args.elph_encoder_file}"
         encoder_full_levels = tuple(
             int(np.asarray(encoder).shape[0]) for encoder in encoded_phonon_encoders
         )
@@ -604,6 +624,47 @@ def main():
                 f"phonon cutoffs; {detail}, but at least "
                 f"{max(unencoded_phonon_dimensions)} levels are required."
             )
+    elif args.optimize_elph_encoders:
+        print(
+            "Optimizing molecular ELPH phonon encoders: "
+            f"full={encoded_full_levels}, encoded={args.encoded_phonon_levels}, "
+            f"macroiterations={args.elph_encoder_macroiterations}."
+        )
+        start = time.perf_counter()
+        electronic_hamiltonian = load_electronic_hamiltonian(
+            data_name,
+            path_root="./molecules",
+        )
+        active_states = load_active_space_states(data_name, path_root="./molecules")
+        encoder_result = optimize_molecular_phonon_encoders(
+            electronic_hamiltonian,
+            active_states,
+            elph_couplings,
+            elph_frequencies,
+            encoded_full_levels,
+            args.encoded_phonon_levels,
+            macroiterations=args.elph_encoder_macroiterations,
+            energy_tol=args.elph_encoder_energy_tol,
+            c_tol=args.elph_encoder_c_tol,
+            dfsane_maxfev=args.elph_encoder_dfsane_maxfev,
+            seed=args.elph_nqs_seed,
+            verbose=True,
+        )
+        encoded_phonon_encoders = tuple(encoder_result["encoders"])
+        save_molecular_phonon_encoder_result(encoder_result_path, encoder_result)
+        workflow_timings["ELPH encoder optimization"] = time.perf_counter() - start
+        encoder_source = f"optimized:{encoder_result_path}"
+        print(
+            "Saved optimized molecular ELPH encoders: "
+            f"{encoder_result_path}; history: {encoder_history_path}; "
+            f"E_encoded={encoder_result['energy']:.12f}."
+        )
+    else:
+        encoded_phonon_encoders = identity_phonon_encoders(
+            elph_couplings.shape[1],
+            encoded_full_levels,
+            args.encoded_phonon_levels,
+        )
     encoded_dimensions = tuple(
         int(np.asarray(encoder).shape[1]) for encoder in encoded_phonon_encoders
     )
@@ -619,6 +680,7 @@ def main():
             f"encoded={np.asarray(encoder).shape[1]}"
             for index, encoder in enumerate(encoded_phonon_encoders)
         )
+        + f"; source={encoder_source}"
     )
     unencoded_coupled_dimension = int(
         sector_dimension * np.prod(unencoded_phonon_dimensions, dtype=np.int64)
