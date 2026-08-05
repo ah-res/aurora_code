@@ -39,6 +39,9 @@ Example:
   --basis sto-3g \
   --active-electrons 8 \
   --active-orbitals 7 \
+  --phonon-cutoffs 3 \
+  --encoded-full-phonon-levels 4 \
+  --encoded-phonon-levels 2 \
   --run-label nh3_total_vmc
 ```
 
@@ -57,11 +60,22 @@ ELPH-NQS stages also default to the VMC backend:
 --elph-nqs-qubit-phonons
 ```
 
+`main_total.py` enables molecule-aware electronic NQS defaults by default:
+sample counts are derived from the active-sector dimension, `output_freq`
+defaults to `1000`, and `lr_lut` defaults to `0.001`.  Override individual
+values with `--nqs-n-samps`, `--nqs-n-samps-max`,
+`--nqs-n-unq-samps-min`, `--nqs-n-unq-samps-max`, `--nqs-output-freq`, and
+`--nqs-lr-lut`, or disable the policy with `--no-molecule-aware-nqs`.
+
 Because the VMC ELPH backend maps retained phonon levels to qubits, each
 retained local phonon dimension must be a power of two.  The default encoded
-comparison uses a `3 -> 2` identity projection, so the retained encoded
-dimension is VMC-compatible.  If a non-power-of-two retained dimension is
-needed, run the ELPH stage with `--elph-nqs-backend enumerated`.
+comparison derives the encoded source dimension from `phonon_cutoffs + 1`.
+For example, `--phonon-cutoffs 3 --encoded-full-phonon-levels 4
+--encoded-phonon-levels 2` compares a four-level unencoded phonon space with a
+two-level encoded space.  Encoder files must provide at least the selected
+unencoded full dimension for every retained mode.  If a non-power-of-two
+retained dimension is needed, run the ELPH stage with
+`--elph-nqs-backend enumerated`.
 
 ## Convergence benchmark
 

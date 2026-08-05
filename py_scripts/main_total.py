@@ -51,8 +51,14 @@ def parse_args():
     parser.add_argument("--nqs-train-epochs", type=int, default=3000)
     parser.add_argument("--nqs-seed", type=int, default=111)
     parser.add_argument("--nqs-lr", type=float, default=0.001)
-    parser.add_argument("--nqs-lr-lut", type=float, default=0.001)
-    parser.add_argument("--nqs-output-freq", type=int, default=1000)
+    parser.add_argument(
+        "--molecule-aware-nqs",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Derive direct electronic NQS sampling/output defaults from active-sector size.",
+    )
+    parser.add_argument("--nqs-lr-lut", type=float, default=None)
+    parser.add_argument("--nqs-output-freq", type=int, default=None)
     parser.add_argument("--nqs-save-freq", type=int, default=-1)
     parser.add_argument("--n-layer", type=int, default=1)
     parser.add_argument("--n-hid", type=int, default=64)
@@ -63,7 +69,14 @@ def parse_args():
     parser.add_argument("--nqs-n-unq-samps-min", type=int, default=None)
     parser.add_argument("--nqs-n-unq-samps-max", type=int, default=None)
 
-    parser.add_argument("--phonon-cutoffs", default="5")
+    parser.add_argument(
+        "--phonon-cutoffs",
+        default="3",
+        help=(
+            "Per-mode maximum phonon occupations after Huang-Rhys filtering. "
+            "Default 3 gives four local levels, compatible with VMC qubit labels."
+        ),
+    )
     parser.add_argument("--electron-phonon-couplings", default=None)
     parser.add_argument("--elph-mode-hr-cutoff", type=float, default=0.01)
     parser.add_argument("--elph-eigsh-tol", type=float, default=1e-10)
@@ -87,14 +100,14 @@ def parse_args():
         default=True,
         help="Use qubit phonon labels for ELPH-NQS training. Required for VMC.",
     )
-    parser.add_argument("--elph-vmc-n-samples", type=int, default=10000)
-    parser.add_argument("--elph-vmc-n-samples-max", type=int, default=1000000)
-    parser.add_argument("--elph-vmc-n-unq-samples-min", type=int, default=100)
-    parser.add_argument("--elph-vmc-n-unq-samples-max", type=int, default=10000)
+    parser.add_argument("--elph-vmc-n-samples", type=int, default=None)
+    parser.add_argument("--elph-vmc-n-samples-max", type=int, default=None)
+    parser.add_argument("--elph-vmc-n-unq-samples-min", type=int, default=None)
+    parser.add_argument("--elph-vmc-n-unq-samples-max", type=int, default=None)
     parser.add_argument("--elph-vmc-output-freq", type=int, default=50)
     parser.add_argument("--elph-vmc-max-export-dim", type=int, default=200000)
 
-    parser.add_argument("--encoded-full-phonon-levels", type=int, default=3)
+    parser.add_argument("--encoded-full-phonon-levels", type=int, default=None)
     parser.add_argument("--encoded-phonon-levels", type=int, default=2)
     parser.add_argument("--elph-encoder-file", default=None)
     return parser.parse_args()
@@ -138,6 +151,78 @@ def nqs_artifacts_ready(dataset_dir, data_name, nqs_artifact_name):
         existing_nqs_artifact(dataset_dir, data_name, suffix, nqs_artifact_name).is_file()
         for suffix in required
     )
+
+
+def is_power_of_two(value):
+    value = int(value)
+    return value > 0 and (value & (value - 1)) == 0
+
+
+def resolve_electronic_nqs_hyperparameters(args, sector_dimension, resolver):
+    """Choose direct electronic VMC defaults from the active-sector size."""
+    if args.molecule_aware_nqs:
+        sampling = resolver(
+            sector_dimension,
+            n_samps=args.nqs_n_samps,
+            n_samps_max=args.nqs_n_samps_max,
+            n_unq_samps_min=args.nqs_n_unq_samps_min,
+            n_unq_samps_max=args.nqs_n_unq_samps_max,
+        )
+        output_freq = 1000 if args.nqs_output_freq is None else args.nqs_output_freq
+        lr_lut = 0.001 if args.nqs_lr_lut is None else args.nqs_lr_lut
+    else:
+        sampling = {
+            "n_samps": 100000 if args.nqs_n_samps is None else args.nqs_n_samps,
+            "n_samps_max": (
+                10000000000
+                if args.nqs_n_samps_max is None
+                else args.nqs_n_samps_max
+            ),
+            "n_unq_samps_min": (
+                10000
+                if args.nqs_n_unq_samps_min is None
+                else args.nqs_n_unq_samps_min
+            ),
+            "n_unq_samps_max": (
+                100000
+                if args.nqs_n_unq_samps_max is None
+                else args.nqs_n_unq_samps_max
+            ),
+        }
+        output_freq = 25 if args.nqs_output_freq is None else args.nqs_output_freq
+        lr_lut = 0.01 if args.nqs_lr_lut is None else args.nqs_lr_lut
+    return sampling, int(output_freq), float(lr_lut)
+
+
+def resolve_elph_vmc_hyperparameters(args, coupled_dimension, resolver):
+    """Choose ELPH VMC sampling defaults from the final coupled basis size."""
+    sampling = resolver(
+        coupled_dimension,
+        n_samps=args.elph_vmc_n_samples,
+        n_samps_max=args.elph_vmc_n_samples_max,
+        n_unq_samps_min=args.elph_vmc_n_unq_samples_min,
+        n_unq_samps_max=args.elph_vmc_n_unq_samples_max,
+    )
+    return {
+        "n_samples": sampling["n_samps"],
+        "n_samples_max": sampling["n_samps_max"],
+        "n_unq_samples_min": sampling["n_unq_samps_min"],
+        "n_unq_samples_max": sampling["n_unq_samps_max"],
+        "output_freq": int(args.elph_vmc_output_freq),
+        "max_export_dim": int(args.elph_vmc_max_export_dim),
+    }
+
+
+def validate_vmc_phonon_dimensions(label, dimensions):
+    """Reject phonon dimensions that cannot be represented exactly as qubits."""
+    invalid = [int(dimension) for dimension in dimensions if not is_power_of_two(dimension)]
+    if invalid:
+        raise ValueError(
+            f"{label} uses retained phonon dimensions {invalid}, but the VMC "
+            "ELPH backend requires powers of two. Use cutoffs 1, 3, 7, ...; "
+            "choose encoded retained levels 2, 4, 8, ...; or switch to "
+            "--elph-nqs-backend enumerated."
+        )
 
 
 def load_electron_phonon_couplings(path):
@@ -239,19 +324,20 @@ def main():
         f"{active_space_tag(resolved_active_electrons, resolved_active_orbitals)}"
     )
 
-    sampling = resolve_sampling_defaults(
+    sampling, nqs_output_freq, nqs_lr_lut = resolve_electronic_nqs_hyperparameters(
+        args,
         sector_dimension,
-        n_samps=args.nqs_n_samps,
-        n_samps_max=args.nqs_n_samps_max,
-        n_unq_samps_min=args.nqs_n_unq_samps_min,
-        n_unq_samps_max=args.nqs_n_unq_samps_max,
+        resolve_sampling_defaults,
     )
     print(
-        "NQS sampling: "
+        "Electronic NQS molecule-aware hyperparameters: "
+        f"enabled={args.molecule_aware_nqs}, "
         f"n_samps={sampling['n_samps']}, "
         f"n_samps_max={sampling['n_samps_max']}, "
         f"n_unq_samps_min={sampling['n_unq_samps_min']}, "
-        f"n_unq_samps_max={sampling['n_unq_samps_max']}"
+        f"n_unq_samps_max={sampling['n_unq_samps_max']}, "
+        f"output_freq={nqs_output_freq}, "
+        f"lr_lut={nqs_lr_lut}"
     )
 
     checkpoint = nqs_dir / f"{nqs_tagged_stem(f'energy_optimizer_{run_tag}')}.pth"
@@ -272,7 +358,7 @@ def main():
         "-n",
         "1",
         "-output_freq",
-        str(args.nqs_output_freq),
+        str(nqs_output_freq),
         "-save_freq",
         str(args.nqs_save_freq),
         "-n_samps",
@@ -294,7 +380,7 @@ def main():
         "-lr",
         str(args.nqs_lr),
         "-lr_lut",
-        str(args.nqs_lr_lut),
+        str(nqs_lr_lut),
         "-s",
         str(args.nqs_seed),
         "-n_train",
@@ -318,7 +404,7 @@ def main():
         "-n",
         "1",
         "-output_freq",
-        str(args.nqs_output_freq),
+        str(nqs_output_freq),
         "-save_freq",
         str(args.nqs_save_freq),
         "-n_samps",
@@ -340,7 +426,7 @@ def main():
         "-lr",
         str(args.nqs_lr),
         "-lr_lut",
-        str(args.nqs_lr_lut),
+        str(nqs_lr_lut),
         "-s",
         str(args.nqs_seed),
         "-n_train",
@@ -411,16 +497,74 @@ def main():
         return filtered_couplings, frequencies_hartree[selected_modes], filtered_cutoffs
 
     elph_couplings, elph_frequencies, phonon_cutoffs = prepare_mkct_elph_modes()
+    phonon_cutoffs = tuple(int(value) for value in np.atleast_1d(phonon_cutoffs))
+    unencoded_phonon_dimensions = tuple(cutoff + 1 for cutoff in phonon_cutoffs)
+    if args.elph_nqs_backend == "vmc":
+        validate_vmc_phonon_dimensions(
+            "Unencoded MKCT-NQS-ELPH",
+            unencoded_phonon_dimensions,
+        )
+    print(
+        "Selected phonon cutoffs/dimensions: "
+        + ", ".join(
+            f"mode {index}: cutoff={cutoff}, levels={dimension}"
+            for index, (cutoff, dimension) in enumerate(
+                zip(phonon_cutoffs, unencoded_phonon_dimensions)
+            )
+        )
+    )
+
+    encoded_full_levels = args.encoded_full_phonon_levels
+    if encoded_full_levels is None:
+        # Match the encoded source operator to the largest selected unencoded
+        # local space unless the user explicitly requests a larger encoder.
+        encoded_full_levels = max(unencoded_phonon_dimensions)
+    if encoded_full_levels < max(unencoded_phonon_dimensions):
+        raise ValueError(
+            "--encoded-full-phonon-levels must be at least the largest selected "
+            f"unencoded local dimension ({max(unencoded_phonon_dimensions)})."
+        )
+    if args.elph_nqs_backend == "vmc" and not is_power_of_two(args.encoded_phonon_levels):
+        raise ValueError(
+            "--encoded-phonon-levels must be a power of two for "
+            "--elph-nqs-backend vmc."
+        )
     if args.elph_encoder_file is None:
         encoded_phonon_encoders = identity_phonon_encoders(
             elph_couplings.shape[1],
-            args.encoded_full_phonon_levels,
+            encoded_full_levels,
             args.encoded_phonon_levels,
         )
     else:
         encoded_phonon_encoders = load_elph_phonon_encoders(
             args.elph_encoder_file,
             elph_couplings.shape[1],
+        )
+        encoder_full_levels = tuple(
+            int(np.asarray(encoder).shape[0]) for encoder in encoded_phonon_encoders
+        )
+        too_small = [
+            (index, full_levels)
+            for index, full_levels in enumerate(encoder_full_levels)
+            if full_levels < max(unencoded_phonon_dimensions)
+        ]
+        if too_small:
+            detail = ", ".join(
+                f"mode {index}: full={full_levels}"
+                for index, full_levels in too_small
+            )
+            raise ValueError(
+                "Encoded phonon encoder file is inconsistent with selected "
+                f"phonon cutoffs; {detail}, but at least "
+                f"{max(unencoded_phonon_dimensions)} levels are required."
+            )
+    encoded_dimensions = tuple(
+        int(np.asarray(encoder).shape[1]) for encoder in encoded_phonon_encoders
+    )
+    if args.elph_nqs_backend == "vmc":
+        validate_vmc_phonon_dimensions(
+            "Encoded MKCT-NQS-ELPH",
+            encoded_dimensions,
         )
     print(
         "Encoded phonon basis for final workflow: "
@@ -429,6 +573,40 @@ def main():
             f"encoded={np.asarray(encoder).shape[1]}"
             for index, encoder in enumerate(encoded_phonon_encoders)
         )
+    )
+    unencoded_coupled_dimension = int(
+        sector_dimension * np.prod(unencoded_phonon_dimensions, dtype=np.int64)
+    )
+    encoded_coupled_dimension = int(
+        sector_dimension * np.prod(encoded_dimensions, dtype=np.int64)
+    )
+    unencoded_elph_vmc = resolve_elph_vmc_hyperparameters(
+        args,
+        unencoded_coupled_dimension,
+        resolve_sampling_defaults,
+    )
+    encoded_elph_vmc = resolve_elph_vmc_hyperparameters(
+        args,
+        encoded_coupled_dimension,
+        resolve_sampling_defaults,
+    )
+    print(
+        "Unencoded ELPH VMC hyperparameters: "
+        f"dimension={unencoded_coupled_dimension}, "
+        f"n_samples={unencoded_elph_vmc['n_samples']}, "
+        f"n_samples_max={unencoded_elph_vmc['n_samples_max']}, "
+        f"n_unq_samples_min={unencoded_elph_vmc['n_unq_samples_min']}, "
+        f"n_unq_samples_max={unencoded_elph_vmc['n_unq_samples_max']}, "
+        f"max_export_dim={unencoded_elph_vmc['max_export_dim']}"
+    )
+    print(
+        "Encoded ELPH VMC hyperparameters: "
+        f"dimension={encoded_coupled_dimension}, "
+        f"n_samples={encoded_elph_vmc['n_samples']}, "
+        f"n_samples_max={encoded_elph_vmc['n_samples_max']}, "
+        f"n_unq_samples_min={encoded_elph_vmc['n_unq_samples_min']}, "
+        f"n_unq_samples_max={encoded_elph_vmc['n_unq_samples_max']}, "
+        f"max_export_dim={encoded_elph_vmc['max_export_dim']}"
     )
 
     if args.run_fci:
@@ -478,12 +656,12 @@ def main():
         elph_nqs_init_epochs=args.elph_nqs_init_epochs,
         elph_nqs_qubit_phonons=args.elph_nqs_qubit_phonons,
         elph_nqs_backend=args.elph_nqs_backend,
-        elph_vmc_n_samples=args.elph_vmc_n_samples,
-        elph_vmc_n_samples_max=args.elph_vmc_n_samples_max,
-        elph_vmc_n_unq_samples_min=args.elph_vmc_n_unq_samples_min,
-        elph_vmc_n_unq_samples_max=args.elph_vmc_n_unq_samples_max,
-        elph_vmc_output_freq=args.elph_vmc_output_freq,
-        elph_vmc_max_export_dimension=args.elph_vmc_max_export_dim,
+        elph_vmc_n_samples=unencoded_elph_vmc["n_samples"],
+        elph_vmc_n_samples_max=unencoded_elph_vmc["n_samples_max"],
+        elph_vmc_n_unq_samples_min=unencoded_elph_vmc["n_unq_samples_min"],
+        elph_vmc_n_unq_samples_max=unencoded_elph_vmc["n_unq_samples_max"],
+        elph_vmc_output_freq=unencoded_elph_vmc["output_freq"],
+        elph_vmc_max_export_dimension=unencoded_elph_vmc["max_export_dim"],
         N_cutoff=None,
         cutoff_tolerance=args.spectral_convergence,
         return_info=True,
@@ -513,12 +691,12 @@ def main():
         elph_phonon_encoders=encoded_phonon_encoders,
         elph_nqs_qubit_phonons=args.elph_nqs_qubit_phonons,
         elph_nqs_backend=args.elph_nqs_backend,
-        elph_vmc_n_samples=args.elph_vmc_n_samples,
-        elph_vmc_n_samples_max=args.elph_vmc_n_samples_max,
-        elph_vmc_n_unq_samples_min=args.elph_vmc_n_unq_samples_min,
-        elph_vmc_n_unq_samples_max=args.elph_vmc_n_unq_samples_max,
-        elph_vmc_output_freq=args.elph_vmc_output_freq,
-        elph_vmc_max_export_dimension=args.elph_vmc_max_export_dim,
+        elph_vmc_n_samples=encoded_elph_vmc["n_samples"],
+        elph_vmc_n_samples_max=encoded_elph_vmc["n_samples_max"],
+        elph_vmc_n_unq_samples_min=encoded_elph_vmc["n_unq_samples_min"],
+        elph_vmc_n_unq_samples_max=encoded_elph_vmc["n_unq_samples_max"],
+        elph_vmc_output_freq=encoded_elph_vmc["output_freq"],
+        elph_vmc_max_export_dimension=encoded_elph_vmc["max_export_dim"],
         N_cutoff=None,
         cutoff_tolerance=args.spectral_convergence,
         return_info=True,

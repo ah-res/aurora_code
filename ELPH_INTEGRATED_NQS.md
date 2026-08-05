@@ -1004,6 +1004,9 @@ spectra in one fixed order, use:
   --basis sto-3g \
   --active-electrons 8 \
   --active-orbitals 7 \
+  --phonon-cutoffs 3 \
+  --encoded-full-phonon-levels 4 \
+  --encoded-phonon-levels 2 \
   --run-label nh3_total_vmc
 ```
 
@@ -1032,6 +1035,24 @@ both ELPH-NQS branches as the warm-start state.  The unencoded branch exports a
 `qphonon_vmc_enc_f<full>_r<retained>` cache.  Results are written under
 `result/<data_name>/<run_label>/` as spectra CSVs, a timing CSV, a summary JSON,
 and a combined spectrum plot.
+
+`main_total.py` enables molecule-aware electronic NQS hyperparameters by
+default.  It derives `n_samps`, `n_samps_max`, `n_unq_samps_min`, and
+`n_unq_samps_max` from the active-sector dimension, and defaults to
+`output_freq=1000` and `lr_lut=0.001`.  Override individual values with the
+`--nqs-*` options or disable the policy with `--no-molecule-aware-nqs`.
+
+The ELPH VMC sample counts are also derived from the final coupled Hilbert
+dimension separately for the unencoded and encoded branches.  This matters
+because phonon encoding changes the final basis size.  The VMC backend requires
+all retained phonon dimensions to be powers of two.  Therefore
+`--phonon-cutoffs 3` gives four unencoded local levels, and
+`--encoded-phonon-levels 2` gives a two-level encoded local space.  If
+`--encoded-full-phonon-levels` is omitted, `main_total.py` uses the largest
+selected unencoded phonon dimension as the encoded source dimension; if an
+encoder file is supplied, every encoder must have at least that many source
+levels.  Use `--elph-nqs-backend enumerated` for non-power-of-two retained
+phonon dimensions.
 
 The molecular MKCT-NQS-ELPH export can also project phonon operators into an
 encoded local basis:
