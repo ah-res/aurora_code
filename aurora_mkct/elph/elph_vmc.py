@@ -376,6 +376,36 @@ def _pretrain_vmc_from_electronic_state(
             started = time.perf_counter()
 
 
+def _lift_electronic_state_to_qubit_hilbert(
+    electronic_initial_state,
+    electronic_indices,
+    phonon_indices,
+):
+    """Lift an electronic state into the sorted ELPH qubit Hilbert ordering."""
+    electronic_initial_state = np.asarray(
+        electronic_initial_state, dtype=np.complex128
+    ).reshape(-1)
+    if electronic_initial_state.size <= np.max(electronic_indices):
+        raise ValueError("electronic_initial_state is too small for ELPH basis.")
+    electronic_norm = np.linalg.norm(electronic_initial_state)
+    if not np.isfinite(electronic_norm) or electronic_norm == 0.0:
+        raise ValueError("electronic_initial_state has zero or invalid norm.")
+    electronic_initial_state = electronic_initial_state / electronic_norm
+
+    target = np.zeros(electronic_indices.size, dtype=np.complex128)
+    vacuum_mask = phonon_indices == 0
+    target[vacuum_mask] = electronic_initial_state[electronic_indices[vacuum_mask]]
+    target_norm = np.linalg.norm(target)
+    if not np.isfinite(target_norm) or target_norm == 0.0:
+        raise ValueError("lifted ELPH VMC initial state has zero or invalid norm.")
+    return target / target_norm
+
+
+def _state_energy(state, hamiltonian):
+    state = np.asarray(state, dtype=np.complex128).reshape(-1)
+    return float(np.real(np.vdot(state, hamiltonian @ state)))
+
+
 def _pauli_string_matrix(labels):
     matrix = np.array([[1.0]], dtype=np.complex128)
     for label in labels:
@@ -654,17 +684,6 @@ def export_elph_vmc_nqs_artifacts(
             f"dimension {hilbert.size} exceeds max_export_dimension."
         )
     wavefunction = ElphQubitWavefunction(hilbert, hidden_size=hidden_size, seed=seed)
-    if electronic_initial_state is not None and int(init_epochs) > 0:
-        _pretrain_vmc_from_electronic_state(
-            wavefunction,
-            hilbert.basis_states,
-            hilbert.electronic_indices,
-            hilbert.phonon_indices,
-            electronic_initial_state,
-            init_epochs,
-            lr,
-            output_freq,
-        )
     opt = PartialSamplingOptimizer(
         wavefunction=wavefunction,
         qubit_hamiltonian=elph_qubit_hamiltonian,
@@ -685,6 +704,50 @@ def export_elph_vmc_nqs_artifacts(
         n_unq_samples_max=int(n_unq_samples_max),
         log_exact_energy=False,
     )
+    states, state_idxs = hilbert.get_subspace(ret_states=True, ret_idxs=True)
+    del state_idxs
+    full_idxs = hilbert.restricted2full_basis_idxs
+    opt.pauli_hamiltonian.update_H(full_idxs, check_unseen=True, assume_unique=True)
+    opt.pauli_hamiltonian.freeze_H()
+    ham_sp = opt.pauli_hamiltonian.get_restricted_H().tocsr()
+    target_state = None
+    if electronic_initial_state is not None:
+        target_state = _lift_electronic_state_to_qubit_hilbert(
+            electronic_initial_state,
+            hilbert.electronic_indices,
+            hilbert.phonon_indices,
+        )
+        # This is the actual variational energy of |NQS_e> tensor |0_ph>.
+        print(
+            "ELPH VMC lifted electronic-vacuum target: "
+            f"E={_state_energy(target_state, ham_sp):.12f}, "
+            f"phonon_vacuum_weight=1.000000.",
+            flush=True,
+        )
+    if electronic_initial_state is not None and int(init_epochs) > 0:
+        _pretrain_vmc_from_electronic_state(
+            wavefunction,
+            states,
+            hilbert.electronic_indices,
+            hilbert.phonon_indices,
+            electronic_initial_state,
+            init_epochs,
+            lr,
+            output_freq,
+        )
+    if target_state is not None:
+        warm_state = wavefunction.normalized_psi(states)
+        fidelity = abs(np.vdot(target_state, warm_state)) ** 2
+        vacuum_weight = float(
+            np.sum(np.abs(warm_state[hilbert.phonon_indices == 0]) ** 2)
+        )
+        print(
+            "ELPH VMC state before energy optimization: "
+            f"E={_state_energy(warm_state, ham_sp):.12f}, "
+            f"target_fidelity={fidelity:.8f}, "
+            f"phonon_vacuum_weight={vacuum_weight:.8f}.",
+            flush=True,
+        )
     started = time.perf_counter()
     if int(train_epochs) > 0:
         opt.run(
@@ -705,12 +768,7 @@ def export_elph_vmc_nqs_artifacts(
             f"{training_paths['training_curve_pdf']}"
         )
 
-    states, state_idxs = hilbert.get_subspace(ret_states=True, ret_idxs=True)
-    full_idxs = hilbert.restricted2full_basis_idxs
-    opt.pauli_hamiltonian.update_H(full_idxs, check_unseen=True, assume_unique=True)
-    opt.pauli_hamiltonian.freeze_H()
     psi0 = wavefunction.normalized_psi(states)
-    ham_sp = opt.pauli_hamiltonian.get_restricted_H().tocsr()
     dipoles = [
         _lift_electronic_sparse_operator_to_hilbert(dipole, hilbert)
         for dipole in electronic_sparse_dipoles
