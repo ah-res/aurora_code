@@ -7,7 +7,12 @@ import numpy as np
 
 from snqs_kpm.nqs.utils.hilbert import Encoding, Hilbert
 from snqs_kpm.nqs.utils.plotting import plot_training
-from snqs_kpm.nqs.utils.system import load_molecule, load_dipole_series, set_global_seed
+from snqs_kpm.nqs.utils.system import (
+    load_molecule,
+    load_dipole_series,
+    set_global_seed,
+    torch_execution_summary,
+)
 
 from snqs_kpm.nqs.network.network.base import InputEncoding, NadeMasking
 from snqs_kpm.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
@@ -341,6 +346,8 @@ def _run(molecule_fname="molecules/H2",
             hilbert,
             **wavefunction_args
         )
+        execution_device_summary = torch_execution_summary(wavefunction.device)
+        print(f"NQS Torch execution device: {execution_device_summary}.")
 
         if pretrained_model_loc is not None:
             print("\n---Loading pre-trained model---\n")
@@ -503,6 +510,7 @@ def _run(molecule_fname="molecules/H2",
         fig.savefig(fname + '.png')
 
         summary = []
+        summary.append(f"NQS Torch execution device: {execution_device_summary}.")
 
         chem_acc = 1.6e-3
         energy = np.array([e for i, e in opt.log[LogKey.E]])

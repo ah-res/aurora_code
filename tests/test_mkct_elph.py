@@ -644,6 +644,41 @@ def test_mkct_nqs_elph_wrapper_exports_vmc_qubit_phonon_artifacts(tmp_path):
     assert info["elph_nqs_training_curve_pdf"] == str(pdf_path)
 
 
+def test_mkct_nqs_elph_vmc_warm_starts_from_electronic_state(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    _write_elph_vmc_qubit_artifacts(tmp_path, data_name)
+    couplings = np.zeros((4, 1))
+    electronic_initial_state = np.array([1.0, 0.0, 0.0, 0.0])
+
+    energy, intensity, info = MKCT_NQS_ELPH_AS(
+        data_name,
+        N_cutoff=1,
+        SAVE=False,
+        path_root=tmp_path,
+        electron_phonon_couplings=couplings,
+        electron_phonon_frequencies=[0.25],
+        phonon_cutoffs=[1],
+        export_if_missing=True,
+        elph_nqs_train_epochs=0,
+        elph_nqs_initial_state=electronic_initial_state,
+        elph_nqs_init_epochs=1,
+        elph_nqs_backend="vmc",
+        elph_nqs_qubit_phonons=True,
+        elph_vmc_n_samples=10,
+        elph_vmc_n_unq_samples_min=1,
+        elph_vmc_n_unq_samples_max=100,
+        elph_vmc_output_freq=1,
+        return_info=True,
+        n_points=20,
+    )
+
+    assert energy.shape == intensity.shape == (20,)
+    assert np.isfinite(intensity).all()
+    assert info["elph_nqs_backend"] == "vmc"
+    assert info["elph_nqs_artifact_variant"] == "qphonon_vmc"
+
+
 def test_elph_qubit_hilbert_returns_full_indices_for_pauli_update():
     electronic_states = np.array(
         [

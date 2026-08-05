@@ -20,6 +20,49 @@ python py_scripts/main.py --mkct-use-nqs
 NQS-backed outputs use the suffixes `_energy_mkct_NQS.npy` and
 `_intensity_mkct_NQS.npy`, keeping them separate from exact-state CF-MKCT.
 
+## Publication total workflow
+
+For the ordered publication comparison, use `py_scripts/main_total.py`.  It
+runs, in order:
+
+1. optional FCI reference with `--run-fci`;
+2. exact-state `MKCT`;
+3. electronic VMC-trained `MKCT-NQS`;
+4. `MKCT-NQS-ELPH` initialized from the trained electronic NQS;
+5. encoded-phonon `MKCT-NQS-ELPH` initialized from the same electronic NQS.
+
+Example:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python py_scripts/main_total.py \
+  --mol-name NH3 \
+  --basis sto-3g \
+  --active-electrons 8 \
+  --active-orbitals 7 \
+  --run-label nh3_total_vmc
+```
+
+`FCI` is intentionally opt-in because it can be expensive:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python py_scripts/main_total.py \
+  --run-fci
+```
+
+The electronic NQS stage uses the repository's standard VMC training path.  The
+ELPH-NQS stages also default to the VMC backend:
+
+```text
+--elph-nqs-backend vmc
+--elph-nqs-qubit-phonons
+```
+
+Because the VMC ELPH backend maps retained phonon levels to qubits, each
+retained local phonon dimension must be a power of two.  The default encoded
+comparison uses a `3 -> 2` identity projection, so the retained encoded
+dimension is VMC-compatible.  If a non-power-of-two retained dimension is
+needed, run the ELPH stage with `--elph-nqs-backend enumerated`.
+
 ## Convergence benchmark
 
 The five standard convergence criteria can be timed and compared with an

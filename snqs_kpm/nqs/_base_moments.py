@@ -5,7 +5,12 @@ from torch import nn
 import pickle
 import numpy as np
 from snqs_kpm.nqs.utils.hilbert import Encoding, Hilbert
-from snqs_kpm.nqs.utils.system import load_molecule, load_dipole_series, set_global_seed
+from snqs_kpm.nqs.utils.system import (
+    load_molecule,
+    load_dipole_series,
+    set_global_seed,
+    torch_execution_summary,
+)
 from snqs_kpm.nqs.network.network.base import InputEncoding, NadeMasking
 from snqs_kpm.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
 from snqs_kpm.nqs.network.network.activations import SoftmaxLogProbAmps
@@ -197,6 +202,10 @@ def _run_moments(molecule_fname="molecules/H2",
         wavefunction = NAQSComplex_NADE_orbitals(
             hilbert,
             **wavefunction_args
+        )
+        print(
+            "NQS Torch execution device: "
+            f"{torch_execution_summary(wavefunction.device)}."
         )
         if pretrained_model_loc is not None:
             print("\n---Loading pre-trained model---\n")

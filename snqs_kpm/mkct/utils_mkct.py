@@ -366,6 +366,8 @@ def export_mkct_elph_nqs_artifacts(
             output_freq=vmc_output_freq,
             max_export_dimension=vmc_max_export_dimension,
             artifact_variant=artifact_variant,
+            electronic_initial_state=electronic_initial_state,
+            init_epochs=init_epochs,
         )
         return {
             "data_name": str(data_name),

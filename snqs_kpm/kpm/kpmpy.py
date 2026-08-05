@@ -65,15 +65,33 @@ def _to_torch_csr(matrix, dtype, device):
     )
 
 
+def _torch_device_label(device):
+    """Return a publication log label for the actual Torch execution device."""
+    if device.type != "cuda":
+        return "Torch CPU" if device.type == "cpu" else str(device)
+    index = torch.cuda.current_device() if device.index is None else device.index
+    name = torch.cuda.get_device_name(index)
+    capability = torch.cuda.get_device_capability(index)
+    return (
+        f"Torch CUDA device cuda:{index} ({name}, "
+        f"compute capability {capability[0]}.{capability[1]})"
+    )
+
+
 def correlation_moments(H_tilde, dips, psi0, n_moments,
                         center_dipoles=True, device="torch_cpu"):
     """Compute moments with NumPy CPU, Torch CPU, or Torch CUDA operations."""
+    requested_device = device
     use_torch_cpu = isinstance(device, str) and device.lower() == "torch_cpu"
     device = torch.device("cpu" if use_torch_cpu else device)
     if device.type == "cuda" and not torch.cuda.is_available():
-        print("Cuda is not available, fallback to CPU")
+        print("CUDA requested for KPM correlation moments but unavailable; fallback to CPU.")
         device = torch.device("cpu")
     if device.type == "cpu" and not use_torch_cpu:
+        print(
+            "KPM correlation moments backend: NumPy/SciPy CPU "
+            f"(requested device={requested_device})."
+        )
         return _correlation_moments_cpu(
             H_tilde, dips, psi0, n_moments, center_dipoles
         )
@@ -82,6 +100,10 @@ def correlation_moments(H_tilde, dips, psi0, n_moments,
             f"Unsupported correlation-moment device {device}; use 'cpu', "
             "'torch_cpu', or 'cuda'."
         )
+    print(
+        "KPM correlation moments backend: "
+        f"{_torch_device_label(device)} (requested device={requested_device})."
+    )
 
     psi0 = np.asarray(psi0).reshape(-1)
     dtype = np.result_type(

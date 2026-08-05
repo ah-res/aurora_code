@@ -852,6 +852,11 @@ The returned `info` dictionary includes `elph_nqs_backend`,
 `elph_nqs_artifact_variant`, export timing, training timing, and the selected
 MKCT cutoff metadata.
 
+When `elph_nqs_initial_state` and a positive `elph_nqs_init_epochs` are supplied
+with `elph_nqs_backend="vmc"`, the VMC ELPH wavefunction is first fitted to the
+electronic NQS state lifted into the phonon vacuum.  Energy training then
+continues with sampled local-energy VMC.
+
 The `SAVE=False` setting should be used in tests to avoid writing spectra into
 the repository result tree.
 
@@ -970,19 +975,63 @@ To initialize the coupled workflow from the electronic NQS state:
 If `_elph_NQS` caches are missing, `py_scripts/main.py` generates them before
 running the spectrum.  Use `--retrain-elph-nqs` to rebuild those caches.
 For molecular spaces, `--elph-nqs-train-epochs` defaults to `3000`.  Positive
-values use the current exact-enumerated NQS trainer, which evaluates the NQS on
-every coupled basis state but uses sparse Hamiltonian matvecs.  Use
-`--elph-nqs-train-epochs 0` only when you want to export the sparse exact coupled
-ground state into `_elph_NQS` caches instead of training.  The workflow refuses
-training above `--elph-nqs-max-enumerated-dim` to avoid accidental very large
-full-basis sweeps.  With `--elph-nqs-mixed`, the NQS uses one categorical
-variable per phonon mode.  With `--elph-nqs-qubit-phonons`, each phonon level is
-expanded into binary variables for NQS training while the exported Hamiltonian and
-MKCT state remain in the physical product-basis ordering.  Non-power-of-two
-phonon level counts have unused bitstrings; those are warned about and masked by
-never entering the enumerated training labels.  The warm-start supervised stage is
-controlled by `--elph-nqs-init-epochs`; it defaults to 100 when electronic
-initialization is enabled and 0 otherwise.
+values train the selected ELPH-NQS backend.  The exact-enumerated backend
+evaluates the NQS on every coupled basis state but uses sparse Hamiltonian
+matvecs; it refuses training above `--elph-nqs-max-enumerated-dim` to avoid
+accidental very large full-basis sweeps.  The VMC backend trains with sampled
+local energies and is guarded at export time by
+`--elph-nqs-vmc-max-export-dim`, because MKCT still needs a final explicit
+restricted Hamiltonian and `psi0`.  Use `--elph-nqs-train-epochs 0` only when
+you want to export the sparse exact coupled ground state into `_elph_NQS` caches
+instead of training.  With `--elph-nqs-mixed`, the enumerated NQS uses one
+categorical variable per phonon mode.  With `--elph-nqs-qubit-phonons`, each
+phonon level is expanded into binary variables for NQS training while the
+exported Hamiltonian and MKCT state remain in the physical product-basis
+ordering.  Non-power-of-two phonon level counts have unused bitstrings in the
+enumerated qubit-label path; VMC rejects non-power-of-two retained local
+dimensions.  The warm-start supervised stage is controlled by
+`--elph-nqs-init-epochs`; it defaults to 100 when electronic initialization is
+enabled and 0 otherwise.
+
+### Ordered Total Workflow
+
+For publication comparisons that must run the electronic and electron-phonon
+spectra in one fixed order, use:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python py_scripts/main_total.py \
+  --mol-name NH3 \
+  --basis sto-3g \
+  --active-electrons 8 \
+  --active-orbitals 7 \
+  --run-label nh3_total_vmc
+```
+
+The order is:
+
+```text
+optional FCI
+MKCT
+MKCT-NQS
+MKCT-NQS-ELPH
+MKCT-NQS-ELPH with phonon encoding
+```
+
+`FCI` is disabled by default and can be included with `--run-fci`.  The
+electronic NQS is trained with the standard VMC path and exported with
+`snqs_kpm.nqs.run_moments`.  The ELPH-NQS backend defaults to sampled VMC:
+
+```text
+--elph-nqs-backend vmc
+--elph-nqs-qubit-phonons
+```
+
+`main_total.py` loads the exported electronic NQS `psi0.npy` and passes it into
+both ELPH-NQS branches as the warm-start state.  The unencoded branch exports a
+`qphonon_vmc` cache, and the encoded branch exports a
+`qphonon_vmc_enc_f<full>_r<retained>` cache.  Results are written under
+`result/<data_name>/<run_label>/` as spectra CSVs, a timing CSV, a summary JSON,
+and a combined spectrum plot.
 
 The molecular MKCT-NQS-ELPH export can also project phonon operators into an
 encoded local basis:
