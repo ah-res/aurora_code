@@ -319,6 +319,7 @@ def main():
 
     dataset_dir = Path("molecules") / data_name
     mol_dir = str(dataset_dir)
+    nqs_root = Path("data")
     nqs_dir = Path("data") / data_name
     nqs_dir.mkdir(parents=True, exist_ok=True)
 
@@ -361,7 +362,7 @@ def main():
         "-m",
         "snqs_kpm.nqs.run",
         "-o",
-        str(nqs_dir),
+        str(nqs_root),
         "-m",
         mol_dir,
         "-single_phase",
@@ -407,7 +408,7 @@ def main():
         "-device",
         args.nqs_device,
         "-o",
-        str(nqs_dir),
+        str(nqs_root),
         "-m",
         mol_dir,
         "-single_phase",
