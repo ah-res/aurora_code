@@ -343,7 +343,7 @@ def main():
     data_name = generate_mol_data(
         args.mol_name,
         basis=args.basis,
-        use_cache=args.use_cache,
+        use_cache=False, #args.use_cache,
         active_electrons=args.active_electrons,
         active_orbitals=args.active_orbitals,
         backend=args.backend,

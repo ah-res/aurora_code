@@ -4,18 +4,12 @@
 {
     "distutils": {
         "depends": [],
-        "extra_compile_args": [
-            "-fopenmp"
-        ],
-        "extra_link_args": [
-            "-fopenmp"
-        ],
-        "name": "snqs_kpm.nqs.utils.hamiltonian_math",
+        "name": "aurora_mkct.nqs.utils.hamiltonian_math",
         "sources": [
-            "snqs_kpm/src_cpp/hamiltonian_math.pyx"
+            "aurora_mkct/src_cpp/hamiltonian_math.pyx"
         ]
     },
-    "module_name": "snqs_kpm.nqs.utils.hamiltonian_math"
+    "module_name": "aurora_mkct.nqs.utils.hamiltonian_math"
 }
 END: Cython Metadata */
 
@@ -1133,8 +1127,8 @@ static int __Pyx_init_co_variables(void) {
   #endif
 #endif
 
-#define __PYX_HAVE__snqs_kpm__nqs__utils__hamiltonian_math
-#define __PYX_HAVE_API__snqs_kpm__nqs__utils__hamiltonian_math
+#define __PYX_HAVE__aurora_mkct__nqs__utils__hamiltonian_math
+#define __PYX_HAVE_API__aurora_mkct__nqs__utils__hamiltonian_math
 /* Early includes */
 #include <string.h>
 #include <stdio.h>
@@ -1387,9 +1381,9 @@ static const char *__pyx_filename;
 /* #### Code section: filename_table ### */
 
 static const char* const __pyx_f[] = {
-  "snqs_kpm/src_cpp/hamiltonian_math.pyx",
+  "aurora_mkct/src_cpp/hamiltonian_math.pyx",
   "<stringsource>",
-  "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd",
+  "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd",
   "cpython/type.pxd",
 };
 /* #### Code section: utility_code_proto_before_types ### */
@@ -1642,7 +1636,7 @@ typedef struct {
 
 /* #### Code section: numeric_typedefs ### */
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":744
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":744
  * # in Cython to enable them only on the right systems.
  * 
  * ctypedef npy_int8       int8_t             # <<<<<<<<<<<<<<
@@ -1651,7 +1645,7 @@ typedef struct {
 */
 typedef npy_int8 __pyx_t_5numpy_int8_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":745
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":745
  * 
  * ctypedef npy_int8       int8_t
  * ctypedef npy_int16      int16_t             # <<<<<<<<<<<<<<
@@ -1660,7 +1654,7 @@ typedef npy_int8 __pyx_t_5numpy_int8_t;
 */
 typedef npy_int16 __pyx_t_5numpy_int16_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":746
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":746
  * ctypedef npy_int8       int8_t
  * ctypedef npy_int16      int16_t
  * ctypedef npy_int32      int32_t             # <<<<<<<<<<<<<<
@@ -1669,7 +1663,7 @@ typedef npy_int16 __pyx_t_5numpy_int16_t;
 */
 typedef npy_int32 __pyx_t_5numpy_int32_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":747
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":747
  * ctypedef npy_int16      int16_t
  * ctypedef npy_int32      int32_t
  * ctypedef npy_int64      int64_t             # <<<<<<<<<<<<<<
@@ -1678,7 +1672,7 @@ typedef npy_int32 __pyx_t_5numpy_int32_t;
 */
 typedef npy_int64 __pyx_t_5numpy_int64_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":749
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":749
  * ctypedef npy_int64      int64_t
  * 
  * ctypedef npy_uint8      uint8_t             # <<<<<<<<<<<<<<
@@ -1687,7 +1681,7 @@ typedef npy_int64 __pyx_t_5numpy_int64_t;
 */
 typedef npy_uint8 __pyx_t_5numpy_uint8_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":750
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":750
  * 
  * ctypedef npy_uint8      uint8_t
  * ctypedef npy_uint16     uint16_t             # <<<<<<<<<<<<<<
@@ -1696,7 +1690,7 @@ typedef npy_uint8 __pyx_t_5numpy_uint8_t;
 */
 typedef npy_uint16 __pyx_t_5numpy_uint16_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":751
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":751
  * ctypedef npy_uint8      uint8_t
  * ctypedef npy_uint16     uint16_t
  * ctypedef npy_uint32     uint32_t             # <<<<<<<<<<<<<<
@@ -1705,7 +1699,7 @@ typedef npy_uint16 __pyx_t_5numpy_uint16_t;
 */
 typedef npy_uint32 __pyx_t_5numpy_uint32_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":752
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":752
  * ctypedef npy_uint16     uint16_t
  * ctypedef npy_uint32     uint32_t
  * ctypedef npy_uint64     uint64_t             # <<<<<<<<<<<<<<
@@ -1714,7 +1708,7 @@ typedef npy_uint32 __pyx_t_5numpy_uint32_t;
 */
 typedef npy_uint64 __pyx_t_5numpy_uint64_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":754
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":754
  * ctypedef npy_uint64     uint64_t
  * 
  * ctypedef npy_float32    float32_t             # <<<<<<<<<<<<<<
@@ -1723,7 +1717,7 @@ typedef npy_uint64 __pyx_t_5numpy_uint64_t;
 */
 typedef npy_float32 __pyx_t_5numpy_float32_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":755
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":755
  * 
  * ctypedef npy_float32    float32_t
  * ctypedef npy_float64    float64_t             # <<<<<<<<<<<<<<
@@ -1732,7 +1726,7 @@ typedef npy_float32 __pyx_t_5numpy_float32_t;
 */
 typedef npy_float64 __pyx_t_5numpy_float64_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":762
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":762
  * ctypedef double complex complex128_t
  * 
  * ctypedef npy_longlong   longlong_t             # <<<<<<<<<<<<<<
@@ -1741,7 +1735,7 @@ typedef npy_float64 __pyx_t_5numpy_float64_t;
 */
 typedef npy_longlong __pyx_t_5numpy_longlong_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":763
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":763
  * 
  * ctypedef npy_longlong   longlong_t
  * ctypedef npy_ulonglong  ulonglong_t             # <<<<<<<<<<<<<<
@@ -1750,7 +1744,7 @@ typedef npy_longlong __pyx_t_5numpy_longlong_t;
 */
 typedef npy_ulonglong __pyx_t_5numpy_ulonglong_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":765
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":765
  * ctypedef npy_ulonglong  ulonglong_t
  * 
  * ctypedef npy_intp       intp_t             # <<<<<<<<<<<<<<
@@ -1759,7 +1753,7 @@ typedef npy_ulonglong __pyx_t_5numpy_ulonglong_t;
 */
 typedef npy_intp __pyx_t_5numpy_intp_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":766
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":766
  * 
  * ctypedef npy_intp       intp_t
  * ctypedef npy_uintp      uintp_t             # <<<<<<<<<<<<<<
@@ -1768,7 +1762,7 @@ typedef npy_intp __pyx_t_5numpy_intp_t;
 */
 typedef npy_uintp __pyx_t_5numpy_uintp_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":768
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":768
  * ctypedef npy_uintp      uintp_t
  * 
  * ctypedef npy_double     float_t             # <<<<<<<<<<<<<<
@@ -1777,7 +1771,7 @@ typedef npy_uintp __pyx_t_5numpy_uintp_t;
 */
 typedef npy_double __pyx_t_5numpy_float_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":769
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":769
  * 
  * ctypedef npy_double     float_t
  * ctypedef npy_double     double_t             # <<<<<<<<<<<<<<
@@ -1786,7 +1780,7 @@ typedef npy_double __pyx_t_5numpy_float_t;
 */
 typedef npy_double __pyx_t_5numpy_double_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":770
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":770
  * ctypedef npy_double     float_t
  * ctypedef npy_double     double_t
  * ctypedef npy_longdouble longdouble_t             # <<<<<<<<<<<<<<
@@ -3367,7 +3361,7 @@ static CYTHON_INLINE char *__pyx_f_5numpy_7ndarray_4data_data(PyArrayObject *__p
 
 /* Module declarations from "libc.stdint" */
 
-/* Module declarations from "snqs_kpm.nqs.utils.hamiltonian_math" */
+/* Module declarations from "aurora_mkct.nqs.utils.hamiltonian_math" */
 static PyObject *__pyx_collections_abc_Sequence = 0;
 static PyObject *generic = 0;
 static PyObject *strided = 0;
@@ -3378,23 +3372,23 @@ static int __pyx_memoryview_thread_locks_used;
 static PyThread_type_lock __pyx_memoryview_thread_locks[8];
 __PYX_EXTERN_C DL_IMPORT(int) __builtin_popcount(unsigned int); /*proto*/
 __PYX_EXTERN_C DL_IMPORT(int) __builtin_popcountll(unsigned PY_LONG_LONG); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int64_longdouble(long, long, long, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int32_longdouble(int, int, int, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int16_longdouble(short, short, short, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int64_double(int64_t, int64_t, int64_t, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int32_double(int, int, int, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int16_double(short, short, short, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int64_float(long, long, long, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int32_float(int, int, int, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int16_float(short, short, short, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint8_cy(__Pyx_memviewslice); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint16_cy(__Pyx_memviewslice); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint32_cy(__Pyx_memviewslice); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint64_cy(__Pyx_memviewslice); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int8_cy(__Pyx_memviewslice); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int16_cy(__Pyx_memviewslice); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int32_cy(__Pyx_memviewslice); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int64_cy(__Pyx_memviewslice); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int64_longdouble(long, long, long, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int32_longdouble(int, int, int, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int16_longdouble(short, short, short, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int64_double(int64_t, int64_t, int64_t, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int32_double(int, int, int, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int16_double(short, short, short, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int64_float(long, long, long, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int32_float(int, int, int, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int16_float(short, short, short, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint8_cy(__Pyx_memviewslice); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint16_cy(__Pyx_memviewslice); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint32_cy(__Pyx_memviewslice); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint64_cy(__Pyx_memviewslice); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int8_cy(__Pyx_memviewslice); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int16_cy(__Pyx_memviewslice); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int32_cy(__Pyx_memviewslice); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int64_cy(__Pyx_memviewslice); /*proto*/
 static int __pyx_array_allocate_buffer(struct __pyx_array_obj *); /*proto*/
 static struct __pyx_array_obj *__pyx_array_new(PyObject *, Py_ssize_t, char *, char const *, char *); /*proto*/
 static PyObject *__pyx_memoryview_new(PyObject *, int, int, __Pyx_TypeInfo const *); /*proto*/
@@ -3446,11 +3440,11 @@ static const __Pyx_TypeInfo __Pyx_TypeInfo_nn_int32_t = { "int32_t", NULL, sizeo
 static const __Pyx_TypeInfo __Pyx_TypeInfo_nn_uint32_t = { "uint32_t", NULL, sizeof(uint32_t), { 0 }, 0, __PYX_IS_UNSIGNED(uint32_t) ? 'U' : 'I', __PYX_IS_UNSIGNED(uint32_t), 0 };
 static const __Pyx_TypeInfo __Pyx_TypeInfo_nn_uint64_t = { "uint64_t", NULL, sizeof(uint64_t), { 0 }, 0, __PYX_IS_UNSIGNED(uint64_t) ? 'U' : 'I', __PYX_IS_UNSIGNED(uint64_t), 0 };
 /* #### Code section: before_global_var ### */
-#define __Pyx_MODULE_NAME "snqs_kpm.nqs.utils.hamiltonian_math"
-extern int __pyx_module_is_main_snqs_kpm__nqs__utils__hamiltonian_math;
-int __pyx_module_is_main_snqs_kpm__nqs__utils__hamiltonian_math = 0;
+#define __Pyx_MODULE_NAME "aurora_mkct.nqs.utils.hamiltonian_math"
+extern int __pyx_module_is_main_aurora_mkct__nqs__utils__hamiltonian_math;
+int __pyx_module_is_main_aurora_mkct__nqs__utils__hamiltonian_math = 0;
 
-/* Implementation of "snqs_kpm.nqs.utils.hamiltonian_math" */
+/* Implementation of "aurora_mkct.nqs.utils.hamiltonian_math" */
 /* #### Code section: global_var ### */
 static PyObject *__pyx_builtin___import__;
 static PyObject *__pyx_builtin_enumerate;
@@ -3502,8 +3496,8 @@ static void __pyx_memoryviewslice___pyx_pf_15View_dot_MemoryView_16_memoryviewsl
 static PyObject *__pyx_pf___pyx_memoryviewslice___reduce_cython__(CYTHON_UNUSED struct __pyx_memoryviewslice_obj *__pyx_v_self); /* proto */
 static PyObject *__pyx_pf___pyx_memoryviewslice_2__setstate_cython__(CYTHON_UNUSED struct __pyx_memoryviewslice_obj *__pyx_v_self, CYTHON_UNUSED PyObject *__pyx_v___pyx_state); /* proto */
 static PyObject *__pyx_pf_15View_dot_MemoryView___pyx_unpickle_Enum(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v___pyx_type, long __pyx_v___pyx_checksum, PyObject *__pyx_v___pyx_state); /* proto */
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_state_i_idx, PyObject *__pyx_v__unique_XY_sites_idx, PyObject *__pyx_v__unique2all_XY_sites_idx, PyObject *__pyx_v_P_k_by_unique_YZ_sites, PyObject *__pyx_v__unique2all_YZ_sites_idx, PyObject *__pyx_v_couplings); /* proto */
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_parity(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_arr); /* proto */
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_state_i_idx, PyObject *__pyx_v__unique_XY_sites_idx, PyObject *__pyx_v__unique2all_XY_sites_idx, PyObject *__pyx_v_P_k_by_unique_YZ_sites, PyObject *__pyx_v__unique2all_YZ_sites_idx, PyObject *__pyx_v_couplings); /* proto */
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_16hamiltonian_math_2popcount_parity(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_arr); /* proto */
 static PyObject *__pyx_tp_new_array(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
 static PyObject *__pyx_tp_new_Enum(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
 static PyObject *__pyx_tp_new_memoryview(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
@@ -3625,21 +3619,21 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_kp_u_add_note __pyx_string_tab[22]
 #define __pyx_kp_u_and __pyx_string_tab[23]
 #define __pyx_kp_u_at_0x __pyx_string_tab[24]
-#define __pyx_kp_u_collections_abc __pyx_string_tab[25]
-#define __pyx_kp_u_contiguous_and_direct __pyx_string_tab[26]
-#define __pyx_kp_u_contiguous_and_indirect __pyx_string_tab[27]
-#define __pyx_kp_u_disable __pyx_string_tab[28]
-#define __pyx_kp_u_enable __pyx_string_tab[29]
-#define __pyx_kp_u_gc __pyx_string_tab[30]
-#define __pyx_kp_u_got __pyx_string_tab[31]
-#define __pyx_kp_u_got_differing_extents_in_dimensi __pyx_string_tab[32]
-#define __pyx_kp_u_isenabled __pyx_string_tab[33]
-#define __pyx_kp_u_itemsize_0_for_cython_array __pyx_string_tab[34]
-#define __pyx_kp_u_no_default___reduce___due_to_non __pyx_string_tab[35]
-#define __pyx_kp_u_numpy__core_multiarray_failed_to __pyx_string_tab[36]
-#define __pyx_kp_u_numpy__core_umath_failed_to_impo __pyx_string_tab[37]
-#define __pyx_kp_u_object __pyx_string_tab[38]
-#define __pyx_kp_u_snqs_kpm_src_cpp_hamiltonian_mat __pyx_string_tab[39]
+#define __pyx_kp_u_aurora_mkct_src_cpp_hamiltonian __pyx_string_tab[25]
+#define __pyx_kp_u_collections_abc __pyx_string_tab[26]
+#define __pyx_kp_u_contiguous_and_direct __pyx_string_tab[27]
+#define __pyx_kp_u_contiguous_and_indirect __pyx_string_tab[28]
+#define __pyx_kp_u_disable __pyx_string_tab[29]
+#define __pyx_kp_u_enable __pyx_string_tab[30]
+#define __pyx_kp_u_gc __pyx_string_tab[31]
+#define __pyx_kp_u_got __pyx_string_tab[32]
+#define __pyx_kp_u_got_differing_extents_in_dimensi __pyx_string_tab[33]
+#define __pyx_kp_u_isenabled __pyx_string_tab[34]
+#define __pyx_kp_u_itemsize_0_for_cython_array __pyx_string_tab[35]
+#define __pyx_kp_u_no_default___reduce___due_to_non __pyx_string_tab[36]
+#define __pyx_kp_u_numpy__core_multiarray_failed_to __pyx_string_tab[37]
+#define __pyx_kp_u_numpy__core_umath_failed_to_impo __pyx_string_tab[38]
+#define __pyx_kp_u_object __pyx_string_tab[39]
 #define __pyx_kp_u_strided_and_direct __pyx_string_tab[40]
 #define __pyx_kp_u_strided_and_direct_or_indirect __pyx_string_tab[41]
 #define __pyx_kp_u_strided_and_indirect __pyx_string_tab[42]
@@ -3662,69 +3656,69 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_n_u_asarray __pyx_string_tab[59]
 #define __pyx_n_u_astype __pyx_string_tab[60]
 #define __pyx_n_u_asyncio_coroutines __pyx_string_tab[61]
-#define __pyx_n_u_base __pyx_string_tab[62]
-#define __pyx_n_u_c __pyx_string_tab[63]
-#define __pyx_n_u_class __pyx_string_tab[64]
-#define __pyx_n_u_class_getitem __pyx_string_tab[65]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[66]
-#define __pyx_n_u_count __pyx_string_tab[67]
-#define __pyx_n_u_couplings __pyx_string_tab[68]
-#define __pyx_n_u_dict __pyx_string_tab[69]
-#define __pyx_n_u_dtype __pyx_string_tab[70]
-#define __pyx_n_u_dtype_is_object __pyx_string_tab[71]
-#define __pyx_n_u_encode __pyx_string_tab[72]
-#define __pyx_n_u_enumerate __pyx_string_tab[73]
-#define __pyx_n_u_error __pyx_string_tab[74]
-#define __pyx_n_u_flags __pyx_string_tab[75]
-#define __pyx_n_u_float32 __pyx_string_tab[76]
-#define __pyx_n_u_float64 __pyx_string_tab[77]
-#define __pyx_n_u_format __pyx_string_tab[78]
-#define __pyx_n_u_fortran __pyx_string_tab[79]
-#define __pyx_n_u_func __pyx_string_tab[80]
-#define __pyx_n_u_get_Hij_cy __pyx_string_tab[81]
-#define __pyx_n_u_getstate __pyx_string_tab[82]
-#define __pyx_n_u_id __pyx_string_tab[83]
-#define __pyx_n_u_import __pyx_string_tab[84]
-#define __pyx_n_u_index __pyx_string_tab[85]
-#define __pyx_n_u_int16 __pyx_string_tab[86]
-#define __pyx_n_u_int32 __pyx_string_tab[87]
-#define __pyx_n_u_int64 __pyx_string_tab[88]
-#define __pyx_n_u_int8 __pyx_string_tab[89]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[90]
-#define __pyx_n_u_items __pyx_string_tab[91]
-#define __pyx_n_u_itemsize __pyx_string_tab[92]
-#define __pyx_n_u_main __pyx_string_tab[93]
-#define __pyx_n_u_memview __pyx_string_tab[94]
-#define __pyx_n_u_mode __pyx_string_tab[95]
-#define __pyx_n_u_module __pyx_string_tab[96]
-#define __pyx_n_u_name __pyx_string_tab[97]
-#define __pyx_n_u_name_2 __pyx_string_tab[98]
-#define __pyx_n_u_ndim __pyx_string_tab[99]
-#define __pyx_n_u_new __pyx_string_tab[100]
-#define __pyx_n_u_np __pyx_string_tab[101]
-#define __pyx_n_u_numpy __pyx_string_tab[102]
-#define __pyx_n_u_obj __pyx_string_tab[103]
-#define __pyx_n_u_pack __pyx_string_tab[104]
-#define __pyx_n_u_pop __pyx_string_tab[105]
-#define __pyx_n_u_popcount_parity __pyx_string_tab[106]
-#define __pyx_n_u_pyx_checksum __pyx_string_tab[107]
-#define __pyx_n_u_pyx_state __pyx_string_tab[108]
-#define __pyx_n_u_pyx_type __pyx_string_tab[109]
-#define __pyx_n_u_pyx_unpickle_Enum __pyx_string_tab[110]
-#define __pyx_n_u_pyx_vtable __pyx_string_tab[111]
-#define __pyx_n_u_qualname __pyx_string_tab[112]
-#define __pyx_n_u_reduce __pyx_string_tab[113]
-#define __pyx_n_u_reduce_cython __pyx_string_tab[114]
-#define __pyx_n_u_reduce_ex __pyx_string_tab[115]
-#define __pyx_n_u_register __pyx_string_tab[116]
-#define __pyx_n_u_reshape __pyx_string_tab[117]
-#define __pyx_n_u_set_name __pyx_string_tab[118]
-#define __pyx_n_u_setdefault __pyx_string_tab[119]
-#define __pyx_n_u_setstate __pyx_string_tab[120]
-#define __pyx_n_u_setstate_cython __pyx_string_tab[121]
-#define __pyx_n_u_shape __pyx_string_tab[122]
-#define __pyx_n_u_size __pyx_string_tab[123]
-#define __pyx_n_u_snqs_kpm_nqs_utils_hamiltonian_m __pyx_string_tab[124]
+#define __pyx_n_u_aurora_mkct_nqs_utils_hamiltonia __pyx_string_tab[62]
+#define __pyx_n_u_base __pyx_string_tab[63]
+#define __pyx_n_u_c __pyx_string_tab[64]
+#define __pyx_n_u_class __pyx_string_tab[65]
+#define __pyx_n_u_class_getitem __pyx_string_tab[66]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[67]
+#define __pyx_n_u_count __pyx_string_tab[68]
+#define __pyx_n_u_couplings __pyx_string_tab[69]
+#define __pyx_n_u_dict __pyx_string_tab[70]
+#define __pyx_n_u_dtype __pyx_string_tab[71]
+#define __pyx_n_u_dtype_is_object __pyx_string_tab[72]
+#define __pyx_n_u_encode __pyx_string_tab[73]
+#define __pyx_n_u_enumerate __pyx_string_tab[74]
+#define __pyx_n_u_error __pyx_string_tab[75]
+#define __pyx_n_u_flags __pyx_string_tab[76]
+#define __pyx_n_u_float32 __pyx_string_tab[77]
+#define __pyx_n_u_float64 __pyx_string_tab[78]
+#define __pyx_n_u_format __pyx_string_tab[79]
+#define __pyx_n_u_fortran __pyx_string_tab[80]
+#define __pyx_n_u_func __pyx_string_tab[81]
+#define __pyx_n_u_get_Hij_cy __pyx_string_tab[82]
+#define __pyx_n_u_getstate __pyx_string_tab[83]
+#define __pyx_n_u_id __pyx_string_tab[84]
+#define __pyx_n_u_import __pyx_string_tab[85]
+#define __pyx_n_u_index __pyx_string_tab[86]
+#define __pyx_n_u_int16 __pyx_string_tab[87]
+#define __pyx_n_u_int32 __pyx_string_tab[88]
+#define __pyx_n_u_int64 __pyx_string_tab[89]
+#define __pyx_n_u_int8 __pyx_string_tab[90]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[91]
+#define __pyx_n_u_items __pyx_string_tab[92]
+#define __pyx_n_u_itemsize __pyx_string_tab[93]
+#define __pyx_n_u_main __pyx_string_tab[94]
+#define __pyx_n_u_memview __pyx_string_tab[95]
+#define __pyx_n_u_mode __pyx_string_tab[96]
+#define __pyx_n_u_module __pyx_string_tab[97]
+#define __pyx_n_u_name __pyx_string_tab[98]
+#define __pyx_n_u_name_2 __pyx_string_tab[99]
+#define __pyx_n_u_ndim __pyx_string_tab[100]
+#define __pyx_n_u_new __pyx_string_tab[101]
+#define __pyx_n_u_np __pyx_string_tab[102]
+#define __pyx_n_u_numpy __pyx_string_tab[103]
+#define __pyx_n_u_obj __pyx_string_tab[104]
+#define __pyx_n_u_pack __pyx_string_tab[105]
+#define __pyx_n_u_pop __pyx_string_tab[106]
+#define __pyx_n_u_popcount_parity __pyx_string_tab[107]
+#define __pyx_n_u_pyx_checksum __pyx_string_tab[108]
+#define __pyx_n_u_pyx_state __pyx_string_tab[109]
+#define __pyx_n_u_pyx_type __pyx_string_tab[110]
+#define __pyx_n_u_pyx_unpickle_Enum __pyx_string_tab[111]
+#define __pyx_n_u_pyx_vtable __pyx_string_tab[112]
+#define __pyx_n_u_qualname __pyx_string_tab[113]
+#define __pyx_n_u_reduce __pyx_string_tab[114]
+#define __pyx_n_u_reduce_cython __pyx_string_tab[115]
+#define __pyx_n_u_reduce_ex __pyx_string_tab[116]
+#define __pyx_n_u_register __pyx_string_tab[117]
+#define __pyx_n_u_reshape __pyx_string_tab[118]
+#define __pyx_n_u_set_name __pyx_string_tab[119]
+#define __pyx_n_u_setdefault __pyx_string_tab[120]
+#define __pyx_n_u_setstate __pyx_string_tab[121]
+#define __pyx_n_u_setstate_cython __pyx_string_tab[122]
+#define __pyx_n_u_shape __pyx_string_tab[123]
+#define __pyx_n_u_size __pyx_string_tab[124]
 #define __pyx_n_u_squeeze __pyx_string_tab[125]
 #define __pyx_n_u_start __pyx_string_tab[126]
 #define __pyx_n_u_state_i_idx __pyx_string_tab[127]
@@ -16345,7 +16339,7 @@ static PyObject *__pyx_unpickle_Enum__set_state(struct __pyx_MemviewEnum_obj *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":243
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":243
  *         cdef int type_num
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16356,7 +16350,7 @@ static PyObject *__pyx_unpickle_Enum__set_state(struct __pyx_MemviewEnum_obj *__
 static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_8itemsize_itemsize(PyArray_Descr *__pyx_v_self) {
   npy_intp __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":245
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":245
  *         @property
  *         cdef inline npy_intp itemsize(self) noexcept nogil:
  *             return PyDataType_ELSIZE(self)             # <<<<<<<<<<<<<<
@@ -16366,7 +16360,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_8itemsize_itemsize(PyArray_D
   __pyx_r = PyDataType_ELSIZE(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":243
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":243
  *         cdef int type_num
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16379,7 +16373,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_8itemsize_itemsize(PyArray_D
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":247
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":247
  *             return PyDataType_ELSIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16390,7 +16384,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_8itemsize_itemsize(PyArray_D
 static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_9alignment_alignment(PyArray_Descr *__pyx_v_self) {
   npy_intp __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":249
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":249
  *         @property
  *         cdef inline npy_intp alignment(self) noexcept nogil:
  *             return PyDataType_ALIGNMENT(self)             # <<<<<<<<<<<<<<
@@ -16400,7 +16394,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_9alignment_alignment(PyArray
   __pyx_r = PyDataType_ALIGNMENT(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":247
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":247
  *             return PyDataType_ELSIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16413,7 +16407,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_9alignment_alignment(PyArray
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":253
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":253
  *         # Use fields/names with care as they may be NULL.  You must check
  *         # for this using PyDataType_HASFIELDS.
  *         @property             # <<<<<<<<<<<<<<
@@ -16427,7 +16421,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_6fields_fields(PyArray_Desc
   PyObject *__pyx_t_1;
   __Pyx_RefNannySetupContext("fields", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":255
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":255
  *         @property
  *         cdef inline object fields(self):
  *             return <object>PyDataType_FIELDS(self)             # <<<<<<<<<<<<<<
@@ -16440,7 +16434,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_6fields_fields(PyArray_Desc
   __pyx_r = ((PyObject *)__pyx_t_1);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":253
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":253
  *         # Use fields/names with care as they may be NULL.  You must check
  *         # for this using PyDataType_HASFIELDS.
  *         @property             # <<<<<<<<<<<<<<
@@ -16455,7 +16449,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_6fields_fields(PyArray_Desc
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":257
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":257
  *             return <object>PyDataType_FIELDS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16469,7 +16463,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_5names_names(PyArray_Descr 
   PyObject *__pyx_t_1;
   __Pyx_RefNannySetupContext("names", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":259
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":259
  *         @property
  *         cdef inline tuple names(self):
  *             return <tuple>PyDataType_NAMES(self)             # <<<<<<<<<<<<<<
@@ -16482,7 +16476,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_5names_names(PyArray_Descr 
   __pyx_r = ((PyObject*)__pyx_t_1);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":257
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":257
  *             return <object>PyDataType_FIELDS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16497,7 +16491,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_5names_names(PyArray_Descr 
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":264
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":264
  *         # valid (the pointer can be NULL). Most users should access
  *         # this field via the inline helper method PyDataType_SHAPE.
  *         @property             # <<<<<<<<<<<<<<
@@ -16508,7 +16502,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_5names_names(PyArray_Descr 
 static CYTHON_INLINE PyArray_ArrayDescr *__pyx_f_5numpy_5dtype_8subarray_subarray(PyArray_Descr *__pyx_v_self) {
   PyArray_ArrayDescr *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":266
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":266
  *         @property
  *         cdef inline PyArray_ArrayDescr* subarray(self) noexcept nogil:
  *             return PyDataType_SUBARRAY(self)             # <<<<<<<<<<<<<<
@@ -16518,7 +16512,7 @@ static CYTHON_INLINE PyArray_ArrayDescr *__pyx_f_5numpy_5dtype_8subarray_subarra
   __pyx_r = PyDataType_SUBARRAY(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":264
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":264
  *         # valid (the pointer can be NULL). Most users should access
  *         # this field via the inline helper method PyDataType_SHAPE.
  *         @property             # <<<<<<<<<<<<<<
@@ -16531,7 +16525,7 @@ static CYTHON_INLINE PyArray_ArrayDescr *__pyx_f_5numpy_5dtype_8subarray_subarra
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":268
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":268
  *             return PyDataType_SUBARRAY(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16542,7 +16536,7 @@ static CYTHON_INLINE PyArray_ArrayDescr *__pyx_f_5numpy_5dtype_8subarray_subarra
 static CYTHON_INLINE npy_uint64 __pyx_f_5numpy_5dtype_5flags_flags(PyArray_Descr *__pyx_v_self) {
   npy_uint64 __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":271
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":271
  *         cdef inline npy_uint64 flags(self) noexcept nogil:
  *             """The data types flags."""
  *             return PyDataType_FLAGS(self)             # <<<<<<<<<<<<<<
@@ -16552,7 +16546,7 @@ static CYTHON_INLINE npy_uint64 __pyx_f_5numpy_5dtype_5flags_flags(PyArray_Descr
   __pyx_r = PyDataType_FLAGS(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":268
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":268
  *             return PyDataType_SUBARRAY(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16565,7 +16559,7 @@ static CYTHON_INLINE npy_uint64 __pyx_f_5numpy_5dtype_5flags_flags(PyArray_Descr
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":280
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":280
  *     ctypedef class numpy.broadcast [object PyArrayMultiIterObject, check_size ignore]:
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16576,7 +16570,7 @@ static CYTHON_INLINE npy_uint64 __pyx_f_5numpy_5dtype_5flags_flags(PyArray_Descr
 static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_7numiter_numiter(PyArrayMultiIterObject *__pyx_v_self) {
   int __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":283
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":283
  *         cdef inline int numiter(self) noexcept nogil:
  *             """The number of arrays that need to be broadcast to the same shape."""
  *             return PyArray_MultiIter_NUMITER(self)             # <<<<<<<<<<<<<<
@@ -16586,7 +16580,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_7numiter_numiter(PyArrayMulti
   __pyx_r = PyArray_MultiIter_NUMITER(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":280
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":280
  *     ctypedef class numpy.broadcast [object PyArrayMultiIterObject, check_size ignore]:
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16599,7 +16593,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_7numiter_numiter(PyArrayMulti
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":285
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":285
  *             return PyArray_MultiIter_NUMITER(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16610,7 +16604,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_7numiter_numiter(PyArrayMulti
 static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_4size_size(PyArrayMultiIterObject *__pyx_v_self) {
   npy_intp __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":288
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":288
  *         cdef inline npy_intp size(self) noexcept nogil:
  *             """The total broadcasted size."""
  *             return PyArray_MultiIter_SIZE(self)             # <<<<<<<<<<<<<<
@@ -16620,7 +16614,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_4size_size(PyArrayMultiI
   __pyx_r = PyArray_MultiIter_SIZE(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":285
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":285
  *             return PyArray_MultiIter_NUMITER(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16633,7 +16627,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_4size_size(PyArrayMultiI
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":290
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":290
  *             return PyArray_MultiIter_SIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16644,7 +16638,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_4size_size(PyArrayMultiI
 static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_5index_index(PyArrayMultiIterObject *__pyx_v_self) {
   npy_intp __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":293
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":293
  *         cdef inline npy_intp index(self) noexcept nogil:
  *             """The current (1-d) index into the broadcasted result."""
  *             return PyArray_MultiIter_INDEX(self)             # <<<<<<<<<<<<<<
@@ -16654,7 +16648,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_5index_index(PyArrayMult
   __pyx_r = PyArray_MultiIter_INDEX(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":290
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":290
  *             return PyArray_MultiIter_SIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16667,7 +16661,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_5index_index(PyArrayMult
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":295
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":295
  *             return PyArray_MultiIter_INDEX(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16678,7 +16672,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_5index_index(PyArrayMult
 static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_2nd_nd(PyArrayMultiIterObject *__pyx_v_self) {
   int __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":298
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":298
  *         cdef inline int nd(self) noexcept nogil:
  *             """The number of dimensions in the broadcasted result."""
  *             return PyArray_MultiIter_NDIM(self)             # <<<<<<<<<<<<<<
@@ -16688,7 +16682,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_2nd_nd(PyArrayMultiIterObject
   __pyx_r = PyArray_MultiIter_NDIM(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":295
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":295
  *             return PyArray_MultiIter_INDEX(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16701,7 +16695,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_2nd_nd(PyArrayMultiIterObject
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":300
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":300
  *             return PyArray_MultiIter_NDIM(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16712,7 +16706,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_2nd_nd(PyArrayMultiIterObject
 static CYTHON_INLINE npy_intp *__pyx_f_5numpy_9broadcast_10dimensions_dimensions(PyArrayMultiIterObject *__pyx_v_self) {
   npy_intp *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":303
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":303
  *         cdef inline npy_intp* dimensions(self) noexcept nogil:
  *             """The shape of the broadcasted result."""
  *             return PyArray_MultiIter_DIMS(self)             # <<<<<<<<<<<<<<
@@ -16722,7 +16716,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_9broadcast_10dimensions_dimensions
   __pyx_r = PyArray_MultiIter_DIMS(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":300
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":300
  *             return PyArray_MultiIter_NDIM(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16735,7 +16729,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_9broadcast_10dimensions_dimensions
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":305
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":305
  *             return PyArray_MultiIter_DIMS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16746,7 +16740,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_9broadcast_10dimensions_dimensions
 static CYTHON_INLINE void **__pyx_f_5numpy_9broadcast_5iters_iters(PyArrayMultiIterObject *__pyx_v_self) {
   void **__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":309
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":309
  *             """An array of iterator objects that holds the iterators for the arrays to be broadcast together.
  *             On return, the iterators are adjusted for broadcasting."""
  *             return PyArray_MultiIter_ITERS(self)             # <<<<<<<<<<<<<<
@@ -16756,7 +16750,7 @@ static CYTHON_INLINE void **__pyx_f_5numpy_9broadcast_5iters_iters(PyArrayMultiI
   __pyx_r = PyArray_MultiIter_ITERS(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":305
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":305
  *             return PyArray_MultiIter_DIMS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16769,7 +16763,7 @@ static CYTHON_INLINE void **__pyx_f_5numpy_9broadcast_5iters_iters(PyArrayMultiI
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":323
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":323
  *         # Instead, we use properties that map to the corresponding C-API functions.
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16780,7 +16774,7 @@ static CYTHON_INLINE void **__pyx_f_5numpy_9broadcast_5iters_iters(PyArrayMultiI
 static CYTHON_INLINE PyObject *__pyx_f_5numpy_7ndarray_4base_base(PyArrayObject *__pyx_v_self) {
   PyObject *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":327
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":327
  *             """Returns a borrowed reference to the object owning the data/memory.
  *             """
  *             return PyArray_BASE(self)             # <<<<<<<<<<<<<<
@@ -16790,7 +16784,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_7ndarray_4base_base(PyArrayObject 
   __pyx_r = PyArray_BASE(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":323
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":323
  *         # Instead, we use properties that map to the corresponding C-API functions.
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16803,7 +16797,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_7ndarray_4base_base(PyArrayObject 
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":329
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":329
  *             return PyArray_BASE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16817,7 +16811,7 @@ static CYTHON_INLINE PyArray_Descr *__pyx_f_5numpy_7ndarray_5descr_descr(PyArray
   PyArray_Descr *__pyx_t_1;
   __Pyx_RefNannySetupContext("descr", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":333
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":333
  *             """Returns an owned reference to the dtype of the array.
  *             """
  *             return <dtype>PyArray_DESCR(self)             # <<<<<<<<<<<<<<
@@ -16830,7 +16824,7 @@ static CYTHON_INLINE PyArray_Descr *__pyx_f_5numpy_7ndarray_5descr_descr(PyArray
   __pyx_r = ((PyArray_Descr *)__pyx_t_1);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":329
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":329
  *             return PyArray_BASE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16845,7 +16839,7 @@ static CYTHON_INLINE PyArray_Descr *__pyx_f_5numpy_7ndarray_5descr_descr(PyArray
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":335
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":335
  *             return <dtype>PyArray_DESCR(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16856,7 +16850,7 @@ static CYTHON_INLINE PyArray_Descr *__pyx_f_5numpy_7ndarray_5descr_descr(PyArray
 static CYTHON_INLINE int __pyx_f_5numpy_7ndarray_4ndim_ndim(PyArrayObject *__pyx_v_self) {
   int __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":339
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":339
  *             """Returns the number of dimensions in the array.
  *             """
  *             return PyArray_NDIM(self)             # <<<<<<<<<<<<<<
@@ -16866,7 +16860,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_7ndarray_4ndim_ndim(PyArrayObject *__pyx
   __pyx_r = PyArray_NDIM(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":335
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":335
  *             return <dtype>PyArray_DESCR(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16879,7 +16873,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_7ndarray_4ndim_ndim(PyArrayObject *__pyx
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":341
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":341
  *             return PyArray_NDIM(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16890,7 +16884,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_7ndarray_4ndim_ndim(PyArrayObject *__pyx
 static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_5shape_shape(PyArrayObject *__pyx_v_self) {
   npy_intp *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":347
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":347
  *             Can return NULL for 0-dimensional arrays.
  *             """
  *             return PyArray_DIMS(self)             # <<<<<<<<<<<<<<
@@ -16900,7 +16894,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_5shape_shape(PyArrayObjec
   __pyx_r = PyArray_DIMS(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":341
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":341
  *             return PyArray_NDIM(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16913,7 +16907,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_5shape_shape(PyArrayObjec
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":349
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":349
  *             return PyArray_DIMS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16924,7 +16918,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_5shape_shape(PyArrayObjec
 static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_7strides_strides(PyArrayObject *__pyx_v_self) {
   npy_intp *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":354
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":354
  *             The number of elements matches the number of dimensions of the array (ndim).
  *             """
  *             return PyArray_STRIDES(self)             # <<<<<<<<<<<<<<
@@ -16934,7 +16928,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_7strides_strides(PyArrayO
   __pyx_r = PyArray_STRIDES(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":349
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":349
  *             return PyArray_DIMS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16947,7 +16941,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_7strides_strides(PyArrayO
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":356
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":356
  *             return PyArray_STRIDES(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16958,7 +16952,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_7strides_strides(PyArrayO
 static CYTHON_INLINE npy_intp __pyx_f_5numpy_7ndarray_4size_size(PyArrayObject *__pyx_v_self) {
   npy_intp __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":360
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":360
  *             """Returns the total size (in number of elements) of the array.
  *             """
  *             return PyArray_SIZE(self)             # <<<<<<<<<<<<<<
@@ -16968,7 +16962,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_7ndarray_4size_size(PyArrayObject *
   __pyx_r = PyArray_SIZE(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":356
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":356
  *             return PyArray_STRIDES(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16981,7 +16975,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_7ndarray_4size_size(PyArrayObject *
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":362
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":362
  *             return PyArray_SIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16992,7 +16986,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_7ndarray_4size_size(PyArrayObject *
 static CYTHON_INLINE char *__pyx_f_5numpy_7ndarray_4data_data(PyArrayObject *__pyx_v_self) {
   char *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":369
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":369
  *             of `PyArray_DATA()` instead, which returns a 'void*'.
  *             """
  *             return PyArray_BYTES(self)             # <<<<<<<<<<<<<<
@@ -17002,7 +16996,7 @@ static CYTHON_INLINE char *__pyx_f_5numpy_7ndarray_4data_data(PyArrayObject *__p
   __pyx_r = PyArray_BYTES(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":362
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":362
  *             return PyArray_SIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -17015,7 +17009,7 @@ static CYTHON_INLINE char *__pyx_f_5numpy_7ndarray_4data_data(PyArrayObject *__p
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":777
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":777
  * ctypedef long double complex clongdouble_t
  * 
  * cdef inline object PyArray_MultiIterNew1(a):             # <<<<<<<<<<<<<<
@@ -17032,7 +17026,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew1(PyObject *__
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("PyArray_MultiIterNew1", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":778
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":778
  * 
  * cdef inline object PyArray_MultiIterNew1(a):
  *     return PyArray_MultiIterNew(1, <void*>a)             # <<<<<<<<<<<<<<
@@ -17046,7 +17040,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew1(PyObject *__
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":777
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":777
  * ctypedef long double complex clongdouble_t
  * 
  * cdef inline object PyArray_MultiIterNew1(a):             # <<<<<<<<<<<<<<
@@ -17065,7 +17059,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew1(PyObject *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":780
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":780
  *     return PyArray_MultiIterNew(1, <void*>a)
  * 
  * cdef inline object PyArray_MultiIterNew2(a, b):             # <<<<<<<<<<<<<<
@@ -17082,7 +17076,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew2(PyObject *__
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("PyArray_MultiIterNew2", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":781
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":781
  * 
  * cdef inline object PyArray_MultiIterNew2(a, b):
  *     return PyArray_MultiIterNew(2, <void*>a, <void*>b)             # <<<<<<<<<<<<<<
@@ -17096,7 +17090,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew2(PyObject *__
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":780
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":780
  *     return PyArray_MultiIterNew(1, <void*>a)
  * 
  * cdef inline object PyArray_MultiIterNew2(a, b):             # <<<<<<<<<<<<<<
@@ -17115,7 +17109,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew2(PyObject *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":783
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":783
  *     return PyArray_MultiIterNew(2, <void*>a, <void*>b)
  * 
  * cdef inline object PyArray_MultiIterNew3(a, b, c):             # <<<<<<<<<<<<<<
@@ -17132,7 +17126,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew3(PyObject *__
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("PyArray_MultiIterNew3", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":784
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":784
  * 
  * cdef inline object PyArray_MultiIterNew3(a, b, c):
  *     return PyArray_MultiIterNew(3, <void*>a, <void*>b, <void*> c)             # <<<<<<<<<<<<<<
@@ -17146,7 +17140,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew3(PyObject *__
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":783
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":783
  *     return PyArray_MultiIterNew(2, <void*>a, <void*>b)
  * 
  * cdef inline object PyArray_MultiIterNew3(a, b, c):             # <<<<<<<<<<<<<<
@@ -17165,7 +17159,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew3(PyObject *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":786
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":786
  *     return PyArray_MultiIterNew(3, <void*>a, <void*>b, <void*> c)
  * 
  * cdef inline object PyArray_MultiIterNew4(a, b, c, d):             # <<<<<<<<<<<<<<
@@ -17182,7 +17176,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew4(PyObject *__
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("PyArray_MultiIterNew4", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":787
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":787
  * 
  * cdef inline object PyArray_MultiIterNew4(a, b, c, d):
  *     return PyArray_MultiIterNew(4, <void*>a, <void*>b, <void*>c, <void*> d)             # <<<<<<<<<<<<<<
@@ -17196,7 +17190,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew4(PyObject *__
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":786
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":786
  *     return PyArray_MultiIterNew(3, <void*>a, <void*>b, <void*> c)
  * 
  * cdef inline object PyArray_MultiIterNew4(a, b, c, d):             # <<<<<<<<<<<<<<
@@ -17215,7 +17209,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew4(PyObject *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":789
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":789
  *     return PyArray_MultiIterNew(4, <void*>a, <void*>b, <void*>c, <void*> d)
  * 
  * cdef inline object PyArray_MultiIterNew5(a, b, c, d, e):             # <<<<<<<<<<<<<<
@@ -17232,7 +17226,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew5(PyObject *__
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("PyArray_MultiIterNew5", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":790
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":790
  * 
  * cdef inline object PyArray_MultiIterNew5(a, b, c, d, e):
  *     return PyArray_MultiIterNew(5, <void*>a, <void*>b, <void*>c, <void*> d, <void*> e)             # <<<<<<<<<<<<<<
@@ -17246,7 +17240,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew5(PyObject *__
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":789
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":789
  *     return PyArray_MultiIterNew(4, <void*>a, <void*>b, <void*>c, <void*> d)
  * 
  * cdef inline object PyArray_MultiIterNew5(a, b, c, d, e):             # <<<<<<<<<<<<<<
@@ -17265,7 +17259,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew5(PyObject *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":792
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":792
  *     return PyArray_MultiIterNew(5, <void*>a, <void*>b, <void*>c, <void*> d, <void*> e)
  * 
  * cdef inline tuple PyDataType_SHAPE(dtype d):             # <<<<<<<<<<<<<<
@@ -17280,7 +17274,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
   PyObject *__pyx_t_2;
   __Pyx_RefNannySetupContext("PyDataType_SHAPE", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":793
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":793
  * 
  * cdef inline tuple PyDataType_SHAPE(dtype d):
  *     if PyDataType_HASSUBARRAY(d):             # <<<<<<<<<<<<<<
@@ -17290,7 +17284,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
   __pyx_t_1 = PyDataType_HASSUBARRAY(__pyx_v_d);
   if (__pyx_t_1) {
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":794
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":794
  * cdef inline tuple PyDataType_SHAPE(dtype d):
  *     if PyDataType_HASSUBARRAY(d):
  *         return <tuple>d.subarray.shape             # <<<<<<<<<<<<<<
@@ -17303,7 +17297,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
     __pyx_r = ((PyObject*)__pyx_t_2);
     goto __pyx_L0;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":793
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":793
  * 
  * cdef inline tuple PyDataType_SHAPE(dtype d):
  *     if PyDataType_HASSUBARRAY(d):             # <<<<<<<<<<<<<<
@@ -17312,7 +17306,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
 */
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":796
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":796
  *         return <tuple>d.subarray.shape
  *     else:
  *         return ()             # <<<<<<<<<<<<<<
@@ -17326,7 +17320,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
     goto __pyx_L0;
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":792
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":792
  *     return PyArray_MultiIterNew(5, <void*>a, <void*>b, <void*>c, <void*> d, <void*> e)
  * 
  * cdef inline tuple PyDataType_SHAPE(dtype d):             # <<<<<<<<<<<<<<
@@ -17341,7 +17335,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":995
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":995
  *     int _import_umath() except -1
  * 
  * cdef inline void set_array_base(ndarray arr, object base) except *:             # <<<<<<<<<<<<<<
@@ -17355,7 +17349,7 @@ static CYTHON_INLINE void __pyx_f_5numpy_set_array_base(PyArrayObject *__pyx_v_a
   const char *__pyx_filename = NULL;
   int __pyx_clineno = 0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":996
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":996
  * 
  * cdef inline void set_array_base(ndarray arr, object base) except *:
  *     Py_INCREF(base) # important to do this before stealing the reference below!             # <<<<<<<<<<<<<<
@@ -17364,7 +17358,7 @@ static CYTHON_INLINE void __pyx_f_5numpy_set_array_base(PyArrayObject *__pyx_v_a
 */
   Py_INCREF(__pyx_v_base);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":997
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":997
  * cdef inline void set_array_base(ndarray arr, object base) except *:
  *     Py_INCREF(base) # important to do this before stealing the reference below!
  *     PyArray_SetBaseObject(arr, base)             # <<<<<<<<<<<<<<
@@ -17373,7 +17367,7 @@ static CYTHON_INLINE void __pyx_f_5numpy_set_array_base(PyArrayObject *__pyx_v_a
 */
   __pyx_t_1 = PyArray_SetBaseObject(__pyx_v_arr, __pyx_v_base); if (unlikely(__pyx_t_1 == ((int)-1))) __PYX_ERR(2, 997, __pyx_L1_error)
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":995
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":995
  *     int _import_umath() except -1
  * 
  * cdef inline void set_array_base(ndarray arr, object base) except *:             # <<<<<<<<<<<<<<
@@ -17388,7 +17382,7 @@ static CYTHON_INLINE void __pyx_f_5numpy_set_array_base(PyArrayObject *__pyx_v_a
   __pyx_L0:;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":999
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":999
  *     PyArray_SetBaseObject(arr, base)
  * 
  * cdef inline object get_array_base(ndarray arr):             # <<<<<<<<<<<<<<
@@ -17403,7 +17397,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
   int __pyx_t_1;
   __Pyx_RefNannySetupContext("get_array_base", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1000
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1000
  * 
  * cdef inline object get_array_base(ndarray arr):
  *     base = PyArray_BASE(arr)             # <<<<<<<<<<<<<<
@@ -17412,7 +17406,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
 */
   __pyx_v_base = PyArray_BASE(__pyx_v_arr);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1001
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1001
  * cdef inline object get_array_base(ndarray arr):
  *     base = PyArray_BASE(arr)
  *     if base is NULL:             # <<<<<<<<<<<<<<
@@ -17422,7 +17416,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
   __pyx_t_1 = (__pyx_v_base == NULL);
   if (__pyx_t_1) {
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1002
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1002
  *     base = PyArray_BASE(arr)
  *     if base is NULL:
  *         return None             # <<<<<<<<<<<<<<
@@ -17433,7 +17427,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
     __pyx_r = Py_None; __Pyx_INCREF(Py_None);
     goto __pyx_L0;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1001
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1001
  * cdef inline object get_array_base(ndarray arr):
  *     base = PyArray_BASE(arr)
  *     if base is NULL:             # <<<<<<<<<<<<<<
@@ -17442,7 +17436,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
 */
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1003
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1003
  *     if base is NULL:
  *         return None
  *     return <object>base             # <<<<<<<<<<<<<<
@@ -17454,7 +17448,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
   __pyx_r = ((PyObject *)__pyx_v_base);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":999
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":999
  *     PyArray_SetBaseObject(arr, base)
  * 
  * cdef inline object get_array_base(ndarray arr):             # <<<<<<<<<<<<<<
@@ -17469,7 +17463,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1007
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1007
  * # Versions of the import_* functions which are more suitable for
  * # Cython code.
  * cdef inline int import_array() except -1:             # <<<<<<<<<<<<<<
@@ -17495,7 +17489,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("import_array", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1008
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1008
  * # Cython code.
  * cdef inline int import_array() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17511,7 +17505,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
     __Pyx_XGOTREF(__pyx_t_3);
     /*try:*/ {
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1009
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1009
  * cdef inline int import_array() except -1:
  *     try:
  *         __pyx_import_array()             # <<<<<<<<<<<<<<
@@ -17520,7 +17514,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
 */
       __pyx_t_4 = _import_array(); if (unlikely(__pyx_t_4 == ((int)-1))) __PYX_ERR(2, 1009, __pyx_L3_error)
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1008
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1008
  * # Cython code.
  * cdef inline int import_array() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17534,7 +17528,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
     goto __pyx_L8_try_end;
     __pyx_L3_error:;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1010
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1010
  *     try:
  *         __pyx_import_array()
  *     except Exception:             # <<<<<<<<<<<<<<
@@ -17549,7 +17543,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
       __Pyx_XGOTREF(__pyx_t_6);
       __Pyx_XGOTREF(__pyx_t_7);
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1011
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1011
  *         __pyx_import_array()
  *     except Exception:
  *         raise ImportError("numpy._core.multiarray failed to import")             # <<<<<<<<<<<<<<
@@ -17571,7 +17565,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
     }
     goto __pyx_L5_except_error;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1008
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1008
  * # Cython code.
  * cdef inline int import_array() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17587,7 +17581,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
     __pyx_L8_try_end:;
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1007
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1007
  * # Versions of the import_* functions which are more suitable for
  * # Cython code.
  * cdef inline int import_array() except -1:             # <<<<<<<<<<<<<<
@@ -17611,7 +17605,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1013
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1013
  *         raise ImportError("numpy._core.multiarray failed to import")
  * 
  * cdef inline int import_umath() except -1:             # <<<<<<<<<<<<<<
@@ -17637,7 +17631,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("import_umath", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1014
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1014
  * 
  * cdef inline int import_umath() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17653,7 +17647,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
     __Pyx_XGOTREF(__pyx_t_3);
     /*try:*/ {
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1015
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1015
  * cdef inline int import_umath() except -1:
  *     try:
  *         _import_umath()             # <<<<<<<<<<<<<<
@@ -17662,7 +17656,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
 */
       __pyx_t_4 = _import_umath(); if (unlikely(__pyx_t_4 == ((int)-1))) __PYX_ERR(2, 1015, __pyx_L3_error)
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1014
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1014
  * 
  * cdef inline int import_umath() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17676,7 +17670,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
     goto __pyx_L8_try_end;
     __pyx_L3_error:;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1016
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1016
  *     try:
  *         _import_umath()
  *     except Exception:             # <<<<<<<<<<<<<<
@@ -17691,7 +17685,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
       __Pyx_XGOTREF(__pyx_t_6);
       __Pyx_XGOTREF(__pyx_t_7);
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1017
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1017
  *         _import_umath()
  *     except Exception:
  *         raise ImportError("numpy._core.umath failed to import")             # <<<<<<<<<<<<<<
@@ -17713,7 +17707,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
     }
     goto __pyx_L5_except_error;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1014
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1014
  * 
  * cdef inline int import_umath() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17729,7 +17723,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
     __pyx_L8_try_end:;
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1013
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1013
  *         raise ImportError("numpy._core.multiarray failed to import")
  * 
  * cdef inline int import_umath() except -1:             # <<<<<<<<<<<<<<
@@ -17753,7 +17747,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1019
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1019
  *         raise ImportError("numpy._core.umath failed to import")
  * 
  * cdef inline int import_ufunc() except -1:             # <<<<<<<<<<<<<<
@@ -17779,7 +17773,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("import_ufunc", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1020
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1020
  * 
  * cdef inline int import_ufunc() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17795,7 +17789,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
     __Pyx_XGOTREF(__pyx_t_3);
     /*try:*/ {
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1021
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1021
  * cdef inline int import_ufunc() except -1:
  *     try:
  *         _import_umath()             # <<<<<<<<<<<<<<
@@ -17804,7 +17798,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
 */
       __pyx_t_4 = _import_umath(); if (unlikely(__pyx_t_4 == ((int)-1))) __PYX_ERR(2, 1021, __pyx_L3_error)
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1020
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1020
  * 
  * cdef inline int import_ufunc() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17818,7 +17812,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
     goto __pyx_L8_try_end;
     __pyx_L3_error:;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1022
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1022
  *     try:
  *         _import_umath()
  *     except Exception:             # <<<<<<<<<<<<<<
@@ -17833,7 +17827,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
       __Pyx_XGOTREF(__pyx_t_6);
       __Pyx_XGOTREF(__pyx_t_7);
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1023
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1023
  *         _import_umath()
  *     except Exception:
  *         raise ImportError("numpy._core.umath failed to import")             # <<<<<<<<<<<<<<
@@ -17855,7 +17849,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
     }
     goto __pyx_L5_except_error;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1020
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1020
  * 
  * cdef inline int import_ufunc() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17871,7 +17865,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
     __pyx_L8_try_end:;
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1019
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1019
  *         raise ImportError("numpy._core.umath failed to import")
  * 
  * cdef inline int import_ufunc() except -1:             # <<<<<<<<<<<<<<
@@ -17895,7 +17889,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1026
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1026
  * 
  * 
  * cdef inline bint is_timedelta64_object(object obj) noexcept:             # <<<<<<<<<<<<<<
@@ -17906,7 +17900,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
 static CYTHON_INLINE int __pyx_f_5numpy_is_timedelta64_object(PyObject *__pyx_v_obj) {
   int __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1038
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1038
  *     bool
  *     """
  *     return PyObject_TypeCheck(obj, &PyTimedeltaArrType_Type)             # <<<<<<<<<<<<<<
@@ -17916,7 +17910,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_timedelta64_object(PyObject *__pyx_v_
   __pyx_r = PyObject_TypeCheck(__pyx_v_obj, (&PyTimedeltaArrType_Type));
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1026
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1026
  * 
  * 
  * cdef inline bint is_timedelta64_object(object obj) noexcept:             # <<<<<<<<<<<<<<
@@ -17929,7 +17923,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_timedelta64_object(PyObject *__pyx_v_
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1041
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1041
  * 
  * 
  * cdef inline bint is_datetime64_object(object obj) noexcept:             # <<<<<<<<<<<<<<
@@ -17940,7 +17934,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_timedelta64_object(PyObject *__pyx_v_
 static CYTHON_INLINE int __pyx_f_5numpy_is_datetime64_object(PyObject *__pyx_v_obj) {
   int __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1053
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1053
  *     bool
  *     """
  *     return PyObject_TypeCheck(obj, &PyDatetimeArrType_Type)             # <<<<<<<<<<<<<<
@@ -17950,7 +17944,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_datetime64_object(PyObject *__pyx_v_o
   __pyx_r = PyObject_TypeCheck(__pyx_v_obj, (&PyDatetimeArrType_Type));
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1041
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1041
  * 
  * 
  * cdef inline bint is_datetime64_object(object obj) noexcept:             # <<<<<<<<<<<<<<
@@ -17963,7 +17957,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_datetime64_object(PyObject *__pyx_v_o
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1056
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1056
  * 
  * 
  * cdef inline npy_datetime get_datetime64_value(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -17974,7 +17968,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_datetime64_object(PyObject *__pyx_v_o
 static CYTHON_INLINE npy_datetime __pyx_f_5numpy_get_datetime64_value(PyObject *__pyx_v_obj) {
   npy_datetime __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1063
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1063
  *     also needed.  That can be found using `get_datetime64_unit`.
  *     """
  *     return (<PyDatetimeScalarObject*>obj).obval             # <<<<<<<<<<<<<<
@@ -17984,7 +17978,7 @@ static CYTHON_INLINE npy_datetime __pyx_f_5numpy_get_datetime64_value(PyObject *
   __pyx_r = ((PyDatetimeScalarObject *)__pyx_v_obj)->obval;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1056
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1056
  * 
  * 
  * cdef inline npy_datetime get_datetime64_value(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -17997,7 +17991,7 @@ static CYTHON_INLINE npy_datetime __pyx_f_5numpy_get_datetime64_value(PyObject *
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1066
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1066
  * 
  * 
  * cdef inline npy_timedelta get_timedelta64_value(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -18008,7 +18002,7 @@ static CYTHON_INLINE npy_datetime __pyx_f_5numpy_get_datetime64_value(PyObject *
 static CYTHON_INLINE npy_timedelta __pyx_f_5numpy_get_timedelta64_value(PyObject *__pyx_v_obj) {
   npy_timedelta __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1070
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1070
  *     returns the int64 value underlying scalar numpy timedelta64 object
  *     """
  *     return (<PyTimedeltaScalarObject*>obj).obval             # <<<<<<<<<<<<<<
@@ -18018,7 +18012,7 @@ static CYTHON_INLINE npy_timedelta __pyx_f_5numpy_get_timedelta64_value(PyObject
   __pyx_r = ((PyTimedeltaScalarObject *)__pyx_v_obj)->obval;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1066
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1066
  * 
  * 
  * cdef inline npy_timedelta get_timedelta64_value(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -18031,7 +18025,7 @@ static CYTHON_INLINE npy_timedelta __pyx_f_5numpy_get_timedelta64_value(PyObject
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1073
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1073
  * 
  * 
  * cdef inline NPY_DATETIMEUNIT get_datetime64_unit(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -18042,7 +18036,7 @@ static CYTHON_INLINE npy_timedelta __pyx_f_5numpy_get_timedelta64_value(PyObject
 static CYTHON_INLINE NPY_DATETIMEUNIT __pyx_f_5numpy_get_datetime64_unit(PyObject *__pyx_v_obj) {
   NPY_DATETIMEUNIT __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1077
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1077
  *     returns the unit part of the dtype for a numpy datetime64 object.
  *     """
  *     return <NPY_DATETIMEUNIT>(<PyDatetimeScalarObject*>obj).obmeta.base             # <<<<<<<<<<<<<<
@@ -18052,7 +18046,7 @@ static CYTHON_INLINE NPY_DATETIMEUNIT __pyx_f_5numpy_get_datetime64_unit(PyObjec
   __pyx_r = ((NPY_DATETIMEUNIT)((PyDatetimeScalarObject *)__pyx_v_obj)->obmeta.base);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1073
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1073
  * 
  * 
  * cdef inline NPY_DATETIMEUNIT get_datetime64_unit(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -18065,7 +18059,7 @@ static CYTHON_INLINE NPY_DATETIMEUNIT __pyx_f_5numpy_get_datetime64_unit(PyObjec
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":21
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":21
  * '''
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18073,7 +18067,7 @@ static CYTHON_INLINE NPY_DATETIMEUNIT __pyx_f_5numpy_get_datetime64_unit(PyObjec
  * cdef cnp.ndarray[cnp.longdouble_t, ndim=1] __inner_int64_longdouble(long M, long Kxy, long K,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int64_longdouble(long __pyx_v_M, long __pyx_v_Kxy, long __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int64_longdouble(long __pyx_v_M, long __pyx_v_Kxy, long __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
   Py_ssize_t __pyx_v_idx_i;
   Py_ssize_t __pyx_v_k;
   long __pyx_v_idx_i_base;
@@ -18107,7 +18101,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   }
   __pyx_pybuffernd_H_ij.diminfo[0].strides = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_H_ij.diminfo[0].shape = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":33
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":33
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -18141,7 +18135,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                         {
                             __pyx_v_idx_i = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":34
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":34
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy             # <<<<<<<<<<<<<<
@@ -18150,7 +18144,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
 */
                             __pyx_v_idx_i_base = (__pyx_v_idx_i * __pyx_v_Kxy);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":35
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":35
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)             # <<<<<<<<<<<<<<
@@ -18162,7 +18156,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                             for (__pyx_t_6 = 0; __pyx_t_6 < __pyx_t_5; __pyx_t_6+=1) {
                               __pyx_v_k = __pyx_t_6;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":36
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":36
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]             # <<<<<<<<<<<<<<
@@ -18190,7 +18184,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":33
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":33
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -18207,7 +18201,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":38
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":38
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]
  * 
  *     return H_ij             # <<<<<<<<<<<<<<
@@ -18219,7 +18213,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   __pyx_r = ((PyArrayObject *)__pyx_v_H_ij);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":21
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":21
  * '''
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18235,7 +18229,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_H_ij.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__inner_int64_longdouble", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__inner_int64_longdouble", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -18246,7 +18240,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":40
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":40
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18254,7 +18248,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
  * cdef cnp.ndarray[cnp.longdouble_t, ndim=1] __inner_int32_longdouble(int M, int Kxy, int K,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int32_longdouble(int __pyx_v_M, int __pyx_v_Kxy, int __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int32_longdouble(int __pyx_v_M, int __pyx_v_Kxy, int __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
   Py_ssize_t __pyx_v_idx_i;
   Py_ssize_t __pyx_v_k;
   long __pyx_v_idx_i_base;
@@ -18288,7 +18282,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   }
   __pyx_pybuffernd_H_ij.diminfo[0].strides = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_H_ij.diminfo[0].shape = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":53
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":53
  *         # cnp.ndarray[cnp.float32_t, ndim=1] H_ij = np.zeros(M * Kxy, dtype=np.float32)
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -18322,7 +18316,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                         {
                             __pyx_v_idx_i = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":54
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":54
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy             # <<<<<<<<<<<<<<
@@ -18331,7 +18325,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
 */
                             __pyx_v_idx_i_base = (__pyx_v_idx_i * __pyx_v_Kxy);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":55
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":55
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)             # <<<<<<<<<<<<<<
@@ -18343,7 +18337,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                             for (__pyx_t_6 = 0; __pyx_t_6 < __pyx_t_5; __pyx_t_6+=1) {
                               __pyx_v_k = __pyx_t_6;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":56
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":56
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]             # <<<<<<<<<<<<<<
@@ -18371,7 +18365,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":53
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":53
  *         # cnp.ndarray[cnp.float32_t, ndim=1] H_ij = np.zeros(M * Kxy, dtype=np.float32)
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -18388,7 +18382,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":58
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":58
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]
  * 
  *     return H_ij             # <<<<<<<<<<<<<<
@@ -18400,7 +18394,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   __pyx_r = ((PyArrayObject *)__pyx_v_H_ij);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":40
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":40
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18416,7 +18410,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_H_ij.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__inner_int32_longdouble", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__inner_int32_longdouble", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -18427,7 +18421,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":60
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":60
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18435,7 +18429,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
  * cdef cnp.ndarray[cnp.longdouble_t, ndim=1] __inner_int16_longdouble(short M, short Kxy, short K,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int16_longdouble(short __pyx_v_M, short __pyx_v_Kxy, short __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int16_longdouble(short __pyx_v_M, short __pyx_v_Kxy, short __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
   Py_ssize_t __pyx_v_idx_i;
   Py_ssize_t __pyx_v_k;
   long __pyx_v_idx_i_base;
@@ -18469,7 +18463,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   }
   __pyx_pybuffernd_H_ij.diminfo[0].strides = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_H_ij.diminfo[0].shape = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":72
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":72
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -18503,7 +18497,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                         {
                             __pyx_v_idx_i = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":73
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":73
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy             # <<<<<<<<<<<<<<
@@ -18512,7 +18506,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
 */
                             __pyx_v_idx_i_base = (__pyx_v_idx_i * __pyx_v_Kxy);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":74
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":74
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)             # <<<<<<<<<<<<<<
@@ -18524,7 +18518,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                             for (__pyx_t_6 = 0; __pyx_t_6 < __pyx_t_5; __pyx_t_6+=1) {
                               __pyx_v_k = __pyx_t_6;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":75
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":75
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]             # <<<<<<<<<<<<<<
@@ -18552,7 +18546,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":72
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":72
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -18569,7 +18563,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":77
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":77
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]
  * 
  *     return H_ij             # <<<<<<<<<<<<<<
@@ -18581,7 +18575,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   __pyx_r = ((PyArrayObject *)__pyx_v_H_ij);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":60
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":60
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18597,7 +18591,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_H_ij.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__inner_int16_longdouble", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__inner_int16_longdouble", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -18608,7 +18602,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":79
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":79
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18616,7 +18610,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
  * # cdef cnp.ndarray[cnp.float64_t, ndim=1] __inner_int64_double(long M, long Kxy, long K,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int64_double(int64_t __pyx_v_M, int64_t __pyx_v_Kxy, int64_t __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int64_double(int64_t __pyx_v_M, int64_t __pyx_v_Kxy, int64_t __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
   Py_ssize_t __pyx_v_idx_i;
   Py_ssize_t __pyx_v_k;
   long __pyx_v_idx_i_base;
@@ -18650,7 +18644,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   }
   __pyx_pybuffernd_H_ij.diminfo[0].strides = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_H_ij.diminfo[0].shape = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":97
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":97
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -18684,7 +18678,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                         {
                             __pyx_v_idx_i = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":98
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":98
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy             # <<<<<<<<<<<<<<
@@ -18693,7 +18687,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
 */
                             __pyx_v_idx_i_base = (__pyx_v_idx_i * __pyx_v_Kxy);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":99
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":99
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)             # <<<<<<<<<<<<<<
@@ -18705,7 +18699,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                             for (__pyx_t_6 = 0; __pyx_t_6 < __pyx_t_5; __pyx_t_6+=1) {
                               __pyx_v_k = __pyx_t_6;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":100
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":100
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]             # <<<<<<<<<<<<<<
@@ -18733,7 +18727,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":97
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":97
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -18750,7 +18744,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":102
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":102
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]
  * 
  *     return H_ij             # <<<<<<<<<<<<<<
@@ -18762,7 +18756,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   __pyx_r = ((PyArrayObject *)__pyx_v_H_ij);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":79
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":79
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18778,7 +18772,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_H_ij.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__inner_int64_double", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__inner_int64_double", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -18789,7 +18783,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":104
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":104
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18797,7 +18791,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
  * cdef cnp.ndarray[cnp.float64_t, ndim=1] __inner_int32_double(int M, int Kxy, int K,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int32_double(int __pyx_v_M, int __pyx_v_Kxy, int __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int32_double(int __pyx_v_M, int __pyx_v_Kxy, int __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
   Py_ssize_t __pyx_v_idx_i;
   Py_ssize_t __pyx_v_k;
   long __pyx_v_idx_i_base;
@@ -18831,7 +18825,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   }
   __pyx_pybuffernd_H_ij.diminfo[0].strides = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_H_ij.diminfo[0].shape = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":117
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":117
  *         # cnp.ndarray[cnp.float32_t, ndim=1] H_ij = np.zeros(M * Kxy, dtype=np.float32)
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -18865,7 +18859,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                         {
                             __pyx_v_idx_i = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":118
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":118
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy             # <<<<<<<<<<<<<<
@@ -18874,7 +18868,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
 */
                             __pyx_v_idx_i_base = (__pyx_v_idx_i * __pyx_v_Kxy);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":119
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":119
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)             # <<<<<<<<<<<<<<
@@ -18886,7 +18880,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                             for (__pyx_t_6 = 0; __pyx_t_6 < __pyx_t_5; __pyx_t_6+=1) {
                               __pyx_v_k = __pyx_t_6;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":120
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":120
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]             # <<<<<<<<<<<<<<
@@ -18914,7 +18908,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":117
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":117
  *         # cnp.ndarray[cnp.float32_t, ndim=1] H_ij = np.zeros(M * Kxy, dtype=np.float32)
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -18931,7 +18925,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":122
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":122
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]
  * 
  *     return H_ij             # <<<<<<<<<<<<<<
@@ -18943,7 +18937,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   __pyx_r = ((PyArrayObject *)__pyx_v_H_ij);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":104
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":104
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18959,7 +18953,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_H_ij.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__inner_int32_double", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__inner_int32_double", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -18970,7 +18964,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":124
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":124
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18978,7 +18972,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
  * cdef cnp.ndarray[cnp.float64_t, ndim=1] __inner_int16_double(short M, short Kxy, short K,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int16_double(short __pyx_v_M, short __pyx_v_Kxy, short __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int16_double(short __pyx_v_M, short __pyx_v_Kxy, short __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
   Py_ssize_t __pyx_v_idx_i;
   Py_ssize_t __pyx_v_k;
   long __pyx_v_idx_i_base;
@@ -19012,7 +19006,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   }
   __pyx_pybuffernd_H_ij.diminfo[0].strides = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_H_ij.diminfo[0].shape = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":136
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":136
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -19046,7 +19040,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                         {
                             __pyx_v_idx_i = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":137
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":137
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy             # <<<<<<<<<<<<<<
@@ -19055,7 +19049,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
 */
                             __pyx_v_idx_i_base = (__pyx_v_idx_i * __pyx_v_Kxy);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":138
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":138
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)             # <<<<<<<<<<<<<<
@@ -19067,7 +19061,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                             for (__pyx_t_6 = 0; __pyx_t_6 < __pyx_t_5; __pyx_t_6+=1) {
                               __pyx_v_k = __pyx_t_6;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":139
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":139
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]             # <<<<<<<<<<<<<<
@@ -19095,7 +19089,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":136
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":136
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -19112,7 +19106,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":141
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":141
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]
  * 
  *     return H_ij             # <<<<<<<<<<<<<<
@@ -19124,7 +19118,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   __pyx_r = ((PyArrayObject *)__pyx_v_H_ij);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":124
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":124
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19140,7 +19134,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_H_ij.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__inner_int16_double", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__inner_int16_double", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -19151,7 +19145,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":143
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":143
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19159,7 +19153,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
  * cdef cnp.ndarray[cnp.float32_t, ndim=1] __inner_int64_float(long M, long Kxy, long K,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int64_float(long __pyx_v_M, long __pyx_v_Kxy, long __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int64_float(long __pyx_v_M, long __pyx_v_Kxy, long __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
   Py_ssize_t __pyx_v_idx_i;
   Py_ssize_t __pyx_v_k;
   long __pyx_v_idx_i_base;
@@ -19193,7 +19187,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   }
   __pyx_pybuffernd_H_ij.diminfo[0].strides = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_H_ij.diminfo[0].shape = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":155
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":155
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -19227,7 +19221,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                         {
                             __pyx_v_idx_i = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":156
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":156
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy             # <<<<<<<<<<<<<<
@@ -19236,7 +19230,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
 */
                             __pyx_v_idx_i_base = (__pyx_v_idx_i * __pyx_v_Kxy);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":157
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":157
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)             # <<<<<<<<<<<<<<
@@ -19248,7 +19242,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                             for (__pyx_t_6 = 0; __pyx_t_6 < __pyx_t_5; __pyx_t_6+=1) {
                               __pyx_v_k = __pyx_t_6;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":158
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":158
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]             # <<<<<<<<<<<<<<
@@ -19276,7 +19270,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":155
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":155
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -19293,7 +19287,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":160
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":160
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]
  * 
  *     return H_ij             # <<<<<<<<<<<<<<
@@ -19305,7 +19299,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   __pyx_r = ((PyArrayObject *)__pyx_v_H_ij);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":143
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":143
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19321,7 +19315,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_H_ij.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__inner_int64_float", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__inner_int64_float", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -19332,7 +19326,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":162
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":162
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19340,7 +19334,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
  * cdef cnp.ndarray[cnp.float32_t, ndim=1] __inner_int32_float(int M, int Kxy, int K,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int32_float(int __pyx_v_M, int __pyx_v_Kxy, int __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int32_float(int __pyx_v_M, int __pyx_v_Kxy, int __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
   Py_ssize_t __pyx_v_idx_i;
   Py_ssize_t __pyx_v_k;
   long __pyx_v_idx_i_base;
@@ -19374,7 +19368,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   }
   __pyx_pybuffernd_H_ij.diminfo[0].strides = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_H_ij.diminfo[0].shape = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":174
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":174
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -19408,7 +19402,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                         {
                             __pyx_v_idx_i = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":175
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":175
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy             # <<<<<<<<<<<<<<
@@ -19417,7 +19411,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
 */
                             __pyx_v_idx_i_base = (__pyx_v_idx_i * __pyx_v_Kxy);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":176
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":176
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)             # <<<<<<<<<<<<<<
@@ -19429,7 +19423,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                             for (__pyx_t_6 = 0; __pyx_t_6 < __pyx_t_5; __pyx_t_6+=1) {
                               __pyx_v_k = __pyx_t_6;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":177
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":177
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]             # <<<<<<<<<<<<<<
@@ -19457,7 +19451,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":174
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":174
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -19474,7 +19468,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":179
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":179
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]
  * 
  *     return H_ij             # <<<<<<<<<<<<<<
@@ -19486,7 +19480,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   __pyx_r = ((PyArrayObject *)__pyx_v_H_ij);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":162
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":162
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19502,7 +19496,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_H_ij.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__inner_int32_float", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__inner_int32_float", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -19513,7 +19507,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":181
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":181
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19521,7 +19515,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
  * cdef cnp.ndarray[cnp.float32_t, ndim=1] __inner_int16_float(short M, short Kxy, short K,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int16_float(short __pyx_v_M, short __pyx_v_Kxy, short __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int16_float(short __pyx_v_M, short __pyx_v_Kxy, short __pyx_v_K, __Pyx_memviewslice __pyx_v__unique2all_XY_sites_idx, __Pyx_memviewslice __pyx_v_P_k_by_unique_YZ_sites, __Pyx_memviewslice __pyx_v__unique2all_YZ_sites_idx, __Pyx_memviewslice __pyx_v_couplings, PyArrayObject *__pyx_v_H_ij) {
   Py_ssize_t __pyx_v_idx_i;
   Py_ssize_t __pyx_v_k;
   long __pyx_v_idx_i_base;
@@ -19555,7 +19549,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   }
   __pyx_pybuffernd_H_ij.diminfo[0].strides = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_H_ij.diminfo[0].shape = __pyx_pybuffernd_H_ij.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":193
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":193
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -19589,7 +19583,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                         {
                             __pyx_v_idx_i = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":194
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":194
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy             # <<<<<<<<<<<<<<
@@ -19598,7 +19592,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
 */
                             __pyx_v_idx_i_base = (__pyx_v_idx_i * __pyx_v_Kxy);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":195
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":195
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)             # <<<<<<<<<<<<<<
@@ -19610,7 +19604,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
                             for (__pyx_t_6 = 0; __pyx_t_6 < __pyx_t_5; __pyx_t_6+=1) {
                               __pyx_v_k = __pyx_t_6;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":196
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":196
  *         idx_i_base = idx_i * Kxy
  *         for k in range(K): # Unique coupled state idx (i.e. term idx)
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]             # <<<<<<<<<<<<<<
@@ -19638,7 +19632,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":193
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":193
  *         long idx_i_base
  * 
  *     for idx_i in prange(M, nogil=True, schedule="static"): # Sampled state idx             # <<<<<<<<<<<<<<
@@ -19655,7 +19649,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":198
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":198
  *             H_ij[idx_i_base + _unique2all_XY_sites_idx[k]] += P_k_by_unique_YZ_sites[idx_i, _unique2all_YZ_sites_idx[k]] * couplings[k]
  * 
  *     return H_ij             # <<<<<<<<<<<<<<
@@ -19667,7 +19661,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   __pyx_r = ((PyArrayObject *)__pyx_v_H_ij);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":181
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":181
  *     return H_ij
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19683,7 +19677,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_H_ij.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__inner_int16_float", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__inner_int16_float", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -19694,7 +19688,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":200
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":200
  *     return H_ij
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19703,15 +19697,15 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_i
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_16hamiltonian_math_1get_Hij_cy(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_16hamiltonian_math_1get_Hij_cy(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-static PyMethodDef __pyx_mdef_8snqs_kpm_3nqs_5utils_16hamiltonian_math_1get_Hij_cy = {"get_Hij_cy", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_8snqs_kpm_3nqs_5utils_16hamiltonian_math_1get_Hij_cy, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_16hamiltonian_math_1get_Hij_cy(PyObject *__pyx_self, 
+static PyMethodDef __pyx_mdef_11aurora_mkct_3nqs_5utils_16hamiltonian_math_1get_Hij_cy = {"get_Hij_cy", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_11aurora_mkct_3nqs_5utils_16hamiltonian_math_1get_Hij_cy, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_16hamiltonian_math_1get_Hij_cy(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -19813,11 +19807,11 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.get_Hij_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.get_Hij_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(__pyx_self, __pyx_v_state_i_idx, __pyx_v__unique_XY_sites_idx, __pyx_v__unique2all_XY_sites_idx, __pyx_v_P_k_by_unique_YZ_sites, __pyx_v__unique2all_YZ_sites_idx, __pyx_v_couplings);
+  __pyx_r = __pyx_pf_11aurora_mkct_3nqs_5utils_16hamiltonian_math_get_Hij_cy(__pyx_self, __pyx_v_state_i_idx, __pyx_v__unique_XY_sites_idx, __pyx_v__unique2all_XY_sites_idx, __pyx_v_P_k_by_unique_YZ_sites, __pyx_v__unique2all_YZ_sites_idx, __pyx_v_couplings);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -19827,7 +19821,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_state_i_idx, PyObject *__pyx_v__unique_XY_sites_idx, PyObject *__pyx_v__unique2all_XY_sites_idx, PyObject *__pyx_v_P_k_by_unique_YZ_sites, PyObject *__pyx_v__unique2all_YZ_sites_idx, PyObject *__pyx_v_couplings) {
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_state_i_idx, PyObject *__pyx_v__unique_XY_sites_idx, PyObject *__pyx_v__unique2all_XY_sites_idx, PyObject *__pyx_v_P_k_by_unique_YZ_sites, PyObject *__pyx_v__unique2all_YZ_sites_idx, PyObject *__pyx_v_couplings) {
   PyObject *__pyx_v_M = NULL;
   PyObject *__pyx_v_Kxy = NULL;
   Py_ssize_t __pyx_v_K;
@@ -19867,7 +19861,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   __Pyx_INCREF(__pyx_v_state_i_idx);
   __Pyx_INCREF(__pyx_v_couplings);
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":206
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":206
  *                couplings):
  * 
  *     state_i_idx = state_i_idx.astype(np.int64)             # <<<<<<<<<<<<<<
@@ -19893,7 +19887,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   __Pyx_DECREF_SET(__pyx_v_state_i_idx, __pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":208
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":208
  *     state_i_idx = state_i_idx.astype(np.int64)
  * 
  *     M = len(state_i_idx)             # <<<<<<<<<<<<<<
@@ -19906,7 +19900,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   __pyx_v_M = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":209
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":209
  * 
  *     M = len(state_i_idx)
  *     Kxy = len(_unique_XY_sites_idx)             # <<<<<<<<<<<<<<
@@ -19919,7 +19913,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   __pyx_v_Kxy = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":210
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":210
  *     M = len(state_i_idx)
  *     Kxy = len(_unique_XY_sites_idx)
  *     K = len(_unique2all_XY_sites_idx)             # <<<<<<<<<<<<<<
@@ -19929,7 +19923,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   __pyx_t_6 = PyObject_Length(__pyx_v__unique2all_XY_sites_idx); if (unlikely(__pyx_t_6 == ((Py_ssize_t)-1))) __PYX_ERR(0, 210, __pyx_L1_error)
   __pyx_v_K = __pyx_t_6;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":211
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":211
  *     Kxy = len(_unique_XY_sites_idx)
  *     K = len(_unique2all_XY_sites_idx)
  *     couplings = couplings.squeeze()             # <<<<<<<<<<<<<<
@@ -19949,7 +19943,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   __Pyx_DECREF_SET(__pyx_v_couplings, __pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":213
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":213
  *     couplings = couplings.squeeze()
  * 
  *     H_ij = np.zeros(M * Kxy, dtype=couplings.dtype)             # <<<<<<<<<<<<<<
@@ -19995,7 +19989,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   __pyx_v_H_ij = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":215
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":215
  *     H_ij = np.zeros(M * Kxy, dtype=couplings.dtype)
  * 
  *     if couplings.dtype == np.float32:             # <<<<<<<<<<<<<<
@@ -20016,7 +20010,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
   if (__pyx_t_9) {
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":216
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":216
  * 
  *     if couplings.dtype == np.float32:
  *         if state_i_idx.dtype == np.int16:             # <<<<<<<<<<<<<<
@@ -20037,7 +20031,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
     __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
     if (__pyx_t_9) {
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":217
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":217
  *     if couplings.dtype == np.float32:
  *         if state_i_idx.dtype == np.int16:
  *             H_ij = __inner_int16_float(M, Kxy, K,             # <<<<<<<<<<<<<<
@@ -20047,7 +20041,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_10 = __Pyx_PyLong_As_short(__pyx_v_M); if (unlikely((__pyx_t_10 == (short)-1) && PyErr_Occurred())) __PYX_ERR(0, 217, __pyx_L1_error)
       __pyx_t_11 = __Pyx_PyLong_As_short(__pyx_v_Kxy); if (unlikely((__pyx_t_11 == (short)-1) && PyErr_Occurred())) __PYX_ERR(0, 217, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":218
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":218
  *         if state_i_idx.dtype == np.int16:
  *             H_ij = __inner_int16_float(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20073,7 +20067,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_12 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_12.memview)) __PYX_ERR(0, 218, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":219
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":219
  *             H_ij = __inner_int16_float(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20099,7 +20093,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_13 = __Pyx_PyObject_to_MemoryviewSlice_dsds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_13.memview)) __PYX_ERR(0, 219, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":220
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":220
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20125,7 +20119,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_14 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_14.memview)) __PYX_ERR(0, 220, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":221
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":221
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,             # <<<<<<<<<<<<<<
@@ -20134,7 +20128,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       __pyx_t_15 = __Pyx_PyObject_to_MemoryviewSlice_ds_float(__pyx_v_couplings, PyBUF_WRITABLE); if (unlikely(!__pyx_t_15.memview)) __PYX_ERR(0, 221, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":222
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":222
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,
  *                                  H_ij)             # <<<<<<<<<<<<<<
@@ -20143,14 +20137,14 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       if (!(likely(((__pyx_v_H_ij) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_H_ij, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 222, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":217
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":217
  *     if couplings.dtype == np.float32:
  *         if state_i_idx.dtype == np.int16:
  *             H_ij = __inner_int16_float(M, Kxy, K,             # <<<<<<<<<<<<<<
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
 */
-      __pyx_t_8 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int16_float(__pyx_t_10, __pyx_t_11, __pyx_v_K, __pyx_t_12, __pyx_t_13, __pyx_t_14, __pyx_t_15, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 217, __pyx_L1_error)
+      __pyx_t_8 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int16_float(__pyx_t_10, __pyx_t_11, __pyx_v_K, __pyx_t_12, __pyx_t_13, __pyx_t_14, __pyx_t_15, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 217, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_8);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_12, 1);
       __pyx_t_12.memview = NULL; __pyx_t_12.data = NULL;
@@ -20163,7 +20157,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __Pyx_DECREF_SET(__pyx_v_H_ij, __pyx_t_8);
       __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":216
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":216
  * 
  *     if couplings.dtype == np.float32:
  *         if state_i_idx.dtype == np.int16:             # <<<<<<<<<<<<<<
@@ -20173,7 +20167,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       goto __pyx_L4;
     }
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":224
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":224
  *                                  H_ij)
  * 
  *         elif state_i_idx.dtype == np.int32:             # <<<<<<<<<<<<<<
@@ -20194,7 +20188,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
     if (__pyx_t_9) {
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":225
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":225
  * 
  *         elif state_i_idx.dtype == np.int32:
  *             H_ij = __inner_int32_float(M, Kxy, K,             # <<<<<<<<<<<<<<
@@ -20204,7 +20198,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_16 = __Pyx_PyLong_As_int(__pyx_v_M); if (unlikely((__pyx_t_16 == (int)-1) && PyErr_Occurred())) __PYX_ERR(0, 225, __pyx_L1_error)
       __pyx_t_17 = __Pyx_PyLong_As_int(__pyx_v_Kxy); if (unlikely((__pyx_t_17 == (int)-1) && PyErr_Occurred())) __PYX_ERR(0, 225, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":226
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":226
  *         elif state_i_idx.dtype == np.int32:
  *             H_ij = __inner_int32_float(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20230,7 +20224,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_14 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_14.memview)) __PYX_ERR(0, 226, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":227
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":227
  *             H_ij = __inner_int32_float(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20256,7 +20250,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_13 = __Pyx_PyObject_to_MemoryviewSlice_dsds_long(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_13.memview)) __PYX_ERR(0, 227, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":228
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":228
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20282,7 +20276,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_12 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_12.memview)) __PYX_ERR(0, 228, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":229
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":229
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,             # <<<<<<<<<<<<<<
@@ -20291,7 +20285,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       __pyx_t_15 = __Pyx_PyObject_to_MemoryviewSlice_ds_float(__pyx_v_couplings, PyBUF_WRITABLE); if (unlikely(!__pyx_t_15.memview)) __PYX_ERR(0, 229, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":230
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":230
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,
  *                                  H_ij)             # <<<<<<<<<<<<<<
@@ -20300,14 +20294,14 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       if (!(likely(((__pyx_v_H_ij) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_H_ij, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 230, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":225
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":225
  * 
  *         elif state_i_idx.dtype == np.int32:
  *             H_ij = __inner_int32_float(M, Kxy, K,             # <<<<<<<<<<<<<<
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
 */
-      __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int32_float(__pyx_t_16, __pyx_t_17, __pyx_v_K, __pyx_t_14, __pyx_t_13, __pyx_t_12, __pyx_t_15, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 225, __pyx_L1_error)
+      __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int32_float(__pyx_t_16, __pyx_t_17, __pyx_v_K, __pyx_t_14, __pyx_t_13, __pyx_t_12, __pyx_t_15, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 225, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_14, 1);
       __pyx_t_14.memview = NULL; __pyx_t_14.data = NULL;
@@ -20320,7 +20314,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __Pyx_DECREF_SET(__pyx_v_H_ij, __pyx_t_1);
       __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":224
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":224
  *                                  H_ij)
  * 
  *         elif state_i_idx.dtype == np.int32:             # <<<<<<<<<<<<<<
@@ -20330,7 +20324,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       goto __pyx_L4;
     }
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":233
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":233
  * 
  *         else:
  *             H_ij = __inner_int64_float(M, Kxy, K,             # <<<<<<<<<<<<<<
@@ -20341,7 +20335,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_18 = __Pyx_PyLong_As_long(__pyx_v_M); if (unlikely((__pyx_t_18 == (long)-1) && PyErr_Occurred())) __PYX_ERR(0, 233, __pyx_L1_error)
       __pyx_t_19 = __Pyx_PyLong_As_long(__pyx_v_Kxy); if (unlikely((__pyx_t_19 == (long)-1) && PyErr_Occurred())) __PYX_ERR(0, 233, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":234
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":234
  *         else:
  *             H_ij = __inner_int64_float(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20367,7 +20361,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_12 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_12.memview)) __PYX_ERR(0, 234, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":235
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":235
  *             H_ij = __inner_int64_float(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20393,7 +20387,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_13 = __Pyx_PyObject_to_MemoryviewSlice_dsds_long(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_13.memview)) __PYX_ERR(0, 235, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":236
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":236
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20419,7 +20413,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_14 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_14.memview)) __PYX_ERR(0, 236, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":237
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":237
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,             # <<<<<<<<<<<<<<
@@ -20428,7 +20422,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       __pyx_t_15 = __Pyx_PyObject_to_MemoryviewSlice_ds_float(__pyx_v_couplings, PyBUF_WRITABLE); if (unlikely(!__pyx_t_15.memview)) __PYX_ERR(0, 237, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":238
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":238
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,
  *                                  H_ij)             # <<<<<<<<<<<<<<
@@ -20437,14 +20431,14 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       if (!(likely(((__pyx_v_H_ij) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_H_ij, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 238, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":233
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":233
  * 
  *         else:
  *             H_ij = __inner_int64_float(M, Kxy, K,             # <<<<<<<<<<<<<<
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
 */
-      __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int64_float(__pyx_t_18, __pyx_t_19, __pyx_v_K, __pyx_t_12, __pyx_t_13, __pyx_t_14, __pyx_t_15, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 233, __pyx_L1_error)
+      __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int64_float(__pyx_t_18, __pyx_t_19, __pyx_v_K, __pyx_t_12, __pyx_t_13, __pyx_t_14, __pyx_t_15, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 233, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_12, 1);
       __pyx_t_12.memview = NULL; __pyx_t_12.data = NULL;
@@ -20459,7 +20453,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
     }
     __pyx_L4:;
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":215
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":215
  *     H_ij = np.zeros(M * Kxy, dtype=couplings.dtype)
  * 
  *     if couplings.dtype == np.float32:             # <<<<<<<<<<<<<<
@@ -20469,7 +20463,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
     goto __pyx_L3;
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":240
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":240
  *                                  H_ij)
  * 
  *     elif couplings.dtype == np.float64:             # <<<<<<<<<<<<<<
@@ -20490,7 +20484,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
   if (__pyx_t_9) {
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":241
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":241
  * 
  *     elif couplings.dtype == np.float64:
  *         if state_i_idx.dtype == np.int16:             # <<<<<<<<<<<<<<
@@ -20511,7 +20505,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
     __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
     if (__pyx_t_9) {
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":242
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":242
  *     elif couplings.dtype == np.float64:
  *         if state_i_idx.dtype == np.int16:
  *             H_ij = __inner_int16_double(M, Kxy, K,             # <<<<<<<<<<<<<<
@@ -20521,7 +20515,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_11 = __Pyx_PyLong_As_short(__pyx_v_M); if (unlikely((__pyx_t_11 == (short)-1) && PyErr_Occurred())) __PYX_ERR(0, 242, __pyx_L1_error)
       __pyx_t_10 = __Pyx_PyLong_As_short(__pyx_v_Kxy); if (unlikely((__pyx_t_10 == (short)-1) && PyErr_Occurred())) __PYX_ERR(0, 242, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":243
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":243
  *         if state_i_idx.dtype == np.int16:
  *             H_ij = __inner_int16_double(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20547,7 +20541,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_14 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_14.memview)) __PYX_ERR(0, 243, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":244
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":244
  *             H_ij = __inner_int16_double(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20573,7 +20567,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_13 = __Pyx_PyObject_to_MemoryviewSlice_dsds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_13.memview)) __PYX_ERR(0, 244, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":245
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":245
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20599,7 +20593,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_12 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_12.memview)) __PYX_ERR(0, 245, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":246
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":246
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,             # <<<<<<<<<<<<<<
@@ -20608,7 +20602,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       __pyx_t_20 = __Pyx_PyObject_to_MemoryviewSlice_ds_double(__pyx_v_couplings, PyBUF_WRITABLE); if (unlikely(!__pyx_t_20.memview)) __PYX_ERR(0, 246, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":247
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":247
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,
  *                                  H_ij)             # <<<<<<<<<<<<<<
@@ -20617,14 +20611,14 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       if (!(likely(((__pyx_v_H_ij) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_H_ij, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 247, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":242
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":242
  *     elif couplings.dtype == np.float64:
  *         if state_i_idx.dtype == np.int16:
  *             H_ij = __inner_int16_double(M, Kxy, K,             # <<<<<<<<<<<<<<
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
 */
-      __pyx_t_8 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int16_double(__pyx_t_11, __pyx_t_10, __pyx_v_K, __pyx_t_14, __pyx_t_13, __pyx_t_12, __pyx_t_20, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 242, __pyx_L1_error)
+      __pyx_t_8 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int16_double(__pyx_t_11, __pyx_t_10, __pyx_v_K, __pyx_t_14, __pyx_t_13, __pyx_t_12, __pyx_t_20, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 242, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_8);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_14, 1);
       __pyx_t_14.memview = NULL; __pyx_t_14.data = NULL;
@@ -20637,7 +20631,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __Pyx_DECREF_SET(__pyx_v_H_ij, __pyx_t_8);
       __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":241
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":241
  * 
  *     elif couplings.dtype == np.float64:
  *         if state_i_idx.dtype == np.int16:             # <<<<<<<<<<<<<<
@@ -20647,7 +20641,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       goto __pyx_L5;
     }
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":249
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":249
  *                                  H_ij)
  * 
  *         elif state_i_idx.dtype == np.int32:             # <<<<<<<<<<<<<<
@@ -20668,7 +20662,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
     if (__pyx_t_9) {
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":250
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":250
  * 
  *         elif state_i_idx.dtype == np.int32:
  *             H_ij = __inner_int32_double(M, Kxy, K,             # <<<<<<<<<<<<<<
@@ -20678,7 +20672,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_17 = __Pyx_PyLong_As_int(__pyx_v_M); if (unlikely((__pyx_t_17 == (int)-1) && PyErr_Occurred())) __PYX_ERR(0, 250, __pyx_L1_error)
       __pyx_t_16 = __Pyx_PyLong_As_int(__pyx_v_Kxy); if (unlikely((__pyx_t_16 == (int)-1) && PyErr_Occurred())) __PYX_ERR(0, 250, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":251
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":251
  *         elif state_i_idx.dtype == np.int32:
  *             H_ij = __inner_int32_double(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20704,7 +20698,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_12 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_12.memview)) __PYX_ERR(0, 251, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":252
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":252
  *             H_ij = __inner_int32_double(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20730,7 +20724,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_13 = __Pyx_PyObject_to_MemoryviewSlice_dsds_long(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_13.memview)) __PYX_ERR(0, 252, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":253
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":253
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20756,7 +20750,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_14 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_14.memview)) __PYX_ERR(0, 253, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":254
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":254
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,             # <<<<<<<<<<<<<<
@@ -20765,7 +20759,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       __pyx_t_20 = __Pyx_PyObject_to_MemoryviewSlice_ds_double(__pyx_v_couplings, PyBUF_WRITABLE); if (unlikely(!__pyx_t_20.memview)) __PYX_ERR(0, 254, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":255
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":255
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,
  *                                  H_ij)             # <<<<<<<<<<<<<<
@@ -20774,14 +20768,14 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       if (!(likely(((__pyx_v_H_ij) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_H_ij, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 255, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":250
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":250
  * 
  *         elif state_i_idx.dtype == np.int32:
  *             H_ij = __inner_int32_double(M, Kxy, K,             # <<<<<<<<<<<<<<
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
 */
-      __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int32_double(__pyx_t_17, __pyx_t_16, __pyx_v_K, __pyx_t_12, __pyx_t_13, __pyx_t_14, __pyx_t_20, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 250, __pyx_L1_error)
+      __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int32_double(__pyx_t_17, __pyx_t_16, __pyx_v_K, __pyx_t_12, __pyx_t_13, __pyx_t_14, __pyx_t_20, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 250, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_12, 1);
       __pyx_t_12.memview = NULL; __pyx_t_12.data = NULL;
@@ -20794,7 +20788,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __Pyx_DECREF_SET(__pyx_v_H_ij, __pyx_t_1);
       __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":249
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":249
  *                                  H_ij)
  * 
  *         elif state_i_idx.dtype == np.int32:             # <<<<<<<<<<<<<<
@@ -20804,7 +20798,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       goto __pyx_L5;
     }
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":258
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":258
  * 
  *         else:
  *             H_ij = __inner_int64_double(M, Kxy, K,             # <<<<<<<<<<<<<<
@@ -20815,7 +20809,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_21 = __Pyx_PyLong_As_int64_t(__pyx_v_M); if (unlikely((__pyx_t_21 == ((int64_t)-1)) && PyErr_Occurred())) __PYX_ERR(0, 258, __pyx_L1_error)
       __pyx_t_22 = __Pyx_PyLong_As_int64_t(__pyx_v_Kxy); if (unlikely((__pyx_t_22 == ((int64_t)-1)) && PyErr_Occurred())) __PYX_ERR(0, 258, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":259
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":259
  *         else:
  *             H_ij = __inner_int64_double(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20841,7 +20835,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_23 = __Pyx_PyObject_to_MemoryviewSlice_ds_nn_int64_t(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_23.memview)) __PYX_ERR(0, 259, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":260
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":260
  *             H_ij = __inner_int64_double(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20867,7 +20861,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_24 = __Pyx_PyObject_to_MemoryviewSlice_dsds_nn_int64_t(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_24.memview)) __PYX_ERR(0, 260, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":261
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":261
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -20893,7 +20887,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_25 = __Pyx_PyObject_to_MemoryviewSlice_ds_nn_int64_t(__pyx_t_1, PyBUF_WRITABLE); if (unlikely(!__pyx_t_25.memview)) __PYX_ERR(0, 261, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":262
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":262
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,             # <<<<<<<<<<<<<<
@@ -20902,7 +20896,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       __pyx_t_20 = __Pyx_PyObject_to_MemoryviewSlice_ds_double(__pyx_v_couplings, PyBUF_WRITABLE); if (unlikely(!__pyx_t_20.memview)) __PYX_ERR(0, 262, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":263
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":263
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,
  *                                  H_ij)             # <<<<<<<<<<<<<<
@@ -20911,14 +20905,14 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       if (!(likely(((__pyx_v_H_ij) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_H_ij, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 263, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":258
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":258
  * 
  *         else:
  *             H_ij = __inner_int64_double(M, Kxy, K,             # <<<<<<<<<<<<<<
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
 */
-      __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int64_double(__pyx_t_21, __pyx_t_22, __pyx_v_K, __pyx_t_23, __pyx_t_24, __pyx_t_25, __pyx_t_20, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 258, __pyx_L1_error)
+      __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int64_double(__pyx_t_21, __pyx_t_22, __pyx_v_K, __pyx_t_23, __pyx_t_24, __pyx_t_25, __pyx_t_20, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 258, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_23, 1);
       __pyx_t_23.memview = NULL; __pyx_t_23.data = NULL;
@@ -20933,7 +20927,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
     }
     __pyx_L5:;
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":240
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":240
  *                                  H_ij)
  * 
  *     elif couplings.dtype == np.float64:             # <<<<<<<<<<<<<<
@@ -20943,7 +20937,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
     goto __pyx_L3;
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":266
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":266
  * 
  *     else:
  *         if state_i_idx.dtype == np.int16:             # <<<<<<<<<<<<<<
@@ -20965,7 +20959,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
     if (__pyx_t_9) {
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":267
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":267
  *     else:
  *         if state_i_idx.dtype == np.int16:
  *             H_ij = __inner_int16_longdouble(M, Kxy, K,             # <<<<<<<<<<<<<<
@@ -20975,7 +20969,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_10 = __Pyx_PyLong_As_short(__pyx_v_M); if (unlikely((__pyx_t_10 == (short)-1) && PyErr_Occurred())) __PYX_ERR(0, 267, __pyx_L1_error)
       __pyx_t_11 = __Pyx_PyLong_As_short(__pyx_v_Kxy); if (unlikely((__pyx_t_11 == (short)-1) && PyErr_Occurred())) __PYX_ERR(0, 267, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":268
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":268
  *         if state_i_idx.dtype == np.int16:
  *             H_ij = __inner_int16_longdouble(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -21001,7 +20995,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_14 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_3, PyBUF_WRITABLE); if (unlikely(!__pyx_t_14.memview)) __PYX_ERR(0, 268, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":269
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":269
  *             H_ij = __inner_int16_longdouble(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -21027,7 +21021,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_13 = __Pyx_PyObject_to_MemoryviewSlice_dsds_long(__pyx_t_3, PyBUF_WRITABLE); if (unlikely(!__pyx_t_13.memview)) __PYX_ERR(0, 269, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":270
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":270
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -21053,7 +21047,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_12 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_3, PyBUF_WRITABLE); if (unlikely(!__pyx_t_12.memview)) __PYX_ERR(0, 270, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":271
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":271
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,             # <<<<<<<<<<<<<<
@@ -21062,7 +21056,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       __pyx_t_26 = __Pyx_PyObject_to_MemoryviewSlice_ds_long__double(__pyx_v_couplings, PyBUF_WRITABLE); if (unlikely(!__pyx_t_26.memview)) __PYX_ERR(0, 271, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":272
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":272
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,
  *                                  H_ij)             # <<<<<<<<<<<<<<
@@ -21071,14 +21065,14 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       if (!(likely(((__pyx_v_H_ij) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_H_ij, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 272, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":267
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":267
  *     else:
  *         if state_i_idx.dtype == np.int16:
  *             H_ij = __inner_int16_longdouble(M, Kxy, K,             # <<<<<<<<<<<<<<
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
 */
-      __pyx_t_3 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int16_longdouble(__pyx_t_10, __pyx_t_11, __pyx_v_K, __pyx_t_14, __pyx_t_13, __pyx_t_12, __pyx_t_26, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 267, __pyx_L1_error)
+      __pyx_t_3 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int16_longdouble(__pyx_t_10, __pyx_t_11, __pyx_v_K, __pyx_t_14, __pyx_t_13, __pyx_t_12, __pyx_t_26, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 267, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_3);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_14, 1);
       __pyx_t_14.memview = NULL; __pyx_t_14.data = NULL;
@@ -21091,7 +21085,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __Pyx_DECREF_SET(__pyx_v_H_ij, __pyx_t_3);
       __pyx_t_3 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":266
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":266
  * 
  *     else:
  *         if state_i_idx.dtype == np.int16:             # <<<<<<<<<<<<<<
@@ -21101,7 +21095,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       goto __pyx_L6;
     }
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":274
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":274
  *                                  H_ij)
  * 
  *         elif state_i_idx.dtype == np.int32:             # <<<<<<<<<<<<<<
@@ -21122,7 +21116,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
     __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
     if (__pyx_t_9) {
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":275
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":275
  * 
  *         elif state_i_idx.dtype == np.int32:
  *             H_ij = __inner_int32_longdouble(M, Kxy, K,             # <<<<<<<<<<<<<<
@@ -21132,7 +21126,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_16 = __Pyx_PyLong_As_int(__pyx_v_M); if (unlikely((__pyx_t_16 == (int)-1) && PyErr_Occurred())) __PYX_ERR(0, 275, __pyx_L1_error)
       __pyx_t_17 = __Pyx_PyLong_As_int(__pyx_v_Kxy); if (unlikely((__pyx_t_17 == (int)-1) && PyErr_Occurred())) __PYX_ERR(0, 275, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":276
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":276
  *         elif state_i_idx.dtype == np.int32:
  *             H_ij = __inner_int32_longdouble(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -21158,7 +21152,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_12 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_12.memview)) __PYX_ERR(0, 276, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":277
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":277
  *             H_ij = __inner_int32_longdouble(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -21184,7 +21178,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_13 = __Pyx_PyObject_to_MemoryviewSlice_dsds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_13.memview)) __PYX_ERR(0, 277, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":278
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":278
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -21210,7 +21204,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_14 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_14.memview)) __PYX_ERR(0, 278, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":279
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":279
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,             # <<<<<<<<<<<<<<
@@ -21219,7 +21213,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       __pyx_t_26 = __Pyx_PyObject_to_MemoryviewSlice_ds_long__double(__pyx_v_couplings, PyBUF_WRITABLE); if (unlikely(!__pyx_t_26.memview)) __PYX_ERR(0, 279, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":280
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":280
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,
  *                                  H_ij)             # <<<<<<<<<<<<<<
@@ -21228,14 +21222,14 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       if (!(likely(((__pyx_v_H_ij) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_H_ij, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 280, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":275
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":275
  * 
  *         elif state_i_idx.dtype == np.int32:
  *             H_ij = __inner_int32_longdouble(M, Kxy, K,             # <<<<<<<<<<<<<<
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
 */
-      __pyx_t_8 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int32_longdouble(__pyx_t_16, __pyx_t_17, __pyx_v_K, __pyx_t_12, __pyx_t_13, __pyx_t_14, __pyx_t_26, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 275, __pyx_L1_error)
+      __pyx_t_8 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int32_longdouble(__pyx_t_16, __pyx_t_17, __pyx_v_K, __pyx_t_12, __pyx_t_13, __pyx_t_14, __pyx_t_26, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 275, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_8);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_12, 1);
       __pyx_t_12.memview = NULL; __pyx_t_12.data = NULL;
@@ -21248,7 +21242,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __Pyx_DECREF_SET(__pyx_v_H_ij, __pyx_t_8);
       __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":274
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":274
  *                                  H_ij)
  * 
  *         elif state_i_idx.dtype == np.int32:             # <<<<<<<<<<<<<<
@@ -21258,7 +21252,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       goto __pyx_L6;
     }
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":283
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":283
  * 
  *         else:
  *             H_ij = __inner_int64_longdouble(M, Kxy, K,             # <<<<<<<<<<<<<<
@@ -21269,7 +21263,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_19 = __Pyx_PyLong_As_long(__pyx_v_M); if (unlikely((__pyx_t_19 == (long)-1) && PyErr_Occurred())) __PYX_ERR(0, 283, __pyx_L1_error)
       __pyx_t_18 = __Pyx_PyLong_As_long(__pyx_v_Kxy); if (unlikely((__pyx_t_18 == (long)-1) && PyErr_Occurred())) __PYX_ERR(0, 283, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":284
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":284
  *         else:
  *             H_ij = __inner_int64_longdouble(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -21295,7 +21289,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_14 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_14.memview)) __PYX_ERR(0, 284, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":285
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":285
  *             H_ij = __inner_int64_longdouble(M, Kxy, K,
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -21321,7 +21315,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_13 = __Pyx_PyObject_to_MemoryviewSlice_dsds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_13.memview)) __PYX_ERR(0, 285, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":286
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":286
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),             # <<<<<<<<<<<<<<
@@ -21347,7 +21341,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
       __pyx_t_12 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_t_8, PyBUF_WRITABLE); if (unlikely(!__pyx_t_12.memview)) __PYX_ERR(0, 286, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":287
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":287
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,             # <<<<<<<<<<<<<<
@@ -21356,7 +21350,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       __pyx_t_26 = __Pyx_PyObject_to_MemoryviewSlice_ds_long__double(__pyx_v_couplings, PyBUF_WRITABLE); if (unlikely(!__pyx_t_26.memview)) __PYX_ERR(0, 287, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":288
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":288
  *                                  _unique2all_YZ_sites_idx.astype(np.int64),
  *                                  couplings,
  *                                  H_ij)             # <<<<<<<<<<<<<<
@@ -21365,14 +21359,14 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
 */
       if (!(likely(((__pyx_v_H_ij) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_H_ij, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 288, __pyx_L1_error)
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":283
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":283
  * 
  *         else:
  *             H_ij = __inner_int64_longdouble(M, Kxy, K,             # <<<<<<<<<<<<<<
  *                                 _unique2all_XY_sites_idx.astype(np.int64),
  *                                  P_k_by_unique_YZ_sites.astype(np.int64),
 */
-      __pyx_t_8 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___inner_int64_longdouble(__pyx_t_19, __pyx_t_18, __pyx_v_K, __pyx_t_14, __pyx_t_13, __pyx_t_12, __pyx_t_26, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 283, __pyx_L1_error)
+      __pyx_t_8 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___inner_int64_longdouble(__pyx_t_19, __pyx_t_18, __pyx_v_K, __pyx_t_14, __pyx_t_13, __pyx_t_12, __pyx_t_26, ((PyArrayObject *)__pyx_v_H_ij))); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 283, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_8);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_14, 1);
       __pyx_t_14.memview = NULL; __pyx_t_14.data = NULL;
@@ -21389,7 +21383,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   }
   __pyx_L3:;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":290
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":290
  *                                  H_ij)
  * 
  *     return np.asarray(H_ij)             # <<<<<<<<<<<<<<
@@ -21427,7 +21421,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   __pyx_t_8 = 0;
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":200
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":200
  *     return H_ij
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -21452,7 +21446,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_24, 1);
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_25, 1);
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_26, 1);
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.get_Hij_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.get_Hij_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = NULL;
   __pyx_L0:;
   __Pyx_XDECREF(__pyx_v_M);
@@ -21465,7 +21459,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":297
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":297
  * '''
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -21473,7 +21467,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_get_Hij_cy(CY
  * @cython.cdivision(True)
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint8_cy(__Pyx_memviewslice __pyx_v_arr) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint8_cy(__Pyx_memviewslice __pyx_v_arr) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   Py_ssize_t __pyx_v_x;
@@ -21509,7 +21503,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_pybuffernd_out.data = NULL;
   __pyx_pybuffernd_out.rcbuffer = &__pyx_pybuffer_out;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":309
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":309
  *     """
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]             # <<<<<<<<<<<<<<
@@ -21519,7 +21513,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_x = (__pyx_v_arr.shape[0]);
   __pyx_v_y = (__pyx_v_arr.shape[1]);
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":310
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":310
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)             # <<<<<<<<<<<<<<
@@ -21587,7 +21581,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_out = ((PyArrayObject *)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":311
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":311
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -21621,7 +21615,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                         {
                             __pyx_v_i = (Py_ssize_t)(0 + 1 * __pyx_t_9);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":312
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":312
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):
  *         for j in range(y):             # <<<<<<<<<<<<<<
@@ -21633,7 +21627,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                             for (__pyx_t_13 = 0; __pyx_t_13 < __pyx_t_12; __pyx_t_13+=1) {
                               __pyx_v_j = __pyx_t_13;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":313
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":313
  *     for i in prange(x, nogil=True):
  *         for j in range(y):
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)             # <<<<<<<<<<<<<<
@@ -21659,7 +21653,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":311
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":311
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -21676,7 +21670,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":315
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":315
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -21688,7 +21682,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":297
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":297
  * '''
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -21710,7 +21704,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__popcount_parity_uint8_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__popcount_parity_uint8_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -21722,7 +21716,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":317
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":317
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -21730,7 +21724,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
  * @cython.cdivision(True)
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint16_cy(__Pyx_memviewslice __pyx_v_arr) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint16_cy(__Pyx_memviewslice __pyx_v_arr) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   Py_ssize_t __pyx_v_x;
@@ -21766,7 +21760,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_pybuffernd_out.data = NULL;
   __pyx_pybuffernd_out.rcbuffer = &__pyx_pybuffer_out;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":329
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":329
  *     """
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]             # <<<<<<<<<<<<<<
@@ -21776,7 +21770,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_x = (__pyx_v_arr.shape[0]);
   __pyx_v_y = (__pyx_v_arr.shape[1]);
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":330
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":330
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)             # <<<<<<<<<<<<<<
@@ -21844,7 +21838,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_out = ((PyArrayObject *)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":331
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":331
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -21878,7 +21872,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                         {
                             __pyx_v_i = (Py_ssize_t)(0 + 1 * __pyx_t_9);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":332
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":332
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):
  *         for j in range(y):             # <<<<<<<<<<<<<<
@@ -21890,7 +21884,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                             for (__pyx_t_13 = 0; __pyx_t_13 < __pyx_t_12; __pyx_t_13+=1) {
                               __pyx_v_j = __pyx_t_13;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":333
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":333
  *     for i in prange(x, nogil=True):
  *         for j in range(y):
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)             # <<<<<<<<<<<<<<
@@ -21916,7 +21910,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":331
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":331
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -21933,7 +21927,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":335
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":335
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -21945,7 +21939,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":317
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":317
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -21967,7 +21961,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__popcount_parity_uint16_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__popcount_parity_uint16_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -21979,7 +21973,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":337
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":337
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -21987,7 +21981,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
  * @cython.cdivision(True)
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint32_cy(__Pyx_memviewslice __pyx_v_arr) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint32_cy(__Pyx_memviewslice __pyx_v_arr) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   Py_ssize_t __pyx_v_x;
@@ -22023,7 +22017,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_pybuffernd_out.data = NULL;
   __pyx_pybuffernd_out.rcbuffer = &__pyx_pybuffer_out;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":349
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":349
  *     """
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]             # <<<<<<<<<<<<<<
@@ -22033,7 +22027,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_x = (__pyx_v_arr.shape[0]);
   __pyx_v_y = (__pyx_v_arr.shape[1]);
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":350
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":350
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)             # <<<<<<<<<<<<<<
@@ -22101,7 +22095,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_out = ((PyArrayObject *)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":351
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":351
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -22135,7 +22129,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                         {
                             __pyx_v_i = (Py_ssize_t)(0 + 1 * __pyx_t_9);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":352
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":352
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):
  *         for j in range(y):             # <<<<<<<<<<<<<<
@@ -22147,7 +22141,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                             for (__pyx_t_13 = 0; __pyx_t_13 < __pyx_t_12; __pyx_t_13+=1) {
                               __pyx_v_j = __pyx_t_13;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":353
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":353
  *     for i in prange(x, nogil=True):
  *         for j in range(y):
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)             # <<<<<<<<<<<<<<
@@ -22173,7 +22167,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":351
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":351
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -22190,7 +22184,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":355
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":355
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -22202,7 +22196,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":337
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":337
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -22224,7 +22218,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__popcount_parity_uint32_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__popcount_parity_uint32_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -22236,7 +22230,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":357
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":357
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -22244,7 +22238,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
  * @cython.cdivision(True)
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint64_cy(__Pyx_memviewslice __pyx_v_arr) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint64_cy(__Pyx_memviewslice __pyx_v_arr) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   Py_ssize_t __pyx_v_x;
@@ -22280,7 +22274,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_pybuffernd_out.data = NULL;
   __pyx_pybuffernd_out.rcbuffer = &__pyx_pybuffer_out;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":369
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":369
  *     """
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]             # <<<<<<<<<<<<<<
@@ -22290,7 +22284,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_x = (__pyx_v_arr.shape[0]);
   __pyx_v_y = (__pyx_v_arr.shape[1]);
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":370
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":370
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)             # <<<<<<<<<<<<<<
@@ -22358,7 +22352,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_out = ((PyArrayObject *)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":371
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":371
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -22392,7 +22386,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                         {
                             __pyx_v_i = (Py_ssize_t)(0 + 1 * __pyx_t_9);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":372
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":372
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):
  *         for j in range(y):             # <<<<<<<<<<<<<<
@@ -22404,7 +22398,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                             for (__pyx_t_13 = 0; __pyx_t_13 < __pyx_t_12; __pyx_t_13+=1) {
                               __pyx_v_j = __pyx_t_13;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":373
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":373
  *     for i in prange(x, nogil=True):
  *         for j in range(y):
  *             out[i,j] = 1 - 2*(__builtin_popcountll(arr[i,j])%2)             # <<<<<<<<<<<<<<
@@ -22430,7 +22424,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":371
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":371
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -22447,7 +22441,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":375
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":375
  *             out[i,j] = 1 - 2*(__builtin_popcountll(arr[i,j])%2)
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -22459,7 +22453,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":357
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":357
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -22481,7 +22475,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__popcount_parity_uint64_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__popcount_parity_uint64_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -22493,7 +22487,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":377
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":377
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -22501,7 +22495,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
  * @cython.cdivision(True)
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int8_cy(__Pyx_memviewslice __pyx_v_arr) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int8_cy(__Pyx_memviewslice __pyx_v_arr) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   Py_ssize_t __pyx_v_x;
@@ -22537,7 +22531,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_pybuffernd_out.data = NULL;
   __pyx_pybuffernd_out.rcbuffer = &__pyx_pybuffer_out;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":389
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":389
  *     """
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]             # <<<<<<<<<<<<<<
@@ -22547,7 +22541,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_x = (__pyx_v_arr.shape[0]);
   __pyx_v_y = (__pyx_v_arr.shape[1]);
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":390
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":390
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)             # <<<<<<<<<<<<<<
@@ -22615,7 +22609,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_out = ((PyArrayObject *)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":391
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":391
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -22649,7 +22643,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                         {
                             __pyx_v_i = (Py_ssize_t)(0 + 1 * __pyx_t_9);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":392
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":392
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):
  *         for j in range(y):             # <<<<<<<<<<<<<<
@@ -22661,7 +22655,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                             for (__pyx_t_13 = 0; __pyx_t_13 < __pyx_t_12; __pyx_t_13+=1) {
                               __pyx_v_j = __pyx_t_13;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":393
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":393
  *     for i in prange(x, nogil=True):
  *         for j in range(y):
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)             # <<<<<<<<<<<<<<
@@ -22687,7 +22681,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":391
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":391
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -22704,7 +22698,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":395
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":395
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -22716,7 +22710,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":377
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":377
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -22738,7 +22732,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__popcount_parity_int8_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__popcount_parity_int8_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -22750,7 +22744,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":397
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":397
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -22758,7 +22752,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
  * @cython.cdivision(True)
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int16_cy(__Pyx_memviewslice __pyx_v_arr) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int16_cy(__Pyx_memviewslice __pyx_v_arr) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   Py_ssize_t __pyx_v_x;
@@ -22794,7 +22788,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_pybuffernd_out.data = NULL;
   __pyx_pybuffernd_out.rcbuffer = &__pyx_pybuffer_out;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":409
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":409
  *     """
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]             # <<<<<<<<<<<<<<
@@ -22804,7 +22798,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_x = (__pyx_v_arr.shape[0]);
   __pyx_v_y = (__pyx_v_arr.shape[1]);
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":410
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":410
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)             # <<<<<<<<<<<<<<
@@ -22872,7 +22866,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_out = ((PyArrayObject *)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":411
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":411
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -22906,7 +22900,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                         {
                             __pyx_v_i = (Py_ssize_t)(0 + 1 * __pyx_t_9);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":412
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":412
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):
  *         for j in range(y):             # <<<<<<<<<<<<<<
@@ -22918,7 +22912,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                             for (__pyx_t_13 = 0; __pyx_t_13 < __pyx_t_12; __pyx_t_13+=1) {
                               __pyx_v_j = __pyx_t_13;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":413
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":413
  *     for i in prange(x, nogil=True):
  *         for j in range(y):
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)             # <<<<<<<<<<<<<<
@@ -22944,7 +22938,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":411
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":411
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -22961,7 +22955,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":415
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":415
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -22973,7 +22967,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":397
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":397
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -22995,7 +22989,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__popcount_parity_int16_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__popcount_parity_int16_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -23007,7 +23001,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":417
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":417
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -23015,7 +23009,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
  * @cython.cdivision(True)
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int32_cy(__Pyx_memviewslice __pyx_v_arr) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int32_cy(__Pyx_memviewslice __pyx_v_arr) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   Py_ssize_t __pyx_v_x;
@@ -23051,7 +23045,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_pybuffernd_out.data = NULL;
   __pyx_pybuffernd_out.rcbuffer = &__pyx_pybuffer_out;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":429
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":429
  *     """
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]             # <<<<<<<<<<<<<<
@@ -23061,7 +23055,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_x = (__pyx_v_arr.shape[0]);
   __pyx_v_y = (__pyx_v_arr.shape[1]);
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":430
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":430
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)             # <<<<<<<<<<<<<<
@@ -23129,7 +23123,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_out = ((PyArrayObject *)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":431
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":431
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -23163,7 +23157,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                         {
                             __pyx_v_i = (Py_ssize_t)(0 + 1 * __pyx_t_9);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":432
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":432
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):
  *         for j in range(y):             # <<<<<<<<<<<<<<
@@ -23175,7 +23169,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                             for (__pyx_t_13 = 0; __pyx_t_13 < __pyx_t_12; __pyx_t_13+=1) {
                               __pyx_v_j = __pyx_t_13;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":433
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":433
  *     for i in prange(x, nogil=True):
  *         for j in range(y):
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)             # <<<<<<<<<<<<<<
@@ -23201,7 +23195,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":431
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":431
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -23218,7 +23212,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":435
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":435
  *             out[i,j] = 1 - 2*(__builtin_popcount(arr[i,j])%2)
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -23230,7 +23224,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":417
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":417
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -23252,7 +23246,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__popcount_parity_int32_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__popcount_parity_int32_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -23264,7 +23258,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":437
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":437
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -23272,7 +23266,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
  * @cython.cdivision(True)
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int64_cy(__Pyx_memviewslice __pyx_v_arr) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int64_cy(__Pyx_memviewslice __pyx_v_arr) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   Py_ssize_t __pyx_v_x;
@@ -23308,7 +23302,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_pybuffernd_out.data = NULL;
   __pyx_pybuffernd_out.rcbuffer = &__pyx_pybuffer_out;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":449
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":449
  *     """
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]             # <<<<<<<<<<<<<<
@@ -23318,7 +23312,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_x = (__pyx_v_arr.shape[0]);
   __pyx_v_y = (__pyx_v_arr.shape[1]);
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":450
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":450
  *     cdef:
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)             # <<<<<<<<<<<<<<
@@ -23386,7 +23380,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_v_out = ((PyArrayObject *)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":451
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":451
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -23420,7 +23414,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                         {
                             __pyx_v_i = (Py_ssize_t)(0 + 1 * __pyx_t_9);
 
-                            /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":452
+                            /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":452
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):
  *         for j in range(y):             # <<<<<<<<<<<<<<
@@ -23432,7 +23426,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
                             for (__pyx_t_13 = 0; __pyx_t_13 < __pyx_t_12; __pyx_t_13+=1) {
                               __pyx_v_j = __pyx_t_13;
 
-                              /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":453
+                              /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":453
  *     for i in prange(x, nogil=True):
  *         for j in range(y):
  *             out[i,j] = 1 - 2*(__builtin_popcountll(arr[i,j])%2)             # <<<<<<<<<<<<<<
@@ -23458,7 +23452,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":451
+      /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":451
  *         Py_ssize_t i, j, x = arr.shape[0], y = arr.shape[1]
  *         cnp.ndarray[char, ndim=2] out = np.zeros((x,y), dtype=np.int8)
  *     for i in prange(x, nogil=True):             # <<<<<<<<<<<<<<
@@ -23475,7 +23469,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
       }
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":455
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":455
  *             out[i,j] = 1 - 2*(__builtin_popcountll(arr[i,j])%2)
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -23487,7 +23481,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":437
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":437
  *     return out
  * 
  * @cython.boundscheck(False)             # <<<<<<<<<<<<<<
@@ -23509,7 +23503,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.__popcount_parity_int64_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.__popcount_parity_int64_cy", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -23521,7 +23515,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/hamiltonian_math.pyx":457
+/* "aurora_mkct/src_cpp/hamiltonian_math.pyx":457
  *     return out
  * 
  * def popcount_parity(arr):             # <<<<<<<<<<<<<<
@@ -23530,16 +23524,16 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcoun
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_16hamiltonian_math_3popcount_parity(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_16hamiltonian_math_3popcount_parity(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-PyDoc_STRVAR(__pyx_doc_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_parity, "\n    Computes the parity of popcount of each element of a numpy array.\n    http://en.wikipedia.org/wiki/Hamming_weight\n    Parameters:\n    -----------\n    arr: numpy_array\n         The array of integers for which the popcounts should be computed.\n    ");
-static PyMethodDef __pyx_mdef_8snqs_kpm_3nqs_5utils_16hamiltonian_math_3popcount_parity = {"popcount_parity", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_8snqs_kpm_3nqs_5utils_16hamiltonian_math_3popcount_parity, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_parity};
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_16hamiltonian_math_3popcount_parity(PyObject *__pyx_self, 
+PyDoc_STRVAR(__pyx_doc_11aurora_mkct_3nqs_5utils_16hamiltonian_math_2popcount_parity, "\n    Computes the parity of popcount of each element of a numpy array.\n    http://en.wikipedia.org/wiki/Hamming_weight\n    Parameters:\n    -----------\n    arr: numpy_array\n         The array of integers for which the popcounts should be computed.\n    ");
+static PyMethodDef __pyx_mdef_11aurora_mkct_3nqs_5utils_16hamiltonian_math_3popcount_parity = {"popcount_parity", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_11aurora_mkct_3nqs_5utils_16hamiltonian_math_3popcount_parity, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_11aurora_mkct_3nqs_5utils_16hamiltonian_math_2popcount_parity};
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_16hamiltonian_math_3popcount_parity(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -23601,11 +23595,11 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.popcount_parity", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.popcount_parity", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_parity(__pyx_self, __pyx_v_arr);
+  __pyx_r = __pyx_pf_11aurora_mkct_3nqs_5utils_16hamiltonian_math_2popcount_parity(__pyx_self, __pyx_v_arr);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -23615,7 +23609,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_parity(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_arr) {
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_16hamiltonian_math_2popcount_parity(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_arr) {
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   PyObject *__pyx_t_1 = NULL;
@@ -23640,7 +23634,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
   __Pyx_RefNannySetupContext("popcount_parity", 0);
   __Pyx_INCREF(__pyx_v_arr);
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":466
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":466
  *          The array of integers for which the popcounts should be computed.
  *     """
  *     if len(arr.shape) == 1:             # <<<<<<<<<<<<<<
@@ -23654,7 +23648,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
   __pyx_t_3 = (__pyx_t_2 == 1);
   if (__pyx_t_3) {
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":467
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":467
  *     """
  *     if len(arr.shape) == 1:
  *         arr = arr.reshape(-1, 1)             # <<<<<<<<<<<<<<
@@ -23669,7 +23663,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
     __Pyx_DECREF_SET(__pyx_v_arr, __pyx_t_4);
     __pyx_t_4 = 0;
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":466
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":466
  *          The array of integers for which the popcounts should be computed.
  *     """
  *     if len(arr.shape) == 1:             # <<<<<<<<<<<<<<
@@ -23678,7 +23672,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":469
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":469
  *         arr = arr.reshape(-1, 1)
  * 
  *     if arr.dtype==np.int8:             # <<<<<<<<<<<<<<
@@ -23699,7 +23693,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   if (__pyx_t_3) {
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":470
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":470
  * 
  *     if arr.dtype==np.int8:
  *         return __popcount_parity_int8_cy(arr)             # <<<<<<<<<<<<<<
@@ -23708,7 +23702,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
     __Pyx_XDECREF(__pyx_r);
     __pyx_t_6 = __Pyx_PyObject_to_MemoryviewSlice_dsds_nn_int8_t(__pyx_v_arr, PyBUF_WRITABLE); if (unlikely(!__pyx_t_6.memview)) __PYX_ERR(0, 470, __pyx_L1_error)
-    __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int8_cy(__pyx_t_6)); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 470, __pyx_L1_error)
+    __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int8_cy(__pyx_t_6)); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 470, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_6, 1);
     __pyx_t_6.memview = NULL; __pyx_t_6.data = NULL;
@@ -23716,7 +23710,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
     __pyx_t_1 = 0;
     goto __pyx_L0;
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":469
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":469
  *         arr = arr.reshape(-1, 1)
  * 
  *     if arr.dtype==np.int8:             # <<<<<<<<<<<<<<
@@ -23725,7 +23719,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":471
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":471
  *     if arr.dtype==np.int8:
  *         return __popcount_parity_int8_cy(arr)
  *     if arr.dtype==np.uint8:             # <<<<<<<<<<<<<<
@@ -23746,7 +23740,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
   if (__pyx_t_3) {
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":472
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":472
  *         return __popcount_parity_int8_cy(arr)
  *     if arr.dtype==np.uint8:
  *         return __popcount_parity_uint8_cy(arr)             # <<<<<<<<<<<<<<
@@ -23755,7 +23749,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
     __Pyx_XDECREF(__pyx_r);
     __pyx_t_7 = __Pyx_PyObject_to_MemoryviewSlice_dsds_nn_uint8_t(__pyx_v_arr, PyBUF_WRITABLE); if (unlikely(!__pyx_t_7.memview)) __PYX_ERR(0, 472, __pyx_L1_error)
-    __pyx_t_5 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint8_cy(__pyx_t_7)); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 472, __pyx_L1_error)
+    __pyx_t_5 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint8_cy(__pyx_t_7)); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 472, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_5);
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_7, 1);
     __pyx_t_7.memview = NULL; __pyx_t_7.data = NULL;
@@ -23763,7 +23757,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
     __pyx_t_5 = 0;
     goto __pyx_L0;
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":471
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":471
  *     if arr.dtype==np.int8:
  *         return __popcount_parity_int8_cy(arr)
  *     if arr.dtype==np.uint8:             # <<<<<<<<<<<<<<
@@ -23772,7 +23766,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":473
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":473
  *     if arr.dtype==np.uint8:
  *         return __popcount_parity_uint8_cy(arr)
  *     if arr.dtype==np.int16:             # <<<<<<<<<<<<<<
@@ -23793,7 +23787,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
   if (__pyx_t_3) {
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":474
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":474
  *         return __popcount_parity_uint8_cy(arr)
  *     if arr.dtype==np.int16:
  *         return __popcount_parity_int16_cy(arr)             # <<<<<<<<<<<<<<
@@ -23802,7 +23796,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
     __Pyx_XDECREF(__pyx_r);
     __pyx_t_8 = __Pyx_PyObject_to_MemoryviewSlice_dsds_nn_int16_t(__pyx_v_arr, PyBUF_WRITABLE); if (unlikely(!__pyx_t_8.memview)) __PYX_ERR(0, 474, __pyx_L1_error)
-    __pyx_t_4 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int16_cy(__pyx_t_8)); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 474, __pyx_L1_error)
+    __pyx_t_4 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int16_cy(__pyx_t_8)); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 474, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_4);
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_8, 1);
     __pyx_t_8.memview = NULL; __pyx_t_8.data = NULL;
@@ -23810,7 +23804,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
     __pyx_t_4 = 0;
     goto __pyx_L0;
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":473
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":473
  *     if arr.dtype==np.uint8:
  *         return __popcount_parity_uint8_cy(arr)
  *     if arr.dtype==np.int16:             # <<<<<<<<<<<<<<
@@ -23819,7 +23813,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":475
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":475
  *     if arr.dtype==np.int16:
  *         return __popcount_parity_int16_cy(arr)
  *     elif arr.dtype==np.uint16:             # <<<<<<<<<<<<<<
@@ -23840,7 +23834,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   if (__pyx_t_3) {
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":476
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":476
  *         return __popcount_parity_int16_cy(arr)
  *     elif arr.dtype==np.uint16:
  *         return __popcount_parity_uint16_cy(arr)             # <<<<<<<<<<<<<<
@@ -23849,7 +23843,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
     __Pyx_XDECREF(__pyx_r);
     __pyx_t_9 = __Pyx_PyObject_to_MemoryviewSlice_dsds_nn_uint16_t(__pyx_v_arr, PyBUF_WRITABLE); if (unlikely(!__pyx_t_9.memview)) __PYX_ERR(0, 476, __pyx_L1_error)
-    __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint16_cy(__pyx_t_9)); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 476, __pyx_L1_error)
+    __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint16_cy(__pyx_t_9)); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 476, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_9, 1);
     __pyx_t_9.memview = NULL; __pyx_t_9.data = NULL;
@@ -23857,7 +23851,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
     __pyx_t_1 = 0;
     goto __pyx_L0;
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":475
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":475
  *     if arr.dtype==np.int16:
  *         return __popcount_parity_int16_cy(arr)
  *     elif arr.dtype==np.uint16:             # <<<<<<<<<<<<<<
@@ -23866,7 +23860,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":477
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":477
  *     elif arr.dtype==np.uint16:
  *         return __popcount_parity_uint16_cy(arr)
  *     elif arr.dtype==np.int32:             # <<<<<<<<<<<<<<
@@ -23887,7 +23881,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
   if (__pyx_t_3) {
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":478
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":478
  *         return __popcount_parity_uint16_cy(arr)
  *     elif arr.dtype==np.int32:
  *         return __popcount_parity_int32_cy(arr)             # <<<<<<<<<<<<<<
@@ -23896,7 +23890,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
     __Pyx_XDECREF(__pyx_r);
     __pyx_t_10 = __Pyx_PyObject_to_MemoryviewSlice_dsds_nn_int32_t(__pyx_v_arr, PyBUF_WRITABLE); if (unlikely(!__pyx_t_10.memview)) __PYX_ERR(0, 478, __pyx_L1_error)
-    __pyx_t_5 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int32_cy(__pyx_t_10)); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 478, __pyx_L1_error)
+    __pyx_t_5 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int32_cy(__pyx_t_10)); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 478, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_5);
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_10, 1);
     __pyx_t_10.memview = NULL; __pyx_t_10.data = NULL;
@@ -23904,7 +23898,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
     __pyx_t_5 = 0;
     goto __pyx_L0;
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":477
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":477
  *     elif arr.dtype==np.uint16:
  *         return __popcount_parity_uint16_cy(arr)
  *     elif arr.dtype==np.int32:             # <<<<<<<<<<<<<<
@@ -23913,7 +23907,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":479
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":479
  *     elif arr.dtype==np.int32:
  *         return __popcount_parity_int32_cy(arr)
  *     elif arr.dtype==np.uint32:             # <<<<<<<<<<<<<<
@@ -23934,7 +23928,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
   if (__pyx_t_3) {
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":480
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":480
  *         return __popcount_parity_int32_cy(arr)
  *     elif arr.dtype==np.uint32:
  *         return __popcount_parity_uint32_cy(arr)             # <<<<<<<<<<<<<<
@@ -23943,7 +23937,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
     __Pyx_XDECREF(__pyx_r);
     __pyx_t_11 = __Pyx_PyObject_to_MemoryviewSlice_dsds_nn_uint32_t(__pyx_v_arr, PyBUF_WRITABLE); if (unlikely(!__pyx_t_11.memview)) __PYX_ERR(0, 480, __pyx_L1_error)
-    __pyx_t_4 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint32_cy(__pyx_t_11)); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 480, __pyx_L1_error)
+    __pyx_t_4 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint32_cy(__pyx_t_11)); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 480, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_4);
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_11, 1);
     __pyx_t_11.memview = NULL; __pyx_t_11.data = NULL;
@@ -23951,7 +23945,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
     __pyx_t_4 = 0;
     goto __pyx_L0;
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":479
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":479
  *     elif arr.dtype==np.int32:
  *         return __popcount_parity_int32_cy(arr)
  *     elif arr.dtype==np.uint32:             # <<<<<<<<<<<<<<
@@ -23960,7 +23954,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":481
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":481
  *     elif arr.dtype==np.uint32:
  *         return __popcount_parity_uint32_cy(arr)
  *     elif arr.dtype==np.int64:             # <<<<<<<<<<<<<<
@@ -23981,7 +23975,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   if (__pyx_t_3) {
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":482
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":482
  *         return __popcount_parity_uint32_cy(arr)
  *     elif arr.dtype==np.int64:
  *         return __popcount_parity_int64_cy(arr)             # <<<<<<<<<<<<<<
@@ -23990,7 +23984,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
     __Pyx_XDECREF(__pyx_r);
     __pyx_t_12 = __Pyx_PyObject_to_MemoryviewSlice_dsds_nn_int64_t(__pyx_v_arr, PyBUF_WRITABLE); if (unlikely(!__pyx_t_12.memview)) __PYX_ERR(0, 482, __pyx_L1_error)
-    __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_int64_cy(__pyx_t_12)); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 482, __pyx_L1_error)
+    __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_int64_cy(__pyx_t_12)); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 482, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_12, 1);
     __pyx_t_12.memview = NULL; __pyx_t_12.data = NULL;
@@ -23998,7 +23992,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
     __pyx_t_1 = 0;
     goto __pyx_L0;
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":481
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":481
  *     elif arr.dtype==np.uint32:
  *         return __popcount_parity_uint32_cy(arr)
  *     elif arr.dtype==np.int64:             # <<<<<<<<<<<<<<
@@ -24007,7 +24001,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":483
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":483
  *     elif arr.dtype==np.int64:
  *         return __popcount_parity_int64_cy(arr)
  *     elif arr.dtype==np.uint64:             # <<<<<<<<<<<<<<
@@ -24028,7 +24022,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
   if (likely(__pyx_t_3)) {
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":484
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":484
  *         return __popcount_parity_int64_cy(arr)
  *     elif arr.dtype==np.uint64:
  *         return __popcount_parity_uint64_cy(arr)             # <<<<<<<<<<<<<<
@@ -24037,7 +24031,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
     __Pyx_XDECREF(__pyx_r);
     __pyx_t_13 = __Pyx_PyObject_to_MemoryviewSlice_dsds_nn_uint64_t(__pyx_v_arr, PyBUF_WRITABLE); if (unlikely(!__pyx_t_13.memview)) __PYX_ERR(0, 484, __pyx_L1_error)
-    __pyx_t_5 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_16hamiltonian_math___popcount_parity_uint64_cy(__pyx_t_13)); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 484, __pyx_L1_error)
+    __pyx_t_5 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_16hamiltonian_math___popcount_parity_uint64_cy(__pyx_t_13)); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 484, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_5);
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_13, 1);
     __pyx_t_13.memview = NULL; __pyx_t_13.data = NULL;
@@ -24045,7 +24039,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
     __pyx_t_5 = 0;
     goto __pyx_L0;
 
-    /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":483
+    /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":483
  *     elif arr.dtype==np.int64:
  *         return __popcount_parity_int64_cy(arr)
  *     elif arr.dtype==np.uint64:             # <<<<<<<<<<<<<<
@@ -24054,7 +24048,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
 */
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":486
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":486
  *         return __popcount_parity_uint64_cy(arr)
  *     else:
  *         raise TypeError(f"Unsupported array dtype for popcount_parity(...): {arr.dtype}.")             # <<<<<<<<<<<<<<
@@ -24087,7 +24081,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
     __PYX_ERR(0, 486, __pyx_L1_error)
   }
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":457
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":457
  *     return out
  * 
  * def popcount_parity(arr):             # <<<<<<<<<<<<<<
@@ -24109,7 +24103,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_16hamiltonian_math_2popcount_par
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_12, 1);
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_13, 1);
   __Pyx_XDECREF(__pyx_t_14);
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.hamiltonian_math.popcount_parity", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.hamiltonian_math.popcount_parity", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = NULL;
   __pyx_L0:;
   __Pyx_XDECREF(__pyx_v_arr);
@@ -24244,7 +24238,7 @@ static PyType_Slot __pyx_type___pyx_array_slots[] = {
   {0, 0},
 };
 static PyType_Spec __pyx_type___pyx_array_spec = {
-  "snqs_kpm.nqs.utils.hamiltonian_math.array",
+  "aurora_mkct.nqs.utils.hamiltonian_math.array",
   sizeof(struct __pyx_array_obj),
   0,
   Py_TPFLAGS_DEFAULT|Py_TPFLAGS_HAVE_VERSION_TAG|Py_TPFLAGS_CHECKTYPES|Py_TPFLAGS_HAVE_NEWBUFFER|Py_TPFLAGS_BASETYPE|Py_TPFLAGS_SEQUENCE,
@@ -24278,7 +24272,7 @@ static PyBufferProcs __pyx_tp_as_buffer_array = {
 
 static PyTypeObject __pyx_type___pyx_array = {
   PyVarObject_HEAD_INIT(0, 0)
-  "snqs_kpm.nqs.utils.hamiltonian_math.""array", /*tp_name*/
+  "aurora_mkct.nqs.utils.hamiltonian_math.""array", /*tp_name*/
   sizeof(struct __pyx_array_obj), /*tp_basicsize*/
   0, /*tp_itemsize*/
   __pyx_tp_dealloc_array, /*tp_dealloc*/
@@ -24423,7 +24417,7 @@ static PyType_Slot __pyx_type___pyx_MemviewEnum_slots[] = {
   {0, 0},
 };
 static PyType_Spec __pyx_type___pyx_MemviewEnum_spec = {
-  "snqs_kpm.nqs.utils.hamiltonian_math.Enum",
+  "aurora_mkct.nqs.utils.hamiltonian_math.Enum",
   sizeof(struct __pyx_MemviewEnum_obj),
   0,
   Py_TPFLAGS_DEFAULT|Py_TPFLAGS_HAVE_VERSION_TAG|Py_TPFLAGS_CHECKTYPES|Py_TPFLAGS_HAVE_NEWBUFFER|Py_TPFLAGS_BASETYPE|Py_TPFLAGS_HAVE_GC,
@@ -24433,7 +24427,7 @@ static PyType_Spec __pyx_type___pyx_MemviewEnum_spec = {
 
 static PyTypeObject __pyx_type___pyx_MemviewEnum = {
   PyVarObject_HEAD_INIT(0, 0)
-  "snqs_kpm.nqs.utils.hamiltonian_math.""Enum", /*tp_name*/
+  "aurora_mkct.nqs.utils.hamiltonian_math.""Enum", /*tp_name*/
   sizeof(struct __pyx_MemviewEnum_obj), /*tp_basicsize*/
   0, /*tp_itemsize*/
   __pyx_tp_dealloc_Enum, /*tp_dealloc*/
@@ -24700,7 +24694,7 @@ static PyType_Slot __pyx_type___pyx_memoryview_slots[] = {
   {0, 0},
 };
 static PyType_Spec __pyx_type___pyx_memoryview_spec = {
-  "snqs_kpm.nqs.utils.hamiltonian_math.memoryview",
+  "aurora_mkct.nqs.utils.hamiltonian_math.memoryview",
   sizeof(struct __pyx_memoryview_obj),
   0,
   Py_TPFLAGS_DEFAULT|Py_TPFLAGS_HAVE_VERSION_TAG|Py_TPFLAGS_CHECKTYPES|Py_TPFLAGS_HAVE_NEWBUFFER|Py_TPFLAGS_BASETYPE|Py_TPFLAGS_HAVE_GC,
@@ -24734,7 +24728,7 @@ static PyBufferProcs __pyx_tp_as_buffer_memoryview = {
 
 static PyTypeObject __pyx_type___pyx_memoryview = {
   PyVarObject_HEAD_INIT(0, 0)
-  "snqs_kpm.nqs.utils.hamiltonian_math.""memoryview", /*tp_name*/
+  "aurora_mkct.nqs.utils.hamiltonian_math.""memoryview", /*tp_name*/
   sizeof(struct __pyx_memoryview_obj), /*tp_basicsize*/
   0, /*tp_itemsize*/
   __pyx_tp_dealloc_memoryview, /*tp_dealloc*/
@@ -24877,7 +24871,7 @@ static PyType_Slot __pyx_type___pyx_memoryviewslice_slots[] = {
   {0, 0},
 };
 static PyType_Spec __pyx_type___pyx_memoryviewslice_spec = {
-  "snqs_kpm.nqs.utils.hamiltonian_math._memoryviewslice",
+  "aurora_mkct.nqs.utils.hamiltonian_math._memoryviewslice",
   sizeof(struct __pyx_memoryviewslice_obj),
   0,
   Py_TPFLAGS_DEFAULT|Py_TPFLAGS_HAVE_VERSION_TAG|Py_TPFLAGS_CHECKTYPES|Py_TPFLAGS_HAVE_NEWBUFFER|Py_TPFLAGS_BASETYPE|Py_TPFLAGS_HAVE_GC|Py_TPFLAGS_SEQUENCE,
@@ -24887,7 +24881,7 @@ static PyType_Spec __pyx_type___pyx_memoryviewslice_spec = {
 
 static PyTypeObject __pyx_type___pyx_memoryviewslice = {
   PyVarObject_HEAD_INIT(0, 0)
-  "snqs_kpm.nqs.utils.hamiltonian_math.""_memoryviewslice", /*tp_name*/
+  "aurora_mkct.nqs.utils.hamiltonian_math.""_memoryviewslice", /*tp_name*/
   sizeof(struct __pyx_memoryviewslice_obj), /*tp_basicsize*/
   0, /*tp_itemsize*/
   __pyx_tp_dealloc__memoryviewslice, /*tp_dealloc*/
@@ -25593,13 +25587,13 @@ __Pyx_RefNannySetupContext("PyInit_hamiltonian_math", 0);
   if (__Pyx_InitConstants(__pyx_mstate) < (0)) __PYX_ERR(0, 1, __pyx_L1_error)
   stringtab_initialized = 1;
   if (__Pyx_InitGlobals() < (0)) __PYX_ERR(0, 1, __pyx_L1_error)
-  if (__pyx_module_is_main_snqs_kpm__nqs__utils__hamiltonian_math) {
+  if (__pyx_module_is_main_aurora_mkct__nqs__utils__hamiltonian_math) {
     if (PyObject_SetAttr(__pyx_m, __pyx_mstate_global->__pyx_n_u_name_2, __pyx_mstate_global->__pyx_n_u_main) < (0)) __PYX_ERR(0, 1, __pyx_L1_error)
   }
   {
     PyObject *modules = PyImport_GetModuleDict(); if (unlikely(!modules)) __PYX_ERR(0, 1, __pyx_L1_error)
-    if (!PyDict_GetItemString(modules, "snqs_kpm.nqs.utils.hamiltonian_math")) {
-      if (unlikely((PyDict_SetItemString(modules, "snqs_kpm.nqs.utils.hamiltonian_math", __pyx_m) < 0))) __PYX_ERR(0, 1, __pyx_L1_error)
+    if (!PyDict_GetItemString(modules, "aurora_mkct.nqs.utils.hamiltonian_math")) {
+      if (unlikely((PyDict_SetItemString(modules, "aurora_mkct.nqs.utils.hamiltonian_math", __pyx_m) < 0))) __PYX_ERR(0, 1, __pyx_L1_error)
     }
   }
   /*--- Builtin init code ---*/
@@ -26108,7 +26102,7 @@ __Pyx_RefNannySetupContext("PyInit_hamiltonian_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_pyx_unpickle_Enum, __pyx_t_4) < (0)) __PYX_ERR(1, 4, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":3
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":3
  * #define NPY_NO_DEPRECATED_API NPY_1_7_API_VERSION
  * 
  * import numpy as np             # <<<<<<<<<<<<<<
@@ -26121,14 +26115,14 @@ __Pyx_RefNannySetupContext("PyInit_hamiltonian_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_np, __pyx_t_4) < (0)) __PYX_ERR(0, 3, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":200
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":200
  *     return H_ij
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
  * @cython.wraparound(False)  # turn off negative index wrapping
  * def get_Hij_cy(state_i_idx, _unique_XY_sites_idx, _unique2all_XY_sites_idx,
 */
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_8snqs_kpm_3nqs_5utils_16hamiltonian_math_1get_Hij_cy, 0, __pyx_mstate_global->__pyx_n_u_get_Hij_cy, NULL, __pyx_mstate_global->__pyx_n_u_snqs_kpm_nqs_utils_hamiltonian_m, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 200, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_11aurora_mkct_3nqs_5utils_16hamiltonian_math_1get_Hij_cy, 0, __pyx_mstate_global->__pyx_n_u_get_Hij_cy, NULL, __pyx_mstate_global->__pyx_n_u_aurora_mkct_nqs_utils_hamiltonia, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 200, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
@@ -26136,14 +26130,14 @@ __Pyx_RefNannySetupContext("PyInit_hamiltonian_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_get_Hij_cy, __pyx_t_4) < (0)) __PYX_ERR(0, 200, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":457
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":457
  *     return out
  * 
  * def popcount_parity(arr):             # <<<<<<<<<<<<<<
  *     """
  *     Computes the parity of popcount of each element of a numpy array.
 */
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_8snqs_kpm_3nqs_5utils_16hamiltonian_math_3popcount_parity, 0, __pyx_mstate_global->__pyx_n_u_popcount_parity, NULL, __pyx_mstate_global->__pyx_n_u_snqs_kpm_nqs_utils_hamiltonian_m, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[1])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 457, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_11aurora_mkct_3nqs_5utils_16hamiltonian_math_3popcount_parity, 0, __pyx_mstate_global->__pyx_n_u_popcount_parity, NULL, __pyx_mstate_global->__pyx_n_u_aurora_mkct_nqs_utils_hamiltonia, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[1])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 457, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
@@ -26151,7 +26145,7 @@ __Pyx_RefNannySetupContext("PyInit_hamiltonian_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_popcount_parity, __pyx_t_4) < (0)) __PYX_ERR(0, 457, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":1
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":1
  * #define NPY_NO_DEPRECATED_API NPY_1_7_API_VERSION             # <<<<<<<<<<<<<<
  * 
  * import numpy as np
@@ -26169,7 +26163,7 @@ __Pyx_RefNannySetupContext("PyInit_hamiltonian_math", 0);
   __Pyx_XDECREF(__pyx_t_5);
   if (__pyx_m) {
     if (__pyx_mstate->__pyx_d && stringtab_initialized) {
-      __Pyx_AddTraceback("init snqs_kpm.nqs.utils.hamiltonian_math", __pyx_clineno, __pyx_lineno, __pyx_filename);
+      __Pyx_AddTraceback("init aurora_mkct.nqs.utils.hamiltonian_math", __pyx_clineno, __pyx_lineno, __pyx_filename);
     }
     #if !CYTHON_USE_MODULE_STATE
     Py_CLEAR(__pyx_m);
@@ -26183,7 +26177,7 @@ __Pyx_RefNannySetupContext("PyInit_hamiltonian_math", 0);
     }
     #endif
   } else if (!PyErr_Occurred()) {
-    PyErr_SetString(PyExc_ImportError, "init snqs_kpm.nqs.utils.hamiltonian_math");
+    PyErr_SetString(PyExc_ImportError, "init aurora_mkct.nqs.utils.hamiltonian_math");
   }
   __pyx_L0:;
   __Pyx_RefNannyFinishContext();
@@ -26246,7 +26240,7 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_slice[0]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_slice[0]);
 
-  /* "snqs_kpm/src_cpp/hamiltonian_math.pyx":467
+  /* "aurora_mkct/src_cpp/hamiltonian_math.pyx":467
  *     """
  *     if len(arr.shape) == 1:
  *         arr = arr.reshape(-1, 1)             # <<<<<<<<<<<<<<
@@ -26313,25 +26307,25 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 10; } index[] = {{2},{35},{54},{37},{60},{24},{52},{26},{34},{33},{45},{22},{15},{179},{37},{32},{50},{1},{1},{1},{1},{1},{8},{5},{6},{15},{23},{25},{7},{6},{2},{6},{35},{9},{30},{50},{39},{34},{8},{37},{20},{32},{22},{30},{37},{5},{8},{4},{1},{3},{1},{22},{20},{8},{15},{3},{15},{12},{3},{7},{6},{18},{4},{1},{9},{17},{18},{5},{9},{8},{5},{15},{6},{9},{5},{5},{7},{7},{6},{7},{8},{10},{12},{2},{10},{5},{5},{5},{5},{4},{13},{5},{8},{8},{7},{4},{10},{4},{8},{4},{7},{2},{5},{3},{4},{3},{15},{14},{11},{10},{19},{14},{12},{10},{17},{13},{8},{7},{12},{10},{12},{19},{5},{4},{35},{7},{5},{11},{4},{4},{6},{8},{6},{6},{6},{5},{24},{24},{20},{6},{6},{6},{1},{5},{666},{223},{1}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1601 bytes) */
-const char* const cstring = "BZh91AY&SY:V\301\274\000\001.\377\377\377\377\374\300{\377\377\377\277o\373\360\277\377\377\360@@@@@@@@@@@@@\000@\000P\005\376\230\202\355[\014@\006\226\327S\t$\231\002daM6\223\ny=T\3312\203\324\001\241\350M\036\240h\321\2404\032hz'\251\352\017I\265=OPh\020&(H\014&\237\252h\321\351\r\003\010\003\004\001\240\000\000\006\203\023M2\002SD\010\024\304i\220h\322\217P\031\001\246\324\006\200\003@\000\000\000\000448\000\006\200\001\2402\000\000\006\200\000\323@\000\000\000\006\200\t%D\032\014\201\240\320h\r\r\000\003@\320\000\r\000\001\2402\r4\3654\321\351+_\276\t\002s\361\004\3454qNTH>\312D\353\243\0140\317\311\364\002\270)\336\256\204\021\251\030\014q\222\304\207\310\365\220\232\002\270R)\024\016\220\030\t(E\030Pb\301;\336\202T\024\305\260,\352\244\020r\252\036\036_\320w\367\315\307\305\360\3712\240\22676\277M5(\375f\215\"\022\2573>\262\204~\\\254=D\214\266\3410\212\315\003\022#\351mB\376\213\277:\256\275\3308\302\025\rP\261\271P\267\020\321\350s\r\374\224\212\t4Q\033\252\353\017\367'\315&\r$#\0254U\001\201\301 \346\242\3023\333~\343\010\002\003' \213 \270\204\r`k\211v\204\021\347\2219p\254\327\375v\310\030#VD{w\347rQ\306\255\177\213h\237<\307\301\202*2\316\342)\r.~\235\016\275\374\360\234\324d-\271\031\3204\347\316\240F\233G\325\335\372T\2525\3365 \337\210\302\203m\350;\276:T\013\3577[\277\253\000\246v\016\231\313r'\256\312\263\013\305\016\\\363\355\233\222J\257\217s\216\277JJ\221\034P\360\302]\347s\370\376\210]\\\362r\305\342\213\207\367\214\262\273\255\332\343\365\363-\024G^\373O\031@\3469\217 \344\243\220\276.\303\306p\235\241\302d,\303\350\235o\363\037d\032\354-r8\300\206;=X\034\252\241\3201@\273NR\337\n\327\032\244\304\211'N\177\213\365\211.\243\362L\226B\014\221\272\211@\354\307cRY\242\256gO\021k\026K^\303\245L\330\032\030\377\337`\254\3762\3516\262\177\307!\200\315\357sC\020vW\241Yyp\020\034>\014\350\306\351*\025\327\276\265[U\264\205\270u\276'\226r\313|X\003\243\000\374\201\025\304\336\344b\337\337]\304\035m\347\241\251\307\3334\227X\021\001J\312\3157\026l9\342""\340-\205cP\004\336\3142\324\344m\343\220G\343\345\213\301\212\333FN#8P\210T]q\323JB5\357\3456\023\037u](m\002\216[\262\236\222l\245\222\202\3060\351\220\2312:\327\274'\222\007\255\002\356n\315\344.w\026\310K\267\206\336\234\263\323\214\231\307W\035\371\336\255}\2472W\016\364Ih\225\302D\257\306\031\273\364)\253\241\355{)\032\035\351@\276)<\273\020J\224QF\310\352\211\235\2269c\204\346\n\027[\271t\317\324\353\037\035\270\347,\302F\025T\371\266 \354R\336\30333\366R\231\211\356k\216v\253\022\341tC\026\"\220\232\272|\371\027\273\273TX\252(ri\336y\260\324\365\266\245\017\347q\330P\312\346K\253Nl\003\365\347\362\346\331y+\220\301)\320\314\3034(\231C\257a\026]d\2242\331\225\005+\020\220e#-\310\321\323\307\323[\026\305=\005\351+i\014\303\027\2314\367\tGiL\321v\312Y\216\202\204\3247\006\303\266k,s\010M\277\234\346\200\325@\357\026\232^C_qkR\016\177)\303\002Mt^\316\317\245\257\262\270S\241\226wr\301\245\207\230JD\267\247Vj6Uhm\253\013\250\351\t\343TD\201;\270\357C\375\241\232\366\224uU\200\261>\341\302\213q\022My wj\rjh\020\222j\324Yk,\330\005\331`\005\232m<\312\356\r\354\305 2C]\234\314[<6\323R\342\243F\253GI\360p|\tu\310j\206f\234\370D\244\\\356M\2070fr\\\030\t\t\r\335\346\343\27055Kw\326\3362\322V\376\024\204\221\265\017W\221\312Eo\214\343\213e\333\230\\i\342\212\207&f2n\245C\013t7C\007O\320h\306h\020q\206\267\020\326\221\244\320`1\271\223)V\227\rw>\262%\262\224\202l\316\316\314\363vl\354\031bi\0217z\356\255\263\2444\271\2731\025y\355\207\206\231\0061\211h\225\014\372\033v\365)3\246\006\036\023\000a\3031\334\036KT\021\214\001\023\030\267g^i\030H\240\266\211cn~p\333\342\266\326\231=i\266\210#\220\331)^\261(\204\202L\332\024\321]\027G\004\352Z\236\004\313\320)\322\220\204\200\255\303\226b/\263\250\r\371\263\213C\034\354\022\264+\210aeS\244A\007\211\315\203(+\347d\"O~\356\241-\260\344j\267\255q\000\225\242\025;\207C\022\360ppKi\267E\273\314\027\273v\272\003i\234\272\253]\361N2\356\\\347I\2618\370\235q\033[F\345\030$%\327`y\2116\221\036\364o\210\222\027\253Vx&,m.n\241\305\013""\236k\217\251\t\232Z\240\007j@\225BvF\3662\206\252\212<\022\201\207\262\331K=NF$\363\014\217\250\247/\277K8\256&B\230\270\221\361'y\300*\372\240F\027o\241i\317\273\340U7{\223Mx\253\353\256O-Y\260\257\261Sr\241d\351\245~z\025\213\357\353.\377\022\375A\311\352p@U\353\005a'b/\025\031\177)\t\324\022\220R\240\353A\r\004\024\016\240\202\202:\010(!\240\275AB\332h\024\"\246fb\232%\244(\017\223=x\2361\300H!$\212\031:t\362`\355X&\301V\n\316\261: *\177\342\356H\247\n\022\007J\3307\200";
-    PyObject *data = __Pyx_DecompressString(cstring, 1601, 2);
+    const struct { const unsigned int length: 10; } index[] = {{2},{35},{54},{37},{60},{24},{52},{26},{34},{33},{45},{22},{15},{179},{37},{32},{50},{1},{1},{1},{1},{1},{8},{5},{6},{40},{15},{23},{25},{7},{6},{2},{6},{35},{9},{30},{50},{39},{34},{8},{20},{32},{22},{30},{37},{5},{8},{4},{1},{3},{1},{22},{20},{8},{15},{3},{15},{12},{3},{7},{6},{18},{38},{4},{1},{9},{17},{18},{5},{9},{8},{5},{15},{6},{9},{5},{5},{7},{7},{6},{7},{8},{10},{12},{2},{10},{5},{5},{5},{5},{4},{13},{5},{8},{8},{7},{4},{10},{4},{8},{4},{7},{2},{5},{3},{4},{3},{15},{14},{11},{10},{19},{14},{12},{10},{17},{13},{8},{7},{12},{10},{12},{19},{5},{4},{7},{5},{11},{4},{4},{6},{8},{6},{6},{6},{5},{24},{24},{20},{6},{6},{6},{1},{5},{666},{223},{1}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1605 bytes) */
+const char* const cstring = "BZh91AY&SY\370\030\244\227\000\001.\377\377\377\377\374\300{\377\377\377\277o\373\360\277\377\377\360@@@@@@@@@@@@@\000@\000P\006\036\355\304\026\324\202\200\000A\314\022H$\304\310\310\2230\320\232\024z\236\232\217P\006\322=\010=M\017Q\2462\206\203\324\320\361OL\243z\211\352i\241\023\020\321M=S@\000\0002\0004\000\000\000\000\000\000\320\000d\004\246\210\020\022h\311\240)\351\251\352d\032\0324\304\320\320\000\000\000\000\000\000i\246\207\000\000\320\0004\006@\000\000\320\000\032h\000\000\000\000\320\001%*\000\032\r=M\r\r\001\240\r\003\020\032\000\001\240\310\000\000\006\236\247\251\243\364\244\030\024\301,N\376 yN\035O*$\037e\"kF\014\0302\001=\360\257\n\212\026\3550Q\252\200\327B\320\304\253&\330]1\267\206\253U\246v\300@W\026(\270\202\355\271\341\004\022\240\245\372B\261T\202.UG\307\321\373\216\362\350\344\337\372<\330PK#\027\357\220S#\267\331n\216\340(4Dt\014\t\262\337\030f\023\2379\"\0025\255\004\036\241\307\232\222sY\351\352\311\375!r$\001p\003t\364\000\347\210I\2441\002\377\036\365!DF\016\220l\214?OlE\020\t<\034\343\0223\000X\n\0221q\315\035\024\346\320\324\000(\002\346R\225)V\252\0038\031\336\273\202\t,\264\234\267\226=\177\272\375\240\267\"\274\363\342\327\261\311I\"\277\016\\D\366Lwm\276\2143\270}\243+\241\223#\265\341\325\031\3064\313\332\210\306\201\246;\352$\211\254\342\357p\251T\213\300fA\327yq\006x \357sR\242kk\007\213,\342\225\323\372f/i\250.\332\256\230\n=\030\247\3256-J\263\311\261\311_\267j\244H\370\370\343.\313\272\271\2741\301\\\366\272\037\312\375\357$\205\352\360_\305\311\357cY(\222\275\246\236B\201\314h<\303\222\222\321\330\177j\0038N\310\3413\225,qF\022q\233\031\027!+\230L\020\004\263[M`/\201\203\020B8\034\326\032\252\302\020\260BbD\223\247?\325\373D\227M\370\343!u\204\331\243q\027@\354\307gb[Qgg[y\244\305\371t\313\372o\2313P\322I\376\356\227\216\234Y\214x?\343\234\266Y\363h\215\320\355\257gIyp\020\033\3759\321\215\262T+\263Z\335\266\355\265\005\267\366>'\226w\022\326,\001\330\266CP\037\200\273\216\337\307(\266\366\327\002\r\256\274\020\327k\365""\014\306\035 x\024\254L\323o\331\216\336Z\337:\236\024\003\260\333 \372Zf\207\014\303\244\353{\245D\026l\307\257d\"P\240 248\351\2471\0335\3456\023\037}](m\"\216K\262\236\242l\245\232\202\3060\351\220\2312;\027\274'\222\007\255\002\355\376\335\344.g\027:\022\347\303nN[T\341&p\325\307~g\253_i\314\225\303\275\022Zep\221+\361\206:H\024\325\320\366\275\224\215.\364\240_\024\236]\230%J(\243du\004\316\313\034\261\302s\005\013\261\335\272is\237nT\334\327y\267\231@\332\332\225\332\246\372-\314\204\222\226\3535\310\277y`:\232\253\253y\317\030\274\212Bj\351\366-/\227f\247\335\250\241\311\247\201\267\035X-e(\177]\007\315\204\033\310n~\\8\022\345\342\3778wdY\330Ac\264\222\022\23674\372\373do\362\225\3056\355\220R\261\t\006R2\3164\364q\364\327\022\342S\322^\222\266\240\3201y\223O2Q\313M\021w\025,\307T\2415\r\275\304wMe\216\215\202\r\335':\003eC\277Z\351\201\r\205\305\255H9\274\247\014\t5\321{;>\266\276\310\224\314\364\273\225\rl<\302R \226\247\2535\033\032\2647\"\276\352:Bx\331\021 N\356;\320\355P\316\366\224u\025\200\261>\203\205\026h\222k\311\003\273PkShBI\253QeV\274-\215\340U\246\323\315[\177s2\220\030\241\256\320f[D6\303Z\340\243F\273G|\3708>\004\275R\032\241\241\247=\341+\211\211\334\233\016`\314\344\266`$$7{\243\202\340\335j\226\360m\270e\250\255\373\351\t#\221\017W\220\364\273\217hqr]\236\027\032\270\"\241\233\034yt\352\030[\252\335V\016\217\240\321\214\320 G\010l\201\ri\032\215&\003\0322e*\322\341\256\346\330D\270\265\025\254\2123;;3\321\331\264\260g\221a\023w\256\332\344\235!\245\316\355\304U\347\311\017\014\346/\211h\224\315\255-\267t5\322\235\341\301\277 D\344\274\005\200\310\320Q\0349]\207Y\220\366s\217\007\276Z~\200\343\353\267\033L\236\264\334b\010\3418%+\323\230\224B@\354\332T\321]7F\354\352Z\235)\227\240S\245!\t\001[\207,\304_gP\032\346\316-,\221\312\306X\266n\211\335\222\306\303\0240\302D\240nz\276\266jS^C\361\316\3233\337VH\221\tY\342\247`\3641.\346\346\344\267\315Z/\354\260n\273\325\256\200\304\316[\013>\273\347(\034\270'q\264\2511\342sb3+\327dA\001\233\352@""\350\263-!\216&}\301\2100\334\025Y\024\305\346\312\346\314o\307\004\014\362f\214\315-Q\003\271h%S\310-\256\261CUE\034|\240\303\371\231s\037\311\341c\217\210dyv\216\037'\340\332\026n\234=+\276\216\216>\r\000U\342\271\330\027w\320\262\331\263\306\252o\007>Z\356\327\272\271\377\312\261\334_z\247\002\241jzi_\266E\005t_\256me\340\016\317O\005Z\260XK\r6*\356YK\371KMA\344\202\225\007:\010\210\034@\324\016 \224\201\304\021\020^\240~\332p\017\340&1\214)\342\360\357\347fP\354\354o\022\010I\"\206N\235<\230;\226\t\260U\202\263\254N\210\n\237\370\273\222)\302\204\207\300\305$\270";
+    PyObject *data = __Pyx_DecompressString(cstring, 1605, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1413 bytes) */
-const char* const cstring = "x\332\255UMS\024G\030\026\305\200Qc\200T\205c/)]\214:\312G\214\032BjA,\251DE)\215\346\322\325\333\323\273\3332\323=;\335\r;\236<\356q\216s\334\343\034=r\344\350\221\343\036\371\t\376\204\274\3353\273 $\251\222J\025\333\323\323\363~>\317\3636\017\320\212i4X\214\2669\333A\276d\n\t\251\021\353DR1\244t\314}\246V\211@R\004\t\2421#\232!\202\352\205\223n\021\215\270BT\n\315\233F\032\205\270@!\013e\234x\340eC\021\245xS -\0218\373\267\\\234\302\302\246,\215\312\300;1\327\244\036\260\322\240(\252\021\313\360\277|\271\360Y\007\355p\335B:\211\030\252\226\347:&B\2716\016]\n3\360\3401\243\032\371<dBq)\324\303\301\016]\365mG6@a\264\026F:A\252E \2646\021\024\327\2201\242\211nI\341\2218&\311\372\311p\316_\231(\222\261f\376\272\330&\001\367Q(}v\323b\013\306\314GUZE\020\252\n\361l\255\325\233\250\t^\003\343\"#\300I:P\317\322\023\327\303+\333\203l\240\247\022\320r\350\257\272Bl\311>\013x\235\305\200#\240d\231\203$\216\"\2016\3266n-\336[DD\370\200\344[H\257\240\272:\r\200\034`\034\002\326\r\0174$\263\010*\017\2557P\"\r\022\014\312\004\346\"\260;\352\240[L \305\264\335\240\252\203\233h\350\033\203;\027\315j\t\035\337f\326\373\021\t\024\363\236\031\355\022I#|H)\006\032\"\2242\210>\353\332|)\034\375\340\004\222\332f1\260\253Yh\337e\335\226\375R\014AE\016{\344;\316-%\221\214(\004\3278\" \243d\326\363\274\353\017\220\267\\\275\376\033\361},,d\026\000\004\250\335\351P\031\004\266D \313#u\272tD\302\326\250h`\371\370\361@9\313>W\266R\346\352mR4k\251k:\321\330\256\000\004\340Y3\241\335D\014\205\001<\025.\276\355K\361w\014-\375\212\356\234\220\224\220@g\203\230@#\214c\346\033\3120F\276q\320\010)n\001\275\333\234\004\360\225r\3015\306\302\204Q\342a*c\346\205\340\307\013x\032\204\007\005\207<\264\270\03553!\201a8nQ\"\275\254D[\341\255(\274\255b\212i\024\335n\221\0204\"\005'\002[O/J:K\305\r\341\177\206\331\3113+\363!t\237}\037\236\232!\363$\010$u\327LA0\321\304\373\207\257\305|\330\030\345-\345\3256W\327\327\327\202\200G\212\253\307\230\277\375\375\367N\362d\003o\341z\202\215\340m\303\360\233\277""\260\002\350\025\306\033I\007~\017aJ\360S\240\352\005kl2\260\020\224\331!\363\016\347\r\3241H\212\013\315b\\J\036H\261E*W)QV\212D%\202r\351\001\302\322\300D1U'\212Q\340\311\316\016\306\203M\223i+\001\373\nF\230\303\354\304\204\262:\241[N\305\260D\360\245\t.\276\255\021;\241\273\005s\205\013\222\240Z\270R\030\220\352\346\236\305\261\214\033\001i\252F \211^\230w\217\273\213\240. \254\274f0n\030\001\365@\001\3701\177\213i\342\366\252h\207\373\360s:\200\247\275X\271\320swaY\230\207\345\356\",\367l\376a{\205\216K1c\020\006t\202\341\302\265\267\255\275\357\340E\372&\200\247 \341\341\n\023\001+\333\201%r\232\204\206\"\350\035\206\370\330\034c\014:\303\264\305\350\2262a\361V\026k\267\016\020\2673\"\342t\0132\255\211\201\335\266\373obAo\033\022\024\251\017\347i\270+&\357\310\001\353\330m\223+\270Ac\346\224\2061\334we\365\260+\247\323\355\313j\216\354\007\001\235\247\005f0L\036<=\300-P\336\361qR >\006\226\232\304e\024\016lt\240\204Hi\t\277\330X\031\200va5\216\026\343x1\216\030\343\230)T>\017z\305\257\337\224J\207 G\317\207\023px\376\231-\300\010<\230\010\346\216\301\177\"\303T\347\035\213\245z?\362\351\322\231\363S\351\215\354\317^\255\367\242\327>\030\035\357\236\353\316uk\375\321\257\273?t\237wI\377\360\344\333\364B6\335\2338\030\275\330\235\357\276J\347\322\225\264\236\235\317^\365\356\347\265\203\321\261\367I:\226\252l&\253\365\307/v\177I\233\331f\357l\257\322\2774\265?u\255Gz*\277\232\267\373\350\336\356\330n{\357\354^\245_\371\371\303\316.\331\215\367&\372\225\373\273\337\357\215\354M\356\315\365+3\360wpy:\033\313To\246W;\225\377\247\257\316\\\376\356\024i/L\246\325l*[\311\310\311\036\252\275v~.\377\351\303\310){\370R\377\262\207S\270]\270t\254\364\033\371\\\276\232\233\017\265S\226\376\245\376e\351_\234\326)\353u\372<%\240\314\3113\347\307\337\253n\245\273\320m\2454\233\350\217\177\323\245\351t6\231-d\304\352Mu\257\245g\323\231\024\364ve\377\312l>\222O\364O\034_\317'\362\312\277\035\003P\217\340h%%\356\360\307\274\222\317\035?\374?,\017\240t\236\266\367\247\377\370X""\373\270\271\277\361\374\331\337\t\255\206\374";
-    PyObject *data = __Pyx_DecompressString(cstring, 1413, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1415 bytes) */
+const char* const cstring = "x\332\255U\315S\024G\024\027\305\200Qc\200T\205c/)]\214:\312G\214\032BjA,\251DE)\215\346\322\325\333\323\273\3332\323=;\335\r;\236<\356q\216s\334\343\034=r\344\350\221\343\036\371\023\374\023\362\272gvAHR%\225*\266\247\347\315\373\374\275\337{<@+\246\321`1\332\346l\007\371\222)$\244F\254\023I\305\220\3221\367\231Z%\002I\021$\210\306\214h\206\010\252\027F\272E4\342\nQ)4o\032i\024\342\002\205,\224q\342\201\225uE\224\342M\201\264D`\354\337r~\n\r\033\262T*\035\357\304\\\223z\300J\205\"\251F,\303\377\262\345\302g\035\264\303u\013\351$b\250Z\312uL\204re\034\232\024j`\301cF5\362y\310\204\342R\250\207\203\033\272\352\333\212\254\203Bi-\214t\202T\213\200km\"H\256!cD\023\335\222\302#qL\222\365\223\356\234\2752Q$c\315\374u\261M\002\356\243P\372\354\246\305\026\224\231\217\252\264\212\300U\025\374\331\\\2537Q\023\254\006\312ED\200\223t \237\245'\256\206W\266\006\331@O%\240\345\320_u\211\330\224}\026\360:\213\001G@\311v\016\202\270\026\t\264\261\266qk\361\336\"\"\302\007$\337Bx\005\331\325i\000\315\201\216\203\303\272\341\201\206`\026A\345\241\365\006J\244A\202A\232\320\271\010\364\216\032\350\026\023H1m/\250\352\340&\032\352\306`\316E\263ZB\307\267\231\265~D\002\305\274gF\273@\322\010\037B\212\001\207\010\245\014\274\317\2722_\n\327~0\002Jm\263\030\272\253Yh\337e\335\246\375R\014AE\016{\344\273\236\333\226D2\242\340\\\343\210\000\215\222Y\317\363\256?@\336r\365\372o\304\367\261\260\220Y\000\020\240v\247CL,c\202\303-\252o\253\230b\032E\267[$\004\024\244\340D\340\220\350\226\027%\035*\203\300\226\002M\365H\235.\035\241\272uV\024\272|\\<`\330\262\317\225\255\210\271\272\232\024\315\332\0267\035\271l\365\000\026\360A3\241\335\344\014\t\004\375,L|[\277\342\357\030Z\372\025\3359A=!\241\355\rb\002\2150\216\231o(\303\030\371\306A(\244\270\0054\330\346$\200\257\224\013\2561\026&\214\022\017S\0313/\004;^\300\330 <(z\315C\213\357Q5c\2618\241Qvdy\251X\022\376gp\234\224Y\246\017Q\371\354\373Pj\206\315'A \251\3334E\217\211&\336?|-F\304\372(\027\225W\333\\]__\013\002\036)\256\036c\376\366""\367\337;\311\223\r\274\205\353\t6\202\267\r\303o\376\302\nPU\030o$\035\370=\204A\301O\241\013/Xc\223\201\206\240\314\316\231w8r\320\370AP\\\320\026\343\222\365\200\267MR\271L\211\262l$*\021\224K\017\300\223\006\206\212\251#d\363D[y \r\224w\234nu\242\030\205F\331!\303xpi2m9`_\301\025\3460d1\241\254N\350\226\243;\034\021|i\202\211o+\301n\"\334\201\271\302E\227\240&\330=\014\272\352\026\004\213!\237F@\232\252\021H\242\027\346\335\343\356\"\320\013\022)\367\021\306\r# \037H\000?\346o1M\334]\025Es\037~\216\010\360\264\033\230\013=w\027\216\205y8\356.\302q\317\306\037\202P\020\271d3\206\202\241\022\014\233\331\256e\273\030\341E\372&\200\247 \341\341\t#\001'\333\201#r\244\204\202\"\250\035\246\375\330\300c\014\343\212i\213\321-e\302\342\255L\326^\035 \356fD\304\351\026DZ\023\003\275m\367o\307\202\3366$(B\037\016\324\360V\214\336\021\001\353\330k\223+X\2651s|\304\030\026c\231=\334\312\361t\3672\233#\367\201Cgi\201Q\300?\006\017M\342R\205\003\324\035\360\037)-\341\027\033\333c\240/\234\306an\034\350\306\241n\034\354\005\321\347\201\262\370\365\233\222\354\340\344\250|8\004\207\362\317t\001#\000\331D0z\014\376\037\031\246:\357X,\325\373\221O\227\316\234\237Jod\177\366j\275\027\275\366\301\350x\367\\w\256[\353\217~\335\375\241\373\274K\372\207\222o\323\013\331to\342`\364bw\276\373*\235KW\322zv>{\325\273\237\327\016F\307\336'\351X\252\262\231\254\326\037\277\330\375%mf\233\275\263\275J\377\322\324\376\324\265\036\351\251\374j\336\356\243{\273c\273\355\275\263{\225~\345\347\017;\273d7\336\233\350W\356\357~\2777\2627\2717\327\257\314\300\337\301\345\351l,S\275\231^\355T\366\237\276:s\371\273S\204\2750\231V\263\251l%#'k\250\366\332\371\271\374\247\017#\247\254\341K\355\313\032Nav\341\322\261\324o\344s\371jn>\324N\231\372\227\332\227\251\177qX\307\254\327\351\363\224\0003'\317\234\037\177\257\272\225\356B\267\225\322l\242?\376M\227\246\323\331d\266\220\021\3137\325\275\226\236MgR\340\333\225\375+\263\371H>\321?!\276\236O\344\225\177\023\003P\217@\264\222\022'\3741\257\344s\307""\205\377\207\346\001\244\316\323\366\376\364\037\037k\0377\3677\236?\373\033\213\242\211T";
+    PyObject *data = __Pyx_DecompressString(cstring, 1415, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (2980 bytes) */
-const char* const bytes = ": Buffer view does not expose stridesCan only create a buffer that is contiguous in memory.Cannot assign to read-only memoryviewCannot create writable memory view from read-only memoryviewCannot index with type 'Cannot transpose memoryview with indirect dimensionsDimension %d is not directEmpty shape tuple for cython.arrayIndirect dimensions not supportedInvalid mode, expected 'c' or 'fortran', got Invalid shape in axis <MemoryView of Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.Out of bounds on buffer access (axis Unable to convert item to objectUnsupported array dtype for popcount_parity(...): .>')?add_note and  at 0xcollections.abc<contiguous and direct><contiguous and indirect>disableenablegc (got got differing extents in dimension isenableditemsize <= 0 for cython.arrayno default __reduce__ due to non-trivial __cinit__numpy._core.multiarray failed to importnumpy._core.umath failed to import object>snqs_kpm/src_cpp/hamiltonian_math.pyx<strided and direct><strided and direct or indirect><strided and indirect>unable to allocate array data.unable to allocate shape and strides.ASCIIEllipsisH_ijKKxyMP_k_by_unique_YZ_sites__Pyx_PyDict_NextRefSequenceView.MemoryViewabcallocate_buffer__annotate__arrasarrayastypeasyncio.coroutinesbasec__class____class_getitem__cline_in_tracebackcountcouplings__dict__dtypedtype_is_objectencodeenumerateerrorflagsfloat32float64formatfortran__func__get_Hij_cy__getstate__id__import__indexint16int32int64int8_is_coroutineitemsitemsize__main__memviewmode__module__name__name__ndim__new__npnumpyobjpackpoppopcount_parity__pyx_checksum__pyx_state__pyx_type__pyx_unpickle_Enum__pyx_vtable____qualname____reduce____reduce_cython____reduce_ex__registerreshape__set_name__setdefault__setstate____setstate_cython__shapesizesnqs_kpm.nqs.utils.hamiltonian_mathsqueezestartstate_i_idxstepstopstruct__test__uint16uint32uint64uint8_u""nique2all_XY_sites_idx_unique2all_YZ_sites_idx_unique_XY_sites_idxunpackupdatevaluesxzeros\200\001\360\014\000\005\023\220+\230W\240A\240R\240q\340\004\010\210\003\2101\210A\330\004\n\210#\210Q\210a\330\004\010\210\003\2101\210A\330\004\020\220\t\230\030\240\021\340\004\013\2102\210V\2201\220B\220b\230\005\230V\2409\250A\340\004\007\200y\220\007\220s\230\"\230A\330\010\013\210;\220g\230S\240\002\240!\330\014\023\320\023&\240a\240s\250%\250q\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\340\r\030\230\007\230s\240\"\240A\330\014\023\320\023&\240a\240s\250%\250q\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\360\006\000\r\024\320\023&\240a\240s\250%\250q\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\340\t\022\220'\230\023\230B\230a\330\010\013\210;\220g\230S\240\002\240!\330\014\023\320\023'\240q\250\003\2505\260\001\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\340\r\030\230\007\230s\240\"\240A\330\014\023\320\023'\240q\250\003\2505\260\001\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\360\006\000\r\024\320\023'\240q\250\003\2505\260\001\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\360\006\000\t\014\210;\220g\230S\240\002\240!\330\014\023\320\023+\2501\250C\250u\260A\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\340\r\030\230\007\230s\240\"\240A\330\014\023\320\023+\2501\250C\250u\260A\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\360\006\000\r\024\320\023+\2501\250C\250u\260A\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300""\022\3001\330!\"\330!\"\340\004\013\2102\210X\220Q\220a\200\001\360\022\000\005\010\200s\210!\2103\210h\220c\230\021\330\010\016\210c\220\030\230\022\2303\230a\340\004\007\200s\210&\220\002\220\"\220A\330\010\017\320\017(\250\001\250\021\330\004\007\200s\210&\220\002\220\"\220A\330\010\017\320\017)\250\021\250!\330\004\007\200s\210&\220\002\220\"\220A\330\010\017\320\017)\250\021\250!\330\t\014\210F\220\"\220B\220a\330\010\017\320\017*\250!\2501\330\t\014\210F\220\"\220B\220a\330\010\017\320\017)\250\021\250!\330\t\014\210F\220\"\220B\220a\330\010\017\320\017*\250!\2501\330\t\014\210F\220\"\220B\220a\330\010\017\320\017)\250\021\250!\330\t\014\210F\220\"\220B\220a\330\010\017\320\017*\250!\2501\340\010\016\210i\220q\320\030L\310A\310S\320PQO";
+    #else /* compression: none (2986 bytes) */
+const char* const bytes = ": Buffer view does not expose stridesCan only create a buffer that is contiguous in memory.Cannot assign to read-only memoryviewCannot create writable memory view from read-only memoryviewCannot index with type 'Cannot transpose memoryview with indirect dimensionsDimension %d is not directEmpty shape tuple for cython.arrayIndirect dimensions not supportedInvalid mode, expected 'c' or 'fortran', got Invalid shape in axis <MemoryView of Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.Out of bounds on buffer access (axis Unable to convert item to objectUnsupported array dtype for popcount_parity(...): .>')?add_note and  at 0xaurora_mkct/src_cpp/hamiltonian_math.pyxcollections.abc<contiguous and direct><contiguous and indirect>disableenablegc (got got differing extents in dimension isenableditemsize <= 0 for cython.arrayno default __reduce__ due to non-trivial __cinit__numpy._core.multiarray failed to importnumpy._core.umath failed to import object><strided and direct><strided and direct or indirect><strided and indirect>unable to allocate array data.unable to allocate shape and strides.ASCIIEllipsisH_ijKKxyMP_k_by_unique_YZ_sites__Pyx_PyDict_NextRefSequenceView.MemoryViewabcallocate_buffer__annotate__arrasarrayastypeasyncio.coroutinesaurora_mkct.nqs.utils.hamiltonian_mathbasec__class____class_getitem__cline_in_tracebackcountcouplings__dict__dtypedtype_is_objectencodeenumerateerrorflagsfloat32float64formatfortran__func__get_Hij_cy__getstate__id__import__indexint16int32int64int8_is_coroutineitemsitemsize__main__memviewmode__module__name__name__ndim__new__npnumpyobjpackpoppopcount_parity__pyx_checksum__pyx_state__pyx_type__pyx_unpickle_Enum__pyx_vtable____qualname____reduce____reduce_cython____reduce_ex__registerreshape__set_name__setdefault__setstate____setstate_cython__shapesizesqueezestartstate_i_idxstepstopstruct__test__uint16uint32uint64u""int8_unique2all_XY_sites_idx_unique2all_YZ_sites_idx_unique_XY_sites_idxunpackupdatevaluesxzeros\200\001\360\014\000\005\023\220+\230W\240A\240R\240q\340\004\010\210\003\2101\210A\330\004\n\210#\210Q\210a\330\004\010\210\003\2101\210A\330\004\020\220\t\230\030\240\021\340\004\013\2102\210V\2201\220B\220b\230\005\230V\2409\250A\340\004\007\200y\220\007\220s\230\"\230A\330\010\013\210;\220g\230S\240\002\240!\330\014\023\320\023&\240a\240s\250%\250q\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\340\r\030\230\007\230s\240\"\240A\330\014\023\320\023&\240a\240s\250%\250q\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\360\006\000\r\024\320\023&\240a\240s\250%\250q\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\340\t\022\220'\230\023\230B\230a\330\010\013\210;\220g\230S\240\002\240!\330\014\023\320\023'\240q\250\003\2505\260\001\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\340\r\030\230\007\230s\240\"\240A\330\014\023\320\023'\240q\250\003\2505\260\001\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\360\006\000\r\024\320\023'\240q\250\003\2505\260\001\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\360\006\000\t\014\210;\220g\230S\240\002\240!\330\014\023\320\023+\2501\250C\250u\260A\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\340\r\030\230\007\230s\240\"\240A\330\014\023\320\023+\2501\250C\250u\260A\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001\300\022\3001\330!\"\330!\"\360\006\000\r\024\320\023+\2501\250C\250u\260A\330 8\270\007\270q\300\002\300!\330!7\260w\270a\270r\300\021\330!9\270\027\300\001""\300\022\3001\330!\"\330!\"\340\004\013\2102\210X\220Q\220a\200\001\360\022\000\005\010\200s\210!\2103\210h\220c\230\021\330\010\016\210c\220\030\230\022\2303\230a\340\004\007\200s\210&\220\002\220\"\220A\330\010\017\320\017(\250\001\250\021\330\004\007\200s\210&\220\002\220\"\220A\330\010\017\320\017)\250\021\250!\330\004\007\200s\210&\220\002\220\"\220A\330\010\017\320\017)\250\021\250!\330\t\014\210F\220\"\220B\220a\330\010\017\320\017*\250!\2501\330\t\014\210F\220\"\220B\220a\330\010\017\320\017)\250\021\250!\330\t\014\210F\220\"\220B\220a\330\010\017\320\017*\250!\2501\330\t\014\210F\220\"\220B\220a\330\010\017\320\017)\250\021\250!\330\t\014\210F\220\"\220B\220a\330\010\017\320\017*\250!\2501\340\010\016\210i\220q\320\030L\310A\310S\320PQO";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
@@ -26450,12 +26444,12 @@ static int __Pyx_CreateCodeObjects(__pyx_mstatetype *__pyx_mstate) {
   {
     const __Pyx_PyCode_New_function_description descr = {6, 0, 0, 10, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 200};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_state_i_idx, __pyx_mstate->__pyx_n_u_unique_XY_sites_idx, __pyx_mstate->__pyx_n_u_unique2all_XY_sites_idx, __pyx_mstate->__pyx_n_u_P_k_by_unique_YZ_sites, __pyx_mstate->__pyx_n_u_unique2all_YZ_sites_idx, __pyx_mstate->__pyx_n_u_couplings, __pyx_mstate->__pyx_n_u_M, __pyx_mstate->__pyx_n_u_Kxy, __pyx_mstate->__pyx_n_u_K, __pyx_mstate->__pyx_n_u_H_ij};
-    __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_snqs_kpm_src_cpp_hamiltonian_mat, __pyx_mstate->__pyx_n_u_get_Hij_cy, __pyx_mstate->__pyx_kp_b_iso88591_WARq_1A_Qa_1A_2V1Bb_V9A_y_s_A_g, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aurora_mkct_src_cpp_hamiltonian, __pyx_mstate->__pyx_n_u_get_Hij_cy, __pyx_mstate->__pyx_kp_b_iso88591_WARq_1A_Qa_1A_2V1Bb_V9A_y_s_A_g, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
   }
   {
     const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 457};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_arr};
-    __pyx_mstate_global->__pyx_codeobj_tab[1] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_snqs_kpm_src_cpp_hamiltonian_mat, __pyx_mstate->__pyx_n_u_popcount_parity, __pyx_mstate->__pyx_kp_b_iso88591_s_3hc_c_3a_s_A_s_A_s_A_F_Ba_1_F, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[1])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[1] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aurora_mkct_src_cpp_hamiltonian, __pyx_mstate->__pyx_n_u_popcount_parity, __pyx_mstate->__pyx_kp_b_iso88591_s_3hc_c_3a_s_A_s_A_s_A_F_Ba_1_F, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[1])) goto bad;
   }
   Py_DECREF(tuple_dedup_map);
   return 0;

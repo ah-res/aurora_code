@@ -5,18 +5,18 @@ from torch import nn
 
 import numpy as np
 
-from snqs_kpm.nqs.utils.hilbert import Encoding, Hilbert
-from snqs_kpm.nqs.utils.plotting import plot_training
-from snqs_kpm.nqs.utils.system import (
+from aurora_mkct.nqs.utils.hilbert import Encoding, Hilbert
+from aurora_mkct.nqs.utils.plotting import plot_training
+from aurora_mkct.nqs.utils.system import (
     load_molecule,
     load_dipole_series,
     set_global_seed,
     torch_execution_summary,
 )
 
-from snqs_kpm.nqs.network.network.base import InputEncoding, NadeMasking
-from snqs_kpm.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
-from snqs_kpm.nqs.network.network.activations import (SoftmaxProbAmps,
+from aurora_mkct.nqs.network.network.base import InputEncoding, NadeMasking
+from aurora_mkct.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
+from aurora_mkct.nqs.network.network.activations import (SoftmaxProbAmps,
                                           SoftmaxLogProbAmps,
                                           SoftmaxProbAmpsToLogProbAmps,
                                           SoftmaxProbsToLogProbAmps,
@@ -24,12 +24,12 @@ from snqs_kpm.nqs.network.network.activations import (SoftmaxProbAmps,
                                           ScaledTanh, ScaledHardTanh, ScaledSin, ScaledStep, LogSigmoid,
                                           ScaledSigmoid)
 
-from snqs_kpm.nqs.optimizer.energy import PartialSamplingOptimizer
-from snqs_kpm.nqs.optimizer.utils import LogKey
+from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
+from aurora_mkct.nqs.optimizer.utils import LogKey
 
-from snqs_kpm.nqs.utils.functional import export_script, export_summary
-from snqs_kpm.nqs.utils.ascii import success
-from snqs_kpm.filenames import active_space_tag, basis_tag, nqs_tagged_stem
+from aurora_mkct.nqs.utils.functional import export_script, export_summary
+from aurora_mkct.nqs.utils.ascii import success
+from aurora_mkct.filenames import active_space_tag, basis_tag, nqs_tagged_stem
 import argparse
 
 import warnings

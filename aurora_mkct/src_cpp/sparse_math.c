@@ -4,18 +4,12 @@
 {
     "distutils": {
         "depends": [],
-        "extra_compile_args": [
-            "-fopenmp"
-        ],
-        "extra_link_args": [
-            "-fopenmp"
-        ],
-        "name": "snqs_kpm.nqs.utils.sparse_math",
+        "name": "aurora_mkct.nqs.utils.sparse_math",
         "sources": [
-            "snqs_kpm/src_cpp/sparse_math.pyx"
+            "aurora_mkct/src_cpp/sparse_math.pyx"
         ]
     },
-    "module_name": "snqs_kpm.nqs.utils.sparse_math"
+    "module_name": "aurora_mkct.nqs.utils.sparse_math"
 }
 END: Cython Metadata */
 
@@ -1133,8 +1127,8 @@ static int __Pyx_init_co_variables(void) {
   #endif
 #endif
 
-#define __PYX_HAVE__snqs_kpm__nqs__utils__sparse_math
-#define __PYX_HAVE_API__snqs_kpm__nqs__utils__sparse_math
+#define __PYX_HAVE__aurora_mkct__nqs__utils__sparse_math
+#define __PYX_HAVE_API__aurora_mkct__nqs__utils__sparse_math
 /* Early includes */
 #include <string.h>
 #include <stdio.h>
@@ -1386,9 +1380,9 @@ static const char *__pyx_filename;
 /* #### Code section: filename_table ### */
 
 static const char* const __pyx_f[] = {
-  "snqs_kpm/src_cpp/sparse_math.pyx",
+  "aurora_mkct/src_cpp/sparse_math.pyx",
   "<stringsource>",
-  "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd",
+  "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd",
   "cpython/type.pxd",
 };
 /* #### Code section: utility_code_proto_before_types ### */
@@ -1641,7 +1635,7 @@ typedef struct {
 
 /* #### Code section: numeric_typedefs ### */
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":744
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":744
  * # in Cython to enable them only on the right systems.
  * 
  * ctypedef npy_int8       int8_t             # <<<<<<<<<<<<<<
@@ -1650,7 +1644,7 @@ typedef struct {
 */
 typedef npy_int8 __pyx_t_5numpy_int8_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":745
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":745
  * 
  * ctypedef npy_int8       int8_t
  * ctypedef npy_int16      int16_t             # <<<<<<<<<<<<<<
@@ -1659,7 +1653,7 @@ typedef npy_int8 __pyx_t_5numpy_int8_t;
 */
 typedef npy_int16 __pyx_t_5numpy_int16_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":746
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":746
  * ctypedef npy_int8       int8_t
  * ctypedef npy_int16      int16_t
  * ctypedef npy_int32      int32_t             # <<<<<<<<<<<<<<
@@ -1668,7 +1662,7 @@ typedef npy_int16 __pyx_t_5numpy_int16_t;
 */
 typedef npy_int32 __pyx_t_5numpy_int32_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":747
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":747
  * ctypedef npy_int16      int16_t
  * ctypedef npy_int32      int32_t
  * ctypedef npy_int64      int64_t             # <<<<<<<<<<<<<<
@@ -1677,7 +1671,7 @@ typedef npy_int32 __pyx_t_5numpy_int32_t;
 */
 typedef npy_int64 __pyx_t_5numpy_int64_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":749
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":749
  * ctypedef npy_int64      int64_t
  * 
  * ctypedef npy_uint8      uint8_t             # <<<<<<<<<<<<<<
@@ -1686,7 +1680,7 @@ typedef npy_int64 __pyx_t_5numpy_int64_t;
 */
 typedef npy_uint8 __pyx_t_5numpy_uint8_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":750
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":750
  * 
  * ctypedef npy_uint8      uint8_t
  * ctypedef npy_uint16     uint16_t             # <<<<<<<<<<<<<<
@@ -1695,7 +1689,7 @@ typedef npy_uint8 __pyx_t_5numpy_uint8_t;
 */
 typedef npy_uint16 __pyx_t_5numpy_uint16_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":751
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":751
  * ctypedef npy_uint8      uint8_t
  * ctypedef npy_uint16     uint16_t
  * ctypedef npy_uint32     uint32_t             # <<<<<<<<<<<<<<
@@ -1704,7 +1698,7 @@ typedef npy_uint16 __pyx_t_5numpy_uint16_t;
 */
 typedef npy_uint32 __pyx_t_5numpy_uint32_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":752
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":752
  * ctypedef npy_uint16     uint16_t
  * ctypedef npy_uint32     uint32_t
  * ctypedef npy_uint64     uint64_t             # <<<<<<<<<<<<<<
@@ -1713,7 +1707,7 @@ typedef npy_uint32 __pyx_t_5numpy_uint32_t;
 */
 typedef npy_uint64 __pyx_t_5numpy_uint64_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":754
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":754
  * ctypedef npy_uint64     uint64_t
  * 
  * ctypedef npy_float32    float32_t             # <<<<<<<<<<<<<<
@@ -1722,7 +1716,7 @@ typedef npy_uint64 __pyx_t_5numpy_uint64_t;
 */
 typedef npy_float32 __pyx_t_5numpy_float32_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":755
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":755
  * 
  * ctypedef npy_float32    float32_t
  * ctypedef npy_float64    float64_t             # <<<<<<<<<<<<<<
@@ -1731,7 +1725,7 @@ typedef npy_float32 __pyx_t_5numpy_float32_t;
 */
 typedef npy_float64 __pyx_t_5numpy_float64_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":762
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":762
  * ctypedef double complex complex128_t
  * 
  * ctypedef npy_longlong   longlong_t             # <<<<<<<<<<<<<<
@@ -1740,7 +1734,7 @@ typedef npy_float64 __pyx_t_5numpy_float64_t;
 */
 typedef npy_longlong __pyx_t_5numpy_longlong_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":763
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":763
  * 
  * ctypedef npy_longlong   longlong_t
  * ctypedef npy_ulonglong  ulonglong_t             # <<<<<<<<<<<<<<
@@ -1749,7 +1743,7 @@ typedef npy_longlong __pyx_t_5numpy_longlong_t;
 */
 typedef npy_ulonglong __pyx_t_5numpy_ulonglong_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":765
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":765
  * ctypedef npy_ulonglong  ulonglong_t
  * 
  * ctypedef npy_intp       intp_t             # <<<<<<<<<<<<<<
@@ -1758,7 +1752,7 @@ typedef npy_ulonglong __pyx_t_5numpy_ulonglong_t;
 */
 typedef npy_intp __pyx_t_5numpy_intp_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":766
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":766
  * 
  * ctypedef npy_intp       intp_t
  * ctypedef npy_uintp      uintp_t             # <<<<<<<<<<<<<<
@@ -1767,7 +1761,7 @@ typedef npy_intp __pyx_t_5numpy_intp_t;
 */
 typedef npy_uintp __pyx_t_5numpy_uintp_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":768
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":768
  * ctypedef npy_uintp      uintp_t
  * 
  * ctypedef npy_double     float_t             # <<<<<<<<<<<<<<
@@ -1776,7 +1770,7 @@ typedef npy_uintp __pyx_t_5numpy_uintp_t;
 */
 typedef npy_double __pyx_t_5numpy_float_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":769
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":769
  * 
  * ctypedef npy_double     float_t
  * ctypedef npy_double     double_t             # <<<<<<<<<<<<<<
@@ -1785,7 +1779,7 @@ typedef npy_double __pyx_t_5numpy_float_t;
 */
 typedef npy_double __pyx_t_5numpy_double_t;
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":770
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":770
  * ctypedef npy_double     float_t
  * ctypedef npy_double     double_t
  * ctypedef npy_longdouble longdouble_t             # <<<<<<<<<<<<<<
@@ -3335,7 +3329,7 @@ static CYTHON_INLINE char *__pyx_f_5numpy_7ndarray_4data_data(PyArrayObject *__p
 
 /* Module declarations from "cython" */
 
-/* Module declarations from "snqs_kpm.nqs.utils.sparse_math" */
+/* Module declarations from "aurora_mkct.nqs.utils.sparse_math" */
 static PyObject *__pyx_collections_abc_Sequence = 0;
 static PyObject *generic = 0;
 static PyObject *strided = 0;
@@ -3344,20 +3338,20 @@ static PyObject *contiguous = 0;
 static PyObject *indirect_contiguous = 0;
 static int __pyx_memoryview_thread_locks_used;
 static PyThread_type_lock __pyx_memoryview_thread_locks[8];
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, __Pyx_memviewslice, Py_ssize_t, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, __Pyx_memviewslice, Py_ssize_t, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, __Pyx_memviewslice, Py_ssize_t, PyArrayObject *); /*proto*/
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, __Pyx_memviewslice, Py_ssize_t, PyArrayObject *); /*proto*/
-static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_exp_op_64bit(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t); /*proto*/
-static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_exp_op_32bit(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, __Pyx_memviewslice, Py_ssize_t, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, __Pyx_memviewslice, Py_ssize_t, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_64bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, __Pyx_memviewslice, Py_ssize_t, PyArrayObject *); /*proto*/
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_32bitIdx(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, __Pyx_memviewslice, Py_ssize_t, PyArrayObject *); /*proto*/
+static __pyx_t_double_complex __pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_exp_op_64bit(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t); /*proto*/
+static __pyx_t_double_complex __pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_exp_op_32bit(__Pyx_memviewslice, __Pyx_memviewslice, __Pyx_memviewslice, PyArrayObject *, Py_ssize_t); /*proto*/
 static int __pyx_array_allocate_buffer(struct __pyx_array_obj *); /*proto*/
 static struct __pyx_array_obj *__pyx_array_new(PyObject *, Py_ssize_t, char *, char const *, char *); /*proto*/
 static PyObject *__pyx_memoryview_new(PyObject *, int, int, __Pyx_TypeInfo const *); /*proto*/
@@ -3399,11 +3393,11 @@ static const __Pyx_TypeInfo __Pyx_TypeInfo_int = { "int", NULL, sizeof(int), { 0
 static const __Pyx_TypeInfo __Pyx_TypeInfo_long = { "long", NULL, sizeof(long), { 0 }, 0, __PYX_IS_UNSIGNED(long) ? 'U' : 'I', __PYX_IS_UNSIGNED(long), 0 };
 static const __Pyx_TypeInfo __Pyx_TypeInfo_float = { "float", NULL, sizeof(float), { 0 }, 0, 'R', 0, 0 };
 /* #### Code section: before_global_var ### */
-#define __Pyx_MODULE_NAME "snqs_kpm.nqs.utils.sparse_math"
-extern int __pyx_module_is_main_snqs_kpm__nqs__utils__sparse_math;
-int __pyx_module_is_main_snqs_kpm__nqs__utils__sparse_math = 0;
+#define __Pyx_MODULE_NAME "aurora_mkct.nqs.utils.sparse_math"
+extern int __pyx_module_is_main_aurora_mkct__nqs__utils__sparse_math;
+int __pyx_module_is_main_aurora_mkct__nqs__utils__sparse_math = 0;
 
-/* Implementation of "snqs_kpm.nqs.utils.sparse_math" */
+/* Implementation of "aurora_mkct.nqs.utils.sparse_math" */
 /* #### Code section: global_var ### */
 static PyObject *__pyx_builtin___import__;
 static PyObject *__pyx_builtin_enumerate;
@@ -3455,10 +3449,10 @@ static void __pyx_memoryviewslice___pyx_pf_15View_dot_MemoryView_16_memoryviewsl
 static PyObject *__pyx_pf___pyx_memoryviewslice___reduce_cython__(CYTHON_UNUSED struct __pyx_memoryviewslice_obj *__pyx_v_self); /* proto */
 static PyObject *__pyx_pf___pyx_memoryviewslice_2__setstate_cython__(CYTHON_UNUSED struct __pyx_memoryviewslice_obj *__pyx_v_self, CYTHON_UNUSED PyObject *__pyx_v___pyx_state); /* proto */
 static PyObject *__pyx_pf_15View_dot_MemoryView___pyx_unpickle_Enum(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v___pyx_type, long __pyx_v___pyx_checksum, PyObject *__pyx_v___pyx_state); /* proto */
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v); /* proto */
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, PyObject *__pyx_v_par); /* proto */
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, PyObject *__pyx_v_v_idxs, PyObject *__pyx_v_assume_sorted); /* proto */
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_op(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, CYTHON_UNUSED PyObject *__pyx_v_par); /* proto */
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math___type_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v); /* proto */
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math_2sparse_dense_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, PyObject *__pyx_v_par); /* proto */
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math_4sparse_sparse_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, PyObject *__pyx_v_v_idxs, PyObject *__pyx_v_assume_sorted); /* proto */
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math_6sparse_dense_exp_op(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, CYTHON_UNUSED PyObject *__pyx_v_par); /* proto */
 static PyObject *__pyx_tp_new_array(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
 static PyObject *__pyx_tp_new_Enum(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
 static PyObject *__pyx_tp_new_memoryview(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
@@ -3579,22 +3573,22 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_kp_u_add_note __pyx_string_tab[21]
 #define __pyx_kp_u_and __pyx_string_tab[22]
 #define __pyx_kp_u_at_0x __pyx_string_tab[23]
-#define __pyx_kp_u_collections_abc __pyx_string_tab[24]
-#define __pyx_kp_u_contiguous_and_direct __pyx_string_tab[25]
-#define __pyx_kp_u_contiguous_and_indirect __pyx_string_tab[26]
-#define __pyx_kp_u_disable __pyx_string_tab[27]
-#define __pyx_kp_u_enable __pyx_string_tab[28]
-#define __pyx_kp_u_gc __pyx_string_tab[29]
-#define __pyx_kp_u_got __pyx_string_tab[30]
-#define __pyx_kp_u_got_differing_extents_in_dimensi __pyx_string_tab[31]
-#define __pyx_kp_u_isenabled __pyx_string_tab[32]
-#define __pyx_kp_u_itemsize_0_for_cython_array __pyx_string_tab[33]
-#define __pyx_kp_u_m_must_have_dtype_of_np_float32 __pyx_string_tab[34]
-#define __pyx_kp_u_no_default___reduce___due_to_non __pyx_string_tab[35]
-#define __pyx_kp_u_numpy__core_multiarray_failed_to __pyx_string_tab[36]
-#define __pyx_kp_u_numpy__core_umath_failed_to_impo __pyx_string_tab[37]
-#define __pyx_kp_u_object __pyx_string_tab[38]
-#define __pyx_kp_u_snqs_kpm_src_cpp_sparse_math_pyx __pyx_string_tab[39]
+#define __pyx_kp_u_aurora_mkct_src_cpp_sparse_math __pyx_string_tab[24]
+#define __pyx_kp_u_collections_abc __pyx_string_tab[25]
+#define __pyx_kp_u_contiguous_and_direct __pyx_string_tab[26]
+#define __pyx_kp_u_contiguous_and_indirect __pyx_string_tab[27]
+#define __pyx_kp_u_disable __pyx_string_tab[28]
+#define __pyx_kp_u_enable __pyx_string_tab[29]
+#define __pyx_kp_u_gc __pyx_string_tab[30]
+#define __pyx_kp_u_got __pyx_string_tab[31]
+#define __pyx_kp_u_got_differing_extents_in_dimensi __pyx_string_tab[32]
+#define __pyx_kp_u_isenabled __pyx_string_tab[33]
+#define __pyx_kp_u_itemsize_0_for_cython_array __pyx_string_tab[34]
+#define __pyx_kp_u_m_must_have_dtype_of_np_float32 __pyx_string_tab[35]
+#define __pyx_kp_u_no_default___reduce___due_to_non __pyx_string_tab[36]
+#define __pyx_kp_u_numpy__core_multiarray_failed_to __pyx_string_tab[37]
+#define __pyx_kp_u_numpy__core_umath_failed_to_impo __pyx_string_tab[38]
+#define __pyx_kp_u_object __pyx_string_tab[39]
 #define __pyx_kp_u_strided_and_direct __pyx_string_tab[40]
 #define __pyx_kp_u_strided_and_direct_or_indirect __pyx_string_tab[41]
 #define __pyx_kp_u_strided_and_indirect __pyx_string_tab[42]
@@ -3614,73 +3608,73 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_n_u_assume_sorted __pyx_string_tab[56]
 #define __pyx_n_u_astype __pyx_string_tab[57]
 #define __pyx_n_u_asyncio_coroutines __pyx_string_tab[58]
-#define __pyx_n_u_base __pyx_string_tab[59]
-#define __pyx_n_u_c __pyx_string_tab[60]
-#define __pyx_n_u_class __pyx_string_tab[61]
-#define __pyx_n_u_class_getitem __pyx_string_tab[62]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[63]
-#define __pyx_n_u_complex128 __pyx_string_tab[64]
-#define __pyx_n_u_complex64 __pyx_string_tab[65]
-#define __pyx_n_u_count __pyx_string_tab[66]
-#define __pyx_n_u_data __pyx_string_tab[67]
-#define __pyx_n_u_dict __pyx_string_tab[68]
-#define __pyx_n_u_dtype __pyx_string_tab[69]
-#define __pyx_n_u_dtype_is_object __pyx_string_tab[70]
-#define __pyx_n_u_encode __pyx_string_tab[71]
-#define __pyx_n_u_enumerate __pyx_string_tab[72]
-#define __pyx_n_u_error __pyx_string_tab[73]
-#define __pyx_n_u_flags __pyx_string_tab[74]
-#define __pyx_n_u_float32 __pyx_string_tab[75]
-#define __pyx_n_u_float64 __pyx_string_tab[76]
-#define __pyx_n_u_format __pyx_string_tab[77]
-#define __pyx_n_u_fortran __pyx_string_tab[78]
-#define __pyx_n_u_func __pyx_string_tab[79]
-#define __pyx_n_u_getstate __pyx_string_tab[80]
-#define __pyx_n_u_id __pyx_string_tab[81]
-#define __pyx_n_u_idx_type __pyx_string_tab[82]
-#define __pyx_n_u_import __pyx_string_tab[83]
-#define __pyx_n_u_index __pyx_string_tab[84]
-#define __pyx_n_u_indices __pyx_string_tab[85]
-#define __pyx_n_u_indptr __pyx_string_tab[86]
-#define __pyx_n_u_int32 __pyx_string_tab[87]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[88]
-#define __pyx_n_u_iscomplexobj __pyx_string_tab[89]
-#define __pyx_n_u_items __pyx_string_tab[90]
-#define __pyx_n_u_itemsize __pyx_string_tab[91]
-#define __pyx_n_u_m __pyx_string_tab[92]
-#define __pyx_n_u_main __pyx_string_tab[93]
-#define __pyx_n_u_memview __pyx_string_tab[94]
-#define __pyx_n_u_mode __pyx_string_tab[95]
-#define __pyx_n_u_module __pyx_string_tab[96]
-#define __pyx_n_u_n_bit __pyx_string_tab[97]
-#define __pyx_n_u_name __pyx_string_tab[98]
-#define __pyx_n_u_name_2 __pyx_string_tab[99]
-#define __pyx_n_u_ndim __pyx_string_tab[100]
-#define __pyx_n_u_new __pyx_string_tab[101]
-#define __pyx_n_u_np __pyx_string_tab[102]
-#define __pyx_n_u_numpy __pyx_string_tab[103]
-#define __pyx_n_u_obj __pyx_string_tab[104]
-#define __pyx_n_u_out __pyx_string_tab[105]
-#define __pyx_n_u_pack __pyx_string_tab[106]
-#define __pyx_n_u_par __pyx_string_tab[107]
-#define __pyx_n_u_pop __pyx_string_tab[108]
-#define __pyx_n_u_pyx_checksum __pyx_string_tab[109]
-#define __pyx_n_u_pyx_state __pyx_string_tab[110]
-#define __pyx_n_u_pyx_type __pyx_string_tab[111]
-#define __pyx_n_u_pyx_unpickle_Enum __pyx_string_tab[112]
-#define __pyx_n_u_pyx_vtable __pyx_string_tab[113]
-#define __pyx_n_u_qualname __pyx_string_tab[114]
-#define __pyx_n_u_reduce __pyx_string_tab[115]
-#define __pyx_n_u_reduce_cython __pyx_string_tab[116]
-#define __pyx_n_u_reduce_ex __pyx_string_tab[117]
-#define __pyx_n_u_register __pyx_string_tab[118]
-#define __pyx_n_u_set_name __pyx_string_tab[119]
-#define __pyx_n_u_setdefault __pyx_string_tab[120]
-#define __pyx_n_u_setstate __pyx_string_tab[121]
-#define __pyx_n_u_setstate_cython __pyx_string_tab[122]
-#define __pyx_n_u_shape __pyx_string_tab[123]
-#define __pyx_n_u_size __pyx_string_tab[124]
-#define __pyx_n_u_snqs_kpm_nqs_utils_sparse_math __pyx_string_tab[125]
+#define __pyx_n_u_aurora_mkct_nqs_utils_sparse_mat __pyx_string_tab[59]
+#define __pyx_n_u_base __pyx_string_tab[60]
+#define __pyx_n_u_c __pyx_string_tab[61]
+#define __pyx_n_u_class __pyx_string_tab[62]
+#define __pyx_n_u_class_getitem __pyx_string_tab[63]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[64]
+#define __pyx_n_u_complex128 __pyx_string_tab[65]
+#define __pyx_n_u_complex64 __pyx_string_tab[66]
+#define __pyx_n_u_count __pyx_string_tab[67]
+#define __pyx_n_u_data __pyx_string_tab[68]
+#define __pyx_n_u_dict __pyx_string_tab[69]
+#define __pyx_n_u_dtype __pyx_string_tab[70]
+#define __pyx_n_u_dtype_is_object __pyx_string_tab[71]
+#define __pyx_n_u_encode __pyx_string_tab[72]
+#define __pyx_n_u_enumerate __pyx_string_tab[73]
+#define __pyx_n_u_error __pyx_string_tab[74]
+#define __pyx_n_u_flags __pyx_string_tab[75]
+#define __pyx_n_u_float32 __pyx_string_tab[76]
+#define __pyx_n_u_float64 __pyx_string_tab[77]
+#define __pyx_n_u_format __pyx_string_tab[78]
+#define __pyx_n_u_fortran __pyx_string_tab[79]
+#define __pyx_n_u_func __pyx_string_tab[80]
+#define __pyx_n_u_getstate __pyx_string_tab[81]
+#define __pyx_n_u_id __pyx_string_tab[82]
+#define __pyx_n_u_idx_type __pyx_string_tab[83]
+#define __pyx_n_u_import __pyx_string_tab[84]
+#define __pyx_n_u_index __pyx_string_tab[85]
+#define __pyx_n_u_indices __pyx_string_tab[86]
+#define __pyx_n_u_indptr __pyx_string_tab[87]
+#define __pyx_n_u_int32 __pyx_string_tab[88]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[89]
+#define __pyx_n_u_iscomplexobj __pyx_string_tab[90]
+#define __pyx_n_u_items __pyx_string_tab[91]
+#define __pyx_n_u_itemsize __pyx_string_tab[92]
+#define __pyx_n_u_m __pyx_string_tab[93]
+#define __pyx_n_u_main __pyx_string_tab[94]
+#define __pyx_n_u_memview __pyx_string_tab[95]
+#define __pyx_n_u_mode __pyx_string_tab[96]
+#define __pyx_n_u_module __pyx_string_tab[97]
+#define __pyx_n_u_n_bit __pyx_string_tab[98]
+#define __pyx_n_u_name __pyx_string_tab[99]
+#define __pyx_n_u_name_2 __pyx_string_tab[100]
+#define __pyx_n_u_ndim __pyx_string_tab[101]
+#define __pyx_n_u_new __pyx_string_tab[102]
+#define __pyx_n_u_np __pyx_string_tab[103]
+#define __pyx_n_u_numpy __pyx_string_tab[104]
+#define __pyx_n_u_obj __pyx_string_tab[105]
+#define __pyx_n_u_out __pyx_string_tab[106]
+#define __pyx_n_u_pack __pyx_string_tab[107]
+#define __pyx_n_u_par __pyx_string_tab[108]
+#define __pyx_n_u_pop __pyx_string_tab[109]
+#define __pyx_n_u_pyx_checksum __pyx_string_tab[110]
+#define __pyx_n_u_pyx_state __pyx_string_tab[111]
+#define __pyx_n_u_pyx_type __pyx_string_tab[112]
+#define __pyx_n_u_pyx_unpickle_Enum __pyx_string_tab[113]
+#define __pyx_n_u_pyx_vtable __pyx_string_tab[114]
+#define __pyx_n_u_qualname __pyx_string_tab[115]
+#define __pyx_n_u_reduce __pyx_string_tab[116]
+#define __pyx_n_u_reduce_cython __pyx_string_tab[117]
+#define __pyx_n_u_reduce_ex __pyx_string_tab[118]
+#define __pyx_n_u_register __pyx_string_tab[119]
+#define __pyx_n_u_set_name __pyx_string_tab[120]
+#define __pyx_n_u_setdefault __pyx_string_tab[121]
+#define __pyx_n_u_setstate __pyx_string_tab[122]
+#define __pyx_n_u_setstate_cython __pyx_string_tab[123]
+#define __pyx_n_u_shape __pyx_string_tab[124]
+#define __pyx_n_u_size __pyx_string_tab[125]
 #define __pyx_n_u_sort_args __pyx_string_tab[126]
 #define __pyx_n_u_sparse_dense_exp_op __pyx_string_tab[127]
 #define __pyx_n_u_sparse_dense_mv __pyx_string_tab[128]
@@ -16309,7 +16303,7 @@ static PyObject *__pyx_unpickle_Enum__set_state(struct __pyx_MemviewEnum_obj *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":243
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":243
  *         cdef int type_num
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16320,7 +16314,7 @@ static PyObject *__pyx_unpickle_Enum__set_state(struct __pyx_MemviewEnum_obj *__
 static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_8itemsize_itemsize(PyArray_Descr *__pyx_v_self) {
   npy_intp __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":245
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":245
  *         @property
  *         cdef inline npy_intp itemsize(self) noexcept nogil:
  *             return PyDataType_ELSIZE(self)             # <<<<<<<<<<<<<<
@@ -16330,7 +16324,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_8itemsize_itemsize(PyArray_D
   __pyx_r = PyDataType_ELSIZE(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":243
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":243
  *         cdef int type_num
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16343,7 +16337,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_8itemsize_itemsize(PyArray_D
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":247
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":247
  *             return PyDataType_ELSIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16354,7 +16348,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_8itemsize_itemsize(PyArray_D
 static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_9alignment_alignment(PyArray_Descr *__pyx_v_self) {
   npy_intp __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":249
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":249
  *         @property
  *         cdef inline npy_intp alignment(self) noexcept nogil:
  *             return PyDataType_ALIGNMENT(self)             # <<<<<<<<<<<<<<
@@ -16364,7 +16358,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_9alignment_alignment(PyArray
   __pyx_r = PyDataType_ALIGNMENT(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":247
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":247
  *             return PyDataType_ELSIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16377,7 +16371,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_5dtype_9alignment_alignment(PyArray
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":253
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":253
  *         # Use fields/names with care as they may be NULL.  You must check
  *         # for this using PyDataType_HASFIELDS.
  *         @property             # <<<<<<<<<<<<<<
@@ -16391,7 +16385,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_6fields_fields(PyArray_Desc
   PyObject *__pyx_t_1;
   __Pyx_RefNannySetupContext("fields", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":255
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":255
  *         @property
  *         cdef inline object fields(self):
  *             return <object>PyDataType_FIELDS(self)             # <<<<<<<<<<<<<<
@@ -16404,7 +16398,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_6fields_fields(PyArray_Desc
   __pyx_r = ((PyObject *)__pyx_t_1);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":253
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":253
  *         # Use fields/names with care as they may be NULL.  You must check
  *         # for this using PyDataType_HASFIELDS.
  *         @property             # <<<<<<<<<<<<<<
@@ -16419,7 +16413,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_6fields_fields(PyArray_Desc
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":257
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":257
  *             return <object>PyDataType_FIELDS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16433,7 +16427,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_5names_names(PyArray_Descr 
   PyObject *__pyx_t_1;
   __Pyx_RefNannySetupContext("names", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":259
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":259
  *         @property
  *         cdef inline tuple names(self):
  *             return <tuple>PyDataType_NAMES(self)             # <<<<<<<<<<<<<<
@@ -16446,7 +16440,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_5names_names(PyArray_Descr 
   __pyx_r = ((PyObject*)__pyx_t_1);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":257
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":257
  *             return <object>PyDataType_FIELDS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16461,7 +16455,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_5names_names(PyArray_Descr 
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":264
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":264
  *         # valid (the pointer can be NULL). Most users should access
  *         # this field via the inline helper method PyDataType_SHAPE.
  *         @property             # <<<<<<<<<<<<<<
@@ -16472,7 +16466,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_5dtype_5names_names(PyArray_Descr 
 static CYTHON_INLINE PyArray_ArrayDescr *__pyx_f_5numpy_5dtype_8subarray_subarray(PyArray_Descr *__pyx_v_self) {
   PyArray_ArrayDescr *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":266
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":266
  *         @property
  *         cdef inline PyArray_ArrayDescr* subarray(self) noexcept nogil:
  *             return PyDataType_SUBARRAY(self)             # <<<<<<<<<<<<<<
@@ -16482,7 +16476,7 @@ static CYTHON_INLINE PyArray_ArrayDescr *__pyx_f_5numpy_5dtype_8subarray_subarra
   __pyx_r = PyDataType_SUBARRAY(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":264
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":264
  *         # valid (the pointer can be NULL). Most users should access
  *         # this field via the inline helper method PyDataType_SHAPE.
  *         @property             # <<<<<<<<<<<<<<
@@ -16495,7 +16489,7 @@ static CYTHON_INLINE PyArray_ArrayDescr *__pyx_f_5numpy_5dtype_8subarray_subarra
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":268
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":268
  *             return PyDataType_SUBARRAY(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16506,7 +16500,7 @@ static CYTHON_INLINE PyArray_ArrayDescr *__pyx_f_5numpy_5dtype_8subarray_subarra
 static CYTHON_INLINE npy_uint64 __pyx_f_5numpy_5dtype_5flags_flags(PyArray_Descr *__pyx_v_self) {
   npy_uint64 __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":271
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":271
  *         cdef inline npy_uint64 flags(self) noexcept nogil:
  *             """The data types flags."""
  *             return PyDataType_FLAGS(self)             # <<<<<<<<<<<<<<
@@ -16516,7 +16510,7 @@ static CYTHON_INLINE npy_uint64 __pyx_f_5numpy_5dtype_5flags_flags(PyArray_Descr
   __pyx_r = PyDataType_FLAGS(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":268
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":268
  *             return PyDataType_SUBARRAY(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16529,7 +16523,7 @@ static CYTHON_INLINE npy_uint64 __pyx_f_5numpy_5dtype_5flags_flags(PyArray_Descr
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":280
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":280
  *     ctypedef class numpy.broadcast [object PyArrayMultiIterObject, check_size ignore]:
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16540,7 +16534,7 @@ static CYTHON_INLINE npy_uint64 __pyx_f_5numpy_5dtype_5flags_flags(PyArray_Descr
 static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_7numiter_numiter(PyArrayMultiIterObject *__pyx_v_self) {
   int __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":283
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":283
  *         cdef inline int numiter(self) noexcept nogil:
  *             """The number of arrays that need to be broadcast to the same shape."""
  *             return PyArray_MultiIter_NUMITER(self)             # <<<<<<<<<<<<<<
@@ -16550,7 +16544,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_7numiter_numiter(PyArrayMulti
   __pyx_r = PyArray_MultiIter_NUMITER(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":280
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":280
  *     ctypedef class numpy.broadcast [object PyArrayMultiIterObject, check_size ignore]:
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16563,7 +16557,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_7numiter_numiter(PyArrayMulti
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":285
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":285
  *             return PyArray_MultiIter_NUMITER(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16574,7 +16568,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_7numiter_numiter(PyArrayMulti
 static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_4size_size(PyArrayMultiIterObject *__pyx_v_self) {
   npy_intp __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":288
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":288
  *         cdef inline npy_intp size(self) noexcept nogil:
  *             """The total broadcasted size."""
  *             return PyArray_MultiIter_SIZE(self)             # <<<<<<<<<<<<<<
@@ -16584,7 +16578,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_4size_size(PyArrayMultiI
   __pyx_r = PyArray_MultiIter_SIZE(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":285
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":285
  *             return PyArray_MultiIter_NUMITER(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16597,7 +16591,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_4size_size(PyArrayMultiI
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":290
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":290
  *             return PyArray_MultiIter_SIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16608,7 +16602,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_4size_size(PyArrayMultiI
 static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_5index_index(PyArrayMultiIterObject *__pyx_v_self) {
   npy_intp __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":293
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":293
  *         cdef inline npy_intp index(self) noexcept nogil:
  *             """The current (1-d) index into the broadcasted result."""
  *             return PyArray_MultiIter_INDEX(self)             # <<<<<<<<<<<<<<
@@ -16618,7 +16612,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_5index_index(PyArrayMult
   __pyx_r = PyArray_MultiIter_INDEX(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":290
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":290
  *             return PyArray_MultiIter_SIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16631,7 +16625,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_5index_index(PyArrayMult
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":295
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":295
  *             return PyArray_MultiIter_INDEX(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16642,7 +16636,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_9broadcast_5index_index(PyArrayMult
 static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_2nd_nd(PyArrayMultiIterObject *__pyx_v_self) {
   int __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":298
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":298
  *         cdef inline int nd(self) noexcept nogil:
  *             """The number of dimensions in the broadcasted result."""
  *             return PyArray_MultiIter_NDIM(self)             # <<<<<<<<<<<<<<
@@ -16652,7 +16646,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_2nd_nd(PyArrayMultiIterObject
   __pyx_r = PyArray_MultiIter_NDIM(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":295
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":295
  *             return PyArray_MultiIter_INDEX(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16665,7 +16659,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_2nd_nd(PyArrayMultiIterObject
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":300
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":300
  *             return PyArray_MultiIter_NDIM(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16676,7 +16670,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_9broadcast_2nd_nd(PyArrayMultiIterObject
 static CYTHON_INLINE npy_intp *__pyx_f_5numpy_9broadcast_10dimensions_dimensions(PyArrayMultiIterObject *__pyx_v_self) {
   npy_intp *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":303
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":303
  *         cdef inline npy_intp* dimensions(self) noexcept nogil:
  *             """The shape of the broadcasted result."""
  *             return PyArray_MultiIter_DIMS(self)             # <<<<<<<<<<<<<<
@@ -16686,7 +16680,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_9broadcast_10dimensions_dimensions
   __pyx_r = PyArray_MultiIter_DIMS(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":300
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":300
  *             return PyArray_MultiIter_NDIM(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16699,7 +16693,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_9broadcast_10dimensions_dimensions
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":305
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":305
  *             return PyArray_MultiIter_DIMS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16710,7 +16704,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_9broadcast_10dimensions_dimensions
 static CYTHON_INLINE void **__pyx_f_5numpy_9broadcast_5iters_iters(PyArrayMultiIterObject *__pyx_v_self) {
   void **__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":309
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":309
  *             """An array of iterator objects that holds the iterators for the arrays to be broadcast together.
  *             On return, the iterators are adjusted for broadcasting."""
  *             return PyArray_MultiIter_ITERS(self)             # <<<<<<<<<<<<<<
@@ -16720,7 +16714,7 @@ static CYTHON_INLINE void **__pyx_f_5numpy_9broadcast_5iters_iters(PyArrayMultiI
   __pyx_r = PyArray_MultiIter_ITERS(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":305
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":305
  *             return PyArray_MultiIter_DIMS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16733,7 +16727,7 @@ static CYTHON_INLINE void **__pyx_f_5numpy_9broadcast_5iters_iters(PyArrayMultiI
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":323
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":323
  *         # Instead, we use properties that map to the corresponding C-API functions.
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16744,7 +16738,7 @@ static CYTHON_INLINE void **__pyx_f_5numpy_9broadcast_5iters_iters(PyArrayMultiI
 static CYTHON_INLINE PyObject *__pyx_f_5numpy_7ndarray_4base_base(PyArrayObject *__pyx_v_self) {
   PyObject *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":327
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":327
  *             """Returns a borrowed reference to the object owning the data/memory.
  *             """
  *             return PyArray_BASE(self)             # <<<<<<<<<<<<<<
@@ -16754,7 +16748,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_7ndarray_4base_base(PyArrayObject 
   __pyx_r = PyArray_BASE(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":323
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":323
  *         # Instead, we use properties that map to the corresponding C-API functions.
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16767,7 +16761,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_7ndarray_4base_base(PyArrayObject 
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":329
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":329
  *             return PyArray_BASE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16781,7 +16775,7 @@ static CYTHON_INLINE PyArray_Descr *__pyx_f_5numpy_7ndarray_5descr_descr(PyArray
   PyArray_Descr *__pyx_t_1;
   __Pyx_RefNannySetupContext("descr", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":333
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":333
  *             """Returns an owned reference to the dtype of the array.
  *             """
  *             return <dtype>PyArray_DESCR(self)             # <<<<<<<<<<<<<<
@@ -16794,7 +16788,7 @@ static CYTHON_INLINE PyArray_Descr *__pyx_f_5numpy_7ndarray_5descr_descr(PyArray
   __pyx_r = ((PyArray_Descr *)__pyx_t_1);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":329
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":329
  *             return PyArray_BASE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16809,7 +16803,7 @@ static CYTHON_INLINE PyArray_Descr *__pyx_f_5numpy_7ndarray_5descr_descr(PyArray
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":335
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":335
  *             return <dtype>PyArray_DESCR(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16820,7 +16814,7 @@ static CYTHON_INLINE PyArray_Descr *__pyx_f_5numpy_7ndarray_5descr_descr(PyArray
 static CYTHON_INLINE int __pyx_f_5numpy_7ndarray_4ndim_ndim(PyArrayObject *__pyx_v_self) {
   int __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":339
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":339
  *             """Returns the number of dimensions in the array.
  *             """
  *             return PyArray_NDIM(self)             # <<<<<<<<<<<<<<
@@ -16830,7 +16824,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_7ndarray_4ndim_ndim(PyArrayObject *__pyx
   __pyx_r = PyArray_NDIM(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":335
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":335
  *             return <dtype>PyArray_DESCR(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16843,7 +16837,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_7ndarray_4ndim_ndim(PyArrayObject *__pyx
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":341
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":341
  *             return PyArray_NDIM(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16854,7 +16848,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_7ndarray_4ndim_ndim(PyArrayObject *__pyx
 static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_5shape_shape(PyArrayObject *__pyx_v_self) {
   npy_intp *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":347
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":347
  *             Can return NULL for 0-dimensional arrays.
  *             """
  *             return PyArray_DIMS(self)             # <<<<<<<<<<<<<<
@@ -16864,7 +16858,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_5shape_shape(PyArrayObjec
   __pyx_r = PyArray_DIMS(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":341
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":341
  *             return PyArray_NDIM(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16877,7 +16871,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_5shape_shape(PyArrayObjec
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":349
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":349
  *             return PyArray_DIMS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16888,7 +16882,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_5shape_shape(PyArrayObjec
 static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_7strides_strides(PyArrayObject *__pyx_v_self) {
   npy_intp *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":354
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":354
  *             The number of elements matches the number of dimensions of the array (ndim).
  *             """
  *             return PyArray_STRIDES(self)             # <<<<<<<<<<<<<<
@@ -16898,7 +16892,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_7strides_strides(PyArrayO
   __pyx_r = PyArray_STRIDES(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":349
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":349
  *             return PyArray_DIMS(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16911,7 +16905,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_7strides_strides(PyArrayO
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":356
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":356
  *             return PyArray_STRIDES(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16922,7 +16916,7 @@ static CYTHON_INLINE npy_intp *__pyx_f_5numpy_7ndarray_7strides_strides(PyArrayO
 static CYTHON_INLINE npy_intp __pyx_f_5numpy_7ndarray_4size_size(PyArrayObject *__pyx_v_self) {
   npy_intp __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":360
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":360
  *             """Returns the total size (in number of elements) of the array.
  *             """
  *             return PyArray_SIZE(self)             # <<<<<<<<<<<<<<
@@ -16932,7 +16926,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_7ndarray_4size_size(PyArrayObject *
   __pyx_r = PyArray_SIZE(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":356
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":356
  *             return PyArray_STRIDES(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16945,7 +16939,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_7ndarray_4size_size(PyArrayObject *
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":362
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":362
  *             return PyArray_SIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16956,7 +16950,7 @@ static CYTHON_INLINE npy_intp __pyx_f_5numpy_7ndarray_4size_size(PyArrayObject *
 static CYTHON_INLINE char *__pyx_f_5numpy_7ndarray_4data_data(PyArrayObject *__pyx_v_self) {
   char *__pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":369
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":369
  *             of `PyArray_DATA()` instead, which returns a 'void*'.
  *             """
  *             return PyArray_BYTES(self)             # <<<<<<<<<<<<<<
@@ -16966,7 +16960,7 @@ static CYTHON_INLINE char *__pyx_f_5numpy_7ndarray_4data_data(PyArrayObject *__p
   __pyx_r = PyArray_BYTES(__pyx_v_self);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":362
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":362
  *             return PyArray_SIZE(self)
  * 
  *         @property             # <<<<<<<<<<<<<<
@@ -16979,7 +16973,7 @@ static CYTHON_INLINE char *__pyx_f_5numpy_7ndarray_4data_data(PyArrayObject *__p
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":777
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":777
  * ctypedef long double complex clongdouble_t
  * 
  * cdef inline object PyArray_MultiIterNew1(a):             # <<<<<<<<<<<<<<
@@ -16996,7 +16990,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew1(PyObject *__
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("PyArray_MultiIterNew1", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":778
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":778
  * 
  * cdef inline object PyArray_MultiIterNew1(a):
  *     return PyArray_MultiIterNew(1, <void*>a)             # <<<<<<<<<<<<<<
@@ -17010,7 +17004,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew1(PyObject *__
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":777
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":777
  * ctypedef long double complex clongdouble_t
  * 
  * cdef inline object PyArray_MultiIterNew1(a):             # <<<<<<<<<<<<<<
@@ -17029,7 +17023,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew1(PyObject *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":780
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":780
  *     return PyArray_MultiIterNew(1, <void*>a)
  * 
  * cdef inline object PyArray_MultiIterNew2(a, b):             # <<<<<<<<<<<<<<
@@ -17046,7 +17040,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew2(PyObject *__
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("PyArray_MultiIterNew2", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":781
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":781
  * 
  * cdef inline object PyArray_MultiIterNew2(a, b):
  *     return PyArray_MultiIterNew(2, <void*>a, <void*>b)             # <<<<<<<<<<<<<<
@@ -17060,7 +17054,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew2(PyObject *__
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":780
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":780
  *     return PyArray_MultiIterNew(1, <void*>a)
  * 
  * cdef inline object PyArray_MultiIterNew2(a, b):             # <<<<<<<<<<<<<<
@@ -17079,7 +17073,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew2(PyObject *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":783
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":783
  *     return PyArray_MultiIterNew(2, <void*>a, <void*>b)
  * 
  * cdef inline object PyArray_MultiIterNew3(a, b, c):             # <<<<<<<<<<<<<<
@@ -17096,7 +17090,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew3(PyObject *__
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("PyArray_MultiIterNew3", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":784
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":784
  * 
  * cdef inline object PyArray_MultiIterNew3(a, b, c):
  *     return PyArray_MultiIterNew(3, <void*>a, <void*>b, <void*> c)             # <<<<<<<<<<<<<<
@@ -17110,7 +17104,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew3(PyObject *__
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":783
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":783
  *     return PyArray_MultiIterNew(2, <void*>a, <void*>b)
  * 
  * cdef inline object PyArray_MultiIterNew3(a, b, c):             # <<<<<<<<<<<<<<
@@ -17129,7 +17123,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew3(PyObject *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":786
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":786
  *     return PyArray_MultiIterNew(3, <void*>a, <void*>b, <void*> c)
  * 
  * cdef inline object PyArray_MultiIterNew4(a, b, c, d):             # <<<<<<<<<<<<<<
@@ -17146,7 +17140,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew4(PyObject *__
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("PyArray_MultiIterNew4", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":787
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":787
  * 
  * cdef inline object PyArray_MultiIterNew4(a, b, c, d):
  *     return PyArray_MultiIterNew(4, <void*>a, <void*>b, <void*>c, <void*> d)             # <<<<<<<<<<<<<<
@@ -17160,7 +17154,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew4(PyObject *__
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":786
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":786
  *     return PyArray_MultiIterNew(3, <void*>a, <void*>b, <void*> c)
  * 
  * cdef inline object PyArray_MultiIterNew4(a, b, c, d):             # <<<<<<<<<<<<<<
@@ -17179,7 +17173,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew4(PyObject *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":789
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":789
  *     return PyArray_MultiIterNew(4, <void*>a, <void*>b, <void*>c, <void*> d)
  * 
  * cdef inline object PyArray_MultiIterNew5(a, b, c, d, e):             # <<<<<<<<<<<<<<
@@ -17196,7 +17190,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew5(PyObject *__
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("PyArray_MultiIterNew5", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":790
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":790
  * 
  * cdef inline object PyArray_MultiIterNew5(a, b, c, d, e):
  *     return PyArray_MultiIterNew(5, <void*>a, <void*>b, <void*>c, <void*> d, <void*> e)             # <<<<<<<<<<<<<<
@@ -17210,7 +17204,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew5(PyObject *__
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":789
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":789
  *     return PyArray_MultiIterNew(4, <void*>a, <void*>b, <void*>c, <void*> d)
  * 
  * cdef inline object PyArray_MultiIterNew5(a, b, c, d, e):             # <<<<<<<<<<<<<<
@@ -17229,7 +17223,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyArray_MultiIterNew5(PyObject *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":792
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":792
  *     return PyArray_MultiIterNew(5, <void*>a, <void*>b, <void*>c, <void*> d, <void*> e)
  * 
  * cdef inline tuple PyDataType_SHAPE(dtype d):             # <<<<<<<<<<<<<<
@@ -17244,7 +17238,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
   PyObject *__pyx_t_2;
   __Pyx_RefNannySetupContext("PyDataType_SHAPE", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":793
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":793
  * 
  * cdef inline tuple PyDataType_SHAPE(dtype d):
  *     if PyDataType_HASSUBARRAY(d):             # <<<<<<<<<<<<<<
@@ -17254,7 +17248,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
   __pyx_t_1 = PyDataType_HASSUBARRAY(__pyx_v_d);
   if (__pyx_t_1) {
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":794
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":794
  * cdef inline tuple PyDataType_SHAPE(dtype d):
  *     if PyDataType_HASSUBARRAY(d):
  *         return <tuple>d.subarray.shape             # <<<<<<<<<<<<<<
@@ -17267,7 +17261,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
     __pyx_r = ((PyObject*)__pyx_t_2);
     goto __pyx_L0;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":793
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":793
  * 
  * cdef inline tuple PyDataType_SHAPE(dtype d):
  *     if PyDataType_HASSUBARRAY(d):             # <<<<<<<<<<<<<<
@@ -17276,7 +17270,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
 */
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":796
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":796
  *         return <tuple>d.subarray.shape
  *     else:
  *         return ()             # <<<<<<<<<<<<<<
@@ -17290,7 +17284,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
     goto __pyx_L0;
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":792
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":792
  *     return PyArray_MultiIterNew(5, <void*>a, <void*>b, <void*>c, <void*> d, <void*> e)
  * 
  * cdef inline tuple PyDataType_SHAPE(dtype d):             # <<<<<<<<<<<<<<
@@ -17305,7 +17299,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_PyDataType_SHAPE(PyArray_Descr *__
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":995
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":995
  *     int _import_umath() except -1
  * 
  * cdef inline void set_array_base(ndarray arr, object base) except *:             # <<<<<<<<<<<<<<
@@ -17319,7 +17313,7 @@ static CYTHON_INLINE void __pyx_f_5numpy_set_array_base(PyArrayObject *__pyx_v_a
   const char *__pyx_filename = NULL;
   int __pyx_clineno = 0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":996
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":996
  * 
  * cdef inline void set_array_base(ndarray arr, object base) except *:
  *     Py_INCREF(base) # important to do this before stealing the reference below!             # <<<<<<<<<<<<<<
@@ -17328,7 +17322,7 @@ static CYTHON_INLINE void __pyx_f_5numpy_set_array_base(PyArrayObject *__pyx_v_a
 */
   Py_INCREF(__pyx_v_base);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":997
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":997
  * cdef inline void set_array_base(ndarray arr, object base) except *:
  *     Py_INCREF(base) # important to do this before stealing the reference below!
  *     PyArray_SetBaseObject(arr, base)             # <<<<<<<<<<<<<<
@@ -17337,7 +17331,7 @@ static CYTHON_INLINE void __pyx_f_5numpy_set_array_base(PyArrayObject *__pyx_v_a
 */
   __pyx_t_1 = PyArray_SetBaseObject(__pyx_v_arr, __pyx_v_base); if (unlikely(__pyx_t_1 == ((int)-1))) __PYX_ERR(2, 997, __pyx_L1_error)
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":995
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":995
  *     int _import_umath() except -1
  * 
  * cdef inline void set_array_base(ndarray arr, object base) except *:             # <<<<<<<<<<<<<<
@@ -17352,7 +17346,7 @@ static CYTHON_INLINE void __pyx_f_5numpy_set_array_base(PyArrayObject *__pyx_v_a
   __pyx_L0:;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":999
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":999
  *     PyArray_SetBaseObject(arr, base)
  * 
  * cdef inline object get_array_base(ndarray arr):             # <<<<<<<<<<<<<<
@@ -17367,7 +17361,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
   int __pyx_t_1;
   __Pyx_RefNannySetupContext("get_array_base", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1000
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1000
  * 
  * cdef inline object get_array_base(ndarray arr):
  *     base = PyArray_BASE(arr)             # <<<<<<<<<<<<<<
@@ -17376,7 +17370,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
 */
   __pyx_v_base = PyArray_BASE(__pyx_v_arr);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1001
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1001
  * cdef inline object get_array_base(ndarray arr):
  *     base = PyArray_BASE(arr)
  *     if base is NULL:             # <<<<<<<<<<<<<<
@@ -17386,7 +17380,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
   __pyx_t_1 = (__pyx_v_base == NULL);
   if (__pyx_t_1) {
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1002
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1002
  *     base = PyArray_BASE(arr)
  *     if base is NULL:
  *         return None             # <<<<<<<<<<<<<<
@@ -17397,7 +17391,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
     __pyx_r = Py_None; __Pyx_INCREF(Py_None);
     goto __pyx_L0;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1001
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1001
  * cdef inline object get_array_base(ndarray arr):
  *     base = PyArray_BASE(arr)
  *     if base is NULL:             # <<<<<<<<<<<<<<
@@ -17406,7 +17400,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
 */
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1003
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1003
  *     if base is NULL:
  *         return None
  *     return <object>base             # <<<<<<<<<<<<<<
@@ -17418,7 +17412,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
   __pyx_r = ((PyObject *)__pyx_v_base);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":999
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":999
  *     PyArray_SetBaseObject(arr, base)
  * 
  * cdef inline object get_array_base(ndarray arr):             # <<<<<<<<<<<<<<
@@ -17433,7 +17427,7 @@ static CYTHON_INLINE PyObject *__pyx_f_5numpy_get_array_base(PyArrayObject *__py
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1007
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1007
  * # Versions of the import_* functions which are more suitable for
  * # Cython code.
  * cdef inline int import_array() except -1:             # <<<<<<<<<<<<<<
@@ -17459,7 +17453,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("import_array", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1008
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1008
  * # Cython code.
  * cdef inline int import_array() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17475,7 +17469,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
     __Pyx_XGOTREF(__pyx_t_3);
     /*try:*/ {
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1009
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1009
  * cdef inline int import_array() except -1:
  *     try:
  *         __pyx_import_array()             # <<<<<<<<<<<<<<
@@ -17484,7 +17478,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
 */
       __pyx_t_4 = _import_array(); if (unlikely(__pyx_t_4 == ((int)-1))) __PYX_ERR(2, 1009, __pyx_L3_error)
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1008
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1008
  * # Cython code.
  * cdef inline int import_array() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17498,7 +17492,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
     goto __pyx_L8_try_end;
     __pyx_L3_error:;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1010
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1010
  *     try:
  *         __pyx_import_array()
  *     except Exception:             # <<<<<<<<<<<<<<
@@ -17513,7 +17507,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
       __Pyx_XGOTREF(__pyx_t_6);
       __Pyx_XGOTREF(__pyx_t_7);
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1011
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1011
  *         __pyx_import_array()
  *     except Exception:
  *         raise ImportError("numpy._core.multiarray failed to import")             # <<<<<<<<<<<<<<
@@ -17535,7 +17529,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
     }
     goto __pyx_L5_except_error;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1008
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1008
  * # Cython code.
  * cdef inline int import_array() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17551,7 +17545,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
     __pyx_L8_try_end:;
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1007
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1007
  * # Versions of the import_* functions which are more suitable for
  * # Cython code.
  * cdef inline int import_array() except -1:             # <<<<<<<<<<<<<<
@@ -17575,7 +17569,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_array(void) {
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1013
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1013
  *         raise ImportError("numpy._core.multiarray failed to import")
  * 
  * cdef inline int import_umath() except -1:             # <<<<<<<<<<<<<<
@@ -17601,7 +17595,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("import_umath", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1014
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1014
  * 
  * cdef inline int import_umath() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17617,7 +17611,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
     __Pyx_XGOTREF(__pyx_t_3);
     /*try:*/ {
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1015
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1015
  * cdef inline int import_umath() except -1:
  *     try:
  *         _import_umath()             # <<<<<<<<<<<<<<
@@ -17626,7 +17620,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
 */
       __pyx_t_4 = _import_umath(); if (unlikely(__pyx_t_4 == ((int)-1))) __PYX_ERR(2, 1015, __pyx_L3_error)
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1014
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1014
  * 
  * cdef inline int import_umath() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17640,7 +17634,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
     goto __pyx_L8_try_end;
     __pyx_L3_error:;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1016
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1016
  *     try:
  *         _import_umath()
  *     except Exception:             # <<<<<<<<<<<<<<
@@ -17655,7 +17649,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
       __Pyx_XGOTREF(__pyx_t_6);
       __Pyx_XGOTREF(__pyx_t_7);
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1017
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1017
  *         _import_umath()
  *     except Exception:
  *         raise ImportError("numpy._core.umath failed to import")             # <<<<<<<<<<<<<<
@@ -17677,7 +17671,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
     }
     goto __pyx_L5_except_error;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1014
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1014
  * 
  * cdef inline int import_umath() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17693,7 +17687,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
     __pyx_L8_try_end:;
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1013
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1013
  *         raise ImportError("numpy._core.multiarray failed to import")
  * 
  * cdef inline int import_umath() except -1:             # <<<<<<<<<<<<<<
@@ -17717,7 +17711,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_umath(void) {
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1019
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1019
  *         raise ImportError("numpy._core.umath failed to import")
  * 
  * cdef inline int import_ufunc() except -1:             # <<<<<<<<<<<<<<
@@ -17743,7 +17737,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("import_ufunc", 0);
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1020
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1020
  * 
  * cdef inline int import_ufunc() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17759,7 +17753,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
     __Pyx_XGOTREF(__pyx_t_3);
     /*try:*/ {
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1021
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1021
  * cdef inline int import_ufunc() except -1:
  *     try:
  *         _import_umath()             # <<<<<<<<<<<<<<
@@ -17768,7 +17762,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
 */
       __pyx_t_4 = _import_umath(); if (unlikely(__pyx_t_4 == ((int)-1))) __PYX_ERR(2, 1021, __pyx_L3_error)
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1020
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1020
  * 
  * cdef inline int import_ufunc() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17782,7 +17776,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
     goto __pyx_L8_try_end;
     __pyx_L3_error:;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1022
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1022
  *     try:
  *         _import_umath()
  *     except Exception:             # <<<<<<<<<<<<<<
@@ -17797,7 +17791,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
       __Pyx_XGOTREF(__pyx_t_6);
       __Pyx_XGOTREF(__pyx_t_7);
 
-      /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1023
+      /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1023
  *         _import_umath()
  *     except Exception:
  *         raise ImportError("numpy._core.umath failed to import")             # <<<<<<<<<<<<<<
@@ -17819,7 +17813,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
     }
     goto __pyx_L5_except_error;
 
-    /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1020
+    /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1020
  * 
  * cdef inline int import_ufunc() except -1:
  *     try:             # <<<<<<<<<<<<<<
@@ -17835,7 +17829,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
     __pyx_L8_try_end:;
   }
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1019
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1019
  *         raise ImportError("numpy._core.umath failed to import")
  * 
  * cdef inline int import_ufunc() except -1:             # <<<<<<<<<<<<<<
@@ -17859,7 +17853,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1026
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1026
  * 
  * 
  * cdef inline bint is_timedelta64_object(object obj) noexcept:             # <<<<<<<<<<<<<<
@@ -17870,7 +17864,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_import_ufunc(void) {
 static CYTHON_INLINE int __pyx_f_5numpy_is_timedelta64_object(PyObject *__pyx_v_obj) {
   int __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1038
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1038
  *     bool
  *     """
  *     return PyObject_TypeCheck(obj, &PyTimedeltaArrType_Type)             # <<<<<<<<<<<<<<
@@ -17880,7 +17874,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_timedelta64_object(PyObject *__pyx_v_
   __pyx_r = PyObject_TypeCheck(__pyx_v_obj, (&PyTimedeltaArrType_Type));
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1026
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1026
  * 
  * 
  * cdef inline bint is_timedelta64_object(object obj) noexcept:             # <<<<<<<<<<<<<<
@@ -17893,7 +17887,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_timedelta64_object(PyObject *__pyx_v_
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1041
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1041
  * 
  * 
  * cdef inline bint is_datetime64_object(object obj) noexcept:             # <<<<<<<<<<<<<<
@@ -17904,7 +17898,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_timedelta64_object(PyObject *__pyx_v_
 static CYTHON_INLINE int __pyx_f_5numpy_is_datetime64_object(PyObject *__pyx_v_obj) {
   int __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1053
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1053
  *     bool
  *     """
  *     return PyObject_TypeCheck(obj, &PyDatetimeArrType_Type)             # <<<<<<<<<<<<<<
@@ -17914,7 +17908,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_datetime64_object(PyObject *__pyx_v_o
   __pyx_r = PyObject_TypeCheck(__pyx_v_obj, (&PyDatetimeArrType_Type));
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1041
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1041
  * 
  * 
  * cdef inline bint is_datetime64_object(object obj) noexcept:             # <<<<<<<<<<<<<<
@@ -17927,7 +17921,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_datetime64_object(PyObject *__pyx_v_o
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1056
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1056
  * 
  * 
  * cdef inline npy_datetime get_datetime64_value(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -17938,7 +17932,7 @@ static CYTHON_INLINE int __pyx_f_5numpy_is_datetime64_object(PyObject *__pyx_v_o
 static CYTHON_INLINE npy_datetime __pyx_f_5numpy_get_datetime64_value(PyObject *__pyx_v_obj) {
   npy_datetime __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1063
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1063
  *     also needed.  That can be found using `get_datetime64_unit`.
  *     """
  *     return (<PyDatetimeScalarObject*>obj).obval             # <<<<<<<<<<<<<<
@@ -17948,7 +17942,7 @@ static CYTHON_INLINE npy_datetime __pyx_f_5numpy_get_datetime64_value(PyObject *
   __pyx_r = ((PyDatetimeScalarObject *)__pyx_v_obj)->obval;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1056
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1056
  * 
  * 
  * cdef inline npy_datetime get_datetime64_value(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -17961,7 +17955,7 @@ static CYTHON_INLINE npy_datetime __pyx_f_5numpy_get_datetime64_value(PyObject *
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1066
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1066
  * 
  * 
  * cdef inline npy_timedelta get_timedelta64_value(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -17972,7 +17966,7 @@ static CYTHON_INLINE npy_datetime __pyx_f_5numpy_get_datetime64_value(PyObject *
 static CYTHON_INLINE npy_timedelta __pyx_f_5numpy_get_timedelta64_value(PyObject *__pyx_v_obj) {
   npy_timedelta __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1070
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1070
  *     returns the int64 value underlying scalar numpy timedelta64 object
  *     """
  *     return (<PyTimedeltaScalarObject*>obj).obval             # <<<<<<<<<<<<<<
@@ -17982,7 +17976,7 @@ static CYTHON_INLINE npy_timedelta __pyx_f_5numpy_get_timedelta64_value(PyObject
   __pyx_r = ((PyTimedeltaScalarObject *)__pyx_v_obj)->obval;
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1066
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1066
  * 
  * 
  * cdef inline npy_timedelta get_timedelta64_value(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -17995,7 +17989,7 @@ static CYTHON_INLINE npy_timedelta __pyx_f_5numpy_get_timedelta64_value(PyObject
   return __pyx_r;
 }
 
-/* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1073
+/* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1073
  * 
  * 
  * cdef inline NPY_DATETIMEUNIT get_datetime64_unit(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -18006,7 +18000,7 @@ static CYTHON_INLINE npy_timedelta __pyx_f_5numpy_get_timedelta64_value(PyObject
 static CYTHON_INLINE NPY_DATETIMEUNIT __pyx_f_5numpy_get_datetime64_unit(PyObject *__pyx_v_obj) {
   NPY_DATETIMEUNIT __pyx_r;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1077
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1077
  *     returns the unit part of the dtype for a numpy datetime64 object.
  *     """
  *     return <NPY_DATETIMEUNIT>(<PyDatetimeScalarObject*>obj).obmeta.base             # <<<<<<<<<<<<<<
@@ -18016,7 +18010,7 @@ static CYTHON_INLINE NPY_DATETIMEUNIT __pyx_f_5numpy_get_datetime64_unit(PyObjec
   __pyx_r = ((NPY_DATETIMEUNIT)((PyDatetimeScalarObject *)__pyx_v_obj)->obmeta.base);
   goto __pyx_L0;
 
-  /* "../miniconda3/envs/MKCTNQS/lib/python3.13/site-packages/numpy/__init__.cython-30.pxd":1073
+  /* "../miniforge3/envs/kpnqs/lib/python3.12/site-packages/numpy/__init__.cython-30.pxd":1073
  * 
  * 
  * cdef inline NPY_DATETIMEUNIT get_datetime64_unit(object obj) noexcept nogil:             # <<<<<<<<<<<<<<
@@ -18029,7 +18023,7 @@ static CYTHON_INLINE NPY_DATETIMEUNIT __pyx_f_5numpy_get_datetime64_unit(PyObjec
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":15
+/* "aurora_mkct/src_cpp/sparse_math.pyx":15
  * # Build with : python src_cpp/setup.py build_ext --inplace --force
  * 
  * def __type_mv(m, v):             # <<<<<<<<<<<<<<
@@ -18038,16 +18032,16 @@ static CYTHON_INLINE NPY_DATETIMEUNIT __pyx_f_5numpy_get_datetime64_unit(PyObjec
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_1__type_mv(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_1__type_mv(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-PyDoc_STRVAR(__pyx_doc_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv, "Type check/set a real matrix (m) and complex vector (v).\n\n    We will either have:\n        1. n_bit = 32 --> m is np.float32 and v is np.complex 64\n        2. n_bit = 64 --> m is np.float64 and v is np.complex 128");
-static PyMethodDef __pyx_mdef_8snqs_kpm_3nqs_5utils_11sparse_math_1__type_mv = {"__type_mv", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_1__type_mv, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv};
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_1__type_mv(PyObject *__pyx_self, 
+PyDoc_STRVAR(__pyx_doc_11aurora_mkct_3nqs_5utils_11sparse_math___type_mv, "Type check/set a real matrix (m) and complex vector (v).\n\n    We will either have:\n        1. n_bit = 32 --> m is np.float32 and v is np.complex 64\n        2. n_bit = 64 --> m is np.float64 and v is np.complex 128");
+static PyMethodDef __pyx_mdef_11aurora_mkct_3nqs_5utils_11sparse_math_1__type_mv = {"__type_mv", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_1__type_mv, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_11aurora_mkct_3nqs_5utils_11sparse_math___type_mv};
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_1__type_mv(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -18117,11 +18111,11 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__type_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__type_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(__pyx_self, __pyx_v_m, __pyx_v_v);
+  __pyx_r = __pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math___type_mv(__pyx_self, __pyx_v_m, __pyx_v_v);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -18131,7 +18125,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v) {
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math___type_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v) {
   long __pyx_v_n_bit;
   PyObject *__pyx_v_idx_type = NULL;
   PyObject *__pyx_r = NULL;
@@ -18152,7 +18146,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
   __Pyx_INCREF(__pyx_v_m);
   __Pyx_INCREF(__pyx_v_v);
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":22
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":22
  *         2. n_bit = 64 --> m is np.float64 and v is np.complex 128'''
  * 
  *     if m.dtype is np.dtype(np.float64):             # <<<<<<<<<<<<<<
@@ -18198,7 +18192,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   if (__pyx_t_8) {
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":23
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":23
  * 
  *     if m.dtype is np.dtype(np.float64):
  *         n_bit = 64             # <<<<<<<<<<<<<<
@@ -18207,7 +18201,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
 */
     __pyx_v_n_bit = 64;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":22
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":22
  *         2. n_bit = 64 --> m is np.float64 and v is np.complex 128'''
  * 
  *     if m.dtype is np.dtype(np.float64):             # <<<<<<<<<<<<<<
@@ -18217,7 +18211,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
     goto __pyx_L3;
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":24
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":24
  *     if m.dtype is np.dtype(np.float64):
  *         n_bit = 64
  *     elif m.dtype is np.dtype(np.float32):             # <<<<<<<<<<<<<<
@@ -18263,7 +18257,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   if (likely(__pyx_t_8)) {
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":25
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":25
  *         n_bit = 64
  *     elif m.dtype is np.dtype(np.float32):
  *         n_bit = 32             # <<<<<<<<<<<<<<
@@ -18272,7 +18266,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
 */
     __pyx_v_n_bit = 32;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":24
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":24
  *     if m.dtype is np.dtype(np.float64):
  *         n_bit = 64
  *     elif m.dtype is np.dtype(np.float32):             # <<<<<<<<<<<<<<
@@ -18282,7 +18276,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
     goto __pyx_L3;
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":27
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":27
  *         n_bit = 32
  *     else:
  *         raise Exception("m must have dtype of np.float32 or np.float64.")             # <<<<<<<<<<<<<<
@@ -18305,7 +18299,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
   }
   __pyx_L3:;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":29
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":29
  *         raise Exception("m must have dtype of np.float32 or np.float64.")
  * 
  *     if not np.iscomplexobj(v):             # <<<<<<<<<<<<<<
@@ -18343,7 +18337,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
   __pyx_t_9 = (!__pyx_t_8);
   if (__pyx_t_9) {
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":30
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":30
  * 
  *     if not np.iscomplexobj(v):
  *         if n_bit == 32:             # <<<<<<<<<<<<<<
@@ -18353,7 +18347,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
     __pyx_t_9 = (__pyx_v_n_bit == 32);
     if (__pyx_t_9) {
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":31
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":31
  *     if not np.iscomplexobj(v):
  *         if n_bit == 32:
  *             v = v.astype(np.complex64)             # <<<<<<<<<<<<<<
@@ -18379,7 +18373,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
       __Pyx_DECREF_SET(__pyx_v_v, __pyx_t_1);
       __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":30
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":30
  * 
  *     if not np.iscomplexobj(v):
  *         if n_bit == 32:             # <<<<<<<<<<<<<<
@@ -18389,7 +18383,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
       goto __pyx_L5;
     }
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":33
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":33
  *             v = v.astype(np.complex64)
  *         else:
  *             v = v.astype(np.complex128)             # <<<<<<<<<<<<<<
@@ -18418,7 +18412,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
     }
     __pyx_L5:;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":29
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":29
  *         raise Exception("m must have dtype of np.float32 or np.float64.")
  * 
  *     if not np.iscomplexobj(v):             # <<<<<<<<<<<<<<
@@ -18428,7 +18422,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
     goto __pyx_L4;
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":35
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":35
  *             v = v.astype(np.complex128)
  *     else:
  *         if (v.dtype is np.dtype(np.complex128)) and n_bit == 32:             # <<<<<<<<<<<<<<
@@ -18483,7 +18477,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
     __pyx_L7_bool_binop_done:;
     if (__pyx_t_9) {
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":36
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":36
  *     else:
  *         if (v.dtype is np.dtype(np.complex128)) and n_bit == 32:
  *             n_bit = 64             # <<<<<<<<<<<<<<
@@ -18492,7 +18486,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
 */
       __pyx_v_n_bit = 64;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":37
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":37
  *         if (v.dtype is np.dtype(np.complex128)) and n_bit == 32:
  *             n_bit = 64
  *             m = m.astype(np.float64)             # <<<<<<<<<<<<<<
@@ -18518,7 +18512,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
       __Pyx_DECREF_SET(__pyx_v_m, __pyx_t_2);
       __pyx_t_2 = 0;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":35
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":35
  *             v = v.astype(np.complex128)
  *     else:
  *         if (v.dtype is np.dtype(np.complex128)) and n_bit == 32:             # <<<<<<<<<<<<<<
@@ -18528,7 +18522,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
       goto __pyx_L6;
     }
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":38
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":38
  *             n_bit = 64
  *             m = m.astype(np.float64)
  *         elif (v.dtype is np.dtype(np.complex64)) and n_bit == 64:             # <<<<<<<<<<<<<<
@@ -18582,7 +18576,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
     __pyx_L9_bool_binop_done:;
     if (__pyx_t_9) {
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":39
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":39
  *             m = m.astype(np.float64)
  *         elif (v.dtype is np.dtype(np.complex64)) and n_bit == 64:
  *             v = v.astype(np.complex128)             # <<<<<<<<<<<<<<
@@ -18608,7 +18602,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
       __Pyx_DECREF_SET(__pyx_v_v, __pyx_t_6);
       __pyx_t_6 = 0;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":38
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":38
  *             n_bit = 64
  *             m = m.astype(np.float64)
  *         elif (v.dtype is np.dtype(np.complex64)) and n_bit == 64:             # <<<<<<<<<<<<<<
@@ -18620,7 +18614,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
   }
   __pyx_L4:;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":41
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":41
  *             v = v.astype(np.complex128)
  * 
  *     idx_type = m.indices.dtype             # <<<<<<<<<<<<<<
@@ -18635,7 +18629,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
   __pyx_v_idx_type = __pyx_t_4;
   __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":43
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":43
  *     idx_type = m.indices.dtype
  * 
  *     return m, v, n_bit, idx_type             # <<<<<<<<<<<<<<
@@ -18663,7 +18657,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
   __pyx_t_6 = 0;
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":15
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":15
  * # Build with : python src_cpp/setup.py build_ext --inplace --force
  * 
  * def __type_mv(m, v):             # <<<<<<<<<<<<<<
@@ -18679,7 +18673,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
   __Pyx_XDECREF(__pyx_t_4);
   __Pyx_XDECREF(__pyx_t_5);
   __Pyx_XDECREF(__pyx_t_6);
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__type_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__type_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = NULL;
   __pyx_L0:;
   __Pyx_XDECREF(__pyx_v_idx_type);
@@ -18690,7 +18684,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":49
+/* "aurora_mkct/src_cpp/sparse_math.pyx":49
  * ###############################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18699,15 +18693,15 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math___type_mv(CYTHON_U
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_3sparse_dense_mv(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_3sparse_dense_mv(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-static PyMethodDef __pyx_mdef_8snqs_kpm_3nqs_5utils_11sparse_math_3sparse_dense_mv = {"sparse_dense_mv", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_3sparse_dense_mv, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_3sparse_dense_mv(PyObject *__pyx_self, 
+static PyMethodDef __pyx_mdef_11aurora_mkct_3nqs_5utils_11sparse_math_3sparse_dense_mv = {"sparse_dense_mv", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_3sparse_dense_mv, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_3sparse_dense_mv(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -18760,7 +18754,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
       if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "sparse_dense_mv", 0) < (0)) __PYX_ERR(0, 49, __pyx_L3_error)
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":51
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":51
  * @cython.boundscheck(False) # turn off bounds-checking
  * @cython.wraparound(False)  # turn off negative index wrapping
  * def sparse_dense_mv(m, v, par=None):             # <<<<<<<<<<<<<<
@@ -18800,13 +18794,13 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.sparse_dense_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.sparse_dense_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(__pyx_self, __pyx_v_m, __pyx_v_v, __pyx_v_par);
+  __pyx_r = __pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math_2sparse_dense_mv(__pyx_self, __pyx_v_m, __pyx_v_v, __pyx_v_par);
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":49
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":49
  * ###############################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -18822,7 +18816,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, PyObject *__pyx_v_par) {
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math_2sparse_dense_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, PyObject *__pyx_v_par) {
   CYTHON_UNUSED PyObject *__pyx_v_t = NULL;
   PyObject *__pyx_v_n_bit = NULL;
   PyObject *__pyx_v_idx_type = NULL;
@@ -18853,7 +18847,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
   __Pyx_INCREF(__pyx_v_v);
   __Pyx_INCREF(__pyx_v_par);
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":52
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":52
  * @cython.wraparound(False)  # turn off negative index wrapping
  * def sparse_dense_mv(m, v, par=None):
  *     t = time.time()             # <<<<<<<<<<<<<<
@@ -18889,7 +18883,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
   __pyx_v_t = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":53
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":53
  * def sparse_dense_mv(m, v, par=None):
  *     t = time.time()
  *     if par is None:             # <<<<<<<<<<<<<<
@@ -18899,7 +18893,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
   __pyx_t_6 = (__pyx_v_par == Py_None);
   if (__pyx_t_6) {
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":56
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":56
  *         # Approximately where the setup overhead of parallelism balances with the speed increase,
  *         # in my experience, on my machines etc...
  *         par = (m.shape[0] > 500)             # <<<<<<<<<<<<<<
@@ -18916,7 +18910,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
     __Pyx_DECREF_SET(__pyx_v_par, __pyx_t_1);
     __pyx_t_1 = 0;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":53
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":53
  * def sparse_dense_mv(m, v, par=None):
  *     t = time.time()
  *     if par is None:             # <<<<<<<<<<<<<<
@@ -18925,7 +18919,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
 */
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":58
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":58
  *         par = (m.shape[0] > 500)
  * 
  *     m, v, n_bit, idx_type = __type_mv(m, v)             # <<<<<<<<<<<<<<
@@ -19031,7 +19025,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
   __pyx_v_idx_type = __pyx_t_7;
   __pyx_t_7 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":60
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":60
  *     m, v, n_bit, idx_type = __type_mv(m, v)
  * 
  *     out = np.zeros(m.shape[1], dtype=v.dtype)             # <<<<<<<<<<<<<<
@@ -19080,7 +19074,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
   __pyx_v_out = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":62
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":62
  *     out = np.zeros(m.shape[1], dtype=v.dtype)
  * 
  *     if n_bit == 64:             # <<<<<<<<<<<<<<
@@ -19090,7 +19084,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
   __pyx_t_6 = (__Pyx_PyLong_BoolEqObjC(__pyx_v_n_bit, __pyx_mstate_global->__pyx_int_64, 64, 0)); if (unlikely((__pyx_t_6 < 0))) __PYX_ERR(0, 62, __pyx_L1_error)
   if (__pyx_t_6) {
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":63
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":63
  * 
  *     if n_bit == 64:
  *         if par:             # <<<<<<<<<<<<<<
@@ -19100,7 +19094,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
     __pyx_t_6 = __Pyx_PyObject_IsTrue(__pyx_v_par); if (unlikely((__pyx_t_6 < 0))) __PYX_ERR(0, 63, __pyx_L1_error)
     if (__pyx_t_6) {
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":64
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":64
  *     if n_bit == 64:
  *         if par:
  *             if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -19118,7 +19112,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
       if (__pyx_t_6) {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":65
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":65
  *         if par:
  *             if idx_type == np.int32:
  *                 out =  __sparse_dense_par_mv_64bitElem_32bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)             # <<<<<<<<<<<<<<
@@ -19146,7 +19140,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __pyx_t_13 = __Pyx_PyIndex_AsSsize_t(__pyx_t_4); if (unlikely((__pyx_t_13 == (Py_ssize_t)-1) && PyErr_Occurred())) __PYX_ERR(0, 65, __pyx_L1_error)
         __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
         if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 65, __pyx_L1_error)
-        __pyx_t_4 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_32bitIdx(__pyx_t_10, __pyx_t_11, __pyx_t_12, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 65, __pyx_L1_error)
+        __pyx_t_4 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_32bitIdx(__pyx_t_10, __pyx_t_11, __pyx_t_12, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 65, __pyx_L1_error)
         __Pyx_GOTREF(__pyx_t_4);
         __PYX_XCLEAR_MEMVIEW(&__pyx_t_10, 1);
         __pyx_t_10.memview = NULL; __pyx_t_10.data = NULL;
@@ -19157,7 +19151,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __Pyx_DECREF_SET(__pyx_v_out, __pyx_t_4);
         __pyx_t_4 = 0;
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":64
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":64
  *     if n_bit == 64:
  *         if par:
  *             if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -19167,7 +19161,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         goto __pyx_L8;
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":67
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":67
  *                 out =  __sparse_dense_par_mv_64bitElem_32bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)
  *             else:
  *                 out =  __sparse_dense_par_mv_64bitElem_64bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)             # <<<<<<<<<<<<<<
@@ -19196,7 +19190,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __pyx_t_13 = __Pyx_PyIndex_AsSsize_t(__pyx_t_1); if (unlikely((__pyx_t_13 == (Py_ssize_t)-1) && PyErr_Occurred())) __PYX_ERR(0, 67, __pyx_L1_error)
         __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
         if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 67, __pyx_L1_error)
-        __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_64bitIdx(__pyx_t_10, __pyx_t_14, __pyx_t_15, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 67, __pyx_L1_error)
+        __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_64bitIdx(__pyx_t_10, __pyx_t_14, __pyx_t_15, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 67, __pyx_L1_error)
         __Pyx_GOTREF(__pyx_t_1);
         __PYX_XCLEAR_MEMVIEW(&__pyx_t_10, 1);
         __pyx_t_10.memview = NULL; __pyx_t_10.data = NULL;
@@ -19209,7 +19203,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
       }
       __pyx_L8:;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":63
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":63
  * 
  *     if n_bit == 64:
  *         if par:             # <<<<<<<<<<<<<<
@@ -19219,7 +19213,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
       goto __pyx_L7;
     }
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":69
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":69
  *                 out =  __sparse_dense_par_mv_64bitElem_64bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)
  *         else:
  *             if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -19238,7 +19232,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
       if (__pyx_t_6) {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":70
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":70
  *         else:
  *             if idx_type == np.int32:
  *                 out =  __sparse_dense_mv_64bitElem_32bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)             # <<<<<<<<<<<<<<
@@ -19266,7 +19260,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __pyx_t_13 = __Pyx_PyIndex_AsSsize_t(__pyx_t_4); if (unlikely((__pyx_t_13 == (Py_ssize_t)-1) && PyErr_Occurred())) __PYX_ERR(0, 70, __pyx_L1_error)
         __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
         if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 70, __pyx_L1_error)
-        __pyx_t_4 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_32bitIdx(__pyx_t_10, __pyx_t_12, __pyx_t_11, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 70, __pyx_L1_error)
+        __pyx_t_4 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_32bitIdx(__pyx_t_10, __pyx_t_12, __pyx_t_11, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 70, __pyx_L1_error)
         __Pyx_GOTREF(__pyx_t_4);
         __PYX_XCLEAR_MEMVIEW(&__pyx_t_10, 1);
         __pyx_t_10.memview = NULL; __pyx_t_10.data = NULL;
@@ -19277,7 +19271,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __Pyx_DECREF_SET(__pyx_v_out, __pyx_t_4);
         __pyx_t_4 = 0;
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":69
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":69
  *                 out =  __sparse_dense_par_mv_64bitElem_64bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)
  *         else:
  *             if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -19287,7 +19281,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         goto __pyx_L9;
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":72
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":72
  *                 out =  __sparse_dense_mv_64bitElem_32bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)
  *             else:
  *                 out =  __sparse_dense_mv_64bitElem_64bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)             # <<<<<<<<<<<<<<
@@ -19316,7 +19310,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __pyx_t_13 = __Pyx_PyIndex_AsSsize_t(__pyx_t_1); if (unlikely((__pyx_t_13 == (Py_ssize_t)-1) && PyErr_Occurred())) __PYX_ERR(0, 72, __pyx_L1_error)
         __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
         if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 72, __pyx_L1_error)
-        __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_64bitIdx(__pyx_t_10, __pyx_t_15, __pyx_t_14, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 72, __pyx_L1_error)
+        __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_64bitIdx(__pyx_t_10, __pyx_t_15, __pyx_t_14, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 72, __pyx_L1_error)
         __Pyx_GOTREF(__pyx_t_1);
         __PYX_XCLEAR_MEMVIEW(&__pyx_t_10, 1);
         __pyx_t_10.memview = NULL; __pyx_t_10.data = NULL;
@@ -19331,7 +19325,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
     }
     __pyx_L7:;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":62
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":62
  *     out = np.zeros(m.shape[1], dtype=v.dtype)
  * 
  *     if n_bit == 64:             # <<<<<<<<<<<<<<
@@ -19341,7 +19335,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
     goto __pyx_L6;
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":74
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":74
  *                 out =  __sparse_dense_mv_64bitElem_64bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)
  *     else:
  *         if par:             # <<<<<<<<<<<<<<
@@ -19352,7 +19346,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
     __pyx_t_6 = __Pyx_PyObject_IsTrue(__pyx_v_par); if (unlikely((__pyx_t_6 < 0))) __PYX_ERR(0, 74, __pyx_L1_error)
     if (__pyx_t_6) {
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":75
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":75
  *     else:
  *         if par:
  *             if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -19370,7 +19364,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
       if (__pyx_t_6) {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":76
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":76
  *         if par:
  *             if idx_type == np.int32:
  *                 out =  __sparse_dense_par_mv_32bitElem_32bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)             # <<<<<<<<<<<<<<
@@ -19398,7 +19392,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __pyx_t_13 = __Pyx_PyIndex_AsSsize_t(__pyx_t_4); if (unlikely((__pyx_t_13 == (Py_ssize_t)-1) && PyErr_Occurred())) __PYX_ERR(0, 76, __pyx_L1_error)
         __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
         if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 76, __pyx_L1_error)
-        __pyx_t_4 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_32bitIdx(__pyx_t_16, __pyx_t_11, __pyx_t_12, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 76, __pyx_L1_error)
+        __pyx_t_4 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_32bitIdx(__pyx_t_16, __pyx_t_11, __pyx_t_12, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 76, __pyx_L1_error)
         __Pyx_GOTREF(__pyx_t_4);
         __PYX_XCLEAR_MEMVIEW(&__pyx_t_16, 1);
         __pyx_t_16.memview = NULL; __pyx_t_16.data = NULL;
@@ -19409,7 +19403,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __Pyx_DECREF_SET(__pyx_v_out, __pyx_t_4);
         __pyx_t_4 = 0;
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":75
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":75
  *     else:
  *         if par:
  *             if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -19419,7 +19413,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         goto __pyx_L11;
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":78
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":78
  *                 out =  __sparse_dense_par_mv_32bitElem_32bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)
  *             else:
  *                 out =  __sparse_dense_par_mv_32bitElem_64bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)             # <<<<<<<<<<<<<<
@@ -19448,7 +19442,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __pyx_t_13 = __Pyx_PyIndex_AsSsize_t(__pyx_t_1); if (unlikely((__pyx_t_13 == (Py_ssize_t)-1) && PyErr_Occurred())) __PYX_ERR(0, 78, __pyx_L1_error)
         __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
         if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 78, __pyx_L1_error)
-        __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_64bitIdx(__pyx_t_16, __pyx_t_14, __pyx_t_15, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 78, __pyx_L1_error)
+        __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_64bitIdx(__pyx_t_16, __pyx_t_14, __pyx_t_15, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 78, __pyx_L1_error)
         __Pyx_GOTREF(__pyx_t_1);
         __PYX_XCLEAR_MEMVIEW(&__pyx_t_16, 1);
         __pyx_t_16.memview = NULL; __pyx_t_16.data = NULL;
@@ -19461,7 +19455,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
       }
       __pyx_L11:;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":74
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":74
  *                 out =  __sparse_dense_mv_64bitElem_64bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)
  *     else:
  *         if par:             # <<<<<<<<<<<<<<
@@ -19471,7 +19465,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
       goto __pyx_L10;
     }
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":80
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":80
  *                 out =  __sparse_dense_par_mv_32bitElem_64bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)
  *         else:
  *             if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -19490,7 +19484,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
       if (__pyx_t_6) {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":81
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":81
  *         else:
  *             if idx_type == np.int32:
  *                 out =  __sparse_dense_mv_32bitElem_32bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)             # <<<<<<<<<<<<<<
@@ -19518,7 +19512,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __pyx_t_13 = __Pyx_PyIndex_AsSsize_t(__pyx_t_4); if (unlikely((__pyx_t_13 == (Py_ssize_t)-1) && PyErr_Occurred())) __PYX_ERR(0, 81, __pyx_L1_error)
         __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
         if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 81, __pyx_L1_error)
-        __pyx_t_4 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_32bitIdx(__pyx_t_16, __pyx_t_12, __pyx_t_11, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 81, __pyx_L1_error)
+        __pyx_t_4 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_32bitIdx(__pyx_t_16, __pyx_t_12, __pyx_t_11, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 81, __pyx_L1_error)
         __Pyx_GOTREF(__pyx_t_4);
         __PYX_XCLEAR_MEMVIEW(&__pyx_t_16, 1);
         __pyx_t_16.memview = NULL; __pyx_t_16.data = NULL;
@@ -19529,7 +19523,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __Pyx_DECREF_SET(__pyx_v_out, __pyx_t_4);
         __pyx_t_4 = 0;
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":80
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":80
  *                 out =  __sparse_dense_par_mv_32bitElem_64bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)
  *         else:
  *             if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -19539,7 +19533,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         goto __pyx_L12;
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":83
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":83
  *                 out =  __sparse_dense_mv_32bitElem_32bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)
  *             else:
  *                 out =  __sparse_dense_mv_32bitElem_64bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)             # <<<<<<<<<<<<<<
@@ -19568,7 +19562,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
         __pyx_t_13 = __Pyx_PyIndex_AsSsize_t(__pyx_t_1); if (unlikely((__pyx_t_13 == (Py_ssize_t)-1) && PyErr_Occurred())) __PYX_ERR(0, 83, __pyx_L1_error)
         __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
         if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 83, __pyx_L1_error)
-        __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_64bitIdx(__pyx_t_16, __pyx_t_15, __pyx_t_14, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 83, __pyx_L1_error)
+        __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_64bitIdx(__pyx_t_16, __pyx_t_15, __pyx_t_14, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 83, __pyx_L1_error)
         __Pyx_GOTREF(__pyx_t_1);
         __PYX_XCLEAR_MEMVIEW(&__pyx_t_16, 1);
         __pyx_t_16.memview = NULL; __pyx_t_16.data = NULL;
@@ -19585,7 +19579,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
   }
   __pyx_L6:;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":85
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":85
  *                 out =  __sparse_dense_mv_32bitElem_64bitIdx(m.data, m.indices, m.indptr, v, m.shape[1], out)
  * 
  *     return np.asarray(out)             # <<<<<<<<<<<<<<
@@ -19623,7 +19617,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":49
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":49
  * ###############################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19645,7 +19639,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_14, 1);
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_15, 1);
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_16, 1);
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.sparse_dense_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.sparse_dense_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = NULL;
   __pyx_L0:;
   __Pyx_XDECREF(__pyx_v_t);
@@ -19660,7 +19654,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":87
+/* "aurora_mkct/src_cpp/sparse_math.pyx":87
  *     return np.asarray(out)
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19668,7 +19662,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_2sparse_dense_mv(C
  * cdef cnp.ndarray[cnp.complex128_t, ndim=1] __sparse_dense_par_mv_64bitElem_32bitIdx(double [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   __Pyx_LocalBuf_ND __pyx_pybuffernd_out;
@@ -19713,7 +19707,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":97
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":97
  *     cdef Py_ssize_t i, j
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -19726,7 +19720,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
       __Pyx_FastGIL_Remember();
       /*try:*/ {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":98
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":98
  * 
  *     with nogil:
  *         for j in prange(dim, schedule="dynamic"):             # <<<<<<<<<<<<<<
@@ -19755,7 +19749,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
                         {
                             __pyx_v_j = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":99
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":99
  *     with nogil:
  *         for j in prange(dim, schedule="dynamic"):
  *             for i in range(indptr[j+1]-indptr[j]):             # <<<<<<<<<<<<<<
@@ -19769,7 +19763,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
                             for (__pyx_t_8 = 0; __pyx_t_8 < __pyx_t_7; __pyx_t_8+=1) {
                               __pyx_v_i = __pyx_t_8;
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":100
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":100
  *         for j in prange(dim, schedule="dynamic"):
  *             for i in range(indptr[j+1]-indptr[j]):
  *                 out[j] = out[j] + data[indptr[j]+i] * v[indices[indptr[j]+i]]             # <<<<<<<<<<<<<<
@@ -19798,7 +19792,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":97
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":97
  *     cdef Py_ssize_t i, j
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -19815,7 +19809,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
       }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":102
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":102
  *                 out[j] = out[j] + data[indptr[j]+i] * v[indices[indptr[j]+i]]
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -19827,7 +19821,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":87
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":87
  *     return np.asarray(out)
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19844,7 +19838,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_dense_par_mv_64bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_dense_par_mv_64bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -19856,7 +19850,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":104
+/* "aurora_mkct/src_cpp/sparse_math.pyx":104
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -19864,7 +19858,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
  * cdef cnp.ndarray[cnp.complex64_t, ndim=1] __sparse_dense_par_mv_32bitElem_32bitIdx(float [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   __Pyx_LocalBuf_ND __pyx_pybuffernd_out;
@@ -19909,7 +19903,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":114
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":114
  *     cdef Py_ssize_t i, j
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -19922,7 +19916,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
       __Pyx_FastGIL_Remember();
       /*try:*/ {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":115
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":115
  * 
  *     with nogil:
  *         for j in prange(dim, schedule="dynamic"):             # <<<<<<<<<<<<<<
@@ -19951,7 +19945,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
                         {
                             __pyx_v_j = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":116
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":116
  *     with nogil:
  *         for j in prange(dim, schedule="dynamic"):
  *             for i in range(indptr[j+1]-indptr[j]):             # <<<<<<<<<<<<<<
@@ -19965,7 +19959,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
                             for (__pyx_t_8 = 0; __pyx_t_8 < __pyx_t_7; __pyx_t_8+=1) {
                               __pyx_v_i = __pyx_t_8;
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":117
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":117
  *         for j in prange(dim, schedule="dynamic"):
  *             for i in range(indptr[j+1]-indptr[j]):
  *                 out[j] = out[j] + data[indptr[j]+i] * v[indices[indptr[j]+i]]             # <<<<<<<<<<<<<<
@@ -19994,7 +19988,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":114
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":114
  *     cdef Py_ssize_t i, j
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -20011,7 +20005,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
       }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":119
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":119
  *                 out[j] = out[j] + data[indptr[j]+i] * v[indices[indptr[j]+i]]
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -20023,7 +20017,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":104
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":104
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20040,7 +20034,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_dense_par_mv_32bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_dense_par_mv_32bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -20052,7 +20046,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":121
+/* "aurora_mkct/src_cpp/sparse_math.pyx":121
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20060,7 +20054,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
  * cdef cnp.ndarray[cnp.complex128_t, ndim=1] __sparse_dense_mv_64bitElem_32bitIdx(double [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   __Pyx_LocalBuf_ND __pyx_pybuffernd_out;
@@ -20105,7 +20099,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":135
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":135
  *     cdef Py_ssize_t i, j
  * 
  *     for i in range(dim):             # <<<<<<<<<<<<<<
@@ -20117,7 +20111,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   for (__pyx_t_3 = 0; __pyx_t_3 < __pyx_t_2; __pyx_t_3+=1) {
     __pyx_v_i = __pyx_t_3;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":137
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":137
  *     for i in range(dim):
  *         # For i-th row.
  *         for j in range(indptr[i+1]-indptr[i]):             # <<<<<<<<<<<<<<
@@ -20131,7 +20125,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     for (__pyx_t_8 = 0; __pyx_t_8 < __pyx_t_7; __pyx_t_8+=1) {
       __pyx_v_j = __pyx_t_8;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":140
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":140
  *             # For j=1st, 2nd, ... non-zero element in that row,
  *             #   column value is indices[indptr[i]+j]
  *             out[i] = out[i] + data[indptr[i]+j] * v[indices[indptr[i]+j]]             # <<<<<<<<<<<<<<
@@ -20149,7 +20143,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":142
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":142
  *             out[i] = out[i] + data[indptr[i]+j] * v[indices[indptr[i]+j]]
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -20161,7 +20155,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":121
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":121
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20178,7 +20172,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_dense_mv_64bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_dense_mv_64bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -20190,7 +20184,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":144
+/* "aurora_mkct/src_cpp/sparse_math.pyx":144
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20198,7 +20192,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
  * cdef cnp.ndarray[cnp.complex64_t, ndim=1] __sparse_dense_mv_32bitElem_32bitIdx(float [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   __Pyx_LocalBuf_ND __pyx_pybuffernd_out;
@@ -20243,7 +20237,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":158
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":158
  *     cdef Py_ssize_t i, j
  * 
  *     for i in range(dim):             # <<<<<<<<<<<<<<
@@ -20255,7 +20249,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   for (__pyx_t_3 = 0; __pyx_t_3 < __pyx_t_2; __pyx_t_3+=1) {
     __pyx_v_i = __pyx_t_3;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":160
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":160
  *     for i in range(dim):
  *         # For i-th row.
  *         for j in range(indptr[i+1]-indptr[i]):             # <<<<<<<<<<<<<<
@@ -20269,7 +20263,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     for (__pyx_t_8 = 0; __pyx_t_8 < __pyx_t_7; __pyx_t_8+=1) {
       __pyx_v_j = __pyx_t_8;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":163
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":163
  *             # For j=1st, 2nd, ... non-zero element in that row,
  *             #   column value is indices[indptr[i]+j]
  *             out[i] = out[i] + data[indptr[i]+j] * v[indices[indptr[i]+j]]             # <<<<<<<<<<<<<<
@@ -20287,7 +20281,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":165
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":165
  *             out[i] = out[i] + data[indptr[i]+j] * v[indices[indptr[i]+j]]
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -20299,7 +20293,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":144
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":144
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20316,7 +20310,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_dense_mv_32bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_dense_mv_32bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -20328,7 +20322,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":167
+/* "aurora_mkct/src_cpp/sparse_math.pyx":167
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20336,7 +20330,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
  * cdef cnp.ndarray[cnp.complex128_t, ndim=1] __sparse_dense_par_mv_64bitElem_64bitIdx(double [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_64bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   __Pyx_LocalBuf_ND __pyx_pybuffernd_out;
@@ -20381,7 +20375,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":177
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":177
  *     cdef Py_ssize_t i, j
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -20394,7 +20388,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
       __Pyx_FastGIL_Remember();
       /*try:*/ {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":178
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":178
  * 
  *     with nogil:
  *         for j in prange(dim, schedule="dynamic"):             # <<<<<<<<<<<<<<
@@ -20423,7 +20417,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
                         {
                             __pyx_v_j = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":179
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":179
  *     with nogil:
  *         for j in prange(dim, schedule="dynamic"):
  *             for i in range(indptr[j+1]-indptr[j]):             # <<<<<<<<<<<<<<
@@ -20437,7 +20431,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
                             for (__pyx_t_8 = 0; __pyx_t_8 < __pyx_t_7; __pyx_t_8+=1) {
                               __pyx_v_i = __pyx_t_8;
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":180
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":180
  *         for j in prange(dim, schedule="dynamic"):
  *             for i in range(indptr[j+1]-indptr[j]):
  *                 out[j] = out[j] + data[indptr[j]+i] * v[indices[indptr[j]+i]]             # <<<<<<<<<<<<<<
@@ -20466,7 +20460,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":177
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":177
  *     cdef Py_ssize_t i, j
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -20483,7 +20477,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
       }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":182
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":182
  *                 out[j] = out[j] + data[indptr[j]+i] * v[indices[indptr[j]+i]]
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -20495,7 +20489,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":167
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":167
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20512,7 +20506,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_dense_par_mv_64bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_dense_par_mv_64bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -20524,7 +20518,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":184
+/* "aurora_mkct/src_cpp/sparse_math.pyx":184
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20532,7 +20526,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
  * cdef cnp.ndarray[cnp.complex64_t, ndim=1] __sparse_dense_par_mv_32bitElem_64bitIdx(float [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_par_mv_32bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   __Pyx_LocalBuf_ND __pyx_pybuffernd_out;
@@ -20577,7 +20571,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":194
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":194
  *     cdef Py_ssize_t i, j
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -20590,7 +20584,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
       __Pyx_FastGIL_Remember();
       /*try:*/ {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":195
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":195
  * 
  *     with nogil:
  *         for j in prange(dim, schedule="dynamic"):             # <<<<<<<<<<<<<<
@@ -20619,7 +20613,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
                         {
                             __pyx_v_j = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":196
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":196
  *     with nogil:
  *         for j in prange(dim, schedule="dynamic"):
  *             for i in range(indptr[j+1]-indptr[j]):             # <<<<<<<<<<<<<<
@@ -20633,7 +20627,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
                             for (__pyx_t_8 = 0; __pyx_t_8 < __pyx_t_7; __pyx_t_8+=1) {
                               __pyx_v_i = __pyx_t_8;
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":197
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":197
  *         for j in prange(dim, schedule="dynamic"):
  *             for i in range(indptr[j+1]-indptr[j]):
  *                 out[j] = out[j] + data[indptr[j]+i] * v[indices[indptr[j]+i]]             # <<<<<<<<<<<<<<
@@ -20662,7 +20656,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":194
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":194
  *     cdef Py_ssize_t i, j
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -20679,7 +20673,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
       }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":199
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":199
  *                 out[j] = out[j] + data[indptr[j]+i] * v[indices[indptr[j]+i]]
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -20691,7 +20685,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":184
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":184
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20708,7 +20702,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_dense_par_mv_32bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_dense_par_mv_32bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -20720,7 +20714,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":201
+/* "aurora_mkct/src_cpp/sparse_math.pyx":201
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20728,7 +20722,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
  * cdef cnp.ndarray[cnp.complex128_t, ndim=1] __sparse_dense_mv_64bitElem_64bitIdx(double [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_64bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   __Pyx_LocalBuf_ND __pyx_pybuffernd_out;
@@ -20773,7 +20767,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":215
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":215
  *     cdef Py_ssize_t i, j
  * 
  *     for i in range(dim):             # <<<<<<<<<<<<<<
@@ -20785,7 +20779,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   for (__pyx_t_3 = 0; __pyx_t_3 < __pyx_t_2; __pyx_t_3+=1) {
     __pyx_v_i = __pyx_t_3;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":217
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":217
  *     for i in range(dim):
  *         # For i-th row.
  *         for j in range(indptr[i+1]-indptr[i]):             # <<<<<<<<<<<<<<
@@ -20799,7 +20793,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     for (__pyx_t_8 = 0; __pyx_t_8 < __pyx_t_7; __pyx_t_8+=1) {
       __pyx_v_j = __pyx_t_8;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":220
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":220
  *             # For j=1st, 2nd, ... non-zero element in that row,
  *             #   column value is indices[indptr[i]+j]
  *             out[i] = out[i] + data[indptr[i]+j] * v[indices[indptr[i]+j]]             # <<<<<<<<<<<<<<
@@ -20817,7 +20811,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":222
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":222
  *             out[i] = out[i] + data[indptr[i]+j] * v[indices[indptr[i]+j]]
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -20829,7 +20823,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":201
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":201
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20846,7 +20840,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_dense_mv_64bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_dense_mv_64bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -20858,7 +20852,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":224
+/* "aurora_mkct/src_cpp/sparse_math.pyx":224
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20866,7 +20860,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
  * cdef cnp.ndarray[cnp.complex64_t, ndim=1] __sparse_dense_mv_32bitElem_64bitIdx(float [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_mv_32bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   __Pyx_LocalBuf_ND __pyx_pybuffernd_out;
@@ -20911,7 +20905,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":238
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":238
  *     cdef Py_ssize_t i, j
  * 
  *     for i in range(dim):             # <<<<<<<<<<<<<<
@@ -20923,7 +20917,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   for (__pyx_t_3 = 0; __pyx_t_3 < __pyx_t_2; __pyx_t_3+=1) {
     __pyx_v_i = __pyx_t_3;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":240
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":240
  *     for i in range(dim):
  *         # For i-th row.
  *         for j in range(indptr[i+1]-indptr[i]):             # <<<<<<<<<<<<<<
@@ -20937,7 +20931,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     for (__pyx_t_8 = 0; __pyx_t_8 < __pyx_t_7; __pyx_t_8+=1) {
       __pyx_v_j = __pyx_t_8;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":243
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":243
  *             # For j=1st, 2nd, ... non-zero element in that row,
  *             #   column value is indices[indptr[i]+j]
  *             out[i] = out[i] + data[indptr[i]+j] * v[indices[indptr[i]+j]]             # <<<<<<<<<<<<<<
@@ -20955,7 +20949,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":245
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":245
  *             out[i] = out[i] + data[indptr[i]+j] * v[indices[indptr[i]+j]]
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -20967,7 +20961,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":224
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":224
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -20984,7 +20978,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_dense_mv_32bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_dense_mv_32bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -20996,7 +20990,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":251
+/* "aurora_mkct/src_cpp/sparse_math.pyx":251
  * ################################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -21005,15 +20999,15 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_5sparse_sparse_mv(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_5sparse_sparse_mv(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-static PyMethodDef __pyx_mdef_8snqs_kpm_3nqs_5utils_11sparse_math_5sparse_sparse_mv = {"sparse_sparse_mv", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_5sparse_sparse_mv, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_5sparse_sparse_mv(PyObject *__pyx_self, 
+static PyMethodDef __pyx_mdef_11aurora_mkct_3nqs_5utils_11sparse_math_5sparse_sparse_mv = {"sparse_sparse_mv", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_5sparse_sparse_mv, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_5sparse_sparse_mv(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -21071,7 +21065,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
       if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "sparse_sparse_mv", 0) < (0)) __PYX_ERR(0, 251, __pyx_L3_error)
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":253
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":253
  * @cython.boundscheck(False) # turn off bounds-checking
  * @cython.wraparound(False)  # turn off negative index wrapping
  * def sparse_sparse_mv(m, v, v_idxs, assume_sorted=False):             # <<<<<<<<<<<<<<
@@ -21114,13 +21108,13 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.sparse_sparse_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.sparse_sparse_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(__pyx_self, __pyx_v_m, __pyx_v_v, __pyx_v_v_idxs, __pyx_v_assume_sorted);
+  __pyx_r = __pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math_4sparse_sparse_mv(__pyx_self, __pyx_v_m, __pyx_v_v, __pyx_v_v_idxs, __pyx_v_assume_sorted);
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":251
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":251
  * ################################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -21136,7 +21130,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, PyObject *__pyx_v_v_idxs, PyObject *__pyx_v_assume_sorted) {
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math_4sparse_sparse_mv(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, PyObject *__pyx_v_v_idxs, PyObject *__pyx_v_assume_sorted) {
   CYTHON_UNUSED PyObject *__pyx_v_t = NULL;
   PyObject *__pyx_v_n_bit = NULL;
   PyObject *__pyx_v_idx_type = NULL;
@@ -21172,7 +21166,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
   __Pyx_INCREF(__pyx_v_v);
   __Pyx_INCREF(__pyx_v_v_idxs);
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":254
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":254
  * @cython.wraparound(False)  # turn off negative index wrapping
  * def sparse_sparse_mv(m, v, v_idxs, assume_sorted=False):
  *     t = time.time()             # <<<<<<<<<<<<<<
@@ -21208,7 +21202,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
   __pyx_v_t = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":256
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":256
  *     t = time.time()
  * 
  *     m, v, n_bit, idx_type = __type_mv(m, v)             # <<<<<<<<<<<<<<
@@ -21314,7 +21308,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
   __pyx_v_idx_type = __pyx_t_6;
   __pyx_t_6 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":257
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":257
  * 
  *     m, v, n_bit, idx_type = __type_mv(m, v)
  *     v_idxs = v_idxs.astype(idx_type)             # <<<<<<<<<<<<<<
@@ -21334,7 +21328,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
   __Pyx_DECREF_SET(__pyx_v_v_idxs, __pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":259
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":259
  *     v_idxs = v_idxs.astype(idx_type)
  * 
  *     out = np.zeros(v_idxs.shape[0], dtype=v.dtype)             # <<<<<<<<<<<<<<
@@ -21383,7 +21377,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
   __pyx_v_out = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":261
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":261
  *     out = np.zeros(v_idxs.shape[0], dtype=v.dtype)
  * 
  *     if not assume_sorted:             # <<<<<<<<<<<<<<
@@ -21394,7 +21388,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
   __pyx_t_10 = (!__pyx_t_9);
   if (__pyx_t_10) {
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":262
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":262
  * 
  *     if not assume_sorted:
  *         sort_args = np.argsort(v_idxs)             # <<<<<<<<<<<<<<
@@ -21430,7 +21424,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
     __pyx_v_sort_args = __pyx_t_1;
     __pyx_t_1 = 0;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":263
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":263
  *     if not assume_sorted:
  *         sort_args = np.argsort(v_idxs)
  *         v_idxs = v_idxs[sort_args]             # <<<<<<<<<<<<<<
@@ -21442,7 +21436,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
     __Pyx_DECREF_SET(__pyx_v_v_idxs, __pyx_t_1);
     __pyx_t_1 = 0;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":264
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":264
  *         sort_args = np.argsort(v_idxs)
  *         v_idxs = v_idxs[sort_args]
  *         v = v[sort_args]             # <<<<<<<<<<<<<<
@@ -21454,7 +21448,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
     __Pyx_DECREF_SET(__pyx_v_v, __pyx_t_1);
     __pyx_t_1 = 0;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":266
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":266
  *         v = v[sort_args]
  * 
  *         unsort_args = np.zeros_like(sort_args)             # <<<<<<<<<<<<<<
@@ -21490,7 +21484,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
     __pyx_v_unsort_args = __pyx_t_1;
     __pyx_t_1 = 0;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":267
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":267
  * 
  *         unsort_args = np.zeros_like(sort_args)
  *         unsort_args[sort_args] = np.arange(len(sort_args))             # <<<<<<<<<<<<<<
@@ -21530,7 +21524,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
     if (unlikely((PyObject_SetItem(__pyx_v_unsort_args, __pyx_v_sort_args, __pyx_t_1) < 0))) __PYX_ERR(0, 267, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":261
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":261
  *     out = np.zeros(v_idxs.shape[0], dtype=v.dtype)
  * 
  *     if not assume_sorted:             # <<<<<<<<<<<<<<
@@ -21539,7 +21533,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
 */
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":269
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":269
  *         unsort_args[sort_args] = np.arange(len(sort_args))
  * 
  *     if n_bit == 64:             # <<<<<<<<<<<<<<
@@ -21549,7 +21543,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
   __pyx_t_10 = (__Pyx_PyLong_BoolEqObjC(__pyx_v_n_bit, __pyx_mstate_global->__pyx_int_64, 64, 0)); if (unlikely((__pyx_t_10 < 0))) __PYX_ERR(0, 269, __pyx_L1_error)
   if (__pyx_t_10) {
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":270
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":270
  * 
  *     if n_bit == 64:
  *         if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -21567,7 +21561,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
     if (__pyx_t_10) {
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":271
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":271
  *     if n_bit == 64:
  *         if idx_type == np.int32:
  *             out =  __sparse_sparse_par_mv_64bitElem_32bitIdx(m.data, m.indices, m.indptr, v, v_idxs, len(v), out)             # <<<<<<<<<<<<<<
@@ -21590,7 +21584,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
       __pyx_t_15 = __Pyx_PyObject_to_MemoryviewSlice_ds_int(__pyx_v_v_idxs, PyBUF_WRITABLE); if (unlikely(!__pyx_t_15.memview)) __PYX_ERR(0, 271, __pyx_L1_error)
       __pyx_t_11 = PyObject_Length(__pyx_v_v); if (unlikely(__pyx_t_11 == ((Py_ssize_t)-1))) __PYX_ERR(0, 271, __pyx_L1_error)
       if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 271, __pyx_L1_error)
-      __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_32bitIdx(__pyx_t_12, __pyx_t_13, __pyx_t_14, ((PyArrayObject *)__pyx_v_v), __pyx_t_15, __pyx_t_11, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 271, __pyx_L1_error)
+      __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_32bitIdx(__pyx_t_12, __pyx_t_13, __pyx_t_14, ((PyArrayObject *)__pyx_v_v), __pyx_t_15, __pyx_t_11, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 271, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_12, 1);
       __pyx_t_12.memview = NULL; __pyx_t_12.data = NULL;
@@ -21603,7 +21597,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
       __Pyx_DECREF_SET(__pyx_v_out, __pyx_t_1);
       __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":270
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":270
  * 
  *     if n_bit == 64:
  *         if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -21613,7 +21607,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
       goto __pyx_L7;
     }
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":273
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":273
  *             out =  __sparse_sparse_par_mv_64bitElem_32bitIdx(m.data, m.indices, m.indptr, v, v_idxs, len(v), out)
  *         else:
  *             out =  __sparse_sparse_par_mv_64bitElem_64bitIdx(m.data, m.indices, m.indptr, v, v_idxs, len(v), out)             # <<<<<<<<<<<<<<
@@ -21637,7 +21631,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
       __pyx_t_18 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_v_v_idxs, PyBUF_WRITABLE); if (unlikely(!__pyx_t_18.memview)) __PYX_ERR(0, 273, __pyx_L1_error)
       __pyx_t_11 = PyObject_Length(__pyx_v_v); if (unlikely(__pyx_t_11 == ((Py_ssize_t)-1))) __PYX_ERR(0, 273, __pyx_L1_error)
       if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 273, __pyx_L1_error)
-      __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_64bitIdx(__pyx_t_12, __pyx_t_16, __pyx_t_17, ((PyArrayObject *)__pyx_v_v), __pyx_t_18, __pyx_t_11, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 273, __pyx_L1_error)
+      __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_64bitIdx(__pyx_t_12, __pyx_t_16, __pyx_t_17, ((PyArrayObject *)__pyx_v_v), __pyx_t_18, __pyx_t_11, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 273, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_12, 1);
       __pyx_t_12.memview = NULL; __pyx_t_12.data = NULL;
@@ -21652,7 +21646,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
     }
     __pyx_L7:;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":269
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":269
  *         unsort_args[sort_args] = np.arange(len(sort_args))
  * 
  *     if n_bit == 64:             # <<<<<<<<<<<<<<
@@ -21662,7 +21656,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
     goto __pyx_L6;
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":275
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":275
  *             out =  __sparse_sparse_par_mv_64bitElem_64bitIdx(m.data, m.indices, m.indptr, v, v_idxs, len(v), out)
  *     else:
  *         if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -21681,7 +21675,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
     if (__pyx_t_10) {
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":276
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":276
  *     else:
  *         if idx_type == np.int32:
  *             out =  __sparse_sparse_par_mv_32bitElem_32bitIdx(m.data, m.indices, m.indptr, v, v_idxs, len(v), out)             # <<<<<<<<<<<<<<
@@ -21704,7 +21698,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
       __pyx_t_13 = __Pyx_PyObject_to_MemoryviewSlice_ds_int(__pyx_v_v_idxs, PyBUF_WRITABLE); if (unlikely(!__pyx_t_13.memview)) __PYX_ERR(0, 276, __pyx_L1_error)
       __pyx_t_11 = PyObject_Length(__pyx_v_v); if (unlikely(__pyx_t_11 == ((Py_ssize_t)-1))) __PYX_ERR(0, 276, __pyx_L1_error)
       if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 276, __pyx_L1_error)
-      __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_32bitIdx(__pyx_t_19, __pyx_t_15, __pyx_t_14, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, __pyx_t_11, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 276, __pyx_L1_error)
+      __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_32bitIdx(__pyx_t_19, __pyx_t_15, __pyx_t_14, ((PyArrayObject *)__pyx_v_v), __pyx_t_13, __pyx_t_11, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 276, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_19, 1);
       __pyx_t_19.memview = NULL; __pyx_t_19.data = NULL;
@@ -21717,7 +21711,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
       __Pyx_DECREF_SET(__pyx_v_out, __pyx_t_1);
       __pyx_t_1 = 0;
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":275
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":275
  *             out =  __sparse_sparse_par_mv_64bitElem_64bitIdx(m.data, m.indices, m.indptr, v, v_idxs, len(v), out)
  *     else:
  *         if idx_type == np.int32:             # <<<<<<<<<<<<<<
@@ -21727,7 +21721,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
       goto __pyx_L8;
     }
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":278
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":278
  *             out =  __sparse_sparse_par_mv_32bitElem_32bitIdx(m.data, m.indices, m.indptr, v, v_idxs, len(v), out)
  *         else:
  *             out =  __sparse_sparse_par_mv_32bitElem_64bitIdx(m.data, m.indices, m.indptr, v, v_idxs, len(v), out)             # <<<<<<<<<<<<<<
@@ -21751,7 +21745,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
       __pyx_t_16 = __Pyx_PyObject_to_MemoryviewSlice_ds_long(__pyx_v_v_idxs, PyBUF_WRITABLE); if (unlikely(!__pyx_t_16.memview)) __PYX_ERR(0, 278, __pyx_L1_error)
       __pyx_t_11 = PyObject_Length(__pyx_v_v); if (unlikely(__pyx_t_11 == ((Py_ssize_t)-1))) __PYX_ERR(0, 278, __pyx_L1_error)
       if (!(likely(((__pyx_v_out) == Py_None) || likely(__Pyx_TypeTest(__pyx_v_out, __pyx_mstate_global->__pyx_ptype_5numpy_ndarray))))) __PYX_ERR(0, 278, __pyx_L1_error)
-      __pyx_t_1 = ((PyObject *)__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_64bitIdx(__pyx_t_19, __pyx_t_18, __pyx_t_17, ((PyArrayObject *)__pyx_v_v), __pyx_t_16, __pyx_t_11, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 278, __pyx_L1_error)
+      __pyx_t_1 = ((PyObject *)__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_64bitIdx(__pyx_t_19, __pyx_t_18, __pyx_t_17, ((PyArrayObject *)__pyx_v_v), __pyx_t_16, __pyx_t_11, ((PyArrayObject *)__pyx_v_out))); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 278, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
       __PYX_XCLEAR_MEMVIEW(&__pyx_t_19, 1);
       __pyx_t_19.memview = NULL; __pyx_t_19.data = NULL;
@@ -21768,7 +21762,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
   }
   __pyx_L6:;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":280
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":280
  *             out =  __sparse_sparse_par_mv_32bitElem_64bitIdx(m.data, m.indices, m.indptr, v, v_idxs, len(v), out)
  * 
  *     if not assume_sorted:             # <<<<<<<<<<<<<<
@@ -21779,7 +21773,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
   __pyx_t_9 = (!__pyx_t_10);
   if (__pyx_t_9) {
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":281
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":281
  * 
  *     if not assume_sorted:
  *         return np.asarray(out)[unsort_args]             # <<<<<<<<<<<<<<
@@ -21821,7 +21815,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
     __pyx_t_7 = 0;
     goto __pyx_L0;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":280
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":280
  *             out =  __sparse_sparse_par_mv_32bitElem_64bitIdx(m.data, m.indices, m.indptr, v, v_idxs, len(v), out)
  * 
  *     if not assume_sorted:             # <<<<<<<<<<<<<<
@@ -21830,7 +21824,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
 */
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":283
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":283
  *         return np.asarray(out)[unsort_args]
  *     else:
  *         return np.asarray(out)             # <<<<<<<<<<<<<<
@@ -21870,7 +21864,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
     goto __pyx_L0;
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":251
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":251
  * ################################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -21894,7 +21888,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_17, 1);
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_18, 1);
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_19, 1);
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.sparse_sparse_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.sparse_sparse_mv", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = NULL;
   __pyx_L0:;
   __Pyx_XDECREF(__pyx_v_t);
@@ -21911,7 +21905,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":286
+/* "aurora_mkct/src_cpp/sparse_math.pyx":286
  * 
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -21919,7 +21913,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_4sparse_sparse_mv(
  * cdef cnp.ndarray[cnp.complex64_t, ndim=1] __sparse_sparse_par_mv_32bitElem_32bitIdx(float [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, __Pyx_memviewslice __pyx_v_v_idxs, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, __Pyx_memviewslice __pyx_v_v_idxs, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i_m;
   Py_ssize_t __pyx_v_i_m_max;
   Py_ssize_t __pyx_v_i_v;
@@ -21967,7 +21961,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":297
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":297
  *     cdef Py_ssize_t i_m, i_m_max, i_v, j, k
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -21980,7 +21974,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
       __Pyx_FastGIL_Remember();
       /*try:*/ {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":298
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":298
  * 
  *     with nogil:
  *         for k in prange(dim, schedule="static"):             # <<<<<<<<<<<<<<
@@ -22009,7 +22003,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                         {
                             __pyx_v_k = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":299
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":299
  *     with nogil:
  *         for k in prange(dim, schedule="static"):
  *             j = v_idxs[k]             # <<<<<<<<<<<<<<
@@ -22019,7 +22013,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                             __pyx_t_4 = __pyx_v_k;
                             __pyx_v_j = (*((int *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_4 * __pyx_v_v_idxs.strides[0]) )));
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":302
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":302
  * 
  *             # i_m, i_m_max, i_v = indptr[j], indptr[j+1], 0
  *             i_m, i_m_max, i_v = 0, indptr[j+1]-indptr[j], 0             # <<<<<<<<<<<<<<
@@ -22035,7 +22029,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                             __pyx_v_i_m_max = __pyx_t_7;
                             __pyx_v_i_v = __pyx_t_8;
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":304
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":304
  *             i_m, i_m_max, i_v = 0, indptr[j+1]-indptr[j], 0
  * 
  *             while (i_m < i_m_max) and (i_v < dim):             # <<<<<<<<<<<<<<
@@ -22054,7 +22048,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_L12_bool_binop_done:;
                               if (!__pyx_t_9) break;
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":305
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":305
  * 
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:             # <<<<<<<<<<<<<<
@@ -22067,7 +22061,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_t_9 = ((*((int *) ( /* dim=0 */ (__pyx_v_indices.data + __pyx_t_4 * __pyx_v_indices.strides[0]) ))) < (*((int *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_11 * __pyx_v_v_idxs.strides[0]) ))));
                               if (__pyx_t_9) {
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":306
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":306
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1             # <<<<<<<<<<<<<<
@@ -22076,7 +22070,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_m = (__pyx_v_i_m + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":305
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":305
  * 
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:             # <<<<<<<<<<<<<<
@@ -22086,7 +22080,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 goto __pyx_L14;
                               }
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":307
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":307
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:             # <<<<<<<<<<<<<<
@@ -22099,7 +22093,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_t_9 = ((*((int *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_11 * __pyx_v_v_idxs.strides[0]) ))) < (*((int *) ( /* dim=0 */ (__pyx_v_indices.data + __pyx_t_4 * __pyx_v_indices.strides[0]) ))));
                               if (__pyx_t_9) {
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":308
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":308
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:
  *                     i_v = i_v + 1             # <<<<<<<<<<<<<<
@@ -22108,7 +22102,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_v = (__pyx_v_i_v + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":307
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":307
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:             # <<<<<<<<<<<<<<
@@ -22118,7 +22112,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 goto __pyx_L14;
                               }
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":310
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":310
  *                     i_v = i_v + 1
  *                 else:
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]             # <<<<<<<<<<<<<<
@@ -22133,7 +22127,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 __pyx_t_13 = __pyx_v_k;
                                 *__Pyx_BufPtrStrided1d(__pyx_t_float_complex *, __pyx_pybuffernd_out.rcbuffer->pybuffer.buf, __pyx_t_13, __pyx_pybuffernd_out.diminfo[0].strides) = __Pyx_c_sum_float((*__Pyx_BufPtrStrided1d(__pyx_t_float_complex *, __pyx_pybuffernd_out.rcbuffer->pybuffer.buf, __pyx_t_6, __pyx_pybuffernd_out.diminfo[0].strides)), __Pyx_c_prod_float(__pyx_t_float_complex_from_parts((*((float *) ( /* dim=0 */ (__pyx_v_data.data + __pyx_t_11 * __pyx_v_data.strides[0]) ))), 0), (*__Pyx_BufPtrStrided1d(__pyx_t_float_complex *, __pyx_pybuffernd_v.rcbuffer->pybuffer.buf, __pyx_t_12, __pyx_pybuffernd_v.diminfo[0].strides))));
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":311
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":311
  *                 else:
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]
  *                     i_m = i_m + 1             # <<<<<<<<<<<<<<
@@ -22142,7 +22136,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_m = (__pyx_v_i_m + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":312
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":312
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]
  *                     i_m = i_m + 1
  *                     i_v = i_v + 1             # <<<<<<<<<<<<<<
@@ -22166,7 +22160,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":297
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":297
  *     cdef Py_ssize_t i_m, i_m_max, i_v, j, k
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -22183,7 +22177,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
       }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":314
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":314
  *                     i_v = i_v + 1
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -22195,7 +22189,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":286
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":286
  * 
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -22212,7 +22206,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_sparse_par_mv_32bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_sparse_par_mv_32bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -22224,7 +22218,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":316
+/* "aurora_mkct/src_cpp/sparse_math.pyx":316
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -22232,7 +22226,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
  * cdef cnp.ndarray[cnp.complex128_t, ndim=1] __sparse_sparse_par_mv_64bitElem_64bitIdx(double [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, __Pyx_memviewslice __pyx_v_v_idxs, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, __Pyx_memviewslice __pyx_v_v_idxs, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i_m;
   Py_ssize_t __pyx_v_i_m_max;
   Py_ssize_t __pyx_v_i_v;
@@ -22280,7 +22274,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":327
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":327
  *     cdef Py_ssize_t i_m, i_m_max, i_v, j, k
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -22293,7 +22287,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
       __Pyx_FastGIL_Remember();
       /*try:*/ {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":328
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":328
  * 
  *     with nogil:
  *         for k in prange(dim, schedule="static"):             # <<<<<<<<<<<<<<
@@ -22322,7 +22316,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                         {
                             __pyx_v_k = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":329
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":329
  *     with nogil:
  *         for k in prange(dim, schedule="static"):
  *             j = v_idxs[k]             # <<<<<<<<<<<<<<
@@ -22332,7 +22326,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                             __pyx_t_4 = __pyx_v_k;
                             __pyx_v_j = (*((long *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_4 * __pyx_v_v_idxs.strides[0]) )));
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":332
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":332
  * 
  *             # i_m, i_m_max, i_v = indptr[j], indptr[j+1], 0
  *             i_m, i_m_max, i_v = 0, indptr[j+1]-indptr[j], 0             # <<<<<<<<<<<<<<
@@ -22348,7 +22342,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                             __pyx_v_i_m_max = __pyx_t_7;
                             __pyx_v_i_v = __pyx_t_8;
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":334
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":334
  *             i_m, i_m_max, i_v = 0, indptr[j+1]-indptr[j], 0
  * 
  *             while (i_m < i_m_max) and (i_v < dim):             # <<<<<<<<<<<<<<
@@ -22367,7 +22361,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_L12_bool_binop_done:;
                               if (!__pyx_t_9) break;
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":335
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":335
  * 
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:             # <<<<<<<<<<<<<<
@@ -22380,7 +22374,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_t_9 = ((*((long *) ( /* dim=0 */ (__pyx_v_indices.data + __pyx_t_4 * __pyx_v_indices.strides[0]) ))) < (*((long *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_11 * __pyx_v_v_idxs.strides[0]) ))));
                               if (__pyx_t_9) {
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":336
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":336
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1             # <<<<<<<<<<<<<<
@@ -22389,7 +22383,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_m = (__pyx_v_i_m + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":335
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":335
  * 
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:             # <<<<<<<<<<<<<<
@@ -22399,7 +22393,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 goto __pyx_L14;
                               }
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":337
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":337
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:             # <<<<<<<<<<<<<<
@@ -22412,7 +22406,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_t_9 = ((*((long *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_11 * __pyx_v_v_idxs.strides[0]) ))) < (*((long *) ( /* dim=0 */ (__pyx_v_indices.data + __pyx_t_4 * __pyx_v_indices.strides[0]) ))));
                               if (__pyx_t_9) {
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":338
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":338
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:
  *                     i_v = i_v + 1             # <<<<<<<<<<<<<<
@@ -22421,7 +22415,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_v = (__pyx_v_i_v + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":337
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":337
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:             # <<<<<<<<<<<<<<
@@ -22431,7 +22425,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 goto __pyx_L14;
                               }
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":340
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":340
  *                     i_v = i_v + 1
  *                 else:
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]             # <<<<<<<<<<<<<<
@@ -22446,7 +22440,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 __pyx_t_13 = __pyx_v_k;
                                 *__Pyx_BufPtrStrided1d(__pyx_t_double_complex *, __pyx_pybuffernd_out.rcbuffer->pybuffer.buf, __pyx_t_13, __pyx_pybuffernd_out.diminfo[0].strides) = __Pyx_c_sum_double((*__Pyx_BufPtrStrided1d(__pyx_t_double_complex *, __pyx_pybuffernd_out.rcbuffer->pybuffer.buf, __pyx_t_6, __pyx_pybuffernd_out.diminfo[0].strides)), __Pyx_c_prod_double(__pyx_t_double_complex_from_parts((*((double *) ( /* dim=0 */ (__pyx_v_data.data + __pyx_t_11 * __pyx_v_data.strides[0]) ))), 0), (*__Pyx_BufPtrStrided1d(__pyx_t_double_complex *, __pyx_pybuffernd_v.rcbuffer->pybuffer.buf, __pyx_t_12, __pyx_pybuffernd_v.diminfo[0].strides))));
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":341
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":341
  *                 else:
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]
  *                     i_m = i_m + 1             # <<<<<<<<<<<<<<
@@ -22455,7 +22449,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_m = (__pyx_v_i_m + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":342
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":342
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]
  *                     i_m = i_m + 1
  *                     i_v = i_v + 1             # <<<<<<<<<<<<<<
@@ -22479,7 +22473,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":327
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":327
  *     cdef Py_ssize_t i_m, i_m_max, i_v, j, k
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -22496,7 +22490,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
       }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":344
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":344
  *                     i_v = i_v + 1
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -22508,7 +22502,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":316
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":316
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -22525,7 +22519,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_sparse_par_mv_64bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_sparse_par_mv_64bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -22537,7 +22531,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":346
+/* "aurora_mkct/src_cpp/sparse_math.pyx":346
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -22545,7 +22539,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
  * cdef cnp.ndarray[cnp.complex64_t, ndim=1] __sparse_sparse_par_mv_32bitElem_64bitIdx(float [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, __Pyx_memviewslice __pyx_v_v_idxs, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_32bitElem_64bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, __Pyx_memviewslice __pyx_v_v_idxs, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i_m;
   Py_ssize_t __pyx_v_i_m_max;
   Py_ssize_t __pyx_v_i_v;
@@ -22593,7 +22587,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":357
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":357
  *     cdef Py_ssize_t i_m, i_m_max, i_v, j, k
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -22606,7 +22600,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
       __Pyx_FastGIL_Remember();
       /*try:*/ {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":358
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":358
  * 
  *     with nogil:
  *         for k in prange(dim, schedule="static"):             # <<<<<<<<<<<<<<
@@ -22635,7 +22629,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                         {
                             __pyx_v_k = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":359
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":359
  *     with nogil:
  *         for k in prange(dim, schedule="static"):
  *             j = v_idxs[k]             # <<<<<<<<<<<<<<
@@ -22645,7 +22639,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                             __pyx_t_4 = __pyx_v_k;
                             __pyx_v_j = (*((long *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_4 * __pyx_v_v_idxs.strides[0]) )));
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":362
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":362
  * 
  *             # i_m, i_m_max, i_v = indptr[j], indptr[j+1], 0
  *             i_m, i_m_max, i_v = 0, indptr[j+1]-indptr[j], 0             # <<<<<<<<<<<<<<
@@ -22661,7 +22655,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                             __pyx_v_i_m_max = __pyx_t_7;
                             __pyx_v_i_v = __pyx_t_8;
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":364
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":364
  *             i_m, i_m_max, i_v = 0, indptr[j+1]-indptr[j], 0
  * 
  *             while (i_m < i_m_max) and (i_v < dim):             # <<<<<<<<<<<<<<
@@ -22680,7 +22674,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_L12_bool_binop_done:;
                               if (!__pyx_t_9) break;
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":365
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":365
  * 
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:             # <<<<<<<<<<<<<<
@@ -22693,7 +22687,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_t_9 = ((*((long *) ( /* dim=0 */ (__pyx_v_indices.data + __pyx_t_4 * __pyx_v_indices.strides[0]) ))) < (*((long *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_11 * __pyx_v_v_idxs.strides[0]) ))));
                               if (__pyx_t_9) {
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":366
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":366
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1             # <<<<<<<<<<<<<<
@@ -22702,7 +22696,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_m = (__pyx_v_i_m + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":365
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":365
  * 
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:             # <<<<<<<<<<<<<<
@@ -22712,7 +22706,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 goto __pyx_L14;
                               }
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":367
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":367
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:             # <<<<<<<<<<<<<<
@@ -22725,7 +22719,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_t_9 = ((*((long *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_11 * __pyx_v_v_idxs.strides[0]) ))) < (*((long *) ( /* dim=0 */ (__pyx_v_indices.data + __pyx_t_4 * __pyx_v_indices.strides[0]) ))));
                               if (__pyx_t_9) {
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":368
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":368
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:
  *                     i_v = i_v + 1             # <<<<<<<<<<<<<<
@@ -22734,7 +22728,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_v = (__pyx_v_i_v + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":367
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":367
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:             # <<<<<<<<<<<<<<
@@ -22744,7 +22738,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 goto __pyx_L14;
                               }
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":370
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":370
  *                     i_v = i_v + 1
  *                 else:
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]             # <<<<<<<<<<<<<<
@@ -22759,7 +22753,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 __pyx_t_13 = __pyx_v_k;
                                 *__Pyx_BufPtrStrided1d(__pyx_t_float_complex *, __pyx_pybuffernd_out.rcbuffer->pybuffer.buf, __pyx_t_13, __pyx_pybuffernd_out.diminfo[0].strides) = __Pyx_c_sum_float((*__Pyx_BufPtrStrided1d(__pyx_t_float_complex *, __pyx_pybuffernd_out.rcbuffer->pybuffer.buf, __pyx_t_6, __pyx_pybuffernd_out.diminfo[0].strides)), __Pyx_c_prod_float(__pyx_t_float_complex_from_parts((*((float *) ( /* dim=0 */ (__pyx_v_data.data + __pyx_t_11 * __pyx_v_data.strides[0]) ))), 0), (*__Pyx_BufPtrStrided1d(__pyx_t_float_complex *, __pyx_pybuffernd_v.rcbuffer->pybuffer.buf, __pyx_t_12, __pyx_pybuffernd_v.diminfo[0].strides))));
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":371
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":371
  *                 else:
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]
  *                     i_m = i_m + 1             # <<<<<<<<<<<<<<
@@ -22768,7 +22762,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_m = (__pyx_v_i_m + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":372
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":372
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]
  *                     i_m = i_m + 1
  *                     i_v = i_v + 1             # <<<<<<<<<<<<<<
@@ -22792,7 +22786,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":357
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":357
  *     cdef Py_ssize_t i_m, i_m_max, i_v, j, k
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -22809,7 +22803,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
       }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":374
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":374
  *                     i_v = i_v + 1
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -22821,7 +22815,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":346
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":346
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -22838,7 +22832,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_sparse_par_mv_32bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_sparse_par_mv_32bitElem_64bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -22850,7 +22844,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":376
+/* "aurora_mkct/src_cpp/sparse_math.pyx":376
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -22858,7 +22852,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
  * cdef cnp.ndarray[cnp.complex64_t, ndim=1] __sparse_sparse_par_mv_64bitElem_32bitIdx(double [:] data,
 */
 
-static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, __Pyx_memviewslice __pyx_v_v_idxs, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
+static PyArrayObject *__pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_sparse_par_mv_64bitElem_32bitIdx(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, __Pyx_memviewslice __pyx_v_v_idxs, Py_ssize_t __pyx_v_dim, PyArrayObject *__pyx_v_out) {
   Py_ssize_t __pyx_v_i_m;
   Py_ssize_t __pyx_v_i_m_max;
   Py_ssize_t __pyx_v_i_v;
@@ -22906,7 +22900,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   }
   __pyx_pybuffernd_out.diminfo[0].strides = __pyx_pybuffernd_out.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_out.diminfo[0].shape = __pyx_pybuffernd_out.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":387
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":387
  *     cdef Py_ssize_t i_m, i_m_max, i_v, j, k
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -22919,7 +22913,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
       __Pyx_FastGIL_Remember();
       /*try:*/ {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":388
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":388
  * 
  *     with nogil:
  *         for k in prange(dim, schedule="static"):             # <<<<<<<<<<<<<<
@@ -22948,7 +22942,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                         {
                             __pyx_v_k = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":389
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":389
  *     with nogil:
  *         for k in prange(dim, schedule="static"):
  *             j = v_idxs[k]             # <<<<<<<<<<<<<<
@@ -22958,7 +22952,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                             __pyx_t_4 = __pyx_v_k;
                             __pyx_v_j = (*((int *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_4 * __pyx_v_v_idxs.strides[0]) )));
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":392
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":392
  * 
  *             # i_m, i_m_max, i_v = indptr[j], indptr[j+1], 0
  *             i_m, i_m_max, i_v = 0, indptr[j+1]-indptr[j], 0             # <<<<<<<<<<<<<<
@@ -22974,7 +22968,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                             __pyx_v_i_m_max = __pyx_t_7;
                             __pyx_v_i_v = __pyx_t_8;
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":394
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":394
  *             i_m, i_m_max, i_v = 0, indptr[j+1]-indptr[j], 0
  * 
  *             while (i_m < i_m_max) and (i_v < dim):             # <<<<<<<<<<<<<<
@@ -22993,7 +22987,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_L12_bool_binop_done:;
                               if (!__pyx_t_9) break;
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":395
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":395
  * 
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:             # <<<<<<<<<<<<<<
@@ -23006,7 +23000,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_t_9 = ((*((int *) ( /* dim=0 */ (__pyx_v_indices.data + __pyx_t_4 * __pyx_v_indices.strides[0]) ))) < (*((int *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_11 * __pyx_v_v_idxs.strides[0]) ))));
                               if (__pyx_t_9) {
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":396
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":396
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1             # <<<<<<<<<<<<<<
@@ -23015,7 +23009,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_m = (__pyx_v_i_m + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":395
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":395
  * 
  *             while (i_m < i_m_max) and (i_v < dim):
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:             # <<<<<<<<<<<<<<
@@ -23025,7 +23019,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 goto __pyx_L14;
                               }
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":397
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":397
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:             # <<<<<<<<<<<<<<
@@ -23038,7 +23032,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                               __pyx_t_9 = ((*((int *) ( /* dim=0 */ (__pyx_v_v_idxs.data + __pyx_t_11 * __pyx_v_v_idxs.strides[0]) ))) < (*((int *) ( /* dim=0 */ (__pyx_v_indices.data + __pyx_t_4 * __pyx_v_indices.strides[0]) ))));
                               if (__pyx_t_9) {
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":398
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":398
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:
  *                     i_v = i_v + 1             # <<<<<<<<<<<<<<
@@ -23047,7 +23041,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_v = (__pyx_v_i_v + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":397
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":397
  *                 if indices[indptr[j]+i_m] < v_idxs[i_v]:
  *                     i_m = i_m + 1
  *                 elif  v_idxs[i_v] < indices[indptr[j]+i_m]:             # <<<<<<<<<<<<<<
@@ -23057,7 +23051,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 goto __pyx_L14;
                               }
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":400
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":400
  *                     i_v = i_v + 1
  *                 else:
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]             # <<<<<<<<<<<<<<
@@ -23072,7 +23066,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
                                 __pyx_t_13 = __pyx_v_k;
                                 *__Pyx_BufPtrStrided1d(__pyx_t_double_complex *, __pyx_pybuffernd_out.rcbuffer->pybuffer.buf, __pyx_t_13, __pyx_pybuffernd_out.diminfo[0].strides) = __Pyx_c_sum_double((*__Pyx_BufPtrStrided1d(__pyx_t_double_complex *, __pyx_pybuffernd_out.rcbuffer->pybuffer.buf, __pyx_t_6, __pyx_pybuffernd_out.diminfo[0].strides)), __Pyx_c_prod_double(__pyx_t_double_complex_from_parts((*((double *) ( /* dim=0 */ (__pyx_v_data.data + __pyx_t_11 * __pyx_v_data.strides[0]) ))), 0), (*__Pyx_BufPtrStrided1d(__pyx_t_double_complex *, __pyx_pybuffernd_v.rcbuffer->pybuffer.buf, __pyx_t_12, __pyx_pybuffernd_v.diminfo[0].strides))));
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":401
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":401
  *                 else:
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]
  *                     i_m = i_m + 1             # <<<<<<<<<<<<<<
@@ -23081,7 +23075,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
                                 __pyx_v_i_m = (__pyx_v_i_m + 1);
 
-                                /* "snqs_kpm/src_cpp/sparse_math.pyx":402
+                                /* "aurora_mkct/src_cpp/sparse_math.pyx":402
  *                     out[k] = out[k] + data[indptr[j]+i_m] * v[i_v]
  *                     i_m = i_m + 1
  *                     i_v = i_v + 1             # <<<<<<<<<<<<<<
@@ -23105,7 +23099,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":387
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":387
  *     cdef Py_ssize_t i_m, i_m_max, i_v, j, k
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -23122,7 +23116,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
       }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":404
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":404
  *                     i_v = i_v + 1
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -23134,7 +23128,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   __pyx_r = ((PyArrayObject *)__pyx_v_out);
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":376
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":376
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -23151,7 +23145,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_out.rcbuffer->pybuffer);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_sparse_par_mv_64bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_sparse_par_mv_64bitElem_32bitIdx", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = 0;
   goto __pyx_L2;
   __pyx_L0:;
@@ -23163,7 +23157,7 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":411
+/* "aurora_mkct/src_cpp/sparse_math.pyx":411
  * #####################################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -23172,15 +23166,15 @@ static PyArrayObject *__pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_spars
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_7sparse_dense_exp_op(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_7sparse_dense_exp_op(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-static PyMethodDef __pyx_mdef_8snqs_kpm_3nqs_5utils_11sparse_math_7sparse_dense_exp_op = {"sparse_dense_exp_op", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_7sparse_dense_exp_op, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
-static PyObject *__pyx_pw_8snqs_kpm_3nqs_5utils_11sparse_math_7sparse_dense_exp_op(PyObject *__pyx_self, 
+static PyMethodDef __pyx_mdef_11aurora_mkct_3nqs_5utils_11sparse_math_7sparse_dense_exp_op = {"sparse_dense_exp_op", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_7sparse_dense_exp_op, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_11aurora_mkct_3nqs_5utils_11sparse_math_7sparse_dense_exp_op(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -23233,7 +23227,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
       if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "sparse_dense_exp_op", 0) < (0)) __PYX_ERR(0, 411, __pyx_L3_error)
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":413
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":413
  * @cython.boundscheck(False) # turn off bounds-checking
  * @cython.wraparound(False)  # turn off negative index wrapping
  * def sparse_dense_exp_op(m, v, par=None):             # <<<<<<<<<<<<<<
@@ -23273,13 +23267,13 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.sparse_dense_exp_op", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.sparse_dense_exp_op", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_op(__pyx_self, __pyx_v_m, __pyx_v_v, __pyx_v_par);
+  __pyx_r = __pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math_6sparse_dense_exp_op(__pyx_self, __pyx_v_m, __pyx_v_v, __pyx_v_par);
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":411
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":411
  * #####################################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -23295,7 +23289,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_op(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, CYTHON_UNUSED PyObject *__pyx_v_par) {
+static PyObject *__pyx_pf_11aurora_mkct_3nqs_5utils_11sparse_math_6sparse_dense_exp_op(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_m, PyObject *__pyx_v_v, CYTHON_UNUSED PyObject *__pyx_v_par) {
   PyObject *__pyx_v_n_bit = NULL;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
@@ -23320,7 +23314,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_
   __Pyx_INCREF(__pyx_v_m);
   __Pyx_INCREF(__pyx_v_v);
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":415
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":415
  * def sparse_dense_exp_op(m, v, par=None):
  * 
  *     m, v, n_bit = __type_mv(m, v)             # <<<<<<<<<<<<<<
@@ -23416,7 +23410,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_
   __pyx_v_n_bit = __pyx_t_5;
   __pyx_t_5 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":417
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":417
  *     m, v, n_bit = __type_mv(m, v)
  * 
  *     if n_bit==32:             # <<<<<<<<<<<<<<
@@ -23426,7 +23420,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_
   __pyx_t_8 = (__Pyx_PyLong_BoolEqObjC(__pyx_v_n_bit, __pyx_mstate_global->__pyx_int_32, 32, 0)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 417, __pyx_L1_error)
   if (__pyx_t_8) {
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":418
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":418
  * 
  *     if n_bit==32:
  *         return __sparse_dense_exp_op_32bit(m.data, m.indices, m.indptr, v, m.shape[1])             # <<<<<<<<<<<<<<
@@ -23454,7 +23448,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
     __pyx_t_12 = __Pyx_PyIndex_AsSsize_t(__pyx_t_5); if (unlikely((__pyx_t_12 == (Py_ssize_t)-1) && PyErr_Occurred())) __PYX_ERR(0, 418, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    __pyx_t_13 = __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_exp_op_32bit(__pyx_t_9, __pyx_t_10, __pyx_t_11, ((PyArrayObject *)__pyx_v_v), __pyx_t_12); if (unlikely(PyErr_Occurred())) __PYX_ERR(0, 418, __pyx_L1_error)
+    __pyx_t_13 = __pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_exp_op_32bit(__pyx_t_9, __pyx_t_10, __pyx_t_11, ((PyArrayObject *)__pyx_v_v), __pyx_t_12); if (unlikely(PyErr_Occurred())) __PYX_ERR(0, 418, __pyx_L1_error)
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_9, 1);
     __pyx_t_9.memview = NULL; __pyx_t_9.data = NULL;
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_10, 1);
@@ -23467,7 +23461,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_
     __pyx_t_5 = 0;
     goto __pyx_L0;
 
-    /* "snqs_kpm/src_cpp/sparse_math.pyx":417
+    /* "aurora_mkct/src_cpp/sparse_math.pyx":417
  *     m, v, n_bit = __type_mv(m, v)
  * 
  *     if n_bit==32:             # <<<<<<<<<<<<<<
@@ -23476,7 +23470,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_
 */
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":420
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":420
  *         return __sparse_dense_exp_op_32bit(m.data, m.indices, m.indptr, v, m.shape[1])
  *     else:
  *         return __sparse_dense_exp_op_64bit(m.data, m.indices, m.indptr, v, m.shape[1])             # <<<<<<<<<<<<<<
@@ -23505,7 +23499,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
     __pyx_t_12 = __Pyx_PyIndex_AsSsize_t(__pyx_t_1); if (unlikely((__pyx_t_12 == (Py_ssize_t)-1) && PyErr_Occurred())) __PYX_ERR(0, 420, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-    __pyx_t_13 = __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_exp_op_64bit(__pyx_t_14, __pyx_t_11, __pyx_t_10, ((PyArrayObject *)__pyx_v_v), __pyx_t_12); if (unlikely(PyErr_Occurred())) __PYX_ERR(0, 420, __pyx_L1_error)
+    __pyx_t_13 = __pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_exp_op_64bit(__pyx_t_14, __pyx_t_11, __pyx_t_10, ((PyArrayObject *)__pyx_v_v), __pyx_t_12); if (unlikely(PyErr_Occurred())) __PYX_ERR(0, 420, __pyx_L1_error)
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_14, 1);
     __pyx_t_14.memview = NULL; __pyx_t_14.data = NULL;
     __PYX_XCLEAR_MEMVIEW(&__pyx_t_11, 1);
@@ -23519,7 +23513,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_
     goto __pyx_L0;
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":411
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":411
  * #####################################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -23538,7 +23532,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_10, 1);
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_11, 1);
   __PYX_XCLEAR_MEMVIEW(&__pyx_t_14, 1);
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.sparse_dense_exp_op", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.sparse_dense_exp_op", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = NULL;
   __pyx_L0:;
   __Pyx_XDECREF(__pyx_v_n_bit);
@@ -23549,7 +23543,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":422
+/* "aurora_mkct/src_cpp/sparse_math.pyx":422
  *         return __sparse_dense_exp_op_64bit(m.data, m.indices, m.indptr, v, m.shape[1])
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -23557,7 +23551,7 @@ static PyObject *__pyx_pf_8snqs_kpm_3nqs_5utils_11sparse_math_6sparse_dense_exp_
  * cdef complex __sparse_dense_exp_op_64bit(double [:] data,
 */
 
-static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_exp_op_64bit(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim) {
+static __pyx_t_double_complex __pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_exp_op_64bit(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   __pyx_t_double_complex __pyx_v_out_i;
@@ -23589,7 +23583,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
   }
   __pyx_pybuffernd_v.diminfo[0].strides = __pyx_pybuffernd_v.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_v.diminfo[0].shape = __pyx_pybuffernd_v.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":432
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":432
  *         Py_ssize_t i, j
  *         complex out_i
  *         complex out = 0             # <<<<<<<<<<<<<<
@@ -23598,7 +23592,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
 */
   __pyx_v_out = __pyx_t_double_complex_from_parts(0, 0);
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":434
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":434
  *         complex out = 0
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -23611,7 +23605,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
       __Pyx_FastGIL_Remember();
       /*try:*/ {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":435
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":435
  * 
  *     with nogil:
  *         for i in prange(dim, schedule='dynamic'):             # <<<<<<<<<<<<<<
@@ -23640,7 +23634,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
                         {
                             __pyx_v_i = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":437
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":437
  *         for i in prange(dim, schedule='dynamic'):
  *             # For i-th row.
  *             out_i = 0             # <<<<<<<<<<<<<<
@@ -23649,7 +23643,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
 */
                             __pyx_v_out_i = __pyx_t_double_complex_from_parts(0, 0);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":438
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":438
  *             # For i-th row.
  *             out_i = 0
  *             for j in range(indptr[j+1]-indptr[j]):             # <<<<<<<<<<<<<<
@@ -23663,7 +23657,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
                             for (__pyx_t_8 = 0; __pyx_t_8 < __pyx_t_7; __pyx_t_8+=1) {
                               __pyx_v_j = __pyx_t_8;
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":441
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":441
  *                 # For j=1st, 2nd, ... non-zero element in that row,
  *                 #   column value is indices[indptr[i]+j]
  *                 out_i = out_i + data[indptr[i]+j] * v[indices[indptr[i]+j]]             # <<<<<<<<<<<<<<
@@ -23678,7 +23672,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
                               __pyx_v_out_i = __Pyx_c_sum_double(__pyx_v_out_i, __Pyx_c_prod_double(__pyx_t_double_complex_from_parts((*((double *) ( /* dim=0 */ (__pyx_v_data.data + __pyx_t_4 * __pyx_v_data.strides[0]) ))), 0), (*__Pyx_BufPtrStrided1d(__pyx_t_double_complex *, __pyx_pybuffernd_v.rcbuffer->pybuffer.buf, __pyx_t_11, __pyx_pybuffernd_v.diminfo[0].strides))));
                             }
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":443
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":443
  *                 out_i = out_i + data[indptr[i]+j] * v[indices[indptr[i]+j]]
  * 
  *             out = out + v[i].conjugate()*out_i             # <<<<<<<<<<<<<<
@@ -23700,7 +23694,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":434
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":434
  *         complex out = 0
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -23717,7 +23711,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
       }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":445
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":445
  *             out = out + v[i].conjugate()*out_i
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -23727,7 +23721,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
   __pyx_r = __pyx_v_out;
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":422
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":422
  *         return __sparse_dense_exp_op_64bit(m.data, m.indices, m.indptr, v, m.shape[1])
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -23743,7 +23737,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_dense_exp_op_64bit", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_dense_exp_op_64bit", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = __pyx_t_double_complex_from_parts(0, 0);
   goto __pyx_L2;
   __pyx_L0:;
@@ -23752,7 +23746,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
   return __pyx_r;
 }
 
-/* "snqs_kpm/src_cpp/sparse_math.pyx":447
+/* "aurora_mkct/src_cpp/sparse_math.pyx":447
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -23760,7 +23754,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
  * cdef complex __sparse_dense_exp_op_32bit(float [:] data,
 */
 
-static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___sparse_dense_exp_op_32bit(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim) {
+static __pyx_t_double_complex __pyx_f_11aurora_mkct_3nqs_5utils_11sparse_math___sparse_dense_exp_op_32bit(__Pyx_memviewslice __pyx_v_data, __Pyx_memviewslice __pyx_v_indices, __Pyx_memviewslice __pyx_v_indptr, PyArrayObject *__pyx_v_v, Py_ssize_t __pyx_v_dim) {
   Py_ssize_t __pyx_v_i;
   Py_ssize_t __pyx_v_j;
   __pyx_t_double_complex __pyx_v_out_i;
@@ -23793,7 +23787,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
   }
   __pyx_pybuffernd_v.diminfo[0].strides = __pyx_pybuffernd_v.rcbuffer->pybuffer.strides[0]; __pyx_pybuffernd_v.diminfo[0].shape = __pyx_pybuffernd_v.rcbuffer->pybuffer.shape[0];
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":457
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":457
  *         Py_ssize_t i, j
  *         complex out_i
  *         complex out = 0             # <<<<<<<<<<<<<<
@@ -23802,7 +23796,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
 */
   __pyx_v_out = __pyx_t_double_complex_from_parts(0, 0);
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":459
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":459
  *         complex out = 0
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -23815,7 +23809,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
       __Pyx_FastGIL_Remember();
       /*try:*/ {
 
-        /* "snqs_kpm/src_cpp/sparse_math.pyx":460
+        /* "aurora_mkct/src_cpp/sparse_math.pyx":460
  * 
  *     with nogil:
  *         for i in prange(dim, schedule='dynamic'):             # <<<<<<<<<<<<<<
@@ -23844,7 +23838,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
                         {
                             __pyx_v_i = (Py_ssize_t)(0 + 1 * __pyx_t_2);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":462
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":462
  *         for i in prange(dim, schedule='dynamic'):
  *             # For i-th row.
  *             out_i = 0             # <<<<<<<<<<<<<<
@@ -23853,7 +23847,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
 */
                             __pyx_v_out_i = __pyx_t_double_complex_from_parts(0, 0);
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":463
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":463
  *             # For i-th row.
  *             out_i = 0
  *             for j in range(indptr[j+1]-indptr[j]):             # <<<<<<<<<<<<<<
@@ -23867,7 +23861,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
                             for (__pyx_t_8 = 0; __pyx_t_8 < __pyx_t_7; __pyx_t_8+=1) {
                               __pyx_v_j = __pyx_t_8;
 
-                              /* "snqs_kpm/src_cpp/sparse_math.pyx":466
+                              /* "aurora_mkct/src_cpp/sparse_math.pyx":466
  *                 # For j=1st, 2nd, ... non-zero element in that row,
  *                 #   column value is indices[indptr[i]+j]
  *                 out_i = out_i + data[indptr[i]+j] * v[indices[indptr[i]+j]]             # <<<<<<<<<<<<<<
@@ -23883,7 +23877,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
                               __pyx_v_out_i = __Pyx_c_sum_double(__pyx_v_out_i, __pyx_t_double_complex_from_parts(__Pyx_CREAL(__pyx_t_12), __Pyx_CIMAG(__pyx_t_12)));
                             }
 
-                            /* "snqs_kpm/src_cpp/sparse_math.pyx":468
+                            /* "aurora_mkct/src_cpp/sparse_math.pyx":468
  *                 out_i = out_i + data[indptr[i]+j] * v[indices[indptr[i]+j]]
  * 
  *             out = out + v[i].conjugate()*out_i             # <<<<<<<<<<<<<<
@@ -23906,7 +23900,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
         #endif
       }
 
-      /* "snqs_kpm/src_cpp/sparse_math.pyx":459
+      /* "aurora_mkct/src_cpp/sparse_math.pyx":459
  *         complex out = 0
  * 
  *     with nogil:             # <<<<<<<<<<<<<<
@@ -23923,7 +23917,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
       }
   }
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":470
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":470
  *             out = out + v[i].conjugate()*out_i
  * 
  *     return out             # <<<<<<<<<<<<<<
@@ -23931,7 +23925,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
   __pyx_r = __pyx_v_out;
   goto __pyx_L0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":447
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":447
  *     return out
  * 
  * @cython.boundscheck(False)  # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -23947,7 +23941,7 @@ static __pyx_t_double_complex __pyx_f_8snqs_kpm_3nqs_5utils_11sparse_math___spar
     __Pyx_ErrFetch(&__pyx_type, &__pyx_value, &__pyx_tb);
     __Pyx_SafeReleaseBuffer(&__pyx_pybuffernd_v.rcbuffer->pybuffer);
   __Pyx_ErrRestore(__pyx_type, __pyx_value, __pyx_tb);}
-  __Pyx_AddTraceback("snqs_kpm.nqs.utils.sparse_math.__sparse_dense_exp_op_32bit", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_AddTraceback("aurora_mkct.nqs.utils.sparse_math.__sparse_dense_exp_op_32bit", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = __pyx_t_double_complex_from_parts(0, 0);
   goto __pyx_L2;
   __pyx_L0:;
@@ -24082,7 +24076,7 @@ static PyType_Slot __pyx_type___pyx_array_slots[] = {
   {0, 0},
 };
 static PyType_Spec __pyx_type___pyx_array_spec = {
-  "snqs_kpm.nqs.utils.sparse_math.array",
+  "aurora_mkct.nqs.utils.sparse_math.array",
   sizeof(struct __pyx_array_obj),
   0,
   Py_TPFLAGS_DEFAULT|Py_TPFLAGS_HAVE_VERSION_TAG|Py_TPFLAGS_CHECKTYPES|Py_TPFLAGS_HAVE_NEWBUFFER|Py_TPFLAGS_BASETYPE|Py_TPFLAGS_SEQUENCE,
@@ -24116,7 +24110,7 @@ static PyBufferProcs __pyx_tp_as_buffer_array = {
 
 static PyTypeObject __pyx_type___pyx_array = {
   PyVarObject_HEAD_INIT(0, 0)
-  "snqs_kpm.nqs.utils.sparse_math.""array", /*tp_name*/
+  "aurora_mkct.nqs.utils.sparse_math.""array", /*tp_name*/
   sizeof(struct __pyx_array_obj), /*tp_basicsize*/
   0, /*tp_itemsize*/
   __pyx_tp_dealloc_array, /*tp_dealloc*/
@@ -24261,7 +24255,7 @@ static PyType_Slot __pyx_type___pyx_MemviewEnum_slots[] = {
   {0, 0},
 };
 static PyType_Spec __pyx_type___pyx_MemviewEnum_spec = {
-  "snqs_kpm.nqs.utils.sparse_math.Enum",
+  "aurora_mkct.nqs.utils.sparse_math.Enum",
   sizeof(struct __pyx_MemviewEnum_obj),
   0,
   Py_TPFLAGS_DEFAULT|Py_TPFLAGS_HAVE_VERSION_TAG|Py_TPFLAGS_CHECKTYPES|Py_TPFLAGS_HAVE_NEWBUFFER|Py_TPFLAGS_BASETYPE|Py_TPFLAGS_HAVE_GC,
@@ -24271,7 +24265,7 @@ static PyType_Spec __pyx_type___pyx_MemviewEnum_spec = {
 
 static PyTypeObject __pyx_type___pyx_MemviewEnum = {
   PyVarObject_HEAD_INIT(0, 0)
-  "snqs_kpm.nqs.utils.sparse_math.""Enum", /*tp_name*/
+  "aurora_mkct.nqs.utils.sparse_math.""Enum", /*tp_name*/
   sizeof(struct __pyx_MemviewEnum_obj), /*tp_basicsize*/
   0, /*tp_itemsize*/
   __pyx_tp_dealloc_Enum, /*tp_dealloc*/
@@ -24538,7 +24532,7 @@ static PyType_Slot __pyx_type___pyx_memoryview_slots[] = {
   {0, 0},
 };
 static PyType_Spec __pyx_type___pyx_memoryview_spec = {
-  "snqs_kpm.nqs.utils.sparse_math.memoryview",
+  "aurora_mkct.nqs.utils.sparse_math.memoryview",
   sizeof(struct __pyx_memoryview_obj),
   0,
   Py_TPFLAGS_DEFAULT|Py_TPFLAGS_HAVE_VERSION_TAG|Py_TPFLAGS_CHECKTYPES|Py_TPFLAGS_HAVE_NEWBUFFER|Py_TPFLAGS_BASETYPE|Py_TPFLAGS_HAVE_GC,
@@ -24572,7 +24566,7 @@ static PyBufferProcs __pyx_tp_as_buffer_memoryview = {
 
 static PyTypeObject __pyx_type___pyx_memoryview = {
   PyVarObject_HEAD_INIT(0, 0)
-  "snqs_kpm.nqs.utils.sparse_math.""memoryview", /*tp_name*/
+  "aurora_mkct.nqs.utils.sparse_math.""memoryview", /*tp_name*/
   sizeof(struct __pyx_memoryview_obj), /*tp_basicsize*/
   0, /*tp_itemsize*/
   __pyx_tp_dealloc_memoryview, /*tp_dealloc*/
@@ -24715,7 +24709,7 @@ static PyType_Slot __pyx_type___pyx_memoryviewslice_slots[] = {
   {0, 0},
 };
 static PyType_Spec __pyx_type___pyx_memoryviewslice_spec = {
-  "snqs_kpm.nqs.utils.sparse_math._memoryviewslice",
+  "aurora_mkct.nqs.utils.sparse_math._memoryviewslice",
   sizeof(struct __pyx_memoryviewslice_obj),
   0,
   Py_TPFLAGS_DEFAULT|Py_TPFLAGS_HAVE_VERSION_TAG|Py_TPFLAGS_CHECKTYPES|Py_TPFLAGS_HAVE_NEWBUFFER|Py_TPFLAGS_BASETYPE|Py_TPFLAGS_HAVE_GC|Py_TPFLAGS_SEQUENCE,
@@ -24725,7 +24719,7 @@ static PyType_Spec __pyx_type___pyx_memoryviewslice_spec = {
 
 static PyTypeObject __pyx_type___pyx_memoryviewslice = {
   PyVarObject_HEAD_INIT(0, 0)
-  "snqs_kpm.nqs.utils.sparse_math.""_memoryviewslice", /*tp_name*/
+  "aurora_mkct.nqs.utils.sparse_math.""_memoryviewslice", /*tp_name*/
   sizeof(struct __pyx_memoryviewslice_obj), /*tp_basicsize*/
   0, /*tp_itemsize*/
   __pyx_tp_dealloc__memoryviewslice, /*tp_dealloc*/
@@ -25431,13 +25425,13 @@ __Pyx_RefNannySetupContext("PyInit_sparse_math", 0);
   if (__Pyx_InitConstants(__pyx_mstate) < (0)) __PYX_ERR(0, 1, __pyx_L1_error)
   stringtab_initialized = 1;
   if (__Pyx_InitGlobals() < (0)) __PYX_ERR(0, 1, __pyx_L1_error)
-  if (__pyx_module_is_main_snqs_kpm__nqs__utils__sparse_math) {
+  if (__pyx_module_is_main_aurora_mkct__nqs__utils__sparse_math) {
     if (PyObject_SetAttr(__pyx_m, __pyx_mstate_global->__pyx_n_u_name_2, __pyx_mstate_global->__pyx_n_u_main) < (0)) __PYX_ERR(0, 1, __pyx_L1_error)
   }
   {
     PyObject *modules = PyImport_GetModuleDict(); if (unlikely(!modules)) __PYX_ERR(0, 1, __pyx_L1_error)
-    if (!PyDict_GetItemString(modules, "snqs_kpm.nqs.utils.sparse_math")) {
-      if (unlikely((PyDict_SetItemString(modules, "snqs_kpm.nqs.utils.sparse_math", __pyx_m) < 0))) __PYX_ERR(0, 1, __pyx_L1_error)
+    if (!PyDict_GetItemString(modules, "aurora_mkct.nqs.utils.sparse_math")) {
+      if (unlikely((PyDict_SetItemString(modules, "aurora_mkct.nqs.utils.sparse_math", __pyx_m) < 0))) __PYX_ERR(0, 1, __pyx_L1_error)
     }
   }
   /*--- Builtin init code ---*/
@@ -25946,7 +25940,7 @@ __Pyx_RefNannySetupContext("PyInit_sparse_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_pyx_unpickle_Enum, __pyx_t_4) < (0)) __PYX_ERR(1, 4, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":3
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":3
  * #define NPY_NO_DEPRECATED_API NPY_1_7_API_VERSION
  * 
  * import numpy as np             # <<<<<<<<<<<<<<
@@ -25959,7 +25953,7 @@ __Pyx_RefNannySetupContext("PyInit_sparse_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_np, __pyx_t_4) < (0)) __PYX_ERR(0, 3, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":8
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":8
  * from cython.parallel cimport prange
  * 
  * import torch             # <<<<<<<<<<<<<<
@@ -25972,7 +25966,7 @@ __Pyx_RefNannySetupContext("PyInit_sparse_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_torch, __pyx_t_4) < (0)) __PYX_ERR(0, 8, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":9
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":9
  * 
  * import torch
  * import time             # <<<<<<<<<<<<<<
@@ -25985,14 +25979,14 @@ __Pyx_RefNannySetupContext("PyInit_sparse_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_time, __pyx_t_4) < (0)) __PYX_ERR(0, 9, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":15
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":15
  * # Build with : python src_cpp/setup.py build_ext --inplace --force
  * 
  * def __type_mv(m, v):             # <<<<<<<<<<<<<<
  *     '''Type check/set a real matrix (m) and complex vector (v).
  * 
 */
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_8snqs_kpm_3nqs_5utils_11sparse_math_1__type_mv, 0, __pyx_mstate_global->__pyx_n_u_type_mv, NULL, __pyx_mstate_global->__pyx_n_u_snqs_kpm_nqs_utils_sparse_math, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 15, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_11aurora_mkct_3nqs_5utils_11sparse_math_1__type_mv, 0, __pyx_mstate_global->__pyx_n_u_type_mv, NULL, __pyx_mstate_global->__pyx_n_u_aurora_mkct_nqs_utils_sparse_mat, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 15, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
@@ -26000,14 +25994,14 @@ __Pyx_RefNannySetupContext("PyInit_sparse_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_type_mv, __pyx_t_4) < (0)) __PYX_ERR(0, 15, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":49
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":49
  * ###############################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
  * @cython.wraparound(False)  # turn off negative index wrapping
  * def sparse_dense_mv(m, v, par=None):
 */
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_8snqs_kpm_3nqs_5utils_11sparse_math_3sparse_dense_mv, 0, __pyx_mstate_global->__pyx_n_u_sparse_dense_mv, NULL, __pyx_mstate_global->__pyx_n_u_snqs_kpm_nqs_utils_sparse_math, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[1])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 49, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_11aurora_mkct_3nqs_5utils_11sparse_math_3sparse_dense_mv, 0, __pyx_mstate_global->__pyx_n_u_sparse_dense_mv, NULL, __pyx_mstate_global->__pyx_n_u_aurora_mkct_nqs_utils_sparse_mat, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[1])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 49, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
@@ -26016,14 +26010,14 @@ __Pyx_RefNannySetupContext("PyInit_sparse_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_sparse_dense_mv, __pyx_t_4) < (0)) __PYX_ERR(0, 49, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":251
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":251
  * ################################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
  * @cython.wraparound(False)  # turn off negative index wrapping
  * def sparse_sparse_mv(m, v, v_idxs, assume_sorted=False):
 */
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_8snqs_kpm_3nqs_5utils_11sparse_math_5sparse_sparse_mv, 0, __pyx_mstate_global->__pyx_n_u_sparse_sparse_mv, NULL, __pyx_mstate_global->__pyx_n_u_snqs_kpm_nqs_utils_sparse_math, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[2])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 251, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_11aurora_mkct_3nqs_5utils_11sparse_math_5sparse_sparse_mv, 0, __pyx_mstate_global->__pyx_n_u_sparse_sparse_mv, NULL, __pyx_mstate_global->__pyx_n_u_aurora_mkct_nqs_utils_sparse_mat, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[2])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 251, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
@@ -26032,14 +26026,14 @@ __Pyx_RefNannySetupContext("PyInit_sparse_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_sparse_sparse_mv, __pyx_t_4) < (0)) __PYX_ERR(0, 251, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":411
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":411
  * #####################################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
  * @cython.wraparound(False)  # turn off negative index wrapping
  * def sparse_dense_exp_op(m, v, par=None):
 */
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_8snqs_kpm_3nqs_5utils_11sparse_math_7sparse_dense_exp_op, 0, __pyx_mstate_global->__pyx_n_u_sparse_dense_exp_op, NULL, __pyx_mstate_global->__pyx_n_u_snqs_kpm_nqs_utils_sparse_math, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[3])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 411, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_11aurora_mkct_3nqs_5utils_11sparse_math_7sparse_dense_exp_op, 0, __pyx_mstate_global->__pyx_n_u_sparse_dense_exp_op, NULL, __pyx_mstate_global->__pyx_n_u_aurora_mkct_nqs_utils_sparse_mat, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[3])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 411, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
@@ -26048,7 +26042,7 @@ __Pyx_RefNannySetupContext("PyInit_sparse_math", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_sparse_dense_exp_op, __pyx_t_4) < (0)) __PYX_ERR(0, 411, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":1
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":1
  * #define NPY_NO_DEPRECATED_API NPY_1_7_API_VERSION             # <<<<<<<<<<<<<<
  * 
  * import numpy as np
@@ -26066,7 +26060,7 @@ __Pyx_RefNannySetupContext("PyInit_sparse_math", 0);
   __Pyx_XDECREF(__pyx_t_5);
   if (__pyx_m) {
     if (__pyx_mstate->__pyx_d && stringtab_initialized) {
-      __Pyx_AddTraceback("init snqs_kpm.nqs.utils.sparse_math", __pyx_clineno, __pyx_lineno, __pyx_filename);
+      __Pyx_AddTraceback("init aurora_mkct.nqs.utils.sparse_math", __pyx_clineno, __pyx_lineno, __pyx_filename);
     }
     #if !CYTHON_USE_MODULE_STATE
     Py_CLEAR(__pyx_m);
@@ -26080,7 +26074,7 @@ __Pyx_RefNannySetupContext("PyInit_sparse_math", 0);
     }
     #endif
   } else if (!PyErr_Occurred()) {
-    PyErr_SetString(PyExc_ImportError, "init snqs_kpm.nqs.utils.sparse_math");
+    PyErr_SetString(PyExc_ImportError, "init aurora_mkct.nqs.utils.sparse_math");
   }
   __pyx_L0:;
   __Pyx_RefNannyFinishContext();
@@ -26143,7 +26137,7 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_slice[0]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_slice[0]);
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":49
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":49
  * ###############################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -26154,7 +26148,7 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[1]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[1]);
 
-  /* "snqs_kpm/src_cpp/sparse_math.pyx":251
+  /* "aurora_mkct/src_cpp/sparse_math.pyx":251
  * ################################################
  * 
  * @cython.boundscheck(False) # turn off bounds-checking             # <<<<<<<<<<<<<<
@@ -26221,25 +26215,25 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 9; } index[] = {{2},{35},{54},{37},{60},{24},{52},{26},{34},{33},{45},{22},{15},{179},{37},{32},{1},{1},{1},{1},{1},{8},{5},{6},{15},{23},{25},{7},{6},{2},{6},{35},{9},{30},{46},{50},{39},{34},{8},{32},{20},{32},{22},{30},{37},{5},{8},{20},{8},{15},{3},{15},{12},{6},{7},{7},{13},{6},{18},{4},{1},{9},{17},{18},{10},{9},{5},{4},{8},{5},{15},{6},{9},{5},{5},{7},{7},{6},{7},{8},{12},{2},{8},{10},{5},{7},{6},{5},{13},{12},{5},{8},{1},{8},{7},{4},{10},{5},{4},{8},{4},{7},{2},{5},{3},{3},{4},{3},{3},{14},{11},{10},{19},{14},{12},{10},{17},{13},{8},{12},{10},{12},{19},{5},{4},{30},{9},{19},{15},{16},{5},{4},{4},{6},{1},{8},{4},{5},{9},{6},{11},{6},{1},{6},{6},{1},{5},{10},{355},{470},{210},{93},{1}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1847 bytes) */
-const char* const cstring = "BZh91AY&SY\001\260~P\000\001\003\377\377\377\377\375\331\376\367\375\377\277\263\377\366\377\377\377\360@@@@@@@@@@@@@\000@\000`\006\377{\267\267\\\246f\255\325\335w`\r-\217\017\035\204\251\251M\003@3P\031\2655\032h4\323@\006\200\0002\001\240\014\215\r4\003CM4\320\tB\023&\202d\231\240\023*{T\360\243@\006\206\215\014\201\240\000\000\000\006\200\036\246 \032\023!\002\207\250\232d\323L\004\306\223A\243!\2400\0100\214 \310h\323&\230#!\246\000\323B\nzL\241\352\t\243!\246\322=@\001\220\320\000\000\000\000\000\000\000\032mC\200\000\000\000\000\000\000\000\000\000\000\000\000\000\000\031\001U54M&\246\332\231S\360SSe\0321\352\017Rbm\r@0@`F\rCM\030\2154\315#i\352\231\244z\213+\354J^\217A\006\331\353&\234B3\236\231\224\267\022\334\211B\010\215\265ZU\340\245\241\004e0H(I\010q\\A\344\303# ()\\\304@$\202\216\0377;\376\036\307\006\220b%\002\212R\360zRb\257\375p\314\310:\240\204\013RQz'iP\242L\007\264(h\340(e\237\013\366\376\277u\031\377\277\343\245\351\265O\331<\374\344\335\231\374+\031\242\022w\231\237\241\301\376\031%=\324\214\234\260\230#\225`bb<NI\357\262[\367\301]\036\224\243\022\302\026\016\225\266\016\265\225\250e\250\177?fsK\346\351\330\260\232\325{\375h\225W\031\255`\255\301:\230\2530\016\014\226P{\032S\273\376\215\231\331\200\201\262\003t\031\266y\270\035\326\331\253\177\301\215\341R(\272k\362K\235\367g%\247B\346\315&\035\003Wh\206\375\233\"\375\355\2464`j\340i\332\324q\332\206eZdU\007k\265\nS\223$\250U^\307s\267\n\353\262-\331LY\217-O\037P\300\337o\2321\322;\274\215$\273\232\004\367K\330F\271\177\330S\245jn\277\r<g4hIrG\233\355\277\301\260\245JKx\270\215\305?L\254\3506\"F~\n\353\266?\224>\307t\305H/\333\267-3L\304Y8+b\243\3034\271W\033-JH\222\314\\h\265\2124H\254\272Aa\262Pm\020J\254fs9\214]\303\226`\006\314TC}\223@\360\0163\356\363\351(\205v`\026\373\347\263\203;\264x\314\215\n\302\206x\272f\213,\200\016\010,t\313\035\312\2722\202\n\021p\215\201\017\204\250\202\004\330\251\206f0\016p\272e\270\332(\253R\302\376\305\205\207_\253`v\346\035\234\245F\035O\325\370\203Gyy ""\025\203?\200\350\003\257S\034l\315\225^&\006\r\224#\313\252\247V\371\212T\342E\302\210\322S\214\236E\275\017\035rq\334f\266g\254\341Q\357\320\275\223+zi\325\202\017\002\344r\333\325\331\257m|\016\232O\210(\260\035f\251ZQ\010,\325\376\335CQ\301\377y\3705\330U\313\177\315\242k\262\222\304\"%~jY2n\331\213\326\310\223\311r\210\206L`s\215W\257\303(M\014 l\016.\014\240\0133\261B\n\024#\213E`U\214\004\213\305\230\023]s\316\034}\213\347\035\222*\032\251X2\326\276\330K\003:\210\362\204\031\203\272\254\014\202\234H(\006\0131y\324E\353d\323 \022 \264e\245H\342\326\n\367\201;\236\336$\016n\230\017EySV8\201\223\210\350\252\242\226\210x\010\247\343\354\241\221\277\221\325\024e\315Q\301QvWI\253\266)\205\254\312\374\310\224\251<\246\206f\320v\027\223h^sp\324\206)/\232>\317\002\374r\355\262\346\303;\371q,\211\346\367\nl\255\310\313zT\313\336\034\025\206\305\306\nI\\\263\004Q-\2505\006\260\335\r\217\335\316\327<T8\034\262\032D\220Ka\\Ia\205\325B\205\033\022\207\014\002\215'c\270P)H\212\354\265L\002\231\233L\010DD\226@\264\2556\023:Z\220\223\300.\332\n]\252\200\006)\314y@\247\252\245\302\2318\2302\3049\027FjG$\022\252I\323\036>\244\023H-\201\004\251\325\2436t\252\340\350\324\353E#\"\334\214\304\301\264 \350\003\226\320~hI\022iB]$zrI\242\224\005\301*\234\312\242\26459\317\005f\241\232\223\265\022ZbA\367\255 R\220\346d(Z\324z\220Z\221\204\262\031\005\025U(b#?Q\024\230\220\225,\364}\313+2XQ\320\007\205\252$\356\014E;ozH\320\2741\007gT\245\332\032\266\006w\2422@.\262\3325\n4\t\275\212\014\021U\\X\211\007\013\242\301TU\023\272\277d\363\244N\332%8a\211\373n\022\371\331\250UT$\243E\237zH}\216+Y\323l\262[\245s\3105\346B\304\346\217\315\274\345<c\270\0178\031:Kl\224\025\r)\241X\314\206\020M&\006Q\014w\242\276\023I\2115\344W\356\256\003\212\004e\021XA`\250\226\213R\312\306H\"*\263\30790\213#\336\300\315(\022\342\246\027b\254%X\232\212\245\020\221u\351\217\211\310\347\325Hl\326\216:<p\246R\227\365\265\375\334_<BR\270:\214\244\224\276\253\272H\243R\306\374U\273}tf\336\232\365\274~\225M\242\245J""\375FH>j\320\300\242\242]\"V\323\026\247\024\230\216< j(j\224\230\202Q)\020\242h\032\251\251\257b`t\220\272 \225S\225\\\034\201d\240\344\236PBf\204\214\031\201W\336\244\362\310PH\305v\322*\311\234\354\241~\332\n\002\225u\334\247eG\3437J\356\026`\334\356+4]\302\356\024\247Z\271*\365&\344\311;\010\333\251\313\201\255*LK\246g\033 P*\356d\210\252eT\367\035X\240\365,\320\361N\005\324k:\320p\245\017\256\"\035M\241\024\204\225\013B\370dr\375\217\211u\365\322;\305\010@\360S\225:<T\202\004\242\014\262q\035\371\346\306\231\016?12\\\2252\212\030\010\302\014\232$\215\237H\r\004\001\301\302<\215o%6\246\322\t@\375k\254\376\266\233:*\306!a\252\027j\207\245\376Hj\374\217\007\240\323\017\237rQlm\304\306\347\242)'\2021\025k\372!\250\300\337\373Y)\245\247J\3139L\320\313wa\021\334I\004\0256Q\026\371\35092\231\336u\372\322\264\344\334\3349\177\201Q\275<\360\177\3130\033%\346\251\3055\317\274\320+5\216J\321\305X\363\034\367\310V<%\322\341\215\320\333#\316m\033\243h\370\tm\030\314\246\301\366\233\263\230K\234l\035\323[\343\370\250\325\324\204]\311b-U\214#\033\303\324\300Gs\375\032\021\211\301hdG\243\232\306\024\006x\200p\2012\177\213\271\"\234(H\000\330?(\000";
-    PyObject *data = __Pyx_DecompressString(cstring, 1847, 2);
+    const struct { const unsigned int length: 9; } index[] = {{2},{35},{54},{37},{60},{24},{52},{26},{34},{33},{45},{22},{15},{179},{37},{32},{1},{1},{1},{1},{1},{8},{5},{6},{35},{15},{23},{25},{7},{6},{2},{6},{35},{9},{30},{46},{50},{39},{34},{8},{20},{32},{22},{30},{37},{5},{8},{20},{8},{15},{3},{15},{12},{6},{7},{7},{13},{6},{18},{33},{4},{1},{9},{17},{18},{10},{9},{5},{4},{8},{5},{15},{6},{9},{5},{5},{7},{7},{6},{7},{8},{12},{2},{8},{10},{5},{7},{6},{5},{13},{12},{5},{8},{1},{8},{7},{4},{10},{5},{4},{8},{4},{7},{2},{5},{3},{3},{4},{3},{3},{14},{11},{10},{19},{14},{12},{10},{17},{13},{8},{12},{10},{12},{19},{5},{4},{9},{19},{15},{16},{5},{4},{4},{6},{1},{8},{4},{5},{9},{6},{11},{6},{1},{6},{6},{1},{5},{10},{355},{470},{210},{93},{1}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1843 bytes) */
+const char* const cstring = "BZh91AY&SY\177x\304\010\000\001\003\377\377\377\377\375\331\376\367\375\377\277\263\377\366\377\377\377\360@@@@@@@@@@@@@\000@\000`\006\377x\364\367:\\\316\260\331\207GU\266+\274G\270J\205M\000\320\033P34Ph\r4\000hh\000i\240\000\014\215\003@\3044\304\320\r5\010'\220\232S\314\002)\355S\324h\000\000\320\320\000\000\000\000\000\006F\206\232\001\251\210\310\246)\251\246\206\320\310OP\336\244\320\320\323\320\023L\200\001\240\310\310\000\001\232\004\3042\002SD\020\010MO\"bd\233I\350\322\000\003#C@2\000\000\000\000\001\246\214\233P\340\000\000\000\000\000\000\000\000\000\000\000\000\000\000\006@UMA4\247\206\202\236\322i1G\251\3517\252\036\324\t\3454\365\0324\323\324\000\006\206\233P\320\032h\365\017P\330\246\236\221\352+\253\345\224\270\270\2109\017\021:x\204q\236\031\312\034\251r\304\241\004G\"\236\326<wl\014R\266\t\t\222C-2'*\301\257X\342ll(\t!4\022\272#\214\223\232v\301\312\224\020\213d\022kL\330v\340wv\"\360\234\3120\371\324P\230\016\306\220\336\001\3144\203\2341\317\373\177\177\274~\277\367\370\365\273\024\227V:\376a\333\231\177/\214\321\007:\221\027u\002\345J\241[8\313\201\246\006\217{\020\231\305\325\337\237\023\265\r\255\274)\326\262\2651'\211\026e\211\031:z:\274\227c\263u\315\242\350\273\025;\225\372%\353\324\277\nX\370\211\355,\276\023\304\004\205W\254\345\224V\314?\352e\315\345\2108\203\300\":\034\3165\3641\331\233\301\254`\016B\rqq\204\253\367R!\256\243E\020\250-\341f\250{46\300\314\312\252\007\361\265q\263Z\324u\032\206\2059\210\246\016\337n\024'\222\364\246SV\367s\347\205UW\026\353\242+\263=-\377\200\346\2666\017x\356\365kK\271l\236\343\006A\270a\304\242\273S\277k\022\344\212Y]\036SS\365\271\351P$BB\342\315\221\202%\361\215\030\207TDV\272\236{\206\267\017\242u\001J\014V\355\313L\323,+\236\n\226M\336\235-\273\216\006\255\004I]\235(\265d^\"\242\371\005g\0011\302A*r\234g\031\224_\311\2638\004\30178\251GZ,\262\342?2\325FPoD\000\351}\244x(\317Q\353\022\030\364\003\021*I\271\206YL$!B\355\250]\373\312\034Y\304\354\213\221\302\211\347vbe\356`\343\273\232\303\260\032.4""\031\364\305\214\226\n\224\377q1\077\0777\020\346\233=\235e\355-\337\346\214\007;\247\211lD\306m\251\351'\305\014u_\322\262(K+,\326\025yZ\227g\274\365\n\024X\213\204\321\201FR}&\r[\227w\371\222u\0356\336\207\210\362\346\363fcv\300\\,\266\204\014\000J\2132r\262c\313\026\025\265\033\230\007\343\001q\333\014\201\367\236-,\355\335Mk7\373\273\251\270\310\252^Ofi\327\313h\224\253B\"X\250R\315\245\246\320a\266&?+\235(n@\271\252\376\016t\367\013\031Nk\"E\246\340(\211Bd&L\217.\347\201<\320=\2247B\375\376<\010]\327B\026\343\311\324\244\3333\226\3059e\325K\211\350\325\254\346JN\363U\035h\233\202\233\330pI\312K\030n\332\022\t\275\320\367^\3226 zP0\212O\244\344OXQ\345F\321\230\377\004\320\313\034\261\321;\n\003\260\3616\352(Y\234\267\007\346\241\303\013\204\263.\025E$\t<\212Qe\010\227\210l\302\245)U9#c\3071\035\234\224\241d\230\213\334\356\206(\353[g\321\222|Y\354W\023\350\362\n+\251\325\317\206TK\244N^5\243\031\013p\236.\022\211+\272j\032\246\275:\324k\370f\317!1\246\025N\322HJ3Z\325\316>\334\356M\032.Y\3014VP\273\347\013\256\241\216[\016\246I%;\306,,iZKD\264l\337\027qV\337\030\341\235d\335\357\020\023l\021\323\r\034\363u\303W\003\206\272\2079m\355XCM\257\264\331\266\274=I\266\340,Bm|`\316\374\226\277@x\267\303R\246:\235\313A\366\330\211\204'1\tmE\214\322r\272\254\\\367S\023g(\025@\214\310d@\216\025\321\036\001\031\251\234\206\373\010\33719gV\201kO\211\330\242\301\022D\325\354\343c=\"\022MG*<\250\326\215*\330\362ifU\303^\0059! \305\rv`\310\267\177<\232\303ioT#e5\261\264\3708<uGi\206|r\246\330\213\210\240\362r\206\373$\240\305\232p\032\243\004\202Bm\260cm)\000\272\001zy\357\263[(L\r\216\300IA\t\n\201L\300\221\213\230+l\312\274\214\266\326\325\201\255\215\334y\365\371\370\016q\3218\203\320\007n\222\312\304\t\202+JJ\305\010'y*\023\211\202\0148\020\261\346\243B4\347\026e\244F\370`\200\"\220\311\306\036\216\315\244\322\331\262-\021G{5-\251\322\032\\\034q\025\232W\271\204\335\003P\030\201\020X0\341\\\273\207e\034\217\232@X\256\344\010\312\253\273a\374\326|h\016\221b[\370D$_t\2344!W""\2245\327\342]\321?5\311]l\014\244\2460Q\305\225\014O1\251\332z\323;6\010\256\305\332o\221u\2055Nj\364\312\372\326\020\2235\324\034\261\210\276\307Z\246\323\026\206H\3461\226\r\232\260\345-\305[\205\303\027\316\266\314\234\306\325\302\370]kU\353U\312\264J\307\210\324\0329T(\026\250\317\334\235\224K`\336\263>\363\270tb\350\352\227\"\362%\353LA\211\027Q\313LN\220C\r\2133\213Q\311|\326\321\257R\000\370'+\265R5&\367T` \2221\344\310F\225\270n\236\234\340E%\205F:\233\341Y[\264\225f\313\"\347>n.\376\034\037^\372Ht?I\\\2267\353(A\367\266{\3567\315\317{+P\203\305\320I\360\216\206\022\201A\024H\301\244F\211)\373@\374tq\217\242\333\307N\334\312A4\017\326\273O\347\263&\304X\250\030\250\201\336\201\223\007(5\276\207\303 \322\233o\232\213\203\216\244\2719)Bg\002U\264\265\317 \240\302\345\373Y!\245\247\255e\244\206(f\274\260\204\362\024b\375\016\024E\266\310\\u\362v\261\362\260Zm\\\345:\337II\256x \377\225\363N\003\013X\350\233\207\320s\n\215\263ih\350\253~\346\353\323*\035\342\371p\312\365\271\010\360\034%\323\204\364\tp\231L\346\361\3323\036y/T\336;\246\337\245\327\232\305r\005E\335a\200\370\0208\022\205y\000i\376\367A\243\022g\321\00354\205f\240AEH*\323_\370\273\222)\302\204\203\373\306 @";
+    PyObject *data = __Pyx_DecompressString(cstring, 1843, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1624 bytes) */
-const char* const cstring = "x\332\325UMs\0335\030n\300\200\333\206\246\241\235\206\2413\240\264e\\\230v\301I&\345#\204I\323\204\t3-q\003\205v\350\010Y+\333jv\245\365J\353\330=\365\270\307=\356\321\307\034s\3641\307\034\367\350\243\177\002?\201W\332\265\363Q\006z\341\300\301\273\222\366\375|\336\347\221\277A\367\243F\203\205\250\303\331\036r%SHH\215X7\220\212!\245C\3562\265N\004\222\302\353!\0322\242\031\"\250\236;\351\026\321\210+D\245\320\274\031\311H!.\220\317|\031\366\034\3602\241\210R\274)\220\226\010\234\335\2736NnaR\026FE\340\275\220kR\367Xa\220\027\325\010\245\377O\276\\\270\254\213\366\270n!\335\013\030\252\024\347:$B\3316\216]r3\360\340!\243\032\271\334gBq)\324\203\361\n}\352\232\216L\200\334h\303\017t\017\251\026\201\320:\n\240\270\206\014\021\355\351\226\024\016\tC\322\333z=\234\365WQ\020\310P3wKt\210\307]\344K\227\3351\330\2021sQ\205V\020\204\252@<Sk\345\016j\202\327\3308\317\010p\222.\324\263\362\320\366\360\304\364 \033\350\221\004\264,\372\353\266\020S\262\313<^g!\340\010(\231\311A\022;\"\201\2667\266\357.}\265\204\210p\001\311\027\220^Auu\352\301p`\342\020\260\036qOC2\203\240r\320V\003\365d\204\004\2032ar\001\330\235t\320-&\220b\332,P\305\302M4\364\215\301\235\213f\245\200\216w\230\361\336$\236b\316O\221\266\211d$\\H)\306\034\"\2242\210~\333\266\371\213\260\343\007'\240T\207\2050]\315|\263\227uS\266\263Z\371\354{\342\272X\030\000L;\0100\370\262K\245\347\231\204\000\275C\352t\345\004!\215Q^\316\352\331\3431\017V]\256L^f\2637)\272m\006\321\264\02405BK05\315\204\266\374\236\214\031P\317]\\S\245\342/\031Z\371\016}\371\032A|\344GJ\243\026\001<\\\313Q\000B\004N\303\223D/.\030\022\214w\313K\216\2200\312\006\211<\2150\016\231\033Q\2061r#\013\213\220\342.\214\266\303\211\007_)\027\\c,\"?\3509\230\312\2209>\370q\233\0255\010\367\362\371q\337\020\361\244Y\344\023\020\302Y\213\002\345U%\332\n\357\006\376\027*\244\230\006\301\027* \241b\33089A\257\273\222_\014\356)p_?3\215M0>\365}r\032M\006N<OR{\273\330\342]\242\211\3637_sY\230\030\305\345\344\254\355\254ommx\036\017\024W\030o\367\272\360{""\000\354\307\217`h\217Yc\207\265#&(3\342q\216u\004<\031G\3059\0271.\250\014\200\023Pd\223\221\260\251\000\027\242lQ@\376\310gXYQ\023e&ITOP.\035\000UF  \246\352D1\n\2431R\301x\274h2m8b\266`\2049H%$\224\325\t\335\245\322\207[\245[]\370\252X-/Q\020\2116\010`\354\232F\260e\215}`\3501\237\022\264\004\367\t\203\251Z\321\2630\224a\303#MU\320\252\340\023\220\021\306V\3341\0307\"AMYP\220\312;\345.w\273\330\306\3069\r\340m\356T3$\320&\274\002\200Z@H\223|\322)WE\275PN\316\377B\004\320\245O\240C\014\367\256\271t\315\265\007\033\351F\036\274\005\256s-\210o\226\371\023\364\004O\266\007\217\300r\024\002B\212\000\260\001\332\0052\300\0308\207i\213\321]\030@\276+\2127\313\274t\263\212D\300\351.d\331\020c\273\216\375C1\035\267#\342\345\031\217e5Y\345r=q\300\272f\331\344J\033^\300]WT\013\253B\235v]\224qb=\216d\211j\340\030\213\311\201\267\003\310y\3129!'C&lhV\234\271p\265\230\354\001\226\301\251#\277Sl\307\316\035\310\027BR\026(\r\266:\214\250\206\2424S\346\tw\224\226!m\341\034\036\277\003\330\000\240\221\230$\214\002`\030\353t\200\000]\005\3779\021S\335\227,\224\312>\260\307w\331\253\251\321\315[\303R9.\305\033\311\354\250\364\336+\025W\222\353\351V\277\326\247\373\263\303\322\373\361\223\344^:\237VG\245\013\361\215x3\231O\226\323ki\273_\352o\356\317\357W\215\213\216\253\303\362\325\344~\322JI\332\036\226g\223kI;\235\032\226\247\343\265\270\026\223Q\371ZRO/\366\253\375\265a\371JRM\036\366?\350\337\003\357\305}\262\3376\021:\361N\002\366\027\343\257\223\365$Lg\207\323W\262++\203\265Am\320<\254\035\276\310\266kY\355Y\366\354y\366\234e\254\225\265x\306\375\314\027\2437\265\373\017C\217\001\230\211\303\344\303t6\275e@\030M\266\363\000\361G\327'\020\017\255\371bL\376|\367\334\371\313q;y7!\211Jo\244k\257\201\177\214x5\331\204\021,\245\035\370@N\341U\035N\317\304\275\364\355t!\255\r/\317es\337\017\332\207S\207sGSG\037e;?g?C\271\177d\177\220\2144\263&\024\355e\236?zS\2733\241\277\035T\001\216_\017\327\016\237\035\265\263\355\247\331\323\337\263\337\301\217f\324\315\\\203\310\350\r\315\376""\267\205\227.\306\013\361oI-!\257\246\376\274t\356\235\362\253v\374^\254\222\033v@&_\3712\014\346\374\005\230\343\025\020D#]K\037\033I\300\351\250|)\346F\0279c\026\342\347FVf\210\313`\2736\234\006\233d.\235J?\000\261\235\332X\035\375j\351k\224\367V\3379(\035l\016n\016j\303\351\253g<\207\227f\342\275\204\302r\271?\333\277\321\177xp\365\340\311`q@N\307/\315\000\365\312\246\226\213@Fj\316\201\247\037\177\222\223\360v\362YZM\327S\253\315(\276\037\023\240w6\363\271\021\374\376\017\007\325\203\037\007d\320;z\373\250z\264\231=\336\2019\214\376\345\373O\177\001\240n\006\236";
-    PyObject *data = __Pyx_DecompressString(cstring, 1624, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1629 bytes) */
+const char* const cstring = "x\332\325U\317s\0237\024n\212[LI\t\001\006:\355L\253\004:\206\016l\353\220I\177\245\351\2044\351\2443\320\230P(\014\214\220\265\262-\262+\255WZ\307\356)\307=\356q\217>\346\230\243\2179\346\270G\037\375'\364O\350\223vm\022\322i\271\364\320C\326Z\355{O\337\373\276\357)\337\241{Q\243\301B\324\341l\027\271\222)$\244F\254\033H\305\220\322!w\231Z#\002I\341\365\020\r\031\321\014\021T\317\223t\213h\304\025\242Rh\336\214d\244\020\027\310g\276\014{\016d\231RD)\336\024HK\004\311\356\035['\2170G\026AE\341\335\220kR\367X\021\220\203j\204\322\377\247\\.\\\326E\273\\\267\220\356\005\014U\212}\035\022\241l\033\257S\3620\310\340!\243\032\271\334gBq)\324O\343\025\372\3345\035\231\002y\320\272\037\350\036R-\002\245u\024\000\270\206\014\021\355\351\226\024\016\tC\322\333<]\316\346\253(\010d\250\231\273):\304\343.\362\245\313n\033n!\230\271\250B+\010JU\240\236\301Z\271\215\232\2205\016\316O\004:I\027\360,\337\267=<6=\310\006z \201-\313\376\232\005b \273\314\343u\026\002\217\300\222Q\016\016\261\022\t\264\265\276ug\361\233ED\204\013L\276\202\343\025\240\253S\017\304\001\305\241`=\342\236\206\303\014\203\312A\233\r\324\223\021\022\014`\202r\001\304\035O\320-&\220b\332,P\305\322M4\364\215!\235\213f\245\240\216w\230\311\336 \236b\316\257\221\266\007\311H\270p\244\030{\210P\312\240\372M\333\346o\302\312\017I`\251\016\013A]\315|\363.\353\006\266\263R\271\365#q],\014\001\246\035\004\034|\325%Q(C\202\375\035\252\277T!\3054\010\276T\001\t\025\303>\321-'\350u\251\364<\203\t\324qH\235.\037\363\254\251\223#^ys{l\225\025\227+\003\215Y\200M\212n\032\255\232\326%\246\r\350\032\204\325Lh;\002\023'\2000y\212k\032Q\374\017\206\226\177@_\235\362\220\217\374Hi\324\"@\231km\014\\\211\300ix\222\350\273\013\306'\343\267\245EGHP\273A\"O#\214C\346F\224a\214\334\3102'\244\270\003\352w8\361\340+\345\202k\214E\344\007=\007S\0312\307\207<nOE\r\302\275\\b\356\033\257\036\017\213\014s\247\"\n!V\226\363\273\301=A\336\351=\003|\302\341\211\357\223\335h\2429\361<I\355\005c\301\271D\023\347o\276\346\223aj\024\367\223""\263\272\275\266\271\271\356y<P\\a\274\325\353\302\337O0\000\370\001\210\362\2205\266Y;b\20223?\316\353Q\002\037\214\253\342\334\216\030\027n\006B\t\014e\223\221\260\251\240o\242,(\360\177\3443\254\354\\\023e\224\"\252'(\227\016\220&#\230!\246\216\271\321\021m\345\300\256\247\234c~\254\023\305(hc\306\t\343\361\242\311\2641\211y\205*\230\3038\205\204\262:\241;T\372p\363t\253\013\337\024\253\245E\n\203\244\rE\030\273\246Slmc\037\030H\310e\202\236\341\316a \253\275\030X\010\300\032\036i\252\302W\205\241\300\215\000\253\270\2070nD\202\032X\000H\345Tp\227\273]lk\343\334\007\360k\356]\243\"\314/\374\004\240\205\200\222\346\360\t\025\\\025x\001N>\000\305\024@\227>\201\0161\334\315\346b6W#\274H7\362\340W\340:\327\202\370f\231?a\240\340\311v\341\021X\223BA8\"\000n\200\326@\006\030\303\214c\332bt\007\024\312\337\n\360f\231C7\253H\004\234\356\300)\353b\034\327\261\377tL\307\355\210x\371\211\257\347j\262\312\347\365\330\006\353\232e\223+m\214\003\367a\201\026V\305x\332u\001\343\330z\\\311:\331\320a\374\204\215\323\n\223\270p{\230\372\001\226\301\211-\277S\274\216\335\324\201\212!\224e\201\322\020\253\303\210j8V3e\236p\ri\031\322\026\316\t\360;\320=P\026\211\311\201Q\000\036b\235\016H\334U\360\237'b\252\373\007\013\245\262\017\354\361\035\26675\272~cX*\307\245x=\231\035\225\316\356\251\270\222|\222n\366k}\272?;,}\030?N\276N\347\322\352\250\364A<\037o$s\311Rz5m\367K\375\215\375\271\375\252I\321quX\276\222\334KZ)I\333\303\362lr5i\247S\303\362t\274\032\327b2*_M\352\351\371~\265\277:,_N\252\311\375\376\245\376\327\220}w\237\354\267M\205N\274\235@\374\371\370\333d-\t\323\331\341\364\345\354\362\362`uP\0334\017k\207\257\262\255ZV{\226={\221\275`\031ke-\236q?\363\305\350m\343\376\303\322c\002f\3420\371(\235Mo\030\022F\223\3279\240\370\343O&\024\017m\370\335\230\374\371\376;\347.\306\355\344\375\204$*\235OWO\221\377\232\361j\262\001\022,\246\035\370@N\360U\035N\317\304\275\364L\272\220\326\206\027\257e\327~\034\264\017\247\016\257\035M\035}\234m?\312\036\001\334\227\331K\222\221f\326""\004\320^\346\371\243\267\215{\243\364\367\203*\320\361\344p\365\360\331Q;\333z\232=}\236=\207<\232Q7s\r#\243\267\014\373\337\002/\235\217\027\342\337\223ZB\366\246\376\274\360\316{\345\275v|6V\311\274\025\310\234W\276\010\302\234\373\000t\274\014\003\321HW\323\207f$`wT\276\020s3\027\271c\026\342\027f\254\214\210K\020\273:\234\206\230\344Z:\225^\202a;\361b\347\350\211\265\257\231\274w\373\316A\351`cp}P\033N_y#sxa&\336M(,\227\372\263\375\371\376\375\203+\007\217\007w\007\344d\375\322\014X\257l\260\234\0073R\263\017>\375\364\263\334\2047\223[i5]K\355lF\361\275\230\200\275\263\231/\314\300\357\377|P=\370e@\006\275\2433G\325\243\215\354\3416\3500\372\227\357\277\376\005e:\010\366";
+    PyObject *data = __Pyx_DecompressString(cstring, 1629, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (3207 bytes) */
-const char* const bytes = ": Buffer view does not expose stridesCan only create a buffer that is contiguous in memory.Cannot assign to read-only memoryviewCannot create writable memory view from read-only memoryviewCannot index with type 'Cannot transpose memoryview with indirect dimensionsDimension %d is not directEmpty shape tuple for cython.arrayIndirect dimensions not supportedInvalid mode, expected 'c' or 'fortran', got Invalid shape in axis <MemoryView of Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.Out of bounds on buffer access (axis Unable to convert item to object.>')?add_note and  at 0xcollections.abc<contiguous and direct><contiguous and indirect>disableenablegc (got got differing extents in dimension isenableditemsize <= 0 for cython.arraym must have dtype of np.float32 or np.float64.no default __reduce__ due to non-trivial __cinit__numpy._core.multiarray failed to importnumpy._core.umath failed to import object>snqs_kpm/src_cpp/sparse_math.pyx<strided and direct><strided and direct or indirect><strided and indirect>unable to allocate array data.unable to allocate shape and strides.ASCIIEllipsis__Pyx_PyDict_NextRefSequenceView.MemoryViewabcallocate_buffer__annotate__arangeargsortasarrayassume_sortedastypeasyncio.coroutinesbasec__class____class_getitem__cline_in_tracebackcomplex128complex64countdata__dict__dtypedtype_is_objectencodeenumerateerrorflagsfloat32float64formatfortran__func____getstate__ididx_type__import__indexindicesindptrint32_is_coroutineiscomplexobjitemsitemsizem__main__memviewmode__module__n_bitname__name__ndim__new__npnumpyobjoutpackparpop__pyx_checksum__pyx_state__pyx_type__pyx_unpickle_Enum__pyx_vtable____qualname____reduce____reduce_cython____reduce_ex__register__set_name__setdefault__setstate____setstate_cython__shapesizesnqs_kpm.nqs.utils.sparse_mathsort_argssparse_dense_exp_opsparse_dense_mvsparse_sparse_mvstartstepstopstructt""__test__timetorch__type_mvunpackunsort_argsupdatevv_idxsvaluesxzeroszeros_like\200\001\340#$\330\004\010\210\004\210E\220\021\340\004\007\200s\210'\220\033\230I\240Q\240c\250\021\330\004\r\210V\2207\230!\2301\340\004\n\210\"\210F\220!\2206\230\026\230q\240\004\240F\250!\2501\340\004\007\200t\2101\330\010\024\220B\220h\230a\230q\330\010\021\220\026\220q\230\001\330\010\014\210A\210Q\210a\340\010\026\220b\230\013\2401\240A\330\010\023\2201\220M\240\022\2407\250!\2503\250a\250q\340\004\007\200v\210S\220\001\330\010\013\2109\220C\220r\230\021\330\014\023\320\023<\270A\270Q\270g\300Q\300j\320PQ\320QZ\320Z]\320]e\320eh\320hi\320im\320mn\340\014\023\320\023<\270A\270Q\270g\300Q\300j\320PQ\320QZ\320Z]\320]e\320eh\320hi\320im\320mn\340\010\013\2109\220C\220r\230\021\330\014\023\320\023<\270A\270Q\270g\300Q\300j\320PQ\320QZ\320Z]\320]e\320eh\320hi\320im\320mn\340\014\023\320\023<\270A\270Q\270g\300Q\300j\320PQ\320QZ\320Z]\320]e\320eh\320hi\320im\320mn\340\004\007\200t\2101\330\010\017\210r\220\030\230\021\230$\230a\230q\340\010\017\210r\220\030\230\021\230!\200\001\340\032\033\330\004\010\210\004\210E\220\021\330\004\007\200t\2103\210a\360\006\000\t\020\210q\220\006\220a\220s\230\"\230A\340\004\007\200s\210'\220\033\230I\240Q\240c\250\021\340\004\n\210\"\210F\220!\2201\220F\230!\2304\230v\240Q\240a\340\004\007\200v\210S\220\001\330\010\013\2101\330\014\017\210y\230\003\2302\230Q\330\020\027\320\027?\270q\300\001\300\027\310\001\310\032\320ST\320T]\320]`\320`a\320ag\320gh\320hl\320lm\340\020\027\320\027?\270q\300\001\300\027\310\001\310\032\320ST\320T]\320]`\320`a\320ag\320gh\320hl\320lm\340\014\017\210y\230\003\2302\230Q\330\020\027\320\027;\2701\270A\270W\300A\300Z\310q\320PY\320Y\\\320\\]\320]c\320cd\320dh\320hi\340\020\027\320\027;\2701\270A\270W\300A\300Z\310q\320PY\320Y\\\320\\]\320]c\320cd\320dh\320hi\340\010\013\2101\330\014\017\210y\230\003\2302\230Q\330\020\027\320\027?\270q\300\001\300\027\310\001\310\032\320ST\320T]\320]`\320`a\320ag\320gh\320hl\320lm\340\020\027""\320\027?\270q\300\001\300\027\310\001\310\032\320ST\320T]\320]`\320`a\320ag\320gh\320hl\320lm\340\014\017\210y\230\003\2302\230Q\330\020\027\320\027;\2701\270A\270W\300A\300Z\310q\320PY\320Y\\\320\\]\320]c\320cd\320dh\320hi\340\020\027\320\027;\2701\270A\270W\300A\300Z\310q\320PY\320Y\\\320\\]\320]c\320cd\320dh\320hi\340\004\013\2102\210X\220Q\220a\200\001\360\016\000\005\010\200q\210\007\210s\220\"\220F\230!\2302\230Q\330\010\020\220\001\330\t\n\210'\220\023\220B\220f\230A\230R\230q\330\010\020\220\001\340\010\016\210i\220q\230\001\340\004\007\200t\2102\210]\230!\2301\330\010\013\2106\220\023\220A\330\014\020\220\001\220\027\230\001\230\022\2301\340\014\020\220\001\220\027\230\001\230\022\2301\340\010\014\210A\210W\220C\220r\230\026\230q\240\002\240.\260\004\260F\270#\270Q\330\014\024\220A\330\014\020\220\001\220\027\230\001\230\022\2301\330\016\017\210w\220c\230\022\2306\240\021\240\"\240M\260\024\260V\2703\270a\330\014\020\220\001\220\027\230\001\230\022\2301\340\004\017\210q\220\010\230\001\340\004\013\2103\210c\220\027\230\001\200\001\340\036\037\340\004\007\200s\210(\220)\2301\230C\230q\340\004\007\200u\210B\210a\330\010\017\320\017*\250!\2501\250G\2601\260J\270a\270y\310\003\3101\310F\320RS\320ST\340\010\017\320\017*\250!\2501\250G\2601\260J\270a\270y\310\003\3101\310F\320RS\320STO";
+    #else /* compression: none (3213 bytes) */
+const char* const bytes = ": Buffer view does not expose stridesCan only create a buffer that is contiguous in memory.Cannot assign to read-only memoryviewCannot create writable memory view from read-only memoryviewCannot index with type 'Cannot transpose memoryview with indirect dimensionsDimension %d is not directEmpty shape tuple for cython.arrayIndirect dimensions not supportedInvalid mode, expected 'c' or 'fortran', got Invalid shape in axis <MemoryView of Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.Out of bounds on buffer access (axis Unable to convert item to object.>')?add_note and  at 0xaurora_mkct/src_cpp/sparse_math.pyxcollections.abc<contiguous and direct><contiguous and indirect>disableenablegc (got got differing extents in dimension isenableditemsize <= 0 for cython.arraym must have dtype of np.float32 or np.float64.no default __reduce__ due to non-trivial __cinit__numpy._core.multiarray failed to importnumpy._core.umath failed to import object><strided and direct><strided and direct or indirect><strided and indirect>unable to allocate array data.unable to allocate shape and strides.ASCIIEllipsis__Pyx_PyDict_NextRefSequenceView.MemoryViewabcallocate_buffer__annotate__arangeargsortasarrayassume_sortedastypeasyncio.coroutinesaurora_mkct.nqs.utils.sparse_mathbasec__class____class_getitem__cline_in_tracebackcomplex128complex64countdata__dict__dtypedtype_is_objectencodeenumerateerrorflagsfloat32float64formatfortran__func____getstate__ididx_type__import__indexindicesindptrint32_is_coroutineiscomplexobjitemsitemsizem__main__memviewmode__module__n_bitname__name__ndim__new__npnumpyobjoutpackparpop__pyx_checksum__pyx_state__pyx_type__pyx_unpickle_Enum__pyx_vtable____qualname____reduce____reduce_cython____reduce_ex__register__set_name__setdefault__setstate____setstate_cython__shapesizesort_argssparse_dense_exp_opsparse_dense_mvsparse_sparse_mvstartstepstops""tructt__test__timetorch__type_mvunpackunsort_argsupdatevv_idxsvaluesxzeroszeros_like\200\001\340#$\330\004\010\210\004\210E\220\021\340\004\007\200s\210'\220\033\230I\240Q\240c\250\021\330\004\r\210V\2207\230!\2301\340\004\n\210\"\210F\220!\2206\230\026\230q\240\004\240F\250!\2501\340\004\007\200t\2101\330\010\024\220B\220h\230a\230q\330\010\021\220\026\220q\230\001\330\010\014\210A\210Q\210a\340\010\026\220b\230\013\2401\240A\330\010\023\2201\220M\240\022\2407\250!\2503\250a\250q\340\004\007\200v\210S\220\001\330\010\013\2109\220C\220r\230\021\330\014\023\320\023<\270A\270Q\270g\300Q\300j\320PQ\320QZ\320Z]\320]e\320eh\320hi\320im\320mn\340\014\023\320\023<\270A\270Q\270g\300Q\300j\320PQ\320QZ\320Z]\320]e\320eh\320hi\320im\320mn\340\010\013\2109\220C\220r\230\021\330\014\023\320\023<\270A\270Q\270g\300Q\300j\320PQ\320QZ\320Z]\320]e\320eh\320hi\320im\320mn\340\014\023\320\023<\270A\270Q\270g\300Q\300j\320PQ\320QZ\320Z]\320]e\320eh\320hi\320im\320mn\340\004\007\200t\2101\330\010\017\210r\220\030\230\021\230$\230a\230q\340\010\017\210r\220\030\230\021\230!\200\001\340\032\033\330\004\010\210\004\210E\220\021\330\004\007\200t\2103\210a\360\006\000\t\020\210q\220\006\220a\220s\230\"\230A\340\004\007\200s\210'\220\033\230I\240Q\240c\250\021\340\004\n\210\"\210F\220!\2201\220F\230!\2304\230v\240Q\240a\340\004\007\200v\210S\220\001\330\010\013\2101\330\014\017\210y\230\003\2302\230Q\330\020\027\320\027?\270q\300\001\300\027\310\001\310\032\320ST\320T]\320]`\320`a\320ag\320gh\320hl\320lm\340\020\027\320\027?\270q\300\001\300\027\310\001\310\032\320ST\320T]\320]`\320`a\320ag\320gh\320hl\320lm\340\014\017\210y\230\003\2302\230Q\330\020\027\320\027;\2701\270A\270W\300A\300Z\310q\320PY\320Y\\\320\\]\320]c\320cd\320dh\320hi\340\020\027\320\027;\2701\270A\270W\300A\300Z\310q\320PY\320Y\\\320\\]\320]c\320cd\320dh\320hi\340\010\013\2101\330\014\017\210y\230\003\2302\230Q\330\020\027\320\027?\270q\300\001\300\027\310\001\310\032\320ST\320T]\320]`\320`a\320ag\320gh\320hl\320lm\340""\020\027\320\027?\270q\300\001\300\027\310\001\310\032\320ST\320T]\320]`\320`a\320ag\320gh\320hl\320lm\340\014\017\210y\230\003\2302\230Q\330\020\027\320\027;\2701\270A\270W\300A\300Z\310q\320PY\320Y\\\320\\]\320]c\320cd\320dh\320hi\340\020\027\320\027;\2701\270A\270W\300A\300Z\310q\320PY\320Y\\\320\\]\320]c\320cd\320dh\320hi\340\004\013\2102\210X\220Q\220a\200\001\360\016\000\005\010\200q\210\007\210s\220\"\220F\230!\2302\230Q\330\010\020\220\001\330\t\n\210'\220\023\220B\220f\230A\230R\230q\330\010\020\220\001\340\010\016\210i\220q\230\001\340\004\007\200t\2102\210]\230!\2301\330\010\013\2106\220\023\220A\330\014\020\220\001\220\027\230\001\230\022\2301\340\014\020\220\001\220\027\230\001\230\022\2301\340\010\014\210A\210W\220C\220r\230\026\230q\240\002\240.\260\004\260F\270#\270Q\330\014\024\220A\330\014\020\220\001\220\027\230\001\230\022\2301\330\016\017\210w\220c\230\022\2306\240\021\240\"\240M\260\024\260V\2703\270a\330\014\020\220\001\220\027\230\001\230\022\2301\340\004\017\210q\220\010\230\001\340\004\013\2103\210c\220\027\230\001\200\001\340\036\037\340\004\007\200s\210(\220)\2301\230C\230q\340\004\007\200u\210B\210a\330\010\017\320\017*\250!\2501\250G\2601\260J\270a\270y\310\003\3101\310F\320RS\320ST\340\010\017\320\017*\250!\2501\250G\2601\260J\270a\270y\310\003\3101\310F\320RS\320STO";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
@@ -26359,22 +26353,22 @@ static int __Pyx_CreateCodeObjects(__pyx_mstatetype *__pyx_mstate) {
   {
     const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 4, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 15};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_m, __pyx_mstate->__pyx_n_u_v, __pyx_mstate->__pyx_n_u_n_bit, __pyx_mstate->__pyx_n_u_idx_type};
-    __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_snqs_kpm_src_cpp_sparse_math_pyx, __pyx_mstate->__pyx_n_u_type_mv, __pyx_mstate->__pyx_kp_b_iso88591_q_s_F_2Q_BfARq_iq_t2_1_6_A_1_1, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aurora_mkct_src_cpp_sparse_math, __pyx_mstate->__pyx_n_u_type_mv, __pyx_mstate->__pyx_kp_b_iso88591_q_s_F_2Q_BfARq_iq_t2_1_6_A_1_1, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
   }
   {
     const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 7, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 49};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_m, __pyx_mstate->__pyx_n_u_v, __pyx_mstate->__pyx_n_u_par, __pyx_mstate->__pyx_n_u_t, __pyx_mstate->__pyx_n_u_n_bit, __pyx_mstate->__pyx_n_u_idx_type, __pyx_mstate->__pyx_n_u_out};
-    __pyx_mstate_global->__pyx_codeobj_tab[1] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_snqs_kpm_src_cpp_sparse_math_pyx, __pyx_mstate->__pyx_n_u_sparse_dense_mv, __pyx_mstate->__pyx_kp_b_iso88591_E_t3a_q_as_A_s_IQc_F_1F_4vQa_vS, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[1])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[1] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aurora_mkct_src_cpp_sparse_math, __pyx_mstate->__pyx_n_u_sparse_dense_mv, __pyx_mstate->__pyx_kp_b_iso88591_E_t3a_q_as_A_s_IQc_F_1F_4vQa_vS, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[1])) goto bad;
   }
   {
     const __Pyx_PyCode_New_function_description descr = {4, 0, 0, 10, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 251};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_m, __pyx_mstate->__pyx_n_u_v, __pyx_mstate->__pyx_n_u_v_idxs, __pyx_mstate->__pyx_n_u_assume_sorted, __pyx_mstate->__pyx_n_u_t, __pyx_mstate->__pyx_n_u_n_bit, __pyx_mstate->__pyx_n_u_idx_type, __pyx_mstate->__pyx_n_u_out, __pyx_mstate->__pyx_n_u_sort_args, __pyx_mstate->__pyx_n_u_unsort_args};
-    __pyx_mstate_global->__pyx_codeobj_tab[2] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_snqs_kpm_src_cpp_sparse_math_pyx, __pyx_mstate->__pyx_n_u_sparse_sparse_mv, __pyx_mstate->__pyx_kp_b_iso88591_E_s_IQc_V7_1_F_6_q_F_1_t1_Bhaq, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[2])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[2] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aurora_mkct_src_cpp_sparse_math, __pyx_mstate->__pyx_n_u_sparse_sparse_mv, __pyx_mstate->__pyx_kp_b_iso88591_E_s_IQc_V7_1_F_6_q_F_1_t1_Bhaq, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[2])) goto bad;
   }
   {
     const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 4, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 411};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_m, __pyx_mstate->__pyx_n_u_v, __pyx_mstate->__pyx_n_u_par, __pyx_mstate->__pyx_n_u_n_bit};
-    __pyx_mstate_global->__pyx_codeobj_tab[3] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_snqs_kpm_src_cpp_sparse_math_pyx, __pyx_mstate->__pyx_n_u_sparse_dense_exp_op, __pyx_mstate->__pyx_kp_b_iso88591_s_1Cq_uBa_1G1Jay_1FRSST_1G1Jay, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[3])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[3] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aurora_mkct_src_cpp_sparse_math, __pyx_mstate->__pyx_n_u_sparse_dense_exp_op, __pyx_mstate->__pyx_kp_b_iso88591_s_1Cq_uBa_1G1Jay_1FRSST_1G1Jay, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[3])) goto bad;
   }
   Py_DECREF(tuple_dedup_map);
   return 0;
