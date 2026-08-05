@@ -239,6 +239,10 @@ class OptimizerBase(ABC):
                                        states will be computed.
         ret_complex : Return as compelx numpy array (False) or complex torch array (True default).
         '''
+        # Keep a one-state sample as a length-one index array; sparse slicing
+        # below assumes array semantics even when sampling collapses to one basis state.
+        states_idx = np.atleast_1d(self.hilbert.to_idx_array(states_idx))
+
         if psi is None:
             psi = self.wavefunction.psi(self.hilbert.idx2state(states_idx, use_restricted_idxs=False), ret_complex=True)
         else:
@@ -312,7 +316,7 @@ class OptimizerBase(ABC):
                 t = time.time()
 
         # 2.Compute the local energies for each state (no network gradients requried): E_loc(|s>).
-        e_loc = self.calculate_local_energy(states_idx.squeeze(), psi=cplx.exp(log_psi.detach()))
+        e_loc = self.calculate_local_energy(states_idx, psi=cplx.exp(log_psi.detach()))
         if self.verbose:
             print(f"e_loc : {time.time()-t:.4f}s")
             t = time.time()
@@ -372,7 +376,7 @@ class OptimizerBase(ABC):
         with torch.no_grad():
             # 6. From the local energies of each state, calculate the overall energy estimation and their varience.
             if log_psi_eval is not None:
-                e_loc = self.calculate_local_energy(states_idx.squeeze(), psi=cplx.exp(log_psi_eval.detach()))
+                e_loc = self.calculate_local_energy(states_idx, psi=cplx.exp(log_psi_eval.detach()))
 
             sample_weights /= sample_weights.sum()
 
@@ -805,7 +809,7 @@ class PartialSamplingOptimizer(OptimizerBase):
 
         print(f"Diagonalising sampled Hilbert subspace of size: {n_unq}x{n_unq}", end="...")
 
-        H = self.pauli_hamiltonian.get_H(self.hilbert.state2idx(states, use_restricted_idxs=False).squeeze())
+        H = self.pauli_hamiltonian.get_H(self.hilbert.state2idx(states, use_restricted_idxs=False))
         # ARPACK cannot handle k >= N - 1; tiny H2 sampled spaces need dense diagonalisation.
         if H.shape[0] <= 2:
             eig_vals, eig_vecs = sp.linalg.eig(H.toarray())

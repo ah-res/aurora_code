@@ -1025,9 +1025,16 @@ electronic NQS is trained with the standard VMC path and exported with
 `snqs_kpm.nqs.run_moments`.  The ELPH-NQS backend defaults to sampled VMC:
 
 ```text
+--retrain-nqs
+--retrain-elph-nqs
 --elph-nqs-backend vmc
 --elph-nqs-qubit-phonons
 ```
+
+Both electronic NQS and ELPH-NQS retraining are enabled by default in
+`main_total.py` so publication runs rebuild the neural states unless told
+otherwise.  Reuse existing caches with `--no-retrain-nqs` and
+`--no-retrain-elph-nqs`.
 
 `main_total.py` loads the exported electronic NQS `psi0.npy` and passes it into
 both ELPH-NQS branches as the warm-start state.  The unencoded branch exports a

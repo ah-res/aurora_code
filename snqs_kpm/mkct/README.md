@@ -52,13 +52,19 @@ Example:
   --run-fci
 ```
 
-The electronic NQS stage uses the repository's standard VMC training path.  The
-ELPH-NQS stages also default to the VMC backend:
+The electronic NQS stage uses the repository's standard VMC training path and
+rebuilds the electronic NQS by default.  The ELPH-NQS stages also default to the
+VMC backend and rebuild their coupled NQS artifacts by default:
 
 ```text
+--retrain-nqs
+--retrain-elph-nqs
 --elph-nqs-backend vmc
 --elph-nqs-qubit-phonons
 ```
+
+Reuse existing electronic or ELPH-NQS caches with `--no-retrain-nqs` and
+`--no-retrain-elph-nqs`.
 
 `main_total.py` enables molecule-aware electronic NQS defaults by default:
 sample counts are derived from the active-sector dimension, `output_freq`
