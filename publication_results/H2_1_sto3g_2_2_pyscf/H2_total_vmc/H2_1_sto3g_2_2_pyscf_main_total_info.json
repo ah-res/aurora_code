@@ -16,7 +16,7 @@
         ],
         [
           16,
-          1.3201531465283626e-06
+          1.256241949045344e-06
         ]
       ],
       "use_nqs": true,
@@ -34,9 +34,9 @@
       "elph_nqs_result_variant": "qphonon_vmc",
       "elph_nqs_exported": true,
       "elph_nqs_backend": "vmc",
-      "elph_nqs_export_elapsed_s": 23.494500333967153,
+      "elph_nqs_export_elapsed_s": 21.945579332998022,
       "elph_nqs_encoding_elapsed_s": 0.0,
-      "elph_nqs_training_elapsed_s": 21.61143724998692,
+      "elph_nqs_training_elapsed_s": 20.12022275000345,
       "elph_nqs_training_history": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_training_history.csv",
       "elph_nqs_training_curve_png": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_training_curve.png",
       "elph_nqs_training_curve_pdf": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_training_curve.pdf"
@@ -65,9 +65,9 @@
       "elph_nqs_result_variant": "qphonon_vmc_enc_f4_r2",
       "elph_nqs_exported": true,
       "elph_nqs_backend": "vmc",
-      "elph_nqs_export_elapsed_s": 19.225656250026077,
+      "elph_nqs_export_elapsed_s": 19.86819629103411,
       "elph_nqs_encoding_elapsed_s": 0.0,
-      "elph_nqs_training_elapsed_s": 18.60717716696672,
+      "elph_nqs_training_elapsed_s": 19.299294958007522,
       "elph_nqs_training_history": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_enc_f4_r2_training_history.csv",
       "elph_nqs_training_curve_png": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_enc_f4_r2_training_curve.png",
       "elph_nqs_training_curve_pdf": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_enc_f4_r2_training_curve.pdf"
