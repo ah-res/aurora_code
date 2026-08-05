@@ -46,9 +46,11 @@ def resolve_sampling_defaults(
         raise ValueError("sector_dimension must be positive.")
 
     derived_n_unq_samps_max = min(sector_dimension, 5000)
-    derived_n_unq_samps_min = max(
-        10,
-        min(sector_dimension // 2, derived_n_unq_samps_max),
+    # Tiny systems can have fewer than ten basis states; keep the requested
+    # unique-sample window inside the molecular sector dimension.
+    derived_n_unq_samps_min = min(
+        derived_n_unq_samps_max,
+        max(1, sector_dimension // 2),
     )
     derived_n_samps = max(1000, 50 * sector_dimension)
     derived_n_samps_max = max(derived_n_samps * 10, 500 * sector_dimension)

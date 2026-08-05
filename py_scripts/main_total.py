@@ -46,7 +46,12 @@ def parse_args():
     parser.add_argument("--save", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--dry-run", action="store_true")
 
-    parser.add_argument("--retrain-nqs", action="store_true")
+    parser.add_argument(
+        "--retrain-nqs",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Retrain the electronic NQS before MKCT-NQS; use --no-retrain-nqs to reuse caches.",
+    )
     parser.add_argument("--nqs-device", choices=("cpu", "torch_cpu", "cuda"), default="torch_cpu")
     parser.add_argument("--nqs-train-epochs", type=int, default=3000)
     parser.add_argument("--nqs-seed", type=int, default=111)
@@ -81,7 +86,12 @@ def parse_args():
     parser.add_argument("--elph-mode-hr-cutoff", type=float, default=0.01)
     parser.add_argument("--elph-eigsh-tol", type=float, default=1e-10)
     parser.add_argument("--elph-eigsh-maxiter", type=int, default=1000)
-    parser.add_argument("--retrain-elph-nqs", action="store_true")
+    parser.add_argument(
+        "--retrain-elph-nqs",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Retrain ELPH-NQS artifacts before MKCT-NQS-ELPH; use --no-retrain-elph-nqs to reuse caches.",
+    )
     parser.add_argument("--elph-nqs-train-epochs", type=int, default=3000)
     parser.add_argument("--elph-nqs-lr", type=float, default=0.005)
     parser.add_argument("--elph-nqs-seed", type=int, default=0)

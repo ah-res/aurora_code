@@ -1,5 +1,6 @@
 import torch
 from torch import nn
+from scipy import sparse
 
 from snqs_kpm.nqs.optimizer.energy import OptimizerBase
 
@@ -57,6 +58,23 @@ class _OptimizerResetHarness(OptimizerBase):
         raise NotImplementedError()
 
 
+class _OneStateHilbert:
+    def to_idx_array(self, values):
+        return torch.as_tensor(values).detach().cpu().numpy().astype("int64")
+
+
+class _OneStateHamiltonian:
+    def __init__(self):
+        self.updated_indices = None
+
+    def update_H(self, states_idx, check_unseen=True, assume_unique=True):
+        self.updated_indices = states_idx
+
+    def get_H(self, states_idx):
+        assert len(states_idx) == 1
+        return sparse.csr_matrix([[2.0]])
+
+
 def _all_parameters(wavefunction):
     return list(wavefunction.model.parameters())
 
@@ -111,3 +129,15 @@ def test_reset_optimizer_preserves_parameters_and_clears_adam_state():
     )
     assert harness.optimizer.state
     assert all(step == 1 for step in _adam_steps(harness.optimizer))
+
+
+def test_calculate_local_energy_keeps_single_sample_indices_one_dimensional():
+    harness = _OptimizerResetHarness(_ToyWavefunction())
+    harness.hilbert = _OneStateHilbert()
+    harness.pauli_hamiltonian = _OneStateHamiltonian()
+
+    psi = torch.tensor([[1.0, 0.0]])
+    local_energy = harness.calculate_local_energy(torch.tensor(0), psi=psi)
+
+    assert harness.pauli_hamiltonian.updated_indices.shape == (1,)
+    torch.testing.assert_close(local_energy, torch.tensor([[2.0, -0.0]]))

@@ -75,6 +75,12 @@ def test_relative_global_norm_perturbation_is_reproducible_and_trainable_only():
 
 
 def test_resolve_sampling_defaults_scales_with_sector_size():
+    assert ngs.resolve_sampling_defaults(4) == {
+        "n_samps": 1000,
+        "n_samps_max": 10000,
+        "n_unq_samps_min": 2,
+        "n_unq_samps_max": 4,
+    }
     assert ngs.resolve_sampling_defaults(36) == {
         "n_samps": 1800,
         "n_samps_max": 18000,

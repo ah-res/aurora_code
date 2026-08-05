@@ -119,6 +119,9 @@ class __PauliHamiltonianBase(ABC):
             idxs = idxs.detach().cpu().numpy()
         else:
             idxs = np.asarray(idxs)
+        # A collapsed VMC sample can request one state; keep scipy sparse fancy
+        # indexing in its expected 1D form rather than a 0D scalar.
+        idxs = np.atleast_1d(idxs)
         return self.H[idxs[:, np.newaxis], idxs]
     
     def __get_new_dip_series_subspace(self, n, idxs):
@@ -126,6 +129,7 @@ class __PauliHamiltonianBase(ABC):
             idxs = idxs.detach().cpu().numpy()
         else:
             idxs = np.asarray(idxs)
+        idxs = np.atleast_1d(idxs)
         return self.dip_series[n][idxs[:, np.newaxis], idxs]
     
     def get_H(self, idxs=None):
