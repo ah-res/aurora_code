@@ -23,6 +23,7 @@ from aurora_mkct.elph import (
     identity_phonon_encoders,
     load_active_space_states,
     optimize_molecular_phonon_encoders,
+    save_molecular_phonon_encoder_result,
 )
 from aurora_mkct.elph.elph_nqs import _encoder_stationarity_residual_matrix
 from aurora_mkct.filenames import elph_nqs_artifact_name, nqs_artifact_name
@@ -200,6 +201,55 @@ def test_molecular_encoder_optimizer_returns_orthonormal_encoders(tmp_path):
     np.testing.assert_allclose(encoder.T @ encoder, np.eye(1), atol=1e-12)
     assert result["history"][0]["macroiteration"] == 0
     assert np.isfinite(result["energy"])
+    assert result["n_macroiterations"] == 1
+    assert result["max_macroiterations"] == 1
+    assert "final_energy_change" in result
+    assert "final_c_change" in result
+    assert "final_residual" in result
+
+
+def test_molecular_encoder_saver_writes_history_and_plot(tmp_path):
+    result = {
+        "encoders": (np.array([[1.0], [0.0]]),),
+        "history": [
+            {
+                "macroiteration": 0,
+                "energy": -1.0,
+                "energy_change": np.inf,
+                "c_change": 1.0e-2,
+                "orthonormality_error": 0.0,
+                "encoder_residual_before": 1.0e-1,
+                "encoder_residual_after": 1.0e-2,
+            },
+            {
+                "macroiteration": 1,
+                "energy": -1.1,
+                "energy_change": 1.0e-1,
+                "c_change": 1.0e-4,
+                "orthonormality_error": 0.0,
+                "encoder_residual_before": 1.0e-2,
+                "encoder_residual_after": 1.0e-4,
+            },
+        ],
+        "converged": True,
+        "n_macroiterations": 2,
+        "max_macroiterations": 50,
+        "final_energy_change": 1.0e-1,
+        "final_c_change": 1.0e-4,
+        "final_residual": 1.0e-4,
+    }
+
+    encoder_path, history_path, plot_path = save_molecular_phonon_encoder_result(
+        tmp_path / "encoders.npz", result
+    )
+
+    assert encoder_path.is_file()
+    assert history_path.is_file()
+    assert plot_path.is_file()
+    assert plot_path.stat().st_size > 0
+    with np.load(encoder_path) as archive:
+        assert bool(archive["converged"])
+        assert int(archive["n_macroiterations"]) == 2
 
 
 def test_encoder_residual_discards_small_imaginary_noise():
