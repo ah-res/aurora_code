@@ -13,6 +13,31 @@ from snqs_kpm.chem import MolecularData
 from snqs_kpm.transforms import get_fermion_operator, jordan_wigner
 from snqs_kpm.chem import dipole_moments
 
+
+def torch_execution_summary(requested_device=None):
+    """Describe the actual Torch execution device for reproducible run logs."""
+    actual_device = torch.device(
+        requested_device
+        if requested_device is not None
+        else ("cuda" if torch.cuda.is_available() else "cpu")
+    )
+    if actual_device.type == "cuda" and torch.cuda.is_available():
+        index = (
+            torch.cuda.current_device()
+            if actual_device.index is None
+            else actual_device.index
+        )
+        name = torch.cuda.get_device_name(index)
+        capability = torch.cuda.get_device_capability(index)
+        return (
+            f"Torch CUDA device cuda:{index} ({name}, "
+            f"compute capability {capability[0]}.{capability[1]})"
+        )
+    if actual_device.type == "cuda":
+        return "Torch CPU (CUDA requested but unavailable)"
+    return "Torch CPU"
+
+
 def load_molecule(fname, hamiltonian_fname=None, 
                   verbose=True):
     path = os.path.split(fname)[0]

@@ -528,6 +528,11 @@ def _run_pyscf_dft_geometry_and_vibrations(
         verbose=0,
     )
     use_gpu = _gpu4pyscf_is_available()
+    print(
+        "PySCF DFT execution device preference: {}.".format(
+            "CUDA (GPU4PySCF)" if use_gpu else "CPU"
+        )
+    )
     optimization_used_gpu = False
 
     if reoptimise_geometry:
@@ -555,6 +560,11 @@ def _run_pyscf_dft_geometry_and_vibrations(
                 pyscf_molecule, functional, False
             )
             pyscf_molecule = optimize(optimization_method)
+        print(
+            "PySCF DFT geometry optimization execution device: {}.".format(
+                "CUDA (GPU4PySCF)" if optimization_used_gpu else "CPU"
+            )
+        )
 
     dft_method, calculation_used_gpu = _build_pyscf_dft_method(
         pyscf_molecule, functional, use_gpu
@@ -581,6 +591,12 @@ def _run_pyscf_dft_geometry_and_vibrations(
             raise RuntimeError("The PySCF DFT calculation did not converge.")
         if generate_vibrational_data:
             hessian = dft_method.Hessian().kernel()
+    print(
+        "PySCF DFT energy{} execution device: {}.".format(
+            " and Hessian" if generate_vibrational_data else "",
+            "CUDA (GPU4PySCF)" if calculation_used_gpu else "CPU",
+        )
+    )
 
     coordinates = pyscf_molecule.atom_coords(unit="Angstrom")
     geometry = [

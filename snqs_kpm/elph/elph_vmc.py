@@ -12,6 +12,7 @@ import time
 import numpy as np
 import scipy.sparse as sp
 import torch
+from torch.nn import functional as F
 
 from snqs_kpm.elph.elph_nqs import (
     MixedRadixAutoregressiveNQS,
@@ -308,6 +309,73 @@ class ElphQubitWavefunction:
         return states, counts.float(), probs, self.log_psi(states)
 
 
+def _pretrain_vmc_from_electronic_state(
+    wavefunction,
+    states,
+    electronic_indices,
+    phonon_indices,
+    electronic_initial_state,
+    n_epochs,
+    lr,
+    output_freq,
+):
+    """Warm-start ELPH VMC from |electronic NQS> tensor |phonon vacuum>."""
+    electronic_initial_state = np.asarray(
+        electronic_initial_state, dtype=np.complex128
+    ).reshape(-1)
+    if electronic_initial_state.size <= np.max(electronic_indices):
+        raise ValueError("electronic_initial_state is too small for ELPH basis.")
+    electronic_norm = np.linalg.norm(electronic_initial_state)
+    if not np.isfinite(electronic_norm) or electronic_norm == 0.0:
+        raise ValueError("electronic_initial_state has zero or invalid norm.")
+    electronic_initial_state = electronic_initial_state / electronic_norm
+
+    target = np.zeros(electronic_indices.size, dtype=np.complex128)
+    vacuum_mask = phonon_indices == 0
+    target[vacuum_mask] = electronic_initial_state[electronic_indices[vacuum_mask]]
+    target_norm = np.linalg.norm(target)
+    if not np.isfinite(target_norm) or target_norm == 0.0:
+        raise ValueError("lifted ELPH VMC initial state has zero or invalid norm.")
+    target = target / target_norm
+
+    floor = 1e-12
+    target_log_amp = torch.as_tensor(
+        np.log(np.maximum(np.abs(target), floor)), dtype=torch.float64
+    )
+    target_phase = torch.as_tensor(np.angle(target), dtype=torch.float64)
+    phase_mask = torch.as_tensor(np.abs(target) > floor, dtype=torch.bool)
+    optimizer = torch.optim.Adam(wavefunction.parameters(), lr=float(lr))
+    states = torch.as_tensor(states, dtype=wavefunction.hilbert._state_torch_dtype)
+    batches = torch.arange(states.shape[0]).chunk(max(1, (states.shape[0] - 1) // 50000 + 1))
+    print(
+        "Warm-starting ELPH VMC from electronic NQS lifted into the phonon vacuum "
+        f"for {int(n_epochs)} epochs."
+    )
+    started = time.perf_counter()
+    for epoch in range(1, int(n_epochs) + 1):
+        last_loss = None
+        for batch in batches:
+            optimizer.zero_grad()
+            log_psi = wavefunction.log_psi(states[batch])
+            loss = F.mse_loss(log_psi[:, 0], target_log_amp[batch])
+            batch_phase_mask = phase_mask[batch]
+            if torch.any(batch_phase_mask):
+                phase_error = torch.sin(
+                    log_psi[batch_phase_mask, 1] - target_phase[batch][batch_phase_mask]
+                )
+                loss = loss + F.mse_loss(phase_error, torch.zeros_like(phase_error))
+            loss.backward()
+            optimizer.step()
+            last_loss = loss
+        if epoch == 1 or epoch % int(output_freq) == 0:
+            elapsed = time.perf_counter() - started
+            print(
+                f"\tELPH VMC warm-start epoch {epoch}: "
+                f"loss={last_loss.item():.5e}, elapsed={elapsed:.3f} s"
+            )
+            started = time.perf_counter()
+
+
 def _pauli_string_matrix(labels):
     matrix = np.array([[1.0]], dtype=np.complex128)
     for label in labels:
@@ -561,6 +629,8 @@ def export_elph_vmc_nqs_artifacts(
     output_freq=50,
     max_export_dimension=200000,
     artifact_variant="qphonon_vmc",
+    electronic_initial_state=None,
+    init_epochs=0,
 ):
     """Train ELPH-NQS with VMC sampling and export MKCT-compatible artifacts."""
     dataset_dir = os.path.join(path_root, str(data_name))
@@ -584,6 +654,17 @@ def export_elph_vmc_nqs_artifacts(
             f"dimension {hilbert.size} exceeds max_export_dimension."
         )
     wavefunction = ElphQubitWavefunction(hilbert, hidden_size=hidden_size, seed=seed)
+    if electronic_initial_state is not None and int(init_epochs) > 0:
+        _pretrain_vmc_from_electronic_state(
+            wavefunction,
+            hilbert.basis_states,
+            hilbert.electronic_indices,
+            hilbert.phonon_indices,
+            electronic_initial_state,
+            init_epochs,
+            lr,
+            output_freq,
+        )
     opt = PartialSamplingOptimizer(
         wavefunction=wavefunction,
         qubit_hamiltonian=elph_qubit_hamiltonian,

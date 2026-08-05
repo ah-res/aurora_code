@@ -1,0 +1,606 @@
+"""Run the publication comparison workflow in a fixed MKCT order.
+
+Sequence:
+1. Optional FCI reference.
+2. MKCT with the exact sparse ground state.
+3. MKCT-NQS using the trained/exported electronic NQS.
+4. MKCT-NQS-ELPH warm-started from that electronic NQS.
+5. MKCT-NQS-ELPH with phonon encoding, also warm-started from that NQS.
+"""
+
+import argparse
+import csv
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Run FCI(optional), MKCT, MKCT-NQS, and two MKCT-NQS-ELPH spectra."
+    )
+    parser.add_argument("--mol-name", default="NH3")
+    parser.add_argument("--basis", default="sto-3g")
+    parser.add_argument("--active-electrons", type=int, default=8)
+    parser.add_argument("--active-orbitals", type=int, default=7)
+    parser.add_argument("--backend", choices=("pyscf", "psi4"), default="pyscf")
+    parser.add_argument("--use-cache", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--run-fci", action="store_true")
+    parser.add_argument("--xlim", type=float, default=50.0)
+    parser.add_argument("--n-points", type=int, default=1000)
+    parser.add_argument("--spectral-convergence", type=float, default=1e-3)
+    parser.add_argument("--result-root", default="result")
+    parser.add_argument("--run-label", default="main_total")
+    parser.add_argument("--save", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--dry-run", action="store_true")
+
+    parser.add_argument("--retrain-nqs", action="store_true")
+    parser.add_argument("--nqs-device", choices=("cpu", "torch_cpu", "cuda"), default="torch_cpu")
+    parser.add_argument("--nqs-train-epochs", type=int, default=3000)
+    parser.add_argument("--nqs-seed", type=int, default=111)
+    parser.add_argument("--nqs-lr", type=float, default=0.001)
+    parser.add_argument("--nqs-lr-lut", type=float, default=0.001)
+    parser.add_argument("--nqs-output-freq", type=int, default=1000)
+    parser.add_argument("--nqs-save-freq", type=int, default=-1)
+    parser.add_argument("--n-layer", type=int, default=1)
+    parser.add_argument("--n-hid", type=int, default=64)
+    parser.add_argument("--n-layer-phase", type=int, default=1)
+    parser.add_argument("--n-hid-phase", type=int, default=128)
+    parser.add_argument("--nqs-n-samps", type=int, default=None)
+    parser.add_argument("--nqs-n-samps-max", type=int, default=None)
+    parser.add_argument("--nqs-n-unq-samps-min", type=int, default=None)
+    parser.add_argument("--nqs-n-unq-samps-max", type=int, default=None)
+
+    parser.add_argument("--phonon-cutoffs", default="5")
+    parser.add_argument("--electron-phonon-couplings", default=None)
+    parser.add_argument("--elph-mode-hr-cutoff", type=float, default=0.01)
+    parser.add_argument("--elph-eigsh-tol", type=float, default=1e-10)
+    parser.add_argument("--elph-eigsh-maxiter", type=int, default=1000)
+    parser.add_argument("--retrain-elph-nqs", action="store_true")
+    parser.add_argument("--elph-nqs-train-epochs", type=int, default=3000)
+    parser.add_argument("--elph-nqs-lr", type=float, default=0.005)
+    parser.add_argument("--elph-nqs-seed", type=int, default=0)
+    parser.add_argument("--elph-nqs-hidden-size", type=int, default=16)
+    parser.add_argument("--elph-nqs-max-enumerated-dim", type=int, default=200000)
+    parser.add_argument("--elph-nqs-init-epochs", type=int, default=100)
+    parser.add_argument(
+        "--elph-nqs-backend",
+        choices=("vmc", "enumerated"),
+        default="vmc",
+        help="ELPH-NQS training backend. Defaults to VMC for publication runs.",
+    )
+    parser.add_argument(
+        "--elph-nqs-qubit-phonons",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Use qubit phonon labels for ELPH-NQS training. Required for VMC.",
+    )
+    parser.add_argument("--elph-vmc-n-samples", type=int, default=10000)
+    parser.add_argument("--elph-vmc-n-samples-max", type=int, default=1000000)
+    parser.add_argument("--elph-vmc-n-unq-samples-min", type=int, default=100)
+    parser.add_argument("--elph-vmc-n-unq-samples-max", type=int, default=10000)
+    parser.add_argument("--elph-vmc-output-freq", type=int, default=50)
+    parser.add_argument("--elph-vmc-max-export-dim", type=int, default=200000)
+
+    parser.add_argument("--encoded-full-phonon-levels", type=int, default=3)
+    parser.add_argument("--encoded-phonon-levels", type=int, default=2)
+    parser.add_argument("--elph-encoder-file", default=None)
+    return parser.parse_args()
+
+
+def run_label_tag(label):
+    tag = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(label)).strip("._-")
+    if not tag:
+        raise ValueError("--run-label must contain a letter or digit.")
+    return tag
+
+
+def write_spectrum_csv(path, energy, intensity):
+    with open(path, "w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["energy_eV", "intensity"])
+        writer.writerows(zip(energy, intensity))
+
+
+def write_timings_csv(path, timings):
+    with open(path, "w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["stage", "seconds"])
+        for stage, elapsed in timings.items():
+            writer.writerow([stage, f"{elapsed:.9f}"])
+
+
+def existing_nqs_artifact(dataset_dir, data_name, suffix, nqs_artifact_name):
+    path = dataset_dir / nqs_artifact_name(data_name, suffix)
+    if path.is_file():
+        return path
+    legacy_path = dataset_dir / f"{data_name}_NN_{suffix}"
+    if legacy_path.is_file():
+        return legacy_path
+    return path
+
+
+def nqs_artifacts_ready(dataset_dir, data_name, nqs_artifact_name):
+    required = {"e_gs_HSC_NOM.npy", "ham_sp.pkl", "dip_sp_XYZ.pkl", "psi0.npy"}
+    return all(
+        existing_nqs_artifact(dataset_dir, data_name, suffix, nqs_artifact_name).is_file()
+        for suffix in required
+    )
+
+
+def load_electron_phonon_couplings(path):
+    if path is None:
+        return None
+    couplings = np.load(path)
+    if couplings.ndim != 2:
+        raise ValueError("electron-phonon couplings must be a 2D array.")
+    return couplings
+
+
+def load_elph_phonon_encoders(path, n_modes):
+    with np.load(path) as archive:
+        if "encoders" in archive:
+            encoders = np.asarray(archive["encoders"], dtype=np.complex128).copy()
+            if encoders.ndim != 3 or encoders.shape[0] != n_modes:
+                raise ValueError("'encoders' must have shape (n_modes, full, encoded).")
+            return tuple(encoders[index] for index in range(n_modes))
+        encoders = []
+        for index in range(n_modes):
+            key = f"encoder_{index}"
+            if key not in archive:
+                raise ValueError(
+                    "Encoder file must contain 'encoders' or keys "
+                    f"encoder_0 through encoder_{n_modes - 1}."
+                )
+            encoders.append(np.asarray(archive[key], dtype=np.complex128).copy())
+    return tuple(encoders)
+
+
+def main():
+    args = parse_args()
+
+    import matplotlib.pyplot as plt
+    from py_scripts.nevergrad_nqs_search import resolve_sampling_defaults
+    from snqs_kpm import (
+        FCI_AS,
+        MKCT_AS,
+        MKCT_NQS_ELPH_AS,
+        active_space_tag,
+        basis_tag,
+        generate_mol_data,
+        nqs_artifact_name,
+        nqs_tagged_stem,
+    )
+    from snqs_kpm.elph import (
+        calculate_pyscf_eph_couplings_and_frequencies,
+        identity_phonon_encoders,
+        select_huang_rhys_modes_for_couplings,
+    )
+
+    workflow_timings = {}
+    spectra = {}
+    info = {}
+
+    print("main_total workflow order:")
+    if args.run_fci:
+        print("  1. FCI")
+    print("  a. MKCT")
+    print("  b. MKCT-NQS")
+    print("  c. MKCT-NQS-ELPH from the trained electronic NQS")
+    print("  d. MKCT-NQS-ELPH from the trained electronic NQS with phonon encoding")
+
+    if args.dry_run:
+        print("Dry run requested; commands will be printed but not executed.")
+    if args.elph_nqs_backend == "vmc" and not args.elph_nqs_qubit_phonons:
+        print("ELPH-NQS VMC backend selected; enabling qubit phonon labels.")
+        args.elph_nqs_qubit_phonons = True
+    print("Electronic NQS training backend: VMC.")
+    print(f"ELPH-NQS training backend: {args.elph_nqs_backend}.")
+
+    start = time.perf_counter()
+    data_name = generate_mol_data(
+        args.mol_name,
+        basis=args.basis,
+        use_cache=args.use_cache,
+        active_electrons=args.active_electrons,
+        active_orbitals=args.active_orbitals,
+        backend=args.backend,
+        run_ccsd=False,
+        run_ccsd_t=True,
+    )
+    workflow_timings["molecular data"] = time.perf_counter() - start
+
+    dataset_dir = Path("molecules") / data_name
+    mol_dir = str(dataset_dir)
+    nqs_dir = Path("data") / data_name
+    nqs_dir.mkdir(parents=True, exist_ok=True)
+
+    metadata_path = dataset_dir / f"{data_name}_active_space.json"
+    with metadata_path.open() as handle:
+        metadata = json.load(handle)
+    sector_dimension = int(metadata["sector_dimension"])
+    resolved_active_electrons = int(metadata["active_electrons"])
+    resolved_active_orbitals = len(metadata["active_orbitals"])
+    structure_name = metadata.get("structure_name", args.mol_name)
+    run_tag = (
+        f"{basis_tag(args.basis)}_"
+        f"{active_space_tag(resolved_active_electrons, resolved_active_orbitals)}"
+    )
+
+    sampling = resolve_sampling_defaults(
+        sector_dimension,
+        n_samps=args.nqs_n_samps,
+        n_samps_max=args.nqs_n_samps_max,
+        n_unq_samps_min=args.nqs_n_unq_samps_min,
+        n_unq_samps_max=args.nqs_n_unq_samps_max,
+    )
+    print(
+        "NQS sampling: "
+        f"n_samps={sampling['n_samps']}, "
+        f"n_samps_max={sampling['n_samps_max']}, "
+        f"n_unq_samps_min={sampling['n_unq_samps_min']}, "
+        f"n_unq_samps_max={sampling['n_unq_samps_max']}"
+    )
+
+    checkpoint = nqs_dir / f"{nqs_tagged_stem(f'energy_optimizer_{run_tag}')}.pth"
+    legacy_checkpoint = nqs_dir / f"energy_optimizer_{run_tag}.pth"
+    if not checkpoint.is_file() and legacy_checkpoint.is_file():
+        checkpoint = legacy_checkpoint
+
+    train_command = [
+        sys.executable,
+        "-u",
+        "-m",
+        "snqs_kpm.nqs.run",
+        "-o",
+        str(nqs_dir),
+        "-m",
+        mol_dir,
+        "-single_phase",
+        "-n",
+        "1",
+        "-output_freq",
+        str(args.nqs_output_freq),
+        "-save_freq",
+        str(args.nqs_save_freq),
+        "-n_samps",
+        str(sampling["n_samps"]),
+        "-n_samps_max",
+        str(sampling["n_samps_max"]),
+        "-n_unq_samps_min",
+        str(sampling["n_unq_samps_min"]),
+        "-n_unq_samps_max",
+        str(sampling["n_unq_samps_max"]),
+        "-n_layer",
+        str(args.n_layer),
+        "-n_hid",
+        str(args.n_hid),
+        "-n_layer_phase",
+        str(args.n_layer_phase),
+        "-n_hid_phase",
+        str(args.n_hid_phase),
+        "-lr",
+        str(args.nqs_lr),
+        "-lr_lut",
+        str(args.nqs_lr_lut),
+        "-s",
+        str(args.nqs_seed),
+        "-n_train",
+        str(args.nqs_train_epochs),
+    ]
+    moments_command = [
+        sys.executable,
+        "-u",
+        "-m",
+        "snqs_kpm.nqs.run_moments",
+        "-c",
+        "-NOM",
+        "0",
+        "-device",
+        args.nqs_device,
+        "-o",
+        str(nqs_dir),
+        "-m",
+        mol_dir,
+        "-single_phase",
+        "-n",
+        "1",
+        "-output_freq",
+        str(args.nqs_output_freq),
+        "-save_freq",
+        str(args.nqs_save_freq),
+        "-n_samps",
+        str(sampling["n_samps"]),
+        "-n_samps_max",
+        str(sampling["n_samps_max"]),
+        "-n_unq_samps_min",
+        str(sampling["n_unq_samps_min"]),
+        "-n_unq_samps_max",
+        str(sampling["n_unq_samps_max"]),
+        "-n_layer",
+        str(args.n_layer),
+        "-n_hid",
+        str(args.n_hid),
+        "-n_layer_phase",
+        str(args.n_layer_phase),
+        "-n_hid_phase",
+        str(args.n_hid_phase),
+        "-lr",
+        str(args.nqs_lr),
+        "-lr_lut",
+        str(args.nqs_lr_lut),
+        "-s",
+        str(args.nqs_seed),
+        "-n_train",
+        str(args.nqs_train_epochs),
+    ]
+
+    if args.retrain_nqs or not checkpoint.is_file():
+        print("Running electronic NQS training.")
+        print(" ".join(train_command))
+        if not args.dry_run:
+            start = time.perf_counter()
+            subprocess.run(train_command, check=True)
+            workflow_timings["NQS training"] = time.perf_counter() - start
+    else:
+        print(f"Using existing NQS checkpoint: {checkpoint}")
+
+    if args.retrain_nqs or not nqs_artifacts_ready(dataset_dir, data_name, nqs_artifact_name):
+        print("Running electronic NQS moment/artifact export.")
+        print(" ".join(moments_command))
+        if not args.dry_run:
+            start = time.perf_counter()
+            subprocess.run(moments_command, check=True)
+            workflow_timings["NQS moment export"] = time.perf_counter() - start
+    else:
+        print("Using existing electronic NQS MKCT artifacts.")
+
+    if args.dry_run:
+        return
+
+    state_path = existing_nqs_artifact(dataset_dir, data_name, "psi0.npy", nqs_artifact_name)
+    if not state_path.is_file():
+        raise FileNotFoundError(f"Missing electronic NQS state artifact: {state_path}")
+    electronic_nqs_initial_state = np.load(state_path)
+    print(f"Loaded electronic NQS initial state for ELPH warm-start: {state_path}")
+
+    def prepare_mkct_elph_modes():
+        calculated_couplings, frequencies_hartree = (
+            calculate_pyscf_eph_couplings_and_frequencies(data_name)
+        )
+        explicit_couplings = load_electron_phonon_couplings(
+            args.electron_phonon_couplings
+        )
+        couplings = calculated_couplings if explicit_couplings is None else explicit_couplings
+        if couplings.shape[1] != frequencies_hartree.size:
+            raise ValueError(
+                "Explicit electron-phonon couplings must include one column per "
+                "PySCF vibrational mode."
+            )
+        filtered_couplings, filtered_cutoffs, selected_modes, mode_g, s_all = (
+            select_huang_rhys_modes_for_couplings(
+                couplings,
+                frequencies_hartree,
+                args.phonon_cutoffs,
+                cutoff=args.elph_mode_hr_cutoff,
+            )
+        )
+        print(
+            "MKCT-NQS-ELPH Huang-Rhys mode filter: "
+            f"selected {selected_modes.size}/{frequencies_hartree.size} modes."
+        )
+        selected = set(selected_modes.tolist())
+        for mode_index, s_value in enumerate(s_all):
+            status = "keep" if mode_index in selected else "drop"
+            print(
+                f"  mode {mode_index}: omega={frequencies_hartree[mode_index]:.8e} Eh, "
+                f"g_rms={mode_g[mode_index]:.8e} Eh, S={s_value:.8e}, {status}"
+            )
+        return filtered_couplings, frequencies_hartree[selected_modes], filtered_cutoffs
+
+    elph_couplings, elph_frequencies, phonon_cutoffs = prepare_mkct_elph_modes()
+    if args.elph_encoder_file is None:
+        encoded_phonon_encoders = identity_phonon_encoders(
+            elph_couplings.shape[1],
+            args.encoded_full_phonon_levels,
+            args.encoded_phonon_levels,
+        )
+    else:
+        encoded_phonon_encoders = load_elph_phonon_encoders(
+            args.elph_encoder_file,
+            elph_couplings.shape[1],
+        )
+    print(
+        "Encoded phonon basis for final workflow: "
+        + ", ".join(
+            f"mode {index}: full={np.asarray(encoder).shape[0]}, "
+            f"encoded={np.asarray(encoder).shape[1]}"
+            for index, encoder in enumerate(encoded_phonon_encoders)
+        )
+    )
+
+    if args.run_fci:
+        start = time.perf_counter()
+        spectra["FCI"] = FCI_AS(data_name, SAVE=False)
+        workflow_timings["FCI spectrum"] = time.perf_counter() - start
+
+    start = time.perf_counter()
+    spectra["MKCT"] = MKCT_AS(
+        data_name,
+        XLIM=args.xlim,
+        SAVE=False,
+        n_points=args.n_points,
+        use_nqs=False,
+        cutoff_tolerance=args.spectral_convergence,
+    )
+    workflow_timings["MKCT spectrum"] = time.perf_counter() - start
+
+    start = time.perf_counter()
+    spectra["MKCT-NQS"] = MKCT_AS(
+        data_name,
+        XLIM=args.xlim,
+        SAVE=False,
+        n_points=args.n_points,
+        use_nqs=True,
+        cutoff_tolerance=args.spectral_convergence,
+    )
+    workflow_timings["MKCT-NQS spectrum"] = time.perf_counter() - start
+
+    start = time.perf_counter()
+    energy, intensity, unencoded_info = MKCT_NQS_ELPH_AS(
+        data_name,
+        XLIM=args.xlim,
+        SAVE=False,
+        n_points=args.n_points,
+        electron_phonon_couplings=elph_couplings,
+        electron_phonon_frequencies=elph_frequencies,
+        phonon_cutoffs=phonon_cutoffs,
+        export_if_missing=True,
+        overwrite_elph_nqs=args.retrain_elph_nqs,
+        elph_nqs_train_epochs=args.elph_nqs_train_epochs,
+        elph_nqs_lr=args.elph_nqs_lr,
+        elph_nqs_seed=args.elph_nqs_seed,
+        elph_nqs_hidden_size=(args.elph_nqs_hidden_size,),
+        elph_nqs_max_dense_dimension=args.elph_nqs_max_enumerated_dim,
+        elph_nqs_initial_state=electronic_nqs_initial_state,
+        elph_nqs_init_epochs=args.elph_nqs_init_epochs,
+        elph_nqs_qubit_phonons=args.elph_nqs_qubit_phonons,
+        elph_nqs_backend=args.elph_nqs_backend,
+        elph_vmc_n_samples=args.elph_vmc_n_samples,
+        elph_vmc_n_samples_max=args.elph_vmc_n_samples_max,
+        elph_vmc_n_unq_samples_min=args.elph_vmc_n_unq_samples_min,
+        elph_vmc_n_unq_samples_max=args.elph_vmc_n_unq_samples_max,
+        elph_vmc_output_freq=args.elph_vmc_output_freq,
+        elph_vmc_max_export_dimension=args.elph_vmc_max_export_dim,
+        N_cutoff=None,
+        cutoff_tolerance=args.spectral_convergence,
+        return_info=True,
+    )
+    spectra["MKCT-NQS-ELPH"] = (energy, intensity)
+    info["MKCT-NQS-ELPH"] = unencoded_info
+    workflow_timings["MKCT-NQS-ELPH total"] = time.perf_counter() - start
+
+    start = time.perf_counter()
+    energy, intensity, encoded_info = MKCT_NQS_ELPH_AS(
+        data_name,
+        XLIM=args.xlim,
+        SAVE=False,
+        n_points=args.n_points,
+        electron_phonon_couplings=elph_couplings,
+        electron_phonon_frequencies=elph_frequencies,
+        phonon_cutoffs=phonon_cutoffs,
+        export_if_missing=True,
+        overwrite_elph_nqs=True if args.retrain_elph_nqs else False,
+        elph_nqs_train_epochs=args.elph_nqs_train_epochs,
+        elph_nqs_lr=args.elph_nqs_lr,
+        elph_nqs_seed=args.elph_nqs_seed,
+        elph_nqs_hidden_size=(args.elph_nqs_hidden_size,),
+        elph_nqs_max_dense_dimension=args.elph_nqs_max_enumerated_dim,
+        elph_nqs_initial_state=electronic_nqs_initial_state,
+        elph_nqs_init_epochs=args.elph_nqs_init_epochs,
+        elph_phonon_encoders=encoded_phonon_encoders,
+        elph_nqs_qubit_phonons=args.elph_nqs_qubit_phonons,
+        elph_nqs_backend=args.elph_nqs_backend,
+        elph_vmc_n_samples=args.elph_vmc_n_samples,
+        elph_vmc_n_samples_max=args.elph_vmc_n_samples_max,
+        elph_vmc_n_unq_samples_min=args.elph_vmc_n_unq_samples_min,
+        elph_vmc_n_unq_samples_max=args.elph_vmc_n_unq_samples_max,
+        elph_vmc_output_freq=args.elph_vmc_output_freq,
+        elph_vmc_max_export_dimension=args.elph_vmc_max_export_dim,
+        N_cutoff=None,
+        cutoff_tolerance=args.spectral_convergence,
+        return_info=True,
+    )
+    spectra["MKCT-NQS-ELPH-ENC"] = (energy, intensity)
+    info["MKCT-NQS-ELPH-ENC"] = encoded_info
+    workflow_timings["MKCT-NQS-ELPH encoded total"] = time.perf_counter() - start
+
+    for method, method_info in info.items():
+        print(f"{method} N_cutoff/moments used: {method_info['N_cutoff']}")
+        print(
+            f"{method} export/training time: "
+            f"{method_info.get('elph_nqs_export_elapsed_s', 0.0):.3f} s"
+        )
+
+    print("main_total timings:")
+    for stage, elapsed in workflow_timings.items():
+        print(f"  {stage:32s}: {elapsed:.3f} s")
+
+    result_dir = Path(args.result_root) / data_name / run_label_tag(args.run_label)
+    result_dir.mkdir(parents=True, exist_ok=True)
+    print(f"Run result directory: {result_dir}")
+
+    filename_tags = {
+        "FCI": "FCI",
+        "MKCT": "MKCT",
+        "MKCT-NQS": "MKCT_NQS",
+        "MKCT-NQS-ELPH": "MKCT_NQS_ELPH",
+        "MKCT-NQS-ELPH-ENC": "MKCT_NQS_ELPH_ENC",
+    }
+    if args.save:
+        for method, (energy, intensity) in spectra.items():
+            write_spectrum_csv(
+                result_dir
+                / f"{data_name}_spectral_{filename_tags[method]}_{args.spectral_convergence}.csv",
+                energy,
+                intensity,
+            )
+        write_timings_csv(
+            result_dir / f"{data_name}_workflow_timings_{args.spectral_convergence}.csv",
+            workflow_timings,
+        )
+        with open(result_dir / f"{data_name}_main_total_info.json", "w") as handle:
+            json.dump(
+                {
+                    "data_name": data_name,
+                    "structure_name": structure_name,
+                    "basis": args.basis,
+                    "active_electrons": resolved_active_electrons,
+                    "active_orbitals": resolved_active_orbitals,
+                    "sector_dimension": sector_dimension,
+                    "elph_info": info,
+                },
+                handle,
+                indent=2,
+                default=str,
+            )
+
+    plot_styles = {
+        "FCI": ("--", "FCI"),
+        "MKCT": (":", "MKCT"),
+        "MKCT-NQS": ("-.", "MKCT-NQS"),
+        "MKCT-NQS-ELPH": ("-", "MKCT-NQS-ELPH"),
+        "MKCT-NQS-ELPH-ENC": ("--", "MKCT-NQS-ELPH encoded"),
+    }
+    plt.figure(dpi=350)
+    for method, (energy, intensity) in spectra.items():
+        style, label = plot_styles[method]
+        plt.plot(energy, intensity, style, label=label)
+    plt.xlim(0.0, args.xlim)
+    plt.legend()
+    plt.title(f"Absorption Spectrum for {structure_name} @ {args.basis}")
+    plt.xlabel("Energy (eV)")
+    plt.ylabel("Intensity (a.u.)")
+    method_tag = "_".join(filename_tags[method] for method in spectra)
+    figure_name = (
+        result_dir
+        / f"{data_name}_spectra_{method_tag}_{args.spectral_convergence}.png"
+    )
+    plt.savefig(figure_name)
+    print(f"main_total spectra saved in {figure_name}")
+
+
+if __name__ == "__main__":
+    main()

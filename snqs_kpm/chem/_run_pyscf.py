@@ -70,6 +70,13 @@ def _run_gpu4pyscf(cpu_method, method_name):
         return cpu_method, False
 
 
+def _log_pyscf_method_device(method_name, used_gpu, verbose):
+    """Record whether this PySCF method actually completed on CUDA or CPU."""
+    if verbose:
+        device = "CUDA (GPU4PySCF)" if used_gpu else "CPU"
+        print(f"PySCF {method_name} execution device: {device}.")
+
+
 def prepare_pyscf_molecule(molecule):
     """
     This function creates and saves a pyscf input file.
@@ -346,9 +353,11 @@ def run_pyscf(molecule,
     pyscf_scf.verbose = 0
     pyscf_scf.conv_tol = 1e-10
     if use_gpu4pyscf:
-        pyscf_scf, _ = _run_gpu4pyscf(pyscf_scf, "SCF")
+        pyscf_scf, scf_used_gpu = _run_gpu4pyscf(pyscf_scf, "SCF")
     else:
         pyscf_scf.run()
+        scf_used_gpu = False
+    _log_pyscf_method_device("SCF", scf_used_gpu, verbose)
     if not pyscf_scf.converged:
         raise RuntimeError("The PySCF Hartree-Fock calculation did not converge.")
     molecule.hf_energy = float(pyscf_scf.e_tot)
@@ -386,9 +395,11 @@ def run_pyscf(molecule,
             pyscf_mp2 = mp.MP2(pyscf_scf)
             pyscf_mp2.verbose = 0
             if use_gpu4pyscf:
-                pyscf_mp2, _ = _run_gpu4pyscf(pyscf_mp2, "MP2")
+                pyscf_mp2, mp2_used_gpu = _run_gpu4pyscf(pyscf_mp2, "MP2")
             else:
                 pyscf_mp2.run()
+                mp2_used_gpu = False
+            _log_pyscf_method_device("MP2", mp2_used_gpu, verbose)
             # molecule.mp2_energy = pyscf_mp2.e_tot  # pyscf-1.4.4 or higher
             molecule.mp2_energy = pyscf_scf.e_tot + pyscf_mp2.e_corr
             pyscf_data['mp2'] = pyscf_mp2
@@ -418,9 +429,11 @@ def run_pyscf(molecule,
         pyscf_ccsd = cc.CCSD(pyscf_scf, frozen=frozen_orbitals)
         pyscf_ccsd.verbose = 0
         if use_gpu4pyscf:
-            pyscf_ccsd, _ = _run_gpu4pyscf(pyscf_ccsd, "CCSD")
+            pyscf_ccsd, ccsd_used_gpu = _run_gpu4pyscf(pyscf_ccsd, "CCSD")
         else:
             pyscf_ccsd.run()
+            ccsd_used_gpu = False
+        _log_pyscf_method_device("CCSD", ccsd_used_gpu, verbose)
         if not pyscf_ccsd.converged:
             raise RuntimeError("The PySCF CCSD calculation did not converge.")
         molecule.ccsd_energy = pyscf_ccsd.e_tot
@@ -431,6 +444,7 @@ def run_pyscf(molecule,
 
         if run_ccsd_t:
             triples_correction = pyscf_ccsd.ccsd_t()
+            _log_pyscf_method_device("CCSD(T) triples", ccsd_used_gpu, verbose)
             molecule._ccsd_t_energy = float(
                 pyscf_ccsd.e_tot + triples_correction
             )
@@ -443,6 +457,7 @@ def run_pyscf(molecule,
     if run_fci and active_electrons is None:
         pyscf_fci = fci.FCI(pyscf_molecule, pyscf_scf.mo_coeff)
         pyscf_fci.verbose = 0
+        _log_pyscf_method_device("FCI", False, verbose)
         molecule.fci_energy = pyscf_fci.kernel()[0]
         pyscf_data['fci'] = pyscf_fci
         if verbose:
