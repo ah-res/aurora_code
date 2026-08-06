@@ -66,28 +66,15 @@ def _max_gpu_memory_gib():
 
 
 def _xla_memory_fraction(max_gpu_memory_gib):
-    strategy = os.environ.get(
-        "SNQS_KPM_GPU_MEMORY_STRATEGY", "aggressive"
-    ).strip().lower()
-    reserve_by_strategy = {
-        "conservative": (0.50, 12.0, 0.85, 0.25),
-        "balanced": (0.33, 10.0, 0.88, 0.45),
-        "aggressive": (0.25, 8.0, 0.90, 0.60),
-    }
-    reserve_fraction, reserve_cap, max_fraction, min_fraction = (
-        reserve_by_strategy.get(strategy, reserve_by_strategy["aggressive"])
-    )
-    # Reserve memory for Torch/CuPy while scaling XLA's cap to the visible GPU.
-    reserved_gib = min(max_gpu_memory_gib * reserve_fraction, reserve_cap)
-    usable_fraction = (max_gpu_memory_gib - reserved_gib) / max_gpu_memory_gib
-    return min(max_fraction, max(min_fraction, usable_fraction))
+    # Cap XLA's allocator without preallocating so JAX can use CUDA but still
+    # leaves headroom for Torch/CuPy in mixed-backend workflows.
+    return 0.90
 
 
 def _xla_preallocate_default():
-    strategy = os.environ.get(
-        "SNQS_KPM_GPU_MEMORY_STRATEGY", "aggressive"
-    ).strip().lower()
-    return "true" if strategy == "aggressive" else "false"
+    # Mixed Torch/CuPy/JAX workflows should not let XLA reserve most of the
+    # visible GPU before the active backend starts work.
+    return "false"
 
 
 # Set before any package-level JAX imports so mixed Torch/JAX CUDA workflows size

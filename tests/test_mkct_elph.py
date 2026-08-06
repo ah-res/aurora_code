@@ -1,5 +1,6 @@
 import json
 import pickle
+from types import SimpleNamespace
 import warnings
 
 import numpy as np
@@ -30,6 +31,11 @@ from aurora_mkct.elph.elph_nqs import _encoder_stationarity_residual_matrix
 from aurora_mkct.filenames import elph_nqs_artifact_name, nqs_artifact_name
 from aurora_mkct.nqs.optimizer.hamiltonian import PauliHamiltonian
 from aurora_mkct.ops import QubitOperator
+from py_scripts.main_total import (
+    resolve_elph_vmc_hyperparameters,
+    torch_nqs_subprocess_env,
+)
+from aurora_mkct import _xla_preallocate_default
 
 
 def _write_mkct_dataset(tmp_path, data_name):
@@ -58,6 +64,69 @@ def _write_mkct_dataset(tmp_path, data_name):
     }
     with (dataset_dir / f"{data_name}_active_space.json").open("w") as handle:
         json.dump(metadata, handle)
+
+
+def test_mixed_gpu_workflow_disables_xla_preallocation_without_disabling_jax_cuda(monkeypatch):
+    monkeypatch.delenv("JAX_PLATFORMS", raising=False)
+    monkeypatch.delenv("XLA_PYTHON_CLIENT_PREALLOCATE", raising=False)
+    monkeypatch.delenv("XLA_PYTHON_CLIENT_MEM_FRACTION", raising=False)
+    monkeypatch.delenv("PYTORCH_CUDA_ALLOC_CONF", raising=False)
+
+    env = torch_nqs_subprocess_env()
+
+    assert _xla_preallocate_default() == "false"
+    assert env["XLA_PYTHON_CLIENT_PREALLOCATE"] == "false"
+    assert env["XLA_PYTHON_CLIENT_MEM_FRACTION"] == "0.90"
+    assert env["PYTORCH_CUDA_ALLOC_CONF"] == "expandable_segments:True"
+    assert "JAX_PLATFORMS" not in env
+
+
+def test_elph_vmc_unique_sample_target_scales_sublinearly_with_dimension():
+    args = SimpleNamespace(
+        elph_vmc_n_samples=None,
+        elph_vmc_n_samples_max=None,
+        elph_vmc_n_unq_samples_min=None,
+        elph_vmc_n_unq_samples_max=None,
+        elph_vmc_output_freq=50,
+        elph_vmc_max_export_dim=200000,
+    )
+
+    resolved = resolve_elph_vmc_hyperparameters(
+        args,
+        coupled_dimension=25600,
+        resolver=lambda dimension, **kwargs: {
+            "n_samps": 50 * dimension,
+            "n_samps_max": 500 * dimension,
+        },
+    )
+
+    assert resolved["n_samples"] == 1280000
+    assert resolved["n_samples_max"] == 12800000
+    assert resolved["n_unq_samples_min"] == 160
+    assert resolved["n_unq_samples_max"] == 320
+
+
+def test_elph_vmc_unique_sample_target_preserves_overrides():
+    args = SimpleNamespace(
+        elph_vmc_n_samples=None,
+        elph_vmc_n_samples_max=None,
+        elph_vmc_n_unq_samples_min=123,
+        elph_vmc_n_unq_samples_max=456,
+        elph_vmc_output_freq=50,
+        elph_vmc_max_export_dim=200000,
+    )
+
+    resolved = resolve_elph_vmc_hyperparameters(
+        args,
+        coupled_dimension=25600,
+        resolver=lambda dimension, **kwargs: {
+            "n_samps": 50 * dimension,
+            "n_samps_max": 500 * dimension,
+        },
+    )
+
+    assert resolved["n_unq_samples_min"] == 123
+    assert resolved["n_unq_samples_max"] == 456
 
 
 def _write_elph_vmc_qubit_artifacts(tmp_path, data_name):

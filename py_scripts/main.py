@@ -643,11 +643,10 @@ def load_electron_phonon_couplings(path):
 
 
 def torch_nqs_subprocess_env():
-    """Keep JAX/XLA off the GPU for Torch NQS subprocesses."""
+    """Disable XLA preallocation without disabling JAX CUDA."""
     env = os.environ.copy()
-    env.setdefault("JAX_PLATFORMS", "cpu")
     env.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
-    env.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.05")
+    env.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.90")
     env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     return env
 

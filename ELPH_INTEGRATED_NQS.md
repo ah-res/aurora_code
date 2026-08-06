@@ -1051,9 +1051,23 @@ default.  It derives `n_samps`, `n_samps_max`, `n_unq_samps_min`, and
 
 The ELPH VMC sample counts are also derived from the final coupled Hilbert
 dimension separately for the unencoded and encoded branches.  This matters
-because phonon encoding changes the final basis size.  The VMC backend requires
-all retained phonon dimensions to be powers of two.  Therefore
-`--phonon-cutoffs 3` gives four unencoded local levels, and
+because phonon encoding changes the final basis size.  Let
+`D_coupled = D_electronic * D_phonon`.  By default, `main_total.py` keeps
+`n_samps` and `n_samps_max` from the shared molecule-aware sampler, but uses a
+sublinear unique-sample target for ELPH VMC:
+
+```text
+n_unq_samps_min = min(5000, max(100, ceil(sqrt(D_coupled))))
+n_unq_samps_max = min(5000, 2 * n_unq_samps_min)
+```
+
+For example, H2_3 with two eight-level phonon modes has
+`D_coupled = 400 * 8 * 8 = 25600`, so the default ELPH VMC unique-sample
+window is `160..320`, not `5000..5000`.  Override the unique-sample window with
+`--elph-vmc-n-unq-samples-min` and `--elph-vmc-n-unq-samples-max`.
+
+The VMC backend requires all retained phonon dimensions to be powers of two.
+Therefore `--phonon-cutoffs 3` gives four unencoded local levels, and
 `--encoded-phonon-levels 2` gives a two-level encoded local space.  If
 `--encoded-full-phonon-levels` is omitted, `main_total.py` uses the largest
 selected unencoded phonon dimension as the encoded source dimension; if an
