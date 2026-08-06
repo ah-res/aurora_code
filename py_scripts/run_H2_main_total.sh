@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-PYTHON_BIN="${PYTHON_BIN:-/Users/alan/miniforge3/envs/kpnqs/bin/python}"
+PYTHON_BIN="${PYTHON_BIN:-/home/ubuntu/miniconda3/envs/mkct/bin/python}"
 RESULT_ROOT="${RESULT_ROOT:-result/H2_main_total}"
 LOG_ROOT="${LOG_ROOT:-${RESULT_ROOT}/logs}"
 
