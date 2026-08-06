@@ -458,7 +458,6 @@ from aurora_mkct import (
 from aurora_mkct import FCI_AS, MKCT_AS, MKCT_NQS_ELPH_AS, get_spe
 from aurora_mkct.elph import (
     calculate_pyscf_eph_couplings_and_frequencies,
-    clear_encoder_cuda_cache,
     identity_phonon_encoders,
     load_active_space_states,
     load_electronic_hamiltonian,
@@ -669,6 +668,70 @@ def load_elph_phonon_encoders(path, n_modes):
     return tuple(loaded)
 
 
+def load_encoder_metadata(path):
+    metadata = {}
+    with np.load(path) as archive:
+        for key in (
+            "backend",
+            "converged",
+            "n_macroiterations",
+            "max_macroiterations",
+            "final_energy_change",
+            "final_c_change",
+            "final_residual",
+        ):
+            if key in archive:
+                metadata[key] = archive[key].item()
+    return metadata
+
+
+def optimize_elph_encoders_subprocess(data_name, couplings, frequencies, output_path):
+    input_dir = Path(output_path).parent
+    input_dir.mkdir(parents=True, exist_ok=True)
+    couplings_path = input_dir / f"{Path(output_path).stem}_couplings.npy"
+    frequencies_path = input_dir / f"{Path(output_path).stem}_frequencies.npy"
+    np.save(couplings_path, np.asarray(couplings, dtype=float))
+    np.save(frequencies_path, np.asarray(frequencies, dtype=float))
+    command = [
+        sys.executable,
+        "-u",
+        str(ROOT / "py_scripts" / "optimize_elph_encoders.py"),
+        "--data-name",
+        data_name,
+        "--couplings-file",
+        str(couplings_path),
+        "--frequencies-file",
+        str(frequencies_path),
+        "--full-levels",
+        str(args.elph_full_phonon_levels),
+        "--encoded-levels",
+        str(args.elph_encoded_phonon_levels),
+        "--output",
+        str(output_path),
+        "--macroiterations",
+        str(args.elph_encoder_macroiterations),
+        "--energy-tol",
+        str(args.elph_encoder_energy_tol),
+        "--c-tol",
+        str(args.elph_encoder_c_tol),
+        "--dfsane-maxfev",
+        str(args.elph_encoder_dfsane_maxfev),
+        "--seed",
+        str(args.elph_encoder_seed),
+        "--backend",
+        args.elph_encoder_backend,
+        "--molecule-root",
+        "molecules",
+    ]
+    if args.elph_encoder_file is not None:
+        command.extend(["--initial-encoder-file", args.elph_encoder_file])
+    print(
+        "Running molecular ELPH encoder optimization in an isolated subprocess "
+        "so CUDA context memory is released before Torch NQS training."
+    )
+    subprocess.run(command, check=True)
+
+
 def prepare_elph_phonon_encoders(n_modes):
     if not args.elph_encoded_modes:
         return None
@@ -711,6 +774,35 @@ def prepare_elph_phonon_encoders(n_modes):
 
 
 def optimize_elph_phonon_encoders(data_name, couplings, frequencies):
+    output_path = (
+        Path(args.elph_encoder_output)
+        if args.elph_encoder_output is not None
+        else Path("molecules")
+        / data_name
+        / (
+            f"{data_name}_elph_encoders_f{args.elph_full_phonon_levels}"
+            f"_r{args.elph_encoded_phonon_levels}.npz"
+        )
+    )
+    if args.elph_encoder_backend in {"cupy", "auto"}:
+        optimize_elph_encoders_subprocess(data_name, couplings, frequencies, output_path)
+        encoders = load_elph_phonon_encoders(output_path, couplings.shape[1])
+        metadata = load_encoder_metadata(output_path)
+        print(
+            "Molecular ELPH encoder subprocess exited; CUDA context memory "
+            "should be released before Torch NQS training."
+        )
+        print(
+            "Saved optimized molecular ELPH encoders: "
+            f"{output_path}; history: {output_path.with_suffix('.csv')}; "
+            f"plot: {output_path.with_suffix('.png')}; "
+            f"backend={metadata.get('backend', args.elph_encoder_backend)}; "
+            f"converged={metadata['converged']}; "
+            f"macroiterations={metadata['n_macroiterations']}/"
+            f"{metadata['max_macroiterations']}."
+        )
+        return encoders
+
     initial_encoders = None
     if args.elph_encoder_file is not None:
         initial_encoders = load_elph_phonon_encoders(
@@ -733,16 +825,6 @@ def optimize_elph_phonon_encoders(data_name, couplings, frequencies):
         seed=args.elph_encoder_seed,
         backend=args.elph_encoder_backend,
     )
-    output_path = (
-        Path(args.elph_encoder_output)
-        if args.elph_encoder_output is not None
-        else Path("molecules")
-        / data_name
-        / (
-            f"{data_name}_elph_encoders_f{args.elph_full_phonon_levels}"
-            f"_r{args.elph_encoded_phonon_levels}.npz"
-        )
-    )
     encoder_path, history_path, plot_path = save_molecular_phonon_encoder_result(
         output_path, result
     )
@@ -756,7 +838,6 @@ def optimize_elph_phonon_encoders(data_name, couplings, frequencies):
     )
     encoders = result["encoders"]
     del result, electronic_hamiltonian, states
-    clear_encoder_cuda_cache(verbose=True)
     return encoders
 
 
