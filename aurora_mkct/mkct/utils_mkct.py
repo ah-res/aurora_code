@@ -286,10 +286,10 @@ def export_mkct_elph_nqs_artifacts(
     phonon_encoders=None,
     use_qubit_phonon_nqs: bool = False,
     nqs_backend: str = "enumerated",
-    vmc_n_samples: int = 10000,
-    vmc_n_samples_max: int = 1000000,
-    vmc_n_unq_samples_min: int = 100,
-    vmc_n_unq_samples_max: int = 10000,
+    vmc_n_samples: int | None = None,
+    vmc_n_samples_max: int | None = None,
+    vmc_n_unq_samples_min: int | None = None,
+    vmc_n_unq_samples_max: int | None = None,
     vmc_output_freq: int = 50,
     vmc_max_export_dimension: int = 200000,
 ):
@@ -378,6 +378,7 @@ def export_mkct_elph_nqs_artifacts(
             "training_history": result.training_history_path,
             "training_curve_png": result.training_curve_png_path,
             "training_curve_pdf": result.training_curve_pdf_path,
+            "sampling": result.sampling,
             "backend": "vmc",
         }
     encoding_elapsed_s = 0.0
@@ -879,10 +880,10 @@ def MKCT_NQS_ELPH_AS(
     elph_phonon_encoders=None,
     elph_nqs_qubit_phonons: bool = False,
     elph_nqs_backend: str = "enumerated",
-    elph_vmc_n_samples: int = 10000,
-    elph_vmc_n_samples_max: int = 1000000,
-    elph_vmc_n_unq_samples_min: int = 100,
-    elph_vmc_n_unq_samples_max: int = 10000,
+    elph_vmc_n_samples: int | None = None,
+    elph_vmc_n_samples_max: int | None = None,
+    elph_vmc_n_unq_samples_min: int | None = None,
+    elph_vmc_n_unq_samples_max: int | None = None,
     elph_vmc_output_freq: int = 50,
     elph_vmc_max_export_dimension: int = 200000,
     moment_alpha: bool = False,
@@ -995,4 +996,5 @@ def MKCT_NQS_ELPH_AS(
             result[2]["elph_nqs_training_curve_pdf"] = export_summary.get(
                 "training_curve_pdf"
             )
+            result[2]["elph_nqs_sampling"] = export_summary.get("sampling")
     return result

@@ -54,6 +54,7 @@ class ElphVMCTrainingResult:
     training_history_path: str | None = None
     training_curve_png_path: str | None = None
     training_curve_pdf_path: str | None = None
+    sampling: dict | None = None
 
 
 class ElphQubitHilbert:
@@ -406,6 +407,102 @@ def _state_energy(state, hamiltonian):
     return float(np.real(np.vdot(state, hamiltonian @ state)))
 
 
+def _dimension_based_elph_vmc_sampling(coupled_dimension):
+    """Dimension-only fallback and warm-start probe budget for ELPH VMC."""
+    physical_unique_limit = max(1, int(coupled_dimension))
+    unique_target = int(
+        min(
+            physical_unique_limit,
+            5000,
+            max(10, math.ceil(math.sqrt(int(coupled_dimension)))),
+        )
+    )
+    n_samples = int(min(50 * unique_target, 20000))
+    return {
+        "n_samples": n_samples,
+        "n_samples_max": int(min(10 * n_samples, 200000)),
+        "n_unq_samples_min": unique_target,
+        "n_unq_samples_max": int(
+            min(
+                physical_unique_limit,
+                5000,
+                max(2 * unique_target, unique_target),
+            )
+        ),
+        "physical_unique_limit": physical_unique_limit,
+    }
+
+
+def _resolve_elph_vmc_sampling_after_warm_start(
+    wavefunction,
+    coupled_dimension,
+    n_samples=None,
+    n_samples_max=None,
+    n_unq_samples_min=None,
+    n_unq_samples_max=None,
+    use_warm_start_probe=False,
+):
+    """Resolve ELPH VMC sampling knobs from overrides and warm-start support."""
+    fallback = _dimension_based_elph_vmc_sampling(coupled_dimension)
+    physical_unique_limit = fallback["physical_unique_limit"]
+    probe_n_samples = fallback["n_samples"] if n_samples is None else int(n_samples)
+    probe_unique = None
+    if use_warm_start_probe:
+        states, counts, probs, log_psi = wavefunction.sample(probe_n_samples)
+        probe_unique = int(len(states))
+        del states, counts, probs, log_psi
+        print(
+            "ELPH VMC warm-start sampling probe: "
+            f"samples={probe_n_samples}, unique={probe_unique}.",
+            flush=True,
+        )
+
+    if probe_unique is None:
+        default_unique_min = fallback["n_unq_samples_min"]
+        default_unique_max = fallback["n_unq_samples_max"]
+    else:
+        default_unique_min = int(
+            min(physical_unique_limit, 5000, max(10, math.floor(0.75 * probe_unique)))
+        )
+        default_unique_max = int(
+            max(
+                default_unique_min,
+                min(
+                    physical_unique_limit,
+                    5000,
+                    max(2 * probe_unique, default_unique_min),
+                ),
+            )
+        )
+
+    requested_unique_min = (
+        default_unique_min if n_unq_samples_min is None else int(n_unq_samples_min)
+    )
+    requested_unique_max = (
+        default_unique_max if n_unq_samples_max is None else int(n_unq_samples_max)
+    )
+    resolved_unique_min = int(min(physical_unique_limit, requested_unique_min))
+    resolved_unique_max = int(min(physical_unique_limit, requested_unique_max))
+    if resolved_unique_max < resolved_unique_min:
+        resolved_unique_min = resolved_unique_max
+    resolved_n_samples = fallback["n_samples"] if n_samples is None else int(n_samples)
+    resolved_n_samples_max = (
+        int(min(10 * resolved_n_samples, 200000))
+        if n_samples_max is None
+        else int(n_samples_max)
+    )
+    return {
+        "n_samples": resolved_n_samples,
+        "n_samples_max": resolved_n_samples_max,
+        "n_unq_samples_min": resolved_unique_min,
+        "n_unq_samples_max": resolved_unique_max,
+        "probe_n_samples": int(probe_n_samples),
+        "probe_unique": probe_unique,
+        "used_warm_start_probe": bool(use_warm_start_probe),
+        "physical_unique_limit": physical_unique_limit,
+    }
+
+
 def _pauli_string_matrix(labels):
     matrix = np.array([[1.0]], dtype=np.complex128)
     for label in labels:
@@ -652,10 +749,10 @@ def export_elph_vmc_nqs_artifacts(
     lr=0.001,
     seed=0,
     hidden_size=(16,),
-    n_samples=10000,
-    n_samples_max=1000000,
-    n_unq_samples_min=100,
-    n_unq_samples_max=10000,
+    n_samples=None,
+    n_samples_max=None,
+    n_unq_samples_min=None,
+    n_unq_samples_max=None,
     output_freq=50,
     max_export_dimension=200000,
     artifact_variant="qphonon_vmc",
@@ -684,6 +781,15 @@ def export_elph_vmc_nqs_artifacts(
             f"dimension {hilbert.size} exceeds max_export_dimension."
         )
     wavefunction = ElphQubitWavefunction(hilbert, hidden_size=hidden_size, seed=seed)
+    initial_sampling = _resolve_elph_vmc_sampling_after_warm_start(
+        wavefunction,
+        hilbert.size,
+        n_samples=n_samples,
+        n_samples_max=n_samples_max,
+        n_unq_samples_min=n_unq_samples_min,
+        n_unq_samples_max=n_unq_samples_max,
+        use_warm_start_probe=False,
+    )
     opt = PartialSamplingOptimizer(
         wavefunction=wavefunction,
         qubit_hamiltonian=elph_qubit_hamiltonian,
@@ -698,10 +804,10 @@ def export_elph_vmc_nqs_artifacts(
         optimizer=torch.optim.Adam,
         optimizer_args={"lr": float(lr)},
         save_loc=dataset_dir_abs,
-        n_samples=int(n_samples),
-        n_samples_max=int(n_samples_max),
-        n_unq_samples_min=int(n_unq_samples_min),
-        n_unq_samples_max=int(n_unq_samples_max),
+        n_samples=int(initial_sampling["n_samples"]),
+        n_samples_max=int(initial_sampling["n_samples_max"]),
+        n_unq_samples_min=int(initial_sampling["n_unq_samples_min"]),
+        n_unq_samples_max=int(initial_sampling["n_unq_samples_max"]),
         log_exact_energy=False,
     )
     states, state_idxs = hilbert.get_subspace(ret_states=True, ret_idxs=True)
@@ -748,6 +854,29 @@ def export_elph_vmc_nqs_artifacts(
             f"phonon_vacuum_weight={vacuum_weight:.8f}.",
             flush=True,
         )
+    resolved_sampling = _resolve_elph_vmc_sampling_after_warm_start(
+        wavefunction,
+        hilbert.size,
+        n_samples=n_samples,
+        n_samples_max=n_samples_max,
+        n_unq_samples_min=n_unq_samples_min,
+        n_unq_samples_max=n_unq_samples_max,
+        use_warm_start_probe=(
+            target_state is not None and int(init_epochs) > 0
+        ),
+    )
+    opt.n_samples = int(resolved_sampling["n_samples"])
+    opt.n_samples_max = int(resolved_sampling["n_samples_max"])
+    opt.n_unq_samples_min = int(resolved_sampling["n_unq_samples_min"])
+    opt.n_unq_samples_max = int(resolved_sampling["n_unq_samples_max"])
+    print(
+        "Resolved ELPH VMC sampling: "
+        f"n_samples={opt.n_samples}, "
+        f"n_samples_max={opt.n_samples_max}, "
+        f"n_unq_samples_min={opt.n_unq_samples_min}, "
+        f"n_unq_samples_max={opt.n_unq_samples_max}.",
+        flush=True,
+    )
     started = time.perf_counter()
     if int(train_epochs) > 0:
         opt.run(
@@ -812,4 +941,5 @@ def export_elph_vmc_nqs_artifacts(
         training_history_path=training_paths.get("training_history"),
         training_curve_png_path=training_paths.get("training_curve_png"),
         training_curve_pdf_path=training_paths.get("training_curve_pdf"),
+        sampling=resolved_sampling,
     )

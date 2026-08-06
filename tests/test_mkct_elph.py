@@ -28,6 +28,10 @@ from aurora_mkct.elph import (
     save_molecular_phonon_encoder_result,
 )
 from aurora_mkct.elph.elph_nqs import _encoder_stationarity_residual_matrix
+from aurora_mkct.elph.elph_vmc import (
+    _dimension_based_elph_vmc_sampling,
+    _resolve_elph_vmc_sampling_after_warm_start,
+)
 from aurora_mkct.filenames import elph_nqs_artifact_name, nqs_artifact_name
 from aurora_mkct.nqs.optimizer.hamiltonian import PauliHamiltonian
 from aurora_mkct.ops import QubitOperator
@@ -81,7 +85,20 @@ def test_mixed_gpu_workflow_disables_xla_preallocation_without_disabling_jax_cud
     assert "JAX_PLATFORMS" not in env
 
 
-def test_elph_vmc_unique_sample_target_scales_sublinearly_with_dimension():
+class _DummyWarmStartWavefunction:
+    def __init__(self, n_unique):
+        self.n_unique = int(n_unique)
+
+    def sample(self, n_samps):
+        del n_samps
+        states = np.arange(self.n_unique)
+        counts = np.ones(self.n_unique)
+        probs = np.ones(self.n_unique) / max(1, self.n_unique)
+        log_psi = np.zeros((self.n_unique, 2))
+        return states, counts, probs, log_psi
+
+
+def test_main_total_passes_elph_vmc_sampling_auto_to_warm_start_resolver():
     args = SimpleNamespace(
         elph_vmc_n_samples=None,
         elph_vmc_n_samples_max=None,
@@ -100,54 +117,48 @@ def test_elph_vmc_unique_sample_target_scales_sublinearly_with_dimension():
         },
     )
 
-    assert resolved["n_samples"] == 8000
-    assert resolved["n_samples_max"] == 80000
-    assert resolved["n_unq_samples_min"] == 160
-    assert resolved["n_unq_samples_max"] == 320
+    assert resolved["n_samples"] is None
+    assert resolved["n_samples_max"] is None
+    assert resolved["n_unq_samples_min"] is None
+    assert resolved["n_unq_samples_max"] is None
 
 
-def test_elph_vmc_unique_sample_target_does_not_floor_small_h2_coupled_space_to_100():
-    args = SimpleNamespace(
-        elph_vmc_n_samples=None,
-        elph_vmc_n_samples_max=None,
-        elph_vmc_n_unq_samples_min=None,
-        elph_vmc_n_unq_samples_max=None,
-        elph_vmc_output_freq=50,
-        elph_vmc_max_export_dim=200000,
-    )
-
-    resolved = resolve_elph_vmc_hyperparameters(
-        args,
+def test_elph_vmc_sampling_resolves_from_h2_warm_start_unique_count():
+    resolved = _resolve_elph_vmc_sampling_after_warm_start(
+        _DummyWarmStartWavefunction(66),
         coupled_dimension=2304,
-        resolver=lambda dimension, **kwargs: {
-            "n_samps": 50 * dimension,
-            "n_samps_max": 500 * dimension,
-        },
+        use_warm_start_probe=True,
     )
 
     assert resolved["n_samples"] == 2400
     assert resolved["n_samples_max"] == 24000
-    assert resolved["n_unq_samples_min"] == 48
-    assert resolved["n_unq_samples_max"] == 96
+    assert resolved["n_unq_samples_min"] == 49
+    assert resolved["n_unq_samples_max"] == 132
+    assert resolved["probe_n_samples"] == 2400
+    assert resolved["probe_unique"] == 66
+    assert resolved["physical_unique_limit"] == 2304
+
+
+def test_elph_vmc_sampling_resolves_from_h2_3_warm_start_unique_count():
+    resolved = _resolve_elph_vmc_sampling_after_warm_start(
+        _DummyWarmStartWavefunction(208),
+        coupled_dimension=25600,
+        use_warm_start_probe=True,
+    )
+
+    assert resolved["n_samples"] == 8000
+    assert resolved["n_samples_max"] == 80000
+    assert resolved["n_unq_samples_min"] == 156
+    assert resolved["n_unq_samples_max"] == 416
+    assert resolved["probe_n_samples"] == 8000
+    assert resolved["probe_unique"] == 208
 
 
 def test_elph_vmc_sampling_defaults_are_capped_by_unique_target_budget():
-    args = SimpleNamespace(
-        elph_vmc_n_samples=None,
-        elph_vmc_n_samples_max=None,
-        elph_vmc_n_unq_samples_min=None,
-        elph_vmc_n_unq_samples_max=None,
-        elph_vmc_output_freq=50,
-        elph_vmc_max_export_dim=200000,
-    )
-
-    resolved = resolve_elph_vmc_hyperparameters(
-        args,
+    resolved = _resolve_elph_vmc_sampling_after_warm_start(
+        _DummyWarmStartWavefunction(100),
         coupled_dimension=100000000,
-        resolver=lambda dimension, **kwargs: {
-            "n_samps": 50 * dimension,
-            "n_samps_max": 500 * dimension,
-        },
+        use_warm_start_probe=False,
     )
 
     assert resolved["n_samples"] == 20000
@@ -156,7 +167,26 @@ def test_elph_vmc_sampling_defaults_are_capped_by_unique_target_budget():
     assert resolved["n_unq_samples_max"] == 5000
 
 
-def test_elph_vmc_sampling_preserves_overrides():
+def test_elph_vmc_unique_sample_window_is_capped_by_physical_limit():
+    fallback = _dimension_based_elph_vmc_sampling(4)
+
+    assert fallback["n_unq_samples_min"] == 4
+    assert fallback["n_unq_samples_max"] == 4
+    assert fallback["physical_unique_limit"] == 4
+
+    resolved = _resolve_elph_vmc_sampling_after_warm_start(
+        _DummyWarmStartWavefunction(10),
+        coupled_dimension=4,
+        n_unq_samples_min=123,
+        n_unq_samples_max=456,
+        use_warm_start_probe=True,
+    )
+
+    assert resolved["n_unq_samples_min"] == 4
+    assert resolved["n_unq_samples_max"] == 4
+
+
+def test_elph_vmc_sampling_preserves_possible_overrides():
     args = SimpleNamespace(
         elph_vmc_n_samples=1234,
         elph_vmc_n_samples_max=5678,
