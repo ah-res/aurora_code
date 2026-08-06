@@ -75,19 +75,27 @@ values with `--nqs-n-samps`, `--nqs-n-samps-max`,
 
 The ELPH VMC branches are also molecule-aware, using the final coupled
 electronic-phonon dimension separately for unencoded and encoded runs.  With
-`D_coupled = D_electronic * D_phonon`, the default ELPH VMC sampling budget is:
+`D_coupled = D_electronic * D_phonon`, unset ELPH VMC sampling options are
+resolved after electronic warm-start pretraining.  The probe budget is:
 
 ```text
-n_unq_samps_min = min(5000, max(10, ceil(sqrt(D_coupled))))
-n_unq_samps_max = min(5000, 2 * n_unq_samps_min)
-n_samps          = min(50 * n_unq_samps_min, 20000)
+n_unq_probe      = min(D_coupled, 5000, max(10, ceil(sqrt(D_coupled))))
+n_samps          = min(50 * n_unq_probe, 20000)
 n_samps_max      = min(10 * n_samps, 200000)
 ```
 
-For H2_3 with `D_coupled = 25600`, this gives `8000..80000` total samples and
-`160..320` unique samples.  H2_2 with `D_coupled = 2304` uses `2400..24000`
-total samples and `48..96` unique samples.  Override these with the
-`--elph-vmc-*` sampling options.
+The final adaptive unique window is then based on the observed warm-start
+unique count `U_probe`:
+
+```text
+n_unq_samps_min = min(D_coupled, 5000, max(10, floor(0.75 * U_probe)))
+n_unq_samps_max = min(D_coupled, 5000, max(2 * U_probe, n_unq_samps_min))
+```
+
+For H2_2 with `D_coupled = 2304`, the probe budget is `2400..24000`; if the
+warm-start probe produces `66` unique samples, the final unique window is
+`49..132`.  The unique window is always capped by the physical limit
+`D_coupled`, including explicit overrides.
 
 Because the VMC ELPH backend maps retained phonon levels to qubits, each
 retained local phonon dimension must be a power of two.  The default encoded

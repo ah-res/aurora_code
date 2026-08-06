@@ -267,46 +267,34 @@ def resolve_electronic_nqs_hyperparameters(args, sector_dimension, resolver):
 
 
 def resolve_elph_vmc_hyperparameters(args, coupled_dimension, resolver):
-    """Choose ELPH VMC sampling defaults from the final coupled basis size."""
-    del resolver
-    # ELPH warm starts are often concentrated on a small physical support; using
-    # the full coupled dimension as the unique-sample target forces huge batches.
-    unique_target = int(
-        min(
-            5000,
-            max(10, np.ceil(np.sqrt(int(coupled_dimension)))),
-        )
-    )
-    unique_min = (
-        unique_target
-        if args.elph_vmc_n_unq_samples_min is None
-        else int(args.elph_vmc_n_unq_samples_min)
-    )
-    unique_max = (
-        int(min(5000, max(unique_min * 2, unique_min)))
-        if args.elph_vmc_n_unq_samples_max is None
-        else int(args.elph_vmc_n_unq_samples_max)
-    )
-    default_n_samples = int(min(50 * unique_min, 20000))
-    n_samples = (
-        default_n_samples
-        if args.elph_vmc_n_samples is None
-        else int(args.elph_vmc_n_samples)
-    )
-    default_n_samples_max = int(min(10 * n_samples, 200000))
-    n_samples_max = (
-        default_n_samples_max
-        if args.elph_vmc_n_samples_max is None
-        else int(args.elph_vmc_n_samples_max)
-    )
+    """Pass ELPH VMC sampling overrides through; None means warm-start auto."""
+    del coupled_dimension, resolver
     return {
-        "n_samples": n_samples,
-        "n_samples_max": n_samples_max,
-        "n_unq_samples_min": unique_min,
-        "n_unq_samples_max": unique_max,
+        "n_samples": (
+            None if args.elph_vmc_n_samples is None else int(args.elph_vmc_n_samples)
+        ),
+        "n_samples_max": (
+            None
+            if args.elph_vmc_n_samples_max is None
+            else int(args.elph_vmc_n_samples_max)
+        ),
+        "n_unq_samples_min": (
+            None
+            if args.elph_vmc_n_unq_samples_min is None
+            else int(args.elph_vmc_n_unq_samples_min)
+        ),
+        "n_unq_samples_max": (
+            None
+            if args.elph_vmc_n_unq_samples_max is None
+            else int(args.elph_vmc_n_unq_samples_max)
+        ),
         "output_freq": int(args.elph_vmc_output_freq),
         "max_export_dim": int(args.elph_vmc_max_export_dim),
     }
+
+
+def format_auto(value):
+    return "auto" if value is None else str(value)
 
 
 def validate_vmc_phonon_dimensions(label, dimensions):
@@ -858,21 +846,21 @@ def main():
         resolve_sampling_defaults,
     )
     print(
-        "Unencoded ELPH VMC hyperparameters: "
+        "Unencoded ELPH VMC requested hyperparameters: "
         f"dimension={unencoded_coupled_dimension}, "
-        f"n_samples={unencoded_elph_vmc['n_samples']}, "
-        f"n_samples_max={unencoded_elph_vmc['n_samples_max']}, "
-        f"n_unq_samples_min={unencoded_elph_vmc['n_unq_samples_min']}, "
-        f"n_unq_samples_max={unencoded_elph_vmc['n_unq_samples_max']}, "
+        f"n_samples={format_auto(unencoded_elph_vmc['n_samples'])}, "
+        f"n_samples_max={format_auto(unencoded_elph_vmc['n_samples_max'])}, "
+        f"n_unq_samples_min={format_auto(unencoded_elph_vmc['n_unq_samples_min'])}, "
+        f"n_unq_samples_max={format_auto(unencoded_elph_vmc['n_unq_samples_max'])}, "
         f"max_export_dim={unencoded_elph_vmc['max_export_dim']}"
     )
     print(
-        "Encoded ELPH VMC hyperparameters: "
+        "Encoded ELPH VMC requested hyperparameters: "
         f"dimension={encoded_coupled_dimension}, "
-        f"n_samples={encoded_elph_vmc['n_samples']}, "
-        f"n_samples_max={encoded_elph_vmc['n_samples_max']}, "
-        f"n_unq_samples_min={encoded_elph_vmc['n_unq_samples_min']}, "
-        f"n_unq_samples_max={encoded_elph_vmc['n_unq_samples_max']}, "
+        f"n_samples={format_auto(encoded_elph_vmc['n_samples'])}, "
+        f"n_samples_max={format_auto(encoded_elph_vmc['n_samples_max'])}, "
+        f"n_unq_samples_min={format_auto(encoded_elph_vmc['n_unq_samples_min'])}, "
+        f"n_unq_samples_max={format_auto(encoded_elph_vmc['n_unq_samples_max'])}, "
         f"max_export_dim={encoded_elph_vmc['max_export_dim']}"
     )
 
