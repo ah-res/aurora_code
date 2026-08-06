@@ -122,6 +122,17 @@ def parse_args():
     parser.add_argument("--encoded-phonon-levels", type=int, default=2)
     parser.add_argument("--elph-encoder-file", default=None)
     parser.add_argument(
+        "--elph-encoder-strategy",
+        choices=("variational", "svd", "identity"),
+        default="variational",
+        help=(
+            "How to construct stage-d molecular phonon encoders when no "
+            "--elph-encoder-file is provided. 'svd' uses local Schmidt vectors "
+            "from half-encoded exact ground states, then the encoded ELPH-NQS "
+            "stage still performs VMC optimization."
+        ),
+    )
+    parser.add_argument(
         "--optimize-elph-encoders",
         action=argparse.BooleanOptionalAction,
         default=True,
@@ -350,6 +361,7 @@ def load_encoder_metadata(path):
     metadata = {}
     with np.load(path) as archive:
         for key in (
+            "encoder_strategy",
             "backend",
             "converged",
             "n_macroiterations",
@@ -357,6 +369,8 @@ def load_encoder_metadata(path):
             "final_energy_change",
             "final_c_change",
             "final_residual",
+            "final_svd_retained_weight_min",
+            "final_svd_discarded_weight_max",
         ):
             if key in archive:
                 metadata[key] = archive[key].item()
@@ -405,6 +419,8 @@ def optimize_elph_encoders_subprocess(
         str(args.elph_nqs_seed),
         "--backend",
         args.elph_encoder_backend,
+        "--strategy",
+        args.elph_encoder_strategy,
         "--molecule-root",
         "molecules",
     ]
@@ -438,6 +454,7 @@ def main():
         optimize_molecular_phonon_encoders,
         save_molecular_phonon_encoder_result,
         select_huang_rhys_modes_for_couplings,
+        svd_molecular_phonon_encoders,
     )
 
     workflow_timings = {}
@@ -707,7 +724,15 @@ def main():
         encoder_result_dir.mkdir(parents=True, exist_ok=True)
         encoder_result_path = (
             encoder_result_dir
-            / f"{data_name}_optimized_elph_encoders_f{encoded_full_levels}_r{args.encoded_phonon_levels}.npz"
+            / (
+                f"{data_name}_optimized_elph_encoders"
+                + (
+                    ""
+                    if args.elph_encoder_strategy == "variational"
+                    else f"_{args.elph_encoder_strategy}"
+                )
+                + f"_f{encoded_full_levels}_r{args.encoded_phonon_levels}.npz"
+            )
         )
         encoder_history_path = encoder_result_path.with_suffix(".csv")
         encoder_source = "identity"
@@ -735,9 +760,10 @@ def main():
                     f"phonon cutoffs; {detail}, but at least "
                     f"{max(unencoded_phonon_dimensions)} levels are required."
                 )
-        elif args.optimize_elph_encoders:
+        elif args.optimize_elph_encoders and args.elph_encoder_strategy != "identity":
             print(
-                "Optimizing molecular ELPH phonon encoders for stage d: "
+                "Constructing molecular ELPH phonon encoders for stage d: "
+                f"strategy={args.elph_encoder_strategy}, "
                 f"full={encoded_full_levels}, encoded={args.encoded_phonon_levels}, "
                 f"macroiterations={args.elph_encoder_macroiterations}, "
                 f"backend={args.elph_encoder_backend}."
@@ -771,21 +797,27 @@ def main():
                 active_states = load_active_space_states(
                     data_name, path_root="./molecules"
                 )
-                encoder_result = optimize_molecular_phonon_encoders(
-                    electronic_hamiltonian,
-                    active_states,
-                    elph_couplings,
-                    elph_frequencies,
-                    encoded_full_levels,
-                    args.encoded_phonon_levels,
+                encoder_kwargs = dict(
+                    electronic_hamiltonian=electronic_hamiltonian,
+                    states=active_states,
+                    couplings=elph_couplings,
+                    phonon_frequencies=elph_frequencies,
+                    full_phonon_levels=encoded_full_levels,
+                    encoded_phonon_levels=args.encoded_phonon_levels,
                     macroiterations=args.elph_encoder_macroiterations,
                     energy_tol=args.elph_encoder_energy_tol,
                     c_tol=args.elph_encoder_c_tol,
-                    dfsane_maxfev=args.elph_encoder_dfsane_maxfev,
-                    seed=args.elph_nqs_seed,
                     verbose=True,
                     backend=args.elph_encoder_backend,
                 )
+                if args.elph_encoder_strategy == "svd":
+                    encoder_result = svd_molecular_phonon_encoders(**encoder_kwargs)
+                else:
+                    encoder_result = optimize_molecular_phonon_encoders(
+                        **encoder_kwargs,
+                        dfsane_maxfev=args.elph_encoder_dfsane_maxfev,
+                        seed=args.elph_nqs_seed,
+                    )
                 encoded_phonon_encoders = tuple(encoder_result["encoders"])
                 _, saved_encoder_history_path, saved_encoder_plot_path = (
                     save_molecular_phonon_encoder_result(
@@ -799,19 +831,31 @@ def main():
                 "Saved optimized molecular ELPH encoders: "
                 f"{encoder_result_path}; history: {saved_encoder_history_path}; "
                 f"plot: {saved_encoder_plot_path}; "
+                f"strategy={encoder_result.get('encoder_strategy', args.elph_encoder_strategy)}; "
                 f"backend={encoder_result.get('backend', args.elph_encoder_backend)}; "
                 f"converged={encoder_result['converged']}; "
                 f"macroiterations={encoder_result['n_macroiterations']}/"
                 f"{encoder_result['max_macroiterations']}."
             )
             if not encoder_result["converged"]:
-                print(
-                    "WARNING: molecular ELPH encoder optimization did not converge "
-                    f"within {encoder_result['max_macroiterations']} macroiterations "
-                    f"(dE={encoder_result['final_energy_change']:.3e}, "
-                    f"dC={encoder_result['final_c_change']:.3e}, "
-                    f"residual={encoder_result['final_residual']:.3e})."
-                )
+                if encoder_result.get("encoder_strategy") == "svd":
+                    print(
+                        "WARNING: molecular ELPH SVD encoder construction did not "
+                        "converge within "
+                        f"{encoder_result['max_macroiterations']} macroiterations "
+                        f"(dE={encoder_result['final_energy_change']:.3e}, "
+                        f"dC={encoder_result['final_c_change']:.3e}, "
+                        "discarded_weight="
+                        f"{encoder_result.get('final_svd_discarded_weight_max', np.nan):.3e})."
+                    )
+                else:
+                    print(
+                        "WARNING: molecular ELPH encoder optimization did not converge "
+                        f"within {encoder_result['max_macroiterations']} macroiterations "
+                        f"(dE={encoder_result['final_energy_change']:.3e}, "
+                        f"dC={encoder_result['final_c_change']:.3e}, "
+                        f"residual={encoder_result['final_residual']:.3e})."
+                    )
             del encoder_result
         else:
             encoded_phonon_encoders = identity_phonon_encoders(

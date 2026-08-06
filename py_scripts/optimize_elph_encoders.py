@@ -31,6 +31,12 @@ def parse_args():
     parser.add_argument("--dfsane-maxfev", type=int, default=100)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--backend", choices=("scipy", "cupy", "auto"), default="scipy")
+    parser.add_argument(
+        "--strategy",
+        choices=("variational", "svd"),
+        default="variational",
+        help="Encoder construction strategy.",
+    )
     parser.add_argument("--molecule-root", default="molecules")
     return parser.parse_args()
 
@@ -62,6 +68,7 @@ def main():
         load_electronic_hamiltonian,
         optimize_molecular_phonon_encoders,
         save_molecular_phonon_encoder_result,
+        svd_molecular_phonon_encoders,
     )
 
     couplings = np.load(args.couplings_file)
@@ -77,22 +84,28 @@ def main():
         path_root=args.molecule_root,
     )
     states = load_active_space_states(args.data_name, path_root=args.molecule_root)
-    result = optimize_molecular_phonon_encoders(
-        electronic_hamiltonian,
-        states,
-        couplings,
-        frequencies,
-        args.full_levels,
-        args.encoded_levels,
+    encoder_kwargs = dict(
+        electronic_hamiltonian=electronic_hamiltonian,
+        states=states,
+        couplings=couplings,
+        phonon_frequencies=frequencies,
+        full_phonon_levels=args.full_levels,
+        encoded_phonon_levels=args.encoded_levels,
         initial_encoders=initial_encoders,
         macroiterations=args.macroiterations,
         energy_tol=args.energy_tol,
         c_tol=args.c_tol,
-        dfsane_maxfev=args.dfsane_maxfev,
-        seed=args.seed,
         verbose=True,
         backend=args.backend,
     )
+    if args.strategy == "svd":
+        result = svd_molecular_phonon_encoders(**encoder_kwargs)
+    else:
+        result = optimize_molecular_phonon_encoders(
+            **encoder_kwargs,
+            dfsane_maxfev=args.dfsane_maxfev,
+            seed=args.seed,
+        )
     encoder_path, history_path, plot_path = save_molecular_phonon_encoder_result(
         args.output,
         result,
@@ -100,6 +113,7 @@ def main():
     print(
         "Saved optimized molecular ELPH encoders: "
         f"{encoder_path}; history: {history_path}; plot: {plot_path}; "
+        f"strategy={result['encoder_strategy']}; "
         f"backend={result['backend']}; "
         f"E_encoded={result['energy']:.12f}; "
         f"converged={result['converged']}; "
@@ -107,13 +121,22 @@ def main():
         f"{result['max_macroiterations']}."
     )
     if not result["converged"]:
-        print(
-            "WARNING: molecular ELPH encoder optimization did not converge "
-            f"within {result['max_macroiterations']} macroiterations "
-            f"(dE={result['final_energy_change']:.3e}, "
-            f"dC={result['final_c_change']:.3e}, "
-            f"residual={result['final_residual']:.3e})."
-        )
+        if result["encoder_strategy"] == "svd":
+            print(
+                "WARNING: molecular ELPH SVD encoder construction did not "
+                f"converge within {result['max_macroiterations']} "
+                f"macroiterations (dE={result['final_energy_change']:.3e}, "
+                f"dC={result['final_c_change']:.3e}, discarded_weight="
+                f"{result['final_svd_discarded_weight_max']:.3e})."
+            )
+        else:
+            print(
+                "WARNING: molecular ELPH encoder optimization did not converge "
+                f"within {result['max_macroiterations']} macroiterations "
+                f"(dE={result['final_energy_change']:.3e}, "
+                f"dC={result['final_c_change']:.3e}, "
+                f"residual={result['final_residual']:.3e})."
+            )
 
 
 if __name__ == "__main__":

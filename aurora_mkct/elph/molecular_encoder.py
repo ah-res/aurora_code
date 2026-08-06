@@ -216,7 +216,9 @@ def optimize_molecular_phonon_encoders(
         orthonormality_error = max(
             encoder_orthonormality_error(encoder) for encoder in new_encoders
         )
-        energy_change = np.inf if previous_energy is None else abs(energy - previous_energy)
+        energy_change = (
+            np.inf if previous_energy is None else abs(energy - previous_energy)
+        )
         record = {
             "macroiteration": int(macro_index),
             "energy": float(energy),
@@ -234,7 +236,11 @@ def optimize_molecular_phonon_encoders(
                 f"dC={c_change:.3e}, residual={residual_after:.3e}"
             )
         encoders = new_encoders
-        if previous_energy is not None and energy_change < energy_tol and c_change < c_tol:
+        if (
+            previous_energy is not None
+            and energy_change < energy_tol
+            and c_change < c_tol
+        ):
             converged = True
             break
         previous_energy = energy
@@ -277,6 +283,227 @@ def optimize_molecular_phonon_encoders(
             final_record.get("encoder_residual_after", np.nan)
         ),
         "backend": backend,
+        "encoder_strategy": "variational",
+    }
+
+
+def _svd_encoder_from_half_state(
+    half_state,
+    n_electron_states,
+    mode_dimensions,
+    target_mode,
+    encoded_phonon_levels,
+):
+    """Return the leading local Schmidt vectors for one full phonon mode."""
+    tensor = np.asarray(half_state, dtype=np.complex128).reshape(
+        (int(n_electron_states),) + tuple(int(value) for value in mode_dimensions)
+    )
+    target_axis = int(target_mode) + 1
+    amplitudes = np.moveaxis(tensor, target_axis, 0).reshape(
+        int(mode_dimensions[target_mode]), -1
+    )
+    density = amplitudes @ amplitudes.conj().T
+    density = 0.5 * (density + density.conj().T)
+    max_imaginary = np.max(np.abs(density.imag), initial=0.0)
+    if max_imaginary > 1e-8:
+        raise ValueError(
+            "real SVD phonon encoder density received non-negligible imaginary "
+            f"components ({max_imaginary:.3e})."
+        )
+    values, vectors = np.linalg.eigh(density.real)
+    order = np.argsort(values)[::-1]
+    values = np.maximum(values[order], 0.0)
+    vectors = vectors[:, order]
+    encoder = _orthonormalize_columns(vectors[:, :encoded_phonon_levels])
+    for column in range(encoder.shape[1]):
+        pivot = int(np.argmax(np.abs(encoder[:, column])))
+        if encoder[pivot, column] < 0:
+            encoder[:, column] *= -1.0
+    total_weight = float(np.sum(values))
+    retained_weight = (
+        1.0
+        if total_weight <= 0.0
+        else float(np.sum(values[:encoded_phonon_levels]) / total_weight)
+    )
+    return encoder, retained_weight, max(0.0, 1.0 - retained_weight)
+
+
+def svd_molecular_phonon_encoders(
+    electronic_hamiltonian,
+    states,
+    couplings,
+    phonon_frequencies,
+    full_phonon_levels,
+    encoded_phonon_levels,
+    initial_encoders=None,
+    macroiterations=10,
+    energy_tol=1e-10,
+    c_tol=1e-8,
+    verbose=True,
+    backend="scipy",
+):
+    """Build molecular local phonon encoders from half-encoded SVD sweeps."""
+    couplings = np.asarray(couplings, dtype=float)
+    if couplings.ndim == 1:
+        couplings = couplings[:, None]
+    frequencies = np.asarray(phonon_frequencies, dtype=float).reshape(-1)
+    if couplings.ndim != 2:
+        raise ValueError("couplings must be a 2D matrix.")
+    if couplings.shape[1] != frequencies.size:
+        raise ValueError("couplings and phonon_frequencies must have same modes.")
+    full_phonon_levels = int(full_phonon_levels)
+    encoded_phonon_levels = int(encoded_phonon_levels)
+    if encoded_phonon_levels > full_phonon_levels:
+        raise ValueError("encoded_phonon_levels cannot exceed full_phonon_levels.")
+    if full_phonon_levels < 1 or encoded_phonon_levels < 1:
+        raise ValueError("phonon levels must be positive.")
+    backend = str(backend).lower()
+    if backend not in {"scipy", "cupy", "auto"}:
+        raise ValueError("encoder backend must be 'scipy', 'cupy', or 'auto'.")
+
+    n_modes = int(couplings.shape[1])
+    n_electron_states = int(np.asarray(states).shape[0])
+    encoders = _initial_encoders(
+        n_modes,
+        full_phonon_levels,
+        encoded_phonon_levels,
+        initial_encoders,
+    )
+    history = []
+    previous_energy = None
+    converged = False
+
+    max_macroiterations = int(macroiterations)
+    for macro_index in range(max_macroiterations):
+        new_encoders = []
+        c_change = 0.0
+        retained_weights = []
+        discarded_weights = []
+
+        for mode_index in range(n_modes):
+            half_encoded_hamiltonian = (
+                build_half_encoded_conventional_electron_phonon_hamiltonian(
+                    electronic_hamiltonian,
+                    states,
+                    couplings,
+                    frequencies,
+                    encoders,
+                    mode_index,
+                )
+            )
+            _, half_state = exact_ground_state(
+                half_encoded_hamiltonian,
+                backend=backend,
+            )
+            mode_dimensions = [
+                full_phonon_levels if index == mode_index else encoded_phonon_levels
+                for index in range(n_modes)
+            ]
+            updated, retained_weight, discarded_weight = _svd_encoder_from_half_state(
+                half_state,
+                n_electron_states,
+                mode_dimensions,
+                mode_index,
+                encoded_phonon_levels,
+            )
+            c_change = max(
+                c_change, float(np.linalg.norm(updated - encoders[mode_index]))
+            )
+            retained_weights.append(float(retained_weight))
+            discarded_weights.append(float(discarded_weight))
+            new_encoders.append(updated)
+
+        encoders = new_encoders
+        encoded_hamiltonian = build_encoded_conventional_electron_phonon_hamiltonian(
+            electronic_hamiltonian,
+            states,
+            couplings,
+            frequencies,
+            encoders,
+        )
+        energy, _ = exact_ground_state(
+            encoded_hamiltonian,
+            backend=backend,
+        )
+        orthonormality_error = max(
+            encoder_orthonormality_error(encoder) for encoder in encoders
+        )
+        energy_change = (
+            np.inf if previous_energy is None else abs(energy - previous_energy)
+        )
+        record = {
+            "macroiteration": int(macro_index),
+            "energy": float(energy),
+            "energy_change": float(energy_change),
+            "c_change": float(c_change),
+            "orthonormality_error": float(orthonormality_error),
+            "encoder_residual_before": np.nan,
+            "encoder_residual_after": np.nan,
+            "svd_retained_weight_min": float(np.min(retained_weights)),
+            "svd_discarded_weight_max": float(np.max(discarded_weights)),
+            "encoder_strategy": "svd",
+        }
+        history.append(record)
+        if verbose:
+            print(
+                "Molecular ELPH SVD encoder macroiteration "
+                f"{macro_index}: E={energy:.12f}, dE={energy_change:.3e}, "
+                f"dC={c_change:.3e}, "
+                f"discarded_weight={record['svd_discarded_weight_max']:.3e}"
+            )
+        if (
+            previous_energy is not None
+            and energy_change < energy_tol
+            and c_change < c_tol
+        ):
+            converged = True
+            break
+        previous_energy = energy
+
+    final_record = history[-1] if history else {}
+    if not converged:
+        warnings.warn(
+            "Molecular ELPH SVD encoder construction reached the macroiteration "
+            f"cap ({max_macroiterations}) without convergence: "
+            f"dE={final_record.get('energy_change', np.nan):.3e}, "
+            f"dC={final_record.get('c_change', np.nan):.3e}, "
+            "discarded_weight="
+            f"{final_record.get('svd_discarded_weight_max', np.nan):.3e}.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+
+    final_hamiltonian = build_encoded_conventional_electron_phonon_hamiltonian(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        frequencies,
+        encoders,
+    )
+    final_energy, final_state = exact_ground_state(
+        final_hamiltonian,
+        backend=backend,
+    )
+    return {
+        "encoders": tuple(encoders),
+        "history": history,
+        "energy": float(final_energy),
+        "psi0": final_state,
+        "hamiltonian": final_hamiltonian,
+        "converged": bool(converged),
+        "n_macroiterations": int(len(history)),
+        "max_macroiterations": int(max_macroiterations),
+        "final_energy_change": float(final_record.get("energy_change", np.nan)),
+        "final_c_change": float(final_record.get("c_change", np.nan)),
+        "final_residual": np.nan,
+        "final_svd_retained_weight_min": float(
+            final_record.get("svd_retained_weight_min", np.nan)
+        ),
+        "final_svd_discarded_weight_max": float(
+            final_record.get("svd_discarded_weight_max", np.nan)
+        ),
+        "backend": backend,
+        "encoder_strategy": "svd",
     }
 
 
@@ -301,11 +528,17 @@ def _save_encoder_history_plot(history_path, history):
     )
     energy = np.asarray([record["energy"] for record in history], dtype=float)
     energy_change = np.asarray(
-        [record["energy_change"] for record in history], dtype=float
+        [record.get("energy_change", np.nan) for record in history], dtype=float
     )
-    c_change = np.asarray([record["c_change"] for record in history], dtype=float)
+    c_change = np.asarray(
+        [record.get("c_change", np.nan) for record in history], dtype=float
+    )
     residual = np.asarray(
-        [record["encoder_residual_after"] for record in history], dtype=float
+        [record.get("encoder_residual_after", np.nan) for record in history], dtype=float
+    )
+    svd_discarded_weight = np.asarray(
+        [record.get("svd_discarded_weight_max", np.nan) for record in history],
+        dtype=float,
     )
 
     fig, axes = plt.subplots(2, 1, figsize=(7.0, 6.0), sharex=True)
@@ -317,6 +550,7 @@ def _save_encoder_history_plot(history_path, history):
         ("energy change", energy_change),
         ("encoder change", c_change),
         ("residual", residual),
+        ("SVD discarded weight", svd_discarded_weight),
     ]
     for label, values in diagnostics:
         finite = np.isfinite(values)
@@ -361,24 +595,32 @@ def save_molecular_phonon_encoder_result(path, result):
         ),
         final_c_change=np.asarray(float(result.get("final_c_change", np.nan))),
         final_residual=np.asarray(float(result.get("final_residual", np.nan))),
+        final_svd_retained_weight_min=np.asarray(
+            float(result.get("final_svd_retained_weight_min", np.nan))
+        ),
+        final_svd_discarded_weight_max=np.asarray(
+            float(result.get("final_svd_discarded_weight_max", np.nan))
+        ),
         backend=np.asarray(str(result.get("backend", "scipy"))),
+        encoder_strategy=np.asarray(str(result.get("encoder_strategy", "variational"))),
     )
     history_path = path.with_suffix(".csv")
+    fieldnames = [
+        "macroiteration",
+        "energy",
+        "energy_change",
+        "c_change",
+        "orthonormality_error",
+        "encoder_residual_before",
+        "encoder_residual_after",
+        "svd_retained_weight_min",
+        "svd_discarded_weight_max",
+        "encoder_strategy",
+    ]
     with history_path.open("w", newline="") as file:
-        writer = csv.DictWriter(
-            file,
-            fieldnames=[
-                "macroiteration",
-                "energy",
-                "energy_change",
-                "c_change",
-                "orthonormality_error",
-                "encoder_residual_before",
-                "encoder_residual_after",
-            ],
-        )
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
         writer.writeheader()
         for record in result["history"]:
-            writer.writerow(record)
+            writer.writerow({field: record.get(field, "") for field in fieldnames})
     plot_path = _save_encoder_history_plot(history_path, result["history"])
     return path, history_path, plot_path

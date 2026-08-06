@@ -26,6 +26,7 @@ from aurora_mkct.elph import (
     load_active_space_states,
     optimize_molecular_phonon_encoders,
     save_molecular_phonon_encoder_result,
+    svd_molecular_phonon_encoders,
 )
 from aurora_mkct.elph.elph_nqs import _encoder_stationarity_residual_matrix
 from aurora_mkct.elph.elph_vmc import (
@@ -407,6 +408,74 @@ def test_molecular_encoder_optimizer_returns_orthonormal_encoders(tmp_path):
     assert result["backend"] == "scipy"
 
 
+def test_molecular_svd_encoder_returns_orthonormal_encoders(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    states = load_active_space_states(data_name, path_root=tmp_path)
+    electronic_hamiltonian = sp.diags([0.0, 1.0, 2.0, 3.0], format="csr")
+
+    result = svd_molecular_phonon_encoders(
+        electronic_hamiltonian,
+        states,
+        couplings=np.array([[0.1], [0.2], [0.3], [0.4]]),
+        phonon_frequencies=[0.25],
+        full_phonon_levels=3,
+        encoded_phonon_levels=2,
+        macroiterations=1,
+        verbose=False,
+        backend="scipy",
+    )
+
+    assert len(result["encoders"]) == 1
+    encoder = result["encoders"][0]
+    assert encoder.shape == (3, 2)
+    np.testing.assert_allclose(encoder.T @ encoder, np.eye(2), atol=1e-12)
+    assert result["encoder_strategy"] == "svd"
+    assert result["history"][0]["encoder_strategy"] == "svd"
+    assert 0.0 <= result["history"][0]["svd_discarded_weight_max"] <= 1.0
+    assert np.isfinite(result["energy"])
+
+
+def test_full_rank_svd_encoder_preserves_molecular_hamiltonian_spectrum(tmp_path):
+    data_name = "toy"
+    _write_mkct_dataset(tmp_path, data_name)
+    states = load_active_space_states(data_name, path_root=tmp_path)
+    electronic_hamiltonian = sp.diags([0.0, 1.0, 2.0, 3.0], format="csr")
+    couplings = np.array([[0.1], [0.2], [0.3], [0.4]])
+
+    direct = build_conventional_electron_phonon_hamiltonian(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        phonon_cutoffs=[1],
+        phonon_frequencies=[0.25],
+    )
+    result = svd_molecular_phonon_encoders(
+        electronic_hamiltonian,
+        states,
+        couplings=couplings,
+        phonon_frequencies=[0.25],
+        full_phonon_levels=2,
+        encoded_phonon_levels=2,
+        macroiterations=1,
+        verbose=False,
+        backend="scipy",
+    )
+    encoded = build_encoded_conventional_electron_phonon_hamiltonian(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        phonon_frequencies=[0.25],
+        encoders=result["encoders"],
+    )
+
+    np.testing.assert_allclose(
+        np.linalg.eigvalsh(encoded.toarray()),
+        np.linalg.eigvalsh(direct.toarray()),
+        atol=1e-12,
+    )
+
+
 def test_molecular_encoder_saver_writes_history_and_plot(tmp_path):
     result = {
         "encoders": (np.array([[1.0], [0.0]]),),
@@ -437,6 +506,9 @@ def test_molecular_encoder_saver_writes_history_and_plot(tmp_path):
         "final_c_change": 1.0e-4,
         "final_residual": 1.0e-4,
         "backend": "cupy",
+        "encoder_strategy": "svd",
+        "final_svd_retained_weight_min": 0.99,
+        "final_svd_discarded_weight_max": 0.01,
     }
 
     encoder_path, history_path, plot_path = save_molecular_phonon_encoder_result(
@@ -451,6 +523,8 @@ def test_molecular_encoder_saver_writes_history_and_plot(tmp_path):
         assert bool(archive["converged"])
         assert int(archive["n_macroiterations"]) == 2
         assert str(archive["backend"]) == "cupy"
+        assert str(archive["encoder_strategy"]) == "svd"
+        assert float(archive["final_svd_discarded_weight_max"]) == 0.01
 
 
 def test_clear_encoder_cuda_cache_releases_cupy_and_torch_pools(capsys):

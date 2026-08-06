@@ -48,6 +48,7 @@ from .molecular_encoder import (
     clear_encoder_cuda_cache,
     optimize_molecular_phonon_encoders,
     save_molecular_phonon_encoder_result,
+    svd_molecular_phonon_encoders,
 )
 from .elph_vmc import (
     ElphQubitHilbert,
@@ -101,6 +102,7 @@ __all__ = [
     "select_modes_huang_rhys",
     "save_molecular_phonon_encoder_result",
     "spinless_electron_basis",
+    "svd_molecular_phonon_encoders",
     "train_full_product_nqs",
     "train_mixed_radix_elph_nqs",
     "train_qubit_phonon_elph_nqs",

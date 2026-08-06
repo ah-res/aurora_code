@@ -1147,6 +1147,69 @@ by default as
 macroiteration history beside it as CSV; `--elph-encoder-output` overrides the
 `.npz` destination.
 
+#### SVD Encoders Followed by VMC
+
+`main_total.py` also supports an SVD encoder construction before the encoded
+VMC stage.  This is selected with `--elph-encoder-strategy svd`:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -u py_scripts/main_total.py \
+  --mol-name H2O \
+  --basis sto-3g \
+  --active-electrons 8 \
+  --active-orbitals 6 \
+  --run-label h2o_svd_vmc \
+  --elph-nqs-backend vmc \
+  --elph-encoder-strategy svd \
+  --encoded-phonon-levels 2 \
+  --elph-encoder-macroiterations 5
+```
+
+Here SVD is not the final NQS training method.  The workflow is:
+
+1. Build the full local phonon operators with `--encoded-full-phonon-levels`
+   source levels, or with the largest selected unencoded local dimension if that
+   argument is omitted.
+2. For each selected Huang-Rhys mode, solve a half-encoded exact ground-state
+   problem where that mode remains in the full local Fock basis and all other
+   modes are already encoded.
+3. Reshape the half-encoded ground state into a local-mode amplitude matrix and
+   keep the leading left singular vectors as the local encoder columns.
+4. Assemble the fully encoded molecular ELPH Hamiltonian and run the usual
+   encoded MKCT-NQS-ELPH VMC optimization on that encoded basis.
+
+The SVD history records `svd_retained_weight_min` and
+`svd_discarded_weight_max` in the encoder CSV, and the PNG plot includes the
+discarded weight.  These diagnostics are a direct check of whether the retained
+encoded local dimension is large enough.  A small discarded weight means the
+selected encoded subspace captures the half-encoded ground-state phonon
+entanglement well; a large discarded weight means `--encoded-phonon-levels` or
+`--encoded-full-phonon-levels` should be increased.
+
+For H2O/STO-3G with active space `8e/6o`, Huang-Rhys filtering selected two
+modes.  With four full local levels and two encoded levels per selected mode,
+the encoder-only comparison was:
+
+| Encoder strategy | Macroiterations | Converged | Encoded exact energy / Eh | Gap to full truncated ELPH / Eh | Main diagnostic |
+| --- | ---: | ---: | ---: | ---: | --- |
+| SVD | 3/5 | yes | `-75.274867500551` | `4.75e-11` | discarded weight `2.35e-11` |
+| DFSANE variational | 5/5 | no | `-75.167969616306` | `1.07e-1` | residual `8.61e-2` |
+| DFSANE variational | 23/50 | yes | `-75.194425823794` | `8.04e-2` | residual `6.35e-2` |
+
+This comparison only measures the encoder construction against the exact
+Hamiltonian in the same truncated ELPH space.  The subsequent encoded VMC still
+has its own sampling and optimization error.  In the H2O full `main_total.py`
+run above, the SVD encoder construction took about one second on CPU, reduced
+the coupled dimension from `3600` to `900`, and then the encoded VMC stage ran
+normally.
+
+The default strategy remains `--elph-encoder-strategy variational`; use
+`--no-optimize-elph-encoders` or `--elph-encoder-strategy identity` for plain
+lowest-Fock-level truncation.  Current SVD encoder artifacts are saved in the
+run result directory with a strategy tag, for example
+`<data_name>_optimized_elph_encoders_svd_f4_r2.npz`, plus matching `.csv` and
+`.png` files.
+
 ### VMC ELPH-NQS Backend
 
 The major molecular backend addition is sampled VMC training for ELPH-NQS:
