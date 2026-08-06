@@ -193,6 +193,7 @@ def test_molecular_encoder_optimizer_returns_orthonormal_encoders(tmp_path):
         dfsane_maxfev=5,
         seed=11,
         verbose=False,
+        backend="scipy",
     )
 
     assert len(result["encoders"]) == 1
@@ -206,6 +207,7 @@ def test_molecular_encoder_optimizer_returns_orthonormal_encoders(tmp_path):
     assert "final_energy_change" in result
     assert "final_c_change" in result
     assert "final_residual" in result
+    assert result["backend"] == "scipy"
 
 
 def test_molecular_encoder_saver_writes_history_and_plot(tmp_path):
@@ -237,6 +239,7 @@ def test_molecular_encoder_saver_writes_history_and_plot(tmp_path):
         "final_energy_change": 1.0e-1,
         "final_c_change": 1.0e-4,
         "final_residual": 1.0e-4,
+        "backend": "cupy",
     }
 
     encoder_path, history_path, plot_path = save_molecular_phonon_encoder_result(
@@ -250,6 +253,7 @@ def test_molecular_encoder_saver_writes_history_and_plot(tmp_path):
     with np.load(encoder_path) as archive:
         assert bool(archive["converged"])
         assert int(archive["n_macroiterations"]) == 2
+        assert str(archive["backend"]) == "cupy"
 
 
 def test_encoder_residual_discards_small_imaginary_noise():

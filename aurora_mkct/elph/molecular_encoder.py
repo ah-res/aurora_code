@@ -55,6 +55,7 @@ def optimize_molecular_phonon_encoders(
     dfsane_maxfev=100,
     seed=0,
     verbose=True,
+    backend="scipy",
 ):
     """Optimize molecular local phonon encoders by exact encoded-state updates."""
     couplings = np.asarray(couplings, dtype=float)
@@ -71,6 +72,9 @@ def optimize_molecular_phonon_encoders(
         raise ValueError("encoded_phonon_levels cannot exceed full_phonon_levels.")
     if full_phonon_levels < 1 or encoded_phonon_levels < 1:
         raise ValueError("phonon levels must be positive.")
+    backend = str(backend).lower()
+    if backend not in {"scipy", "cupy", "auto"}:
+        raise ValueError("encoder backend must be 'scipy', 'cupy', or 'auto'.")
 
     n_modes = int(couplings.shape[1])
     encoders = _initial_encoders(
@@ -92,7 +96,10 @@ def optimize_molecular_phonon_encoders(
             frequencies,
             encoders,
         )
-        energy, encoded_state = exact_ground_state(encoded_hamiltonian)
+        energy, encoded_state = exact_ground_state(
+            encoded_hamiltonian,
+            backend=backend,
+        )
         new_encoders = []
         c_change = 0.0
         residual_before = 0.0
@@ -122,7 +129,10 @@ def optimize_molecular_phonon_encoders(
                         trial_encoders,
                     )
                 )
-                trial_energy, _ = exact_ground_state(trial_hamiltonian)
+                trial_energy, _ = exact_ground_state(
+                    trial_hamiltonian,
+                    backend=backend,
+                )
                 return trial_energy
 
             updated, update_info = _dfsane_update_encoder(
@@ -189,7 +199,10 @@ def optimize_molecular_phonon_encoders(
         frequencies,
         encoders,
     )
-    final_energy, final_state = exact_ground_state(final_hamiltonian)
+    final_energy, final_state = exact_ground_state(
+        final_hamiltonian,
+        backend=backend,
+    )
     return {
         "encoders": tuple(encoders),
         "history": history,
@@ -204,6 +217,7 @@ def optimize_molecular_phonon_encoders(
         "final_residual": float(
             final_record.get("encoder_residual_after", np.nan)
         ),
+        "backend": backend,
     }
 
 
@@ -288,6 +302,7 @@ def save_molecular_phonon_encoder_result(path, result):
         ),
         final_c_change=np.asarray(float(result.get("final_c_change", np.nan))),
         final_residual=np.asarray(float(result.get("final_residual", np.nan))),
+        backend=np.asarray(str(result.get("backend", "scipy"))),
     )
     history_path = path.with_suffix(".csv")
     with history_path.open("w", newline="") as file:
