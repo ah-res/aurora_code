@@ -1,5 +1,3 @@
-/home/ubuntu/aurora/aurora_mkct/chem/_pyscf_molecular_data.py:74: SyntaxWarning: invalid escape sequence '\i'
-  h[p,q,r,s]=\int \phi_p(x)* \phi_q(y)* V_{elec-elec} \phi_r(y) \phi_s(x) dxdy
 main_total workflow order:
   a. MKCT
   b. MKCT-NQS
@@ -23,74 +21,74 @@ ELPH-NQS training backend: vmc.
 Electronic NQS molecule-aware hyperparameters: enabled=True, n_samps=1000, n_samps_max=10000, n_unq_samps_min=2, n_unq_samps_max=4, output_freq=1000, lr_lut=0.001
 Running electronic NQS training.
 /home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run -o data -m molecules/H2_1_sto3g_2_2_pyscf -single_phase -n 1 -output_freq 1000 -save_freq -1 -n_samps 1000 -n_samps_max 10000 -n_unq_samps_min 2 -n_unq_samps_max 4 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 3000
-E0806 11:10:24.511187    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 23.52GiB (25253904384 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.016465    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 23.52GiB (25253904384 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
 
-E0806 11:10:24.511288    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 21.17GiB (22728513536 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.016571    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 21.17GiB (22728513536 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
 
-E0806 11:10:24.511361    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 19.05GiB (20455661568 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.016643    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 19.05GiB (20455661568 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
 
-E0806 11:10:24.511429    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 17.15GiB (18410094592 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.016713    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 17.15GiB (18410094592 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
 
-E0806 11:10:24.511501    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 15.43GiB (16569084928 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.016786    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 15.43GiB (16569084928 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
 
-E0806 11:10:24.511565    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 13.89GiB (14912176128 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.016854    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 13.89GiB (14912176128 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
 
-E0806 11:10:24.511629    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 12.50GiB (13420957696 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.016921    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 12.50GiB (13420957696 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
 
-E0806 11:10:24.511701    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 11.25GiB (12078861312 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.016986    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 11.25GiB (12078861312 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
 
-E0806 11:10:24.511763    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 10.12GiB (10870974464 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.017065    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 10.12GiB (10870974464 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
 
-E0806 11:10:24.511825    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 9.11GiB (9783876608 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.017128    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 9.11GiB (9783876608 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
 
-E0806 11:10:24.511886    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 8.20GiB (8805488640 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.017194    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 8.20GiB (8805488640 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
 
-E0806 11:10:24.511951    2924 cuda_executor.cc:1176] [0] Failed to allocate device memory of 7.38GiB (7924939776 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
+E0806 11:27:25.017259    3514 cuda_executor.cc:1176] [0] Failed to allocate device memory of 7.38GiB (7924939776 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+=== Source Location Trace: === 
 external/xla/xla/stream_executor/cuda/cuda_status.cc:45
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
 external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
@@ -342,11 +340,11 @@ Traceback (most recent call last):
   File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/linear.py", line 134, in forward
     return F.linear(input, self.weight, self.bias)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 18.38 MiB is free. Process 2657 has 24.04 GiB memory in use. Including non-PyTorch memory, this process has 7.28 GiB memory in use. Of the allocated memory 12.50 KiB is allocated by PyTorch, and 1.99 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 18.38 MiB is free. Process 3247 has 24.04 GiB memory in use. Including non-PyTorch memory, this process has 7.28 GiB memory in use. Of the allocated memory 12.50 KiB is allocated by PyTorch, and 1.99 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
 Traceback (most recent call last):
-  File "/home/ubuntu/aurora/py_scripts/main_total.py", line 934, in <module>
+  File "/home/ubuntu/aurora/py_scripts/main_total.py", line 937, in <module>
     main()
-  File "/home/ubuntu/aurora/py_scripts/main_total.py", line 518, in main
+  File "/home/ubuntu/aurora/py_scripts/main_total.py", line 519, in main
     subprocess.run(train_command, check=True)
   File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/subprocess.py", line 571, in run
     raise CalledProcessError(retcode, process.args,
