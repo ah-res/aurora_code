@@ -1057,24 +1057,28 @@ the electronic warm-start pretraining.  The dimension-only fallback and
 warm-start probe budget are:
 
 ```text
-n_unq_probe      = min(D_coupled, 5000, max(10, ceil(sqrt(D_coupled))))
+n_unq_probe      = min(D_coupled, 5000, max(4, ceil(sqrt(D_coupled))))
 n_samps          = min(50 * n_unq_probe, 20000)
-n_samps_max      = min(10 * n_samps, 200000)
+n_samps_max      = min(10 * n_samps, 20 * D_coupled, 200000)
 ```
 
 After the warm-started wavefunction is sampled once, the final adaptive unique
 window is based on the observed unique count `U_probe`:
 
 ```text
-n_unq_samps_min = min(D_coupled, 5000, max(10, floor(0.75 * U_probe)))
-n_unq_samps_max = min(D_coupled, 5000, max(2 * U_probe, n_unq_samps_min))
+n_unq_samps_min = min(D_coupled, 5000, max(n_unq_probe, floor(0.75 * U_probe)))
+n_unq_samps_max = min(D_coupled, 5000, max(2 * U_probe, 2 * n_unq_samps_min))
 ```
 
 For example, H2_2 with `D_coupled = 36 * 8 * 8 = 2304` uses a `2400..24000`
 total sample budget.  If the warm-start probe produces `66` unique samples,
-the final unique window is `49..132`.  All unique-sample targets are capped by
-the physical limit `D_coupled`; explicit `--elph-vmc-*` overrides are also
-resolved against that cap.
+the final unique window is `49..132`.  A collapsed H2_3 probe with only a few
+unique states still keeps the dimension floor `ceil(sqrt(D_coupled)) = 160`.
+All unique-sample targets are capped by the physical limit `D_coupled`;
+explicit `--elph-vmc-*` overrides are also resolved against that cap.  If an
+explicit `--elph-vmc-n-samples-max` is below the automatic initial sample
+count, the initial sample count is clamped to that cap and the run is logged as
+a capped/debug sampling run.
 
 The VMC backend requires all retained phonon dimensions to be powers of two.
 Therefore `--phonon-cutoffs 3` gives four unencoded local levels, and

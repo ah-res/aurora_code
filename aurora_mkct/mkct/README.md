@@ -79,23 +79,25 @@ electronic-phonon dimension separately for unencoded and encoded runs.  With
 resolved after electronic warm-start pretraining.  The probe budget is:
 
 ```text
-n_unq_probe      = min(D_coupled, 5000, max(10, ceil(sqrt(D_coupled))))
+n_unq_probe      = min(D_coupled, 5000, max(4, ceil(sqrt(D_coupled))))
 n_samps          = min(50 * n_unq_probe, 20000)
-n_samps_max      = min(10 * n_samps, 200000)
+n_samps_max      = min(10 * n_samps, 20 * D_coupled, 200000)
 ```
 
 The final adaptive unique window is then based on the observed warm-start
 unique count `U_probe`:
 
 ```text
-n_unq_samps_min = min(D_coupled, 5000, max(10, floor(0.75 * U_probe)))
-n_unq_samps_max = min(D_coupled, 5000, max(2 * U_probe, n_unq_samps_min))
+n_unq_samps_min = min(D_coupled, 5000, max(n_unq_probe, floor(0.75 * U_probe)))
+n_unq_samps_max = min(D_coupled, 5000, max(2 * U_probe, 2 * n_unq_samps_min))
 ```
 
 For H2_2 with `D_coupled = 2304`, the probe budget is `2400..24000`; if the
 warm-start probe produces `66` unique samples, the final unique window is
 `49..132`.  The unique window is always capped by the physical limit
-`D_coupled`, including explicit overrides.
+`D_coupled`, including explicit overrides.  If an explicit sample maximum is
+below the automatic initial sample count, the initial sample count is clamped
+and logged as capped/debug sampling.
 
 Because the VMC ELPH backend maps retained phonon levels to qubits, each
 retained local phonon dimension must be a power of two.  The default encoded
