@@ -330,6 +330,8 @@ class NAQSComplex_NADE_orbitals(_NAQSComplex_Base):
 
                  amp_activation=SoftmaxLogProbAmps,
                  phase_activation=None,
+                 device=None,
+                 out_device="cpu",
                  ):
 
         super().__init__(
@@ -369,7 +371,9 @@ class NAQSComplex_NADE_orbitals(_NAQSComplex_Base):
 
             amp_batch_norm=amp_batch_norm,
             phase_batch_norm=phase_batch_norm,
-            batch_norm_momentum=batch_norm_momentum
+            batch_norm_momentum=batch_norm_momentum,
+            device=device,
+            out_device=out_device
         )
         if qubit_ordering==1:
             self.state2model_permutation_shell = torch.arange(self._N_model//2)
