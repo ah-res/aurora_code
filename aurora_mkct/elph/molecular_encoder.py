@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
+import warnings
 
 import numpy as np
 
@@ -48,7 +49,7 @@ def optimize_molecular_phonon_encoders(
     full_phonon_levels,
     encoded_phonon_levels,
     initial_encoders=None,
-    macroiterations=3,
+    macroiterations=50,
     energy_tol=1e-10,
     c_tol=1e-8,
     dfsane_maxfev=100,
@@ -82,7 +83,8 @@ def optimize_molecular_phonon_encoders(
     previous_energy = None
     converged = False
 
-    for macro_index in range(int(macroiterations)):
+    max_macroiterations = int(macroiterations)
+    for macro_index in range(max_macroiterations):
         encoded_hamiltonian = build_encoded_conventional_electron_phonon_hamiltonian(
             electronic_hamiltonian,
             states,
@@ -168,6 +170,18 @@ def optimize_molecular_phonon_encoders(
             break
         previous_energy = energy
 
+    final_record = history[-1] if history else {}
+    if not converged:
+        warnings.warn(
+            "Molecular ELPH encoder optimization reached the macroiteration "
+            f"cap ({max_macroiterations}) without convergence: "
+            f"dE={final_record.get('energy_change', np.nan):.3e}, "
+            f"dC={final_record.get('c_change', np.nan):.3e}, "
+            f"residual={final_record.get('encoder_residual_after', np.nan):.3e}.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+
     final_hamiltonian = build_encoded_conventional_electron_phonon_hamiltonian(
         electronic_hamiltonian,
         states,
@@ -183,7 +197,79 @@ def optimize_molecular_phonon_encoders(
         "psi0": final_state,
         "hamiltonian": final_hamiltonian,
         "converged": bool(converged),
+        "n_macroiterations": int(len(history)),
+        "max_macroiterations": int(max_macroiterations),
+        "final_energy_change": float(final_record.get("energy_change", np.nan)),
+        "final_c_change": float(final_record.get("c_change", np.nan)),
+        "final_residual": float(
+            final_record.get("encoder_residual_after", np.nan)
+        ),
     }
+
+
+def _save_encoder_history_plot(history_path, history):
+    """Save a PNG convergence plot for molecular phonon encoder optimization."""
+    plot_path = Path(history_path).with_suffix(".png")
+
+    import matplotlib.pyplot as plt
+
+    if not history:
+        fig, axis = plt.subplots(1, 1, figsize=(7.0, 4.0))
+        axis.set_xlabel("Macroiteration")
+        axis.set_ylabel("Convergence diagnostics")
+        axis.grid(True, alpha=0.3)
+        fig.tight_layout()
+        fig.savefig(plot_path, dpi=200)
+        plt.close(fig)
+        return plot_path
+
+    macroiterations = np.asarray(
+        [record["macroiteration"] for record in history], dtype=int
+    )
+    energy = np.asarray([record["energy"] for record in history], dtype=float)
+    energy_change = np.asarray(
+        [record["energy_change"] for record in history], dtype=float
+    )
+    c_change = np.asarray([record["c_change"] for record in history], dtype=float)
+    residual = np.asarray(
+        [record["encoder_residual_after"] for record in history], dtype=float
+    )
+
+    fig, axes = plt.subplots(2, 1, figsize=(7.0, 6.0), sharex=True)
+    axes[0].plot(macroiterations, energy, marker="o", linewidth=1.5)
+    axes[0].set_ylabel("Encoded energy / Eh")
+    axes[0].grid(True, alpha=0.3)
+
+    diagnostics = [
+        ("energy change", energy_change),
+        ("encoder change", c_change),
+        ("residual", residual),
+    ]
+    for label, values in diagnostics:
+        finite = np.isfinite(values)
+        if np.any(finite):
+            safe_values = values.copy()
+            safe_values[~finite] = np.nan
+            positive = safe_values > 0
+            if np.any(positive):
+                floor = np.nanmin(safe_values[positive]) * 0.1
+                safe_values[~positive] = floor
+            axes[1].plot(
+                macroiterations,
+                safe_values,
+                marker="o",
+                linewidth=1.5,
+                label=label,
+            )
+    axes[1].set_yscale("log")
+    axes[1].set_xlabel("Macroiteration")
+    axes[1].set_ylabel("Convergence diagnostics")
+    axes[1].grid(True, alpha=0.3)
+    axes[1].legend()
+    fig.tight_layout()
+    fig.savefig(plot_path, dpi=200)
+    plt.close(fig)
+    return plot_path
 
 
 def save_molecular_phonon_encoder_result(path, result):
@@ -191,7 +277,18 @@ def save_molecular_phonon_encoder_result(path, result):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     encoders = np.asarray(result["encoders"], dtype=float)
-    np.savez(path, encoders=encoders)
+    np.savez(
+        path,
+        encoders=encoders,
+        converged=np.asarray(bool(result.get("converged", False))),
+        n_macroiterations=np.asarray(int(result.get("n_macroiterations", 0))),
+        max_macroiterations=np.asarray(int(result.get("max_macroiterations", 0))),
+        final_energy_change=np.asarray(
+            float(result.get("final_energy_change", np.nan))
+        ),
+        final_c_change=np.asarray(float(result.get("final_c_change", np.nan))),
+        final_residual=np.asarray(float(result.get("final_residual", np.nan))),
+    )
     history_path = path.with_suffix(".csv")
     with history_path.open("w", newline="") as file:
         writer = csv.DictWriter(
@@ -209,4 +306,5 @@ def save_molecular_phonon_encoder_result(path, result):
         writer.writeheader()
         for record in result["history"]:
             writer.writerow(record)
-    return path, history_path
+    plot_path = _save_encoder_history_plot(history_path, result["history"])
+    return path, history_path, plot_path

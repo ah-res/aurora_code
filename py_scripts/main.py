@@ -169,8 +169,11 @@ parser.add_argument(
 parser.add_argument(
     "--elph-encoder-macroiterations",
     type=int,
-    default=3,
-    help="Macroiterations for molecular ELPH encoder optimization (default: 3).",
+    default=50,
+    help=(
+        "Maximum molecular ELPH encoder macroiterations before warning if "
+        "unconverged (default: 50)."
+    ),
 )
 parser.add_argument(
     "--elph-encoder-dfsane-maxfev",
@@ -729,12 +732,15 @@ def optimize_elph_phonon_encoders(data_name, couplings, frequencies):
             f"_r{args.elph_encoded_phonon_levels}.npz"
         )
     )
-    encoder_path, history_path = save_molecular_phonon_encoder_result(
+    encoder_path, history_path, plot_path = save_molecular_phonon_encoder_result(
         output_path, result
     )
     print(
         "Saved optimized molecular ELPH encoders: "
-        f"{encoder_path}; history: {history_path}"
+        f"{encoder_path}; history: {history_path}; plot: {plot_path}; "
+        f"converged={result['converged']}; "
+        f"macroiterations={result['n_macroiterations']}/"
+        f"{result['max_macroiterations']}."
     )
     return result["encoders"]
 

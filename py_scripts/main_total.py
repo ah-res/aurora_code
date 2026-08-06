@@ -84,7 +84,7 @@ def parse_args():
         ),
     )
     parser.add_argument("--electron-phonon-couplings", default=None)
-    parser.add_argument("--elph-mode-hr-cutoff", type=float, default=0.01)
+    parser.add_argument("--elph-mode-hr-cutoff", type=float, default=0.05)
     parser.add_argument("--elph-eigsh-tol", type=float, default=1e-10)
     parser.add_argument("--elph-eigsh-maxiter", type=int, default=1000)
     parser.add_argument(
@@ -130,9 +130,14 @@ def parse_args():
             "use --no-optimize-elph-encoders for identity Fock-level truncation."
         ),
     )
-    parser.add_argument("--elph-encoder-macroiterations", type=int, default=3)
-    parser.add_argument("--elph-encoder-energy-tol", type=float, default=1e-10)
-    parser.add_argument("--elph-encoder-c-tol", type=float, default=1e-8)
+    parser.add_argument(
+        "--elph-encoder-macroiterations",
+        type=int,
+        default=50,
+        help="Maximum molecular encoder macroiterations before warning if unconverged.",
+    )
+    parser.add_argument("--elph-encoder-energy-tol", type=float, default=1e-8)
+    parser.add_argument("--elph-encoder-c-tol", type=float, default=1e-6)
     parser.add_argument("--elph-encoder-dfsane-maxfev", type=int, default=1000)
     return parser.parse_args()
 
@@ -651,14 +656,30 @@ def main():
             verbose=True,
         )
         encoded_phonon_encoders = tuple(encoder_result["encoders"])
-        save_molecular_phonon_encoder_result(encoder_result_path, encoder_result)
+        _, saved_encoder_history_path, saved_encoder_plot_path = (
+            save_molecular_phonon_encoder_result(
+                encoder_result_path, encoder_result
+            )
+        )
         workflow_timings["ELPH encoder optimization"] = time.perf_counter() - start
         encoder_source = f"optimized:{encoder_result_path}"
         print(
             "Saved optimized molecular ELPH encoders: "
-            f"{encoder_result_path}; history: {encoder_history_path}; "
-            f"E_encoded={encoder_result['energy']:.12f}."
+            f"{encoder_result_path}; history: {saved_encoder_history_path}; "
+            f"plot: {saved_encoder_plot_path}; "
+            f"E_encoded={encoder_result['energy']:.12f}; "
+            f"converged={encoder_result['converged']}; "
+            f"macroiterations={encoder_result['n_macroiterations']}/"
+            f"{encoder_result['max_macroiterations']}."
         )
+        if not encoder_result["converged"]:
+            print(
+                "WARNING: molecular ELPH encoder optimization did not converge "
+                f"within {encoder_result['max_macroiterations']} macroiterations "
+                f"(dE={encoder_result['final_energy_change']:.3e}, "
+                f"dC={encoder_result['final_c_change']:.3e}, "
+                f"residual={encoder_result['final_residual']:.3e})."
+            )
     else:
         encoded_phonon_encoders = identity_phonon_encoders(
             elph_couplings.shape[1],

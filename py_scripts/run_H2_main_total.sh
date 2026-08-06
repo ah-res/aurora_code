@@ -11,7 +11,7 @@ LOG_ROOT="${LOG_ROOT:-${RESULT_ROOT}/logs}"
 cd "${REPO_ROOT}"
 mkdir -p "${LOG_ROOT}"
 
-for n in 1 2 3 4 ; do
+for n in 1 2 3 ; do
     active_size=$((2 * n))
     mol_name="H2_${n}"
     run_label="${RUN_LABEL_PREFIX:-main_total}_${mol_name}"

@@ -259,9 +259,9 @@ Saved NAQSComplex wavefunction model to data/data/opt_0steps_NQS_naqs.pth.
 done.
 Epoch 1 (1 SGD steps with 4.8k samples (381 unq.) : <E>=N/A, <E_loc>=-0.64043 +/- 0.00000, var(<E_loc>)=1.03088, epoch time=0.00s, total time=0.0s			
 	...195 unique samples generated --> increasing batch size to 0.2M at epoch 36.
-Epoch 1000 (999 SGD steps with 160.6k samples (76 unq.) : <E>=N/A, <E_loc>=-3.13933 +/- 0.30516, var(<E_loc>)=0.00154, epoch time=0.01s, total time=9.8s			
-Epoch 2000 (1000 SGD steps with 146.4k samples (75 unq.) : <E>=N/A, <E_loc>=-3.22539 +/- 0.00022, var(<E_loc>)=0.00005, epoch time=0.01s, total time=19.4s			
-Epoch 3000 (1000 SGD steps with 140.3k samples (74 unq.) : <E>=N/A, <E_loc>=-3.22555 +/- 0.00007, var(<E_loc>)=0.00001, epoch time=0.01s, total time=28.8s			
+Epoch 1000 (999 SGD steps with 160.6k samples (76 unq.) : <E>=N/A, <E_loc>=-3.13933 +/- 0.30516, var(<E_loc>)=0.00154, epoch time=0.01s, total time=9.0s			
+Epoch 2000 (1000 SGD steps with 146.4k samples (75 unq.) : <E>=N/A, <E_loc>=-3.22539 +/- 0.00022, var(<E_loc>)=0.00005, epoch time=0.01s, total time=17.7s			
+Epoch 3000 (1000 SGD steps with 140.3k samples (74 unq.) : <E>=N/A, <E_loc>=-3.22555 +/- 0.00007, var(<E_loc>)=0.00001, epoch time=0.01s, total time=26.4s			
 Saving checkpoint data/energy_optimizer_sto3g_6_6_NQS.pth....directory already exists:  data
 directory already exists:  data
 Saved NAQSComplex wavefunction model to data/energy_optimizer_sto3g_6_6_NQS_naqs.pth.
@@ -561,11 +561,13 @@ MKCT-NQS-ELPH Huang-Rhys mode filter: selected 2/11 modes.
   mode 9: omega=6.38537623e-03 Eh, g_rms=2.20176558e-02 Eh, S=9.31006445e+02, keep
   mode 10: omega=4.48421756e-03 Eh, g_rms=1.87701781e-02 Eh, S=1.95365002e+03, keep
 Selected phonon cutoffs/dimensions: mode 0: cutoff=7, levels=8, mode 1: cutoff=7, levels=8
-Optimizing molecular ELPH phonon encoders: full=8, encoded=4, macroiterations=3.
+Optimizing molecular ELPH phonon encoders: full=8, encoded=4, macroiterations=50.
 Molecular ELPH encoder macroiteration 0: E=-3.522131185293, dE=inf, dC=3.276e-01, residual=5.345e-02
 Molecular ELPH encoder macroiteration 1: E=-3.530351737190, dE=8.221e-03, dC=3.473e-01, residual=7.207e-02
 Molecular ELPH encoder macroiteration 2: E=-3.532186903263, dE=1.835e-03, dC=2.689e-01, residual=5.533e-02
-Saved optimized molecular ELPH encoders: result/H2_main_total/H2_3_sto3g_6_6_pyscf/main_total_H2_3/H2_3_sto3g_6_6_pyscf_optimized_elph_encoders_f8_r4.npz; history: result/H2_main_total/H2_3_sto3g_6_6_pyscf/main_total_H2_3/H2_3_sto3g_6_6_pyscf_optimized_elph_encoders_f8_r4.csv; E_encoded=-3.540392289115.
+Molecular ELPH encoder macroiteration 3: E=-3.540392289115, dE=8.205e-03, dC=1.108e-16, residual=5.783e-02
+Molecular ELPH encoder macroiteration 4: E=-3.540392289115, dE=3.553e-15, dC=1.011e-16, residual=5.783e-02
+Saved optimized molecular ELPH encoders: result/H2_main_total/H2_3_sto3g_6_6_pyscf/main_total_H2_3/H2_3_sto3g_6_6_pyscf_optimized_elph_encoders_f8_r4.npz; history: result/H2_main_total/H2_3_sto3g_6_6_pyscf/main_total_H2_3/H2_3_sto3g_6_6_pyscf_optimized_elph_encoders_f8_r4.csv; plot: result/H2_main_total/H2_3_sto3g_6_6_pyscf/main_total_H2_3/H2_3_sto3g_6_6_pyscf_optimized_elph_encoders_f8_r4.png; E_encoded=-3.540392289115; converged=True; macroiterations=5/50.
 Encoded phonon basis for final workflow: mode 0: full=8, encoded=4, mode 1: full=8, encoded=4; source=optimized:result/H2_main_total/H2_3_sto3g_6_6_pyscf/main_total_H2_3/H2_3_sto3g_6_6_pyscf_optimized_elph_encoders_f8_r4.npz
 Unencoded ELPH VMC hyperparameters: dimension=25600, n_samples=1280000, n_samples_max=12800000, n_unq_samples_min=5000, n_unq_samples_max=5000, max_export_dim=200000
 Encoded ELPH VMC hyperparameters: dimension=6400, n_samples=320000, n_samples_max=3200000, n_unq_samples_min=3200, n_unq_samples_max=5000, max_export_dim=200000
@@ -583,76 +585,43 @@ Pauli dipole_0_1 has K=49 terms:
 Resetting optimizer...subnetwork None...done.
 ELPH VMC lifted electronic-vacuum target: E=1.156529801198, phonon_vacuum_weight=1.000000.
 Warm-starting ELPH VMC from electronic NQS lifted into the phonon vacuum for 100 epochs.
-	ELPH VMC warm-start epoch 1: loss=4.26882e+02, elapsed=0.293 s
-	ELPH VMC warm-start epoch 50: loss=2.00477e+02, elapsed=11.963 s
-	ELPH VMC warm-start epoch 100: loss=5.34038e+01, elapsed=12.345 s
+	ELPH VMC warm-start epoch 1: loss=4.26882e+02, elapsed=0.256 s
+	ELPH VMC warm-start epoch 50: loss=2.00477e+02, elapsed=10.526 s
+	ELPH VMC warm-start epoch 100: loss=5.34038e+01, elapsed=10.646 s
 ELPH VMC state before energy optimization: E=-0.145468078953, target_fidelity=0.00000000, phonon_vacuum_weight=0.00000000.
 Training NAQS energy.  Samples will be weighted by their frequency.
 Saving checkpoint /Users/alan/KPNQS/molecules/H2_3_sto3g_6_6_pyscf/opt_0steps_NQS.pth....directory already exists:  /Users/alan/KPNQS/molecules/H2_3_sto3g_6_6_pyscf
 Saved ELPH VMC wavefunction model to /Users/alan/KPNQS/molecules/H2_3_sto3g_6_6_pyscf/opt_0steps_NQS_naqs.pth.
 done.
-	...211 unique samples generated --> increasing batch size to 12.8M at epoch 0.
-Epoch 1 (1 SGD steps with 12.8M samples (372 unq.) : <E>=N/A, <E_loc>=-0.14538 +/- 0.00000, var(<E_loc>)=0.08188, epoch time=0.03s, total time=1.7s			
-Epoch 50 (49 SGD steps with 12.8M samples (782 unq.) : <E>=N/A, <E_loc>=-0.57597 +/- 0.31614, var(<E_loc>)=0.26413, epoch time=1.19s, total time=61.5s			
-Epoch 100 (50 SGD steps with 12.8M samples (700 unq.) : <E>=N/A, <E_loc>=-1.78206 +/- 0.32116, var(<E_loc>)=0.12738, epoch time=1.21s, total time=122.1s			
-Epoch 150 (50 SGD steps with 12.8M samples (1621 unq.) : <E>=N/A, <E_loc>=-2.50289 +/- 0.07761, var(<E_loc>)=0.06208, epoch time=0.90s, total time=166.9s			
-Epoch 200 (50 SGD steps with 12.8M samples (2490 unq.) : <E>=N/A, <E_loc>=-2.63653 +/- 0.02088, var(<E_loc>)=0.05261, epoch time=0.97s, total time=215.2s			
-Epoch 250 (50 SGD steps with 12.8M samples (2973 unq.) : <E>=N/A, <E_loc>=-2.82039 +/- 0.21215, var(<E_loc>)=0.19659, epoch time=1.07s, total time=268.7s			
-Epoch 300 (50 SGD steps with 12.8M samples (1578 unq.) : <E>=N/A, <E_loc>=-3.57283 +/- 0.03501, var(<E_loc>)=0.07242, epoch time=0.90s, total time=313.6s			
-Epoch 350 (50 SGD steps with 12.8M samples (1764 unq.) : <E>=N/A, <E_loc>=-3.59714 +/- 0.00155, var(<E_loc>)=0.06709, epoch time=0.89s, total time=357.9s			
-Epoch 400 (50 SGD steps with 12.8M samples (3021 unq.) : <E>=N/A, <E_loc>=-3.61159 +/- 0.01329, var(<E_loc>)=0.07191, epoch time=0.90s, total time=403.0s			
-Epoch 450 (50 SGD steps with 12.8M samples (2870 unq.) : <E>=N/A, <E_loc>=-3.67092 +/- 0.00823, var(<E_loc>)=0.12892, epoch time=0.93s, total time=449.6s			
-Epoch 500 (50 SGD steps with 12.8M samples (2700 unq.) : <E>=N/A, <E_loc>=-3.68049 +/- 0.00103, var(<E_loc>)=0.04219, epoch time=0.92s, total time=495.6s			
-Epoch 550 (50 SGD steps with 12.8M samples (2640 unq.) : <E>=N/A, <E_loc>=-3.68307 +/- 0.00050, var(<E_loc>)=0.05250, epoch time=0.93s, total time=541.9s			
-Epoch 600 (50 SGD steps with 12.8M samples (2587 unq.) : <E>=N/A, <E_loc>=-3.68436 +/- 0.00030, var(<E_loc>)=0.04158, epoch time=0.93s, total time=588.5s			
-Epoch 650 (50 SGD steps with 12.8M samples (2697 unq.) : <E>=N/A, <E_loc>=-3.68533 +/- 0.00032, var(<E_loc>)=0.05417, epoch time=0.92s, total time=634.5s			
-Epoch 700 (50 SGD steps with 12.8M samples (2721 unq.) : <E>=N/A, <E_loc>=-3.68679 +/- 0.00051, var(<E_loc>)=0.03731, epoch time=0.92s, total time=680.5s			
-Epoch 750 (50 SGD steps with 12.8M samples (2911 unq.) : <E>=N/A, <E_loc>=-3.68843 +/- 0.00045, var(<E_loc>)=0.03937, epoch time=0.92s, total time=726.7s			
-Epoch 800 (50 SGD steps with 12.8M samples (2986 unq.) : <E>=N/A, <E_loc>=-3.68977 +/- 0.00034, var(<E_loc>)=0.08990, epoch time=0.93s, total time=773.2s			
-Epoch 850 (50 SGD steps with 12.8M samples (3020 unq.) : <E>=N/A, <E_loc>=-3.69093 +/- 0.00039, var(<E_loc>)=0.03807, epoch time=0.93s, total time=819.7s			
-Epoch 900 (50 SGD steps with 12.8M samples (3142 unq.) : <E>=N/A, <E_loc>=-3.69246 +/- 0.00054, var(<E_loc>)=0.03168, epoch time=1.11s, total time=875.0s			
-Epoch 950 (50 SGD steps with 12.8M samples (3132 unq.) : <E>=N/A, <E_loc>=-3.69460 +/- 0.00069, var(<E_loc>)=0.04024, epoch time=1.46s, total time=947.9s			
-Epoch 1000 (50 SGD steps with 12.8M samples (3065 unq.) : <E>=N/A, <E_loc>=-3.69711 +/- 0.00072, var(<E_loc>)=0.04930, epoch time=1.29s, total time=1012.2s			
-Epoch 1050 (50 SGD steps with 12.8M samples (2960 unq.) : <E>=N/A, <E_loc>=-3.69888 +/- 0.00037, var(<E_loc>)=0.02301, epoch time=4.56s, total time=1240.1s			
-Epoch 1100 (50 SGD steps with 12.8M samples (2862 unq.) : <E>=N/A, <E_loc>=-3.69980 +/- 0.00022, var(<E_loc>)=0.01614, epoch time=1.25s, total time=1302.6s			
-Epoch 1150 (50 SGD steps with 12.8M samples (2792 unq.) : <E>=N/A, <E_loc>=-3.70041 +/- 0.00015, var(<E_loc>)=0.02037, epoch time=1.20s, total time=1362.6s			
-Epoch 1200 (50 SGD steps with 12.8M samples (2736 unq.) : <E>=N/A, <E_loc>=-3.70086 +/- 0.00012, var(<E_loc>)=0.06390, epoch time=1.14s, total time=1419.7s			
-Epoch 1250 (50 SGD steps with 12.8M samples (2709 unq.) : <E>=N/A, <E_loc>=-3.70122 +/- 0.00012, var(<E_loc>)=0.07332, epoch time=0.97s, total time=1468.3s			
-Epoch 1300 (50 SGD steps with 12.8M samples (2671 unq.) : <E>=N/A, <E_loc>=-3.70156 +/- 0.00011, var(<E_loc>)=0.06051, epoch time=0.95s, total time=1515.8s			
-Epoch 1350 (50 SGD steps with 12.8M samples (2652 unq.) : <E>=N/A, <E_loc>=-3.70195 +/- 0.00014, var(<E_loc>)=0.01846, epoch time=0.96s, total time=1563.8s			
-Epoch 1400 (50 SGD steps with 12.8M samples (2644 unq.) : <E>=N/A, <E_loc>=-3.70244 +/- 0.00020, var(<E_loc>)=0.01314, epoch time=0.99s, total time=1613.2s			
-Epoch 1450 (50 SGD steps with 12.8M samples (2607 unq.) : <E>=N/A, <E_loc>=-3.70305 +/- 0.00019, var(<E_loc>)=0.02036, epoch time=0.97s, total time=1661.9s			
-Epoch 1500 (50 SGD steps with 12.8M samples (2681 unq.) : <E>=N/A, <E_loc>=-3.70368 +/- 0.00020, var(<E_loc>)=0.01182, epoch time=0.98s, total time=1711.0s			
-Epoch 1550 (50 SGD steps with 12.8M samples (2618 unq.) : <E>=N/A, <E_loc>=-3.70418 +/- 0.00015, var(<E_loc>)=0.01165, epoch time=1.00s, total time=1761.1s			
-Epoch 1600 (50 SGD steps with 12.8M samples (2520 unq.) : <E>=N/A, <E_loc>=-3.70463 +/- 0.00012, var(<E_loc>)=0.01228, epoch time=1.00s, total time=1810.8s			
-Epoch 1650 (50 SGD steps with 12.8M samples (2485 unq.) : <E>=N/A, <E_loc>=-3.70505 +/- 0.00013, var(<E_loc>)=0.34633, epoch time=1.00s, total time=1860.8s			
-Epoch 1700 (50 SGD steps with 12.8M samples (2458 unq.) : <E>=N/A, <E_loc>=-3.70544 +/- 0.00012, var(<E_loc>)=0.01703, epoch time=0.96s, total time=1908.7s			
-Epoch 1750 (50 SGD steps with 12.8M samples (2428 unq.) : <E>=N/A, <E_loc>=-3.70577 +/- 0.00011, var(<E_loc>)=0.01377, epoch time=0.97s, total time=1957.0s			
-Epoch 1800 (50 SGD steps with 12.8M samples (2407 unq.) : <E>=N/A, <E_loc>=-3.70599 +/- 0.00006, var(<E_loc>)=0.00410, epoch time=0.96s, total time=2005.0s			
-Epoch 1850 (50 SGD steps with 12.8M samples (2374 unq.) : <E>=N/A, <E_loc>=-3.70613 +/- 0.00004, var(<E_loc>)=0.00465, epoch time=1.00s, total time=2054.8s			
-Epoch 1900 (50 SGD steps with 12.8M samples (2336 unq.) : <E>=N/A, <E_loc>=-3.70623 +/- 0.00004, var(<E_loc>)=0.00900, epoch time=0.95s, total time=2102.4s			
-Epoch 1950 (50 SGD steps with 12.8M samples (2312 unq.) : <E>=N/A, <E_loc>=-3.70630 +/- 0.00004, var(<E_loc>)=0.01285, epoch time=0.99s, total time=2152.1s			
-Epoch 2000 (50 SGD steps with 12.8M samples (2272 unq.) : <E>=N/A, <E_loc>=-3.70636 +/- 0.00004, var(<E_loc>)=0.00357, epoch time=0.97s, total time=2200.6s			
-Epoch 2050 (50 SGD steps with 12.8M samples (2280 unq.) : <E>=N/A, <E_loc>=-3.70643 +/- 0.00006, var(<E_loc>)=0.01207, epoch time=0.95s, total time=2248.1s			
-Epoch 2100 (50 SGD steps with 12.8M samples (2283 unq.) : <E>=N/A, <E_loc>=-3.70648 +/- 0.00004, var(<E_loc>)=0.00525, epoch time=0.93s, total time=2294.8s			
-Epoch 2150 (50 SGD steps with 12.8M samples (2298 unq.) : <E>=N/A, <E_loc>=-3.70657 +/- 0.00004, var(<E_loc>)=0.02237, epoch time=0.93s, total time=2341.5s			
-Epoch 2200 (50 SGD steps with 12.8M samples (2251 unq.) : <E>=N/A, <E_loc>=-3.70663 +/- 0.00003, var(<E_loc>)=0.00837, epoch time=0.93s, total time=2388.2s			
-Epoch 2250 (50 SGD steps with 12.8M samples (2258 unq.) : <E>=N/A, <E_loc>=-3.70672 +/- 0.00007, var(<E_loc>)=0.02231, epoch time=0.96s, total time=2436.3s			
-Epoch 2300 (50 SGD steps with 12.8M samples (2245 unq.) : <E>=N/A, <E_loc>=-3.70681 +/- 0.00005, var(<E_loc>)=0.01900, epoch time=0.97s, total time=2485.0s			
-Epoch 2350 (50 SGD steps with 12.8M samples (2229 unq.) : <E>=N/A, <E_loc>=-3.70692 +/- 0.00005, var(<E_loc>)=0.01232, epoch time=0.96s, total time=2533.1s			
-Epoch 2400 (50 SGD steps with 12.8M samples (2292 unq.) : <E>=N/A, <E_loc>=-3.70714 +/- 0.00008, var(<E_loc>)=0.00807, epoch time=0.94s, total time=2580.3s			
-Epoch 2450 (50 SGD steps with 12.8M samples (2256 unq.) : <E>=N/A, <E_loc>=-3.70728 +/- 0.00004, var(<E_loc>)=0.01222, epoch time=0.94s, total time=2627.5s			
-Epoch 2500 (50 SGD steps with 12.8M samples (2255 unq.) : <E>=N/A, <E_loc>=-3.70733 +/- 0.00004, var(<E_loc>)=0.00434, epoch time=0.95s, total time=2674.8s			
-Epoch 2550 (50 SGD steps with 12.8M samples (2251 unq.) : <E>=N/A, <E_loc>=-3.70738 +/- 0.00004, var(<E_loc>)=0.00868, epoch time=0.97s, total time=2723.4s			
-Epoch 2600 (50 SGD steps with 12.8M samples (2257 unq.) : <E>=N/A, <E_loc>=-3.70743 +/- 0.00004, var(<E_loc>)=0.01161, epoch time=0.98s, total time=2772.6s			
-Epoch 2650 (50 SGD steps with 12.8M samples (2274 unq.) : <E>=N/A, <E_loc>=-3.70749 +/- 0.00004, var(<E_loc>)=0.01891, epoch time=0.97s, total time=2820.9s			
-Epoch 2700 (50 SGD steps with 12.8M samples (2273 unq.) : <E>=N/A, <E_loc>=-3.70757 +/- 0.00005, var(<E_loc>)=0.00950, epoch time=0.97s, total time=2869.5s			
-Epoch 2750 (50 SGD steps with 12.8M samples (2373 unq.) : <E>=N/A, <E_loc>=-3.70772 +/- 0.00005, var(<E_loc>)=0.01137, epoch time=0.95s, total time=2917.2s			
-Epoch 2800 (50 SGD steps with 12.8M samples (2456 unq.) : <E>=N/A, <E_loc>=-3.70791 +/- 0.00008, var(<E_loc>)=0.01003, epoch time=0.93s, total time=2963.7s			
+	...208 unique samples generated --> increasing batch size to 12.8M at epoch 0.
+Epoch 1 (1 SGD steps with 12.8M samples (374 unq.) : <E>=N/A, <E_loc>=-0.14541 +/- 0.00000, var(<E_loc>)=0.09513, epoch time=0.03s, total time=1.6s			
+Epoch 50 (49 SGD steps with 12.8M samples (795 unq.) : <E>=N/A, <E_loc>=-0.57625 +/- 0.31635, var(<E_loc>)=0.25612, epoch time=1.16s, total time=59.5s			
+Epoch 100 (50 SGD steps with 12.8M samples (684 unq.) : <E>=N/A, <E_loc>=-1.77866 +/- 0.31722, var(<E_loc>)=0.14944, epoch time=1.17s, total time=118.0s			
+Epoch 150 (50 SGD steps with 12.8M samples (2210 unq.) : <E>=N/A, <E_loc>=-2.50439 +/- 0.09122, var(<E_loc>)=0.13507, epoch time=0.86s, total time=161.0s			
+Epoch 200 (50 SGD steps with 12.8M samples (1962 unq.) : <E>=N/A, <E_loc>=-3.30500 +/- 0.30166, var(<E_loc>)=0.07272, epoch time=0.92s, total time=206.9s			
+Epoch 250 (50 SGD steps with 12.8M samples (2755 unq.) : <E>=N/A, <E_loc>=-3.60146 +/- 0.02342, var(<E_loc>)=0.06567, epoch time=0.89s, total time=251.3s			
+Epoch 300 (50 SGD steps with 12.8M samples (2449 unq.) : <E>=N/A, <E_loc>=-3.65586 +/- 0.00569, var(<E_loc>)=0.09378, epoch time=0.90s, total time=296.4s			
+Epoch 350 (50 SGD steps with 12.8M samples (2352 unq.) : <E>=N/A, <E_loc>=-3.66506 +/- 0.00124, var(<E_loc>)=0.07174, epoch time=0.88s, total time=340.2s			
+Epoch 400 (50 SGD steps with 12.8M samples (2417 unq.) : <E>=N/A, <E_loc>=-3.66896 +/- 0.00100, var(<E_loc>)=0.05314, epoch time=0.88s, total time=384.2s			
+Epoch 450 (50 SGD steps with 12.8M samples (2749 unq.) : <E>=N/A, <E_loc>=-3.67315 +/- 0.00162, var(<E_loc>)=0.05198, epoch time=0.88s, total time=428.2s			
+Epoch 500 (50 SGD steps with 12.8M samples (2575 unq.) : <E>=N/A, <E_loc>=-3.67737 +/- 0.00059, var(<E_loc>)=0.06306, epoch time=0.88s, total time=472.3s			
+Epoch 550 (50 SGD steps with 12.8M samples (2513 unq.) : <E>=N/A, <E_loc>=-3.67890 +/- 0.00038, var(<E_loc>)=0.07386, epoch time=0.88s, total time=516.2s			
+Epoch 600 (50 SGD steps with 12.8M samples (2661 unq.) : <E>=N/A, <E_loc>=-3.68022 +/- 0.00042, var(<E_loc>)=0.05965, epoch time=0.88s, total time=560.2s			
+Epoch 650 (50 SGD steps with 12.8M samples (2788 unq.) : <E>=N/A, <E_loc>=-3.68171 +/- 0.00043, var(<E_loc>)=0.05566, epoch time=0.88s, total time=604.1s			
+Epoch 700 (50 SGD steps with 12.8M samples (2963 unq.) : <E>=N/A, <E_loc>=-3.68333 +/- 0.00055, var(<E_loc>)=0.04881, epoch time=0.88s, total time=648.2s			
+Epoch 750 (50 SGD steps with 12.8M samples (3186 unq.) : <E>=N/A, <E_loc>=-3.68600 +/- 0.00104, var(<E_loc>)=0.05582, epoch time=0.88s, total time=692.3s			
+Epoch 800 (50 SGD steps with 12.8M samples (3432 unq.) : <E>=N/A, <E_loc>=-3.69006 +/- 0.00114, var(<E_loc>)=0.05233, epoch time=0.91s, total time=737.8s			
+Epoch 850 (50 SGD steps with 12.8M samples (3491 unq.) : <E>=N/A, <E_loc>=-3.69371 +/- 0.00104, var(<E_loc>)=0.04152, epoch time=0.90s, total time=782.7s			
+Epoch 900 (50 SGD steps with 12.8M samples (3384 unq.) : <E>=N/A, <E_loc>=-3.69697 +/- 0.00079, var(<E_loc>)=0.03434, epoch time=0.91s, total time=828.0s			
+Epoch 950 (50 SGD steps with 12.8M samples (3359 unq.) : <E>=N/A, <E_loc>=-3.69915 +/- 0.00053, var(<E_loc>)=0.06735, epoch time=0.90s, total time=873.1s			
+Epoch 1000 (50 SGD steps with 12.8M samples (3302 unq.) : <E>=N/A, <E_loc>=-3.70053 +/- 0.00033, var(<E_loc>)=0.03515, epoch time=0.92s, total time=918.9s			
+Epoch 1050 (50 SGD steps with 12.8M samples (3355 unq.) : <E>=N/A, <E_loc>=-3.70156 +/- 0.00028, var(<E_loc>)=0.05046, epoch time=0.89s, total time=963.6s			
+Epoch 1100 (50 SGD steps with 12.8M samples (3336 unq.) : <E>=N/A, <E_loc>=-3.70255 +/- 0.00031, var(<E_loc>)=0.02912, epoch time=0.90s, total time=1008.6s			
+Epoch 1150 (50 SGD steps with 12.8M samples (3355 unq.) : <E>=N/A, <E_loc>=-3.70388 +/- 0.00047, var(<E_loc>)=0.04137, epoch time=0.91s, total time=1054.3s			
 Traceback (most recent call last):
-  File "/Users/alan/KPNQS/py_scripts/main_total.py", line 901, in <module>
+  File "/Users/alan/KPNQS/py_scripts/main_total.py", line 922, in <module>
     main()
-  File "/Users/alan/KPNQS/py_scripts/main_total.py", line 748, in main
+  File "/Users/alan/KPNQS/py_scripts/main_total.py", line 769, in main
     energy, intensity, unencoded_info = MKCT_NQS_ELPH_AS(
                                         ^^^^^^^^^^^^^^^^^
   File "/Users/alan/KPNQS/aurora_mkct/mkct/utils_mkct.py", line 926, in MKCT_NQS_ELPH_AS
