@@ -1052,22 +1052,24 @@ default.  It derives `n_samps`, `n_samps_max`, `n_unq_samps_min`, and
 The ELPH VMC sample counts are also derived from the final coupled Hilbert
 dimension separately for the unencoded and encoded branches.  This matters
 because phonon encoding changes the final basis size.  Let
-`D_coupled = D_electronic * D_phonon`.  By default, `main_total.py` keeps
-`n_samps` and `n_samps_max` from the shared molecule-aware sampler, but uses a
-sublinear unique-sample target for ELPH VMC:
+`D_coupled = D_electronic * D_phonon`.  By default, `main_total.py` uses a
+sublinear unique-sample target and derives the total sample budget from that
+target:
 
 ```text
 n_unq_samps_min = min(5000, max(10, ceil(sqrt(D_coupled))))
 n_unq_samps_max = min(5000, 2 * n_unq_samps_min)
+n_samps          = min(50 * n_unq_samps_min, 20000)
+n_samps_max      = min(10 * n_samps, 200000)
 ```
 
 For example, H2_3 with two eight-level phonon modes has
 `D_coupled = 400 * 8 * 8 = 25600`, so the default ELPH VMC unique-sample
-window is `160..320`, not `5000..5000`.  H2_2 with
-`D_coupled = 36 * 8 * 8 = 2304` uses `48..96`, avoiding the small-system
-batch jump caused by a fixed large unique-sample target.  Override the
-unique-sample window with `--elph-vmc-n-unq-samples-min` and
-`--elph-vmc-n-unq-samples-max`.
+window is `160..320` and the total sample window is `8000..80000`, not
+`1280000..12800000`.  H2_2 with `D_coupled = 36 * 8 * 8 = 2304` uses
+`48..96` unique samples and `2400..24000` total samples.  Override these with
+`--elph-vmc-n-samples`, `--elph-vmc-n-samples-max`,
+`--elph-vmc-n-unq-samples-min`, and `--elph-vmc-n-unq-samples-max`.
 
 The VMC backend requires all retained phonon dimensions to be powers of two.
 Therefore `--phonon-cutoffs 3` gives four unencoded local levels, and

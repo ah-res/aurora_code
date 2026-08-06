@@ -100,8 +100,8 @@ def test_elph_vmc_unique_sample_target_scales_sublinearly_with_dimension():
         },
     )
 
-    assert resolved["n_samples"] == 1280000
-    assert resolved["n_samples_max"] == 12800000
+    assert resolved["n_samples"] == 8000
+    assert resolved["n_samples_max"] == 80000
     assert resolved["n_unq_samples_min"] == 160
     assert resolved["n_unq_samples_max"] == 320
 
@@ -125,16 +125,41 @@ def test_elph_vmc_unique_sample_target_does_not_floor_small_h2_coupled_space_to_
         },
     )
 
-    assert resolved["n_samples"] == 115200
-    assert resolved["n_samples_max"] == 1152000
+    assert resolved["n_samples"] == 2400
+    assert resolved["n_samples_max"] == 24000
     assert resolved["n_unq_samples_min"] == 48
     assert resolved["n_unq_samples_max"] == 96
 
 
-def test_elph_vmc_unique_sample_target_preserves_overrides():
+def test_elph_vmc_sampling_defaults_are_capped_by_unique_target_budget():
     args = SimpleNamespace(
         elph_vmc_n_samples=None,
         elph_vmc_n_samples_max=None,
+        elph_vmc_n_unq_samples_min=None,
+        elph_vmc_n_unq_samples_max=None,
+        elph_vmc_output_freq=50,
+        elph_vmc_max_export_dim=200000,
+    )
+
+    resolved = resolve_elph_vmc_hyperparameters(
+        args,
+        coupled_dimension=100000000,
+        resolver=lambda dimension, **kwargs: {
+            "n_samps": 50 * dimension,
+            "n_samps_max": 500 * dimension,
+        },
+    )
+
+    assert resolved["n_samples"] == 20000
+    assert resolved["n_samples_max"] == 200000
+    assert resolved["n_unq_samples_min"] == 5000
+    assert resolved["n_unq_samples_max"] == 5000
+
+
+def test_elph_vmc_sampling_preserves_overrides():
+    args = SimpleNamespace(
+        elph_vmc_n_samples=1234,
+        elph_vmc_n_samples_max=5678,
         elph_vmc_n_unq_samples_min=123,
         elph_vmc_n_unq_samples_max=456,
         elph_vmc_output_freq=50,
@@ -150,6 +175,8 @@ def test_elph_vmc_unique_sample_target_preserves_overrides():
         },
     )
 
+    assert resolved["n_samples"] == 1234
+    assert resolved["n_samples_max"] == 5678
     assert resolved["n_unq_samples_min"] == 123
     assert resolved["n_unq_samples_max"] == 456
 

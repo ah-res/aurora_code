@@ -268,11 +268,7 @@ def resolve_electronic_nqs_hyperparameters(args, sector_dimension, resolver):
 
 def resolve_elph_vmc_hyperparameters(args, coupled_dimension, resolver):
     """Choose ELPH VMC sampling defaults from the final coupled basis size."""
-    sampling = resolver(
-        coupled_dimension,
-        n_samps=args.elph_vmc_n_samples,
-        n_samps_max=args.elph_vmc_n_samples_max,
-    )
+    del resolver
     # ELPH warm starts are often concentrated on a small physical support; using
     # the full coupled dimension as the unique-sample target forces huge batches.
     unique_target = int(
@@ -281,20 +277,33 @@ def resolve_elph_vmc_hyperparameters(args, coupled_dimension, resolver):
             max(10, np.ceil(np.sqrt(int(coupled_dimension)))),
         )
     )
-    unique_max = int(min(5000, max(unique_target * 2, unique_target)))
+    unique_min = (
+        unique_target
+        if args.elph_vmc_n_unq_samples_min is None
+        else int(args.elph_vmc_n_unq_samples_min)
+    )
+    unique_max = (
+        int(min(5000, max(unique_min * 2, unique_min)))
+        if args.elph_vmc_n_unq_samples_max is None
+        else int(args.elph_vmc_n_unq_samples_max)
+    )
+    default_n_samples = int(min(50 * unique_min, 20000))
+    n_samples = (
+        default_n_samples
+        if args.elph_vmc_n_samples is None
+        else int(args.elph_vmc_n_samples)
+    )
+    default_n_samples_max = int(min(10 * n_samples, 200000))
+    n_samples_max = (
+        default_n_samples_max
+        if args.elph_vmc_n_samples_max is None
+        else int(args.elph_vmc_n_samples_max)
+    )
     return {
-        "n_samples": sampling["n_samps"],
-        "n_samples_max": sampling["n_samps_max"],
-        "n_unq_samples_min": (
-            unique_target
-            if args.elph_vmc_n_unq_samples_min is None
-            else int(args.elph_vmc_n_unq_samples_min)
-        ),
-        "n_unq_samples_max": (
-            unique_max
-            if args.elph_vmc_n_unq_samples_max is None
-            else int(args.elph_vmc_n_unq_samples_max)
-        ),
+        "n_samples": n_samples,
+        "n_samples_max": n_samples_max,
+        "n_unq_samples_min": unique_min,
+        "n_unq_samples_max": unique_max,
         "output_freq": int(args.elph_vmc_output_freq),
         "max_export_dim": int(args.elph_vmc_max_export_dim),
     }
