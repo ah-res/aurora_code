@@ -45,6 +45,7 @@ from .elph_nqs import (
     train_qubit_phonon_elph_nqs,
 )
 from .molecular_encoder import (
+    clear_encoder_cuda_cache,
     optimize_molecular_phonon_encoders,
     save_molecular_phonon_encoder_result,
 )
@@ -74,6 +75,7 @@ __all__ = [
     "build_spinless_holstein_hamiltonian",
     "calculate_pyscf_eph_couplings",
     "calculate_pyscf_eph_couplings_and_frequencies",
+    "clear_encoder_cuda_cache",
     "encoder_orthonormality_error",
     "exact_ground_state",
     "export_elph_nqs_artifacts",

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import gc
 from pathlib import Path
 import warnings
 
@@ -19,6 +20,64 @@ from .hamiltonian import (
     build_encoded_conventional_electron_phonon_hamiltonian,
     build_half_encoded_conventional_electron_phonon_hamiltonian,
 )
+
+
+def clear_encoder_cuda_cache(verbose=True, cupy_module=None, torch_module=None):
+    """Release CUDA memory pools left by optional GPU encoder backends."""
+    cleared = []
+    gc.collect()
+
+    if cupy_module is None:
+        try:
+            import cupy as cupy_module
+        except ImportError:
+            cupy_module = None
+    if cupy_module is not None:
+        try:
+            cupy_module.cuda.Stream.null.synchronize()
+            cupy_module.get_default_memory_pool().free_all_blocks()
+            cupy_module.get_default_pinned_memory_pool().free_all_blocks()
+            cupy_module.cuda.Stream.null.synchronize()
+            cleared.append("CuPy")
+        except Exception as exc:
+            warnings.warn(
+                "Unable to clear CuPy CUDA memory pools after encoder "
+                f"optimization ({type(exc).__name__}: {exc}).",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+
+    if torch_module is None:
+        try:
+            import torch as torch_module
+        except ImportError:
+            torch_module = None
+    if torch_module is not None:
+        try:
+            if torch_module.cuda.is_available():
+                torch_module.cuda.synchronize()
+                torch_module.cuda.empty_cache()
+                cleared.append("Torch")
+        except Exception as exc:
+            warnings.warn(
+                "Unable to clear Torch CUDA cache after encoder optimization "
+                f"({type(exc).__name__}: {exc}).",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+
+    if verbose:
+        if cleared:
+            print(
+                "Cleared CuPy/Torch CUDA memory pools after molecular ELPH "
+                f"encoder optimization ({', '.join(cleared)})."
+            )
+        else:
+            print(
+                "CUDA memory-pool cleanup after molecular ELPH encoder "
+                "optimization found no active CUDA backend."
+            )
+    return tuple(cleared)
 
 
 def _initial_encoders(n_modes, full_phonon_levels, encoded_phonon_levels, encoders):

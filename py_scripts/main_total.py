@@ -342,6 +342,7 @@ def main():
     )
     from aurora_mkct.elph import (
         calculate_pyscf_eph_couplings_and_frequencies,
+        clear_encoder_cuda_cache,
         identity_phonon_encoders,
         load_active_space_states,
         load_electronic_hamiltonian,
@@ -692,6 +693,8 @@ def main():
                 f"dC={encoder_result['final_c_change']:.3e}, "
                 f"residual={encoder_result['final_residual']:.3e})."
             )
+        del encoder_result, electronic_hamiltonian, active_states
+        clear_encoder_cuda_cache(verbose=True)
     else:
         encoded_phonon_encoders = identity_phonon_encoders(
             elph_couplings.shape[1],

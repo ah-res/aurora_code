@@ -19,6 +19,7 @@ from aurora_mkct.elph import (
     build_conventional_electron_phonon_hamiltonian,
     build_encoded_conventional_electron_phonon_hamiltonian,
     build_half_encoded_conventional_electron_phonon_hamiltonian,
+    clear_encoder_cuda_cache,
     export_elph_nqs_artifacts,
     identity_phonon_encoders,
     load_active_space_states,
@@ -254,6 +255,97 @@ def test_molecular_encoder_saver_writes_history_and_plot(tmp_path):
         assert bool(archive["converged"])
         assert int(archive["n_macroiterations"]) == 2
         assert str(archive["backend"]) == "cupy"
+
+
+def test_clear_encoder_cuda_cache_releases_cupy_and_torch_pools(capsys):
+    calls = []
+
+    class FakePool:
+        def __init__(self, name):
+            self.name = name
+
+        def free_all_blocks(self):
+            calls.append(f"{self.name}.free_all_blocks")
+
+    class FakeStream:
+        class null:
+            @staticmethod
+            def synchronize():
+                calls.append("cupy.synchronize")
+
+    class FakeCupy:
+        class cuda:
+            Stream = FakeStream
+
+        @staticmethod
+        def get_default_memory_pool():
+            return FakePool("default")
+
+        @staticmethod
+        def get_default_pinned_memory_pool():
+            return FakePool("pinned")
+
+    class FakeTorchCuda:
+        @staticmethod
+        def is_available():
+            return True
+
+        @staticmethod
+        def synchronize():
+            calls.append("torch.synchronize")
+
+        @staticmethod
+        def empty_cache():
+            calls.append("torch.empty_cache")
+
+    class FakeTorch:
+        cuda = FakeTorchCuda
+
+    cleared = clear_encoder_cuda_cache(
+        verbose=True,
+        cupy_module=FakeCupy,
+        torch_module=FakeTorch,
+    )
+
+    assert cleared == ("CuPy", "Torch")
+    assert calls == [
+        "cupy.synchronize",
+        "default.free_all_blocks",
+        "pinned.free_all_blocks",
+        "cupy.synchronize",
+        "torch.synchronize",
+        "torch.empty_cache",
+    ]
+    assert "Cleared CuPy/Torch CUDA memory pools" in capsys.readouterr().out
+
+
+def test_clear_encoder_cuda_cache_warns_but_continues_on_cupy_failure():
+    class BrokenCupy:
+        class cuda:
+            class Stream:
+                class null:
+                    @staticmethod
+                    def synchronize():
+                        raise RuntimeError("bad cuda context")
+
+    class FakeTorchCuda:
+        @staticmethod
+        def is_available():
+            return False
+
+    class FakeTorch:
+        cuda = FakeTorchCuda
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        cleared = clear_encoder_cuda_cache(
+            verbose=False,
+            cupy_module=BrokenCupy,
+            torch_module=FakeTorch,
+        )
+
+    assert cleared == ()
+    assert any("Unable to clear CuPy CUDA memory pools" in str(w.message) for w in caught)
 
 
 def test_encoder_residual_discards_small_imaginary_noise():
