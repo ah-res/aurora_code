@@ -414,13 +414,13 @@ def _dimension_based_elph_vmc_sampling(coupled_dimension):
         min(
             physical_unique_limit,
             5000,
-            max(10, math.ceil(math.sqrt(int(coupled_dimension)))),
+            max(4, math.ceil(math.sqrt(int(coupled_dimension)))),
         )
     )
     n_samples = int(min(50 * unique_target, 20000))
     return {
         "n_samples": n_samples,
-        "n_samples_max": int(min(10 * n_samples, 200000)),
+        "n_samples_max": int(min(10 * n_samples, 20 * physical_unique_limit, 200000)),
         "n_unq_samples_min": unique_target,
         "n_unq_samples_max": int(
             min(
@@ -461,8 +461,13 @@ def _resolve_elph_vmc_sampling_after_warm_start(
         default_unique_min = fallback["n_unq_samples_min"]
         default_unique_max = fallback["n_unq_samples_max"]
     else:
+        dimension_floor = fallback["n_unq_samples_min"]
         default_unique_min = int(
-            min(physical_unique_limit, 5000, max(10, math.floor(0.75 * probe_unique)))
+            min(
+                physical_unique_limit,
+                5000,
+                max(dimension_floor, math.floor(0.75 * probe_unique)),
+            )
         )
         default_unique_max = int(
             max(
@@ -470,7 +475,7 @@ def _resolve_elph_vmc_sampling_after_warm_start(
                 min(
                     physical_unique_limit,
                     5000,
-                    max(2 * probe_unique, default_unique_min),
+                    max(2 * probe_unique, 2 * default_unique_min),
                 ),
             )
         )
@@ -487,10 +492,13 @@ def _resolve_elph_vmc_sampling_after_warm_start(
         resolved_unique_min = resolved_unique_max
     resolved_n_samples = fallback["n_samples"] if n_samples is None else int(n_samples)
     resolved_n_samples_max = (
-        int(min(10 * resolved_n_samples, 200000))
+        int(min(10 * resolved_n_samples, 20 * physical_unique_limit, 200000))
         if n_samples_max is None
         else int(n_samples_max)
     )
+    debug_sample_cap = bool(resolved_n_samples_max < resolved_n_samples)
+    if debug_sample_cap:
+        resolved_n_samples = resolved_n_samples_max
     return {
         "n_samples": resolved_n_samples,
         "n_samples_max": resolved_n_samples_max,
@@ -500,6 +508,8 @@ def _resolve_elph_vmc_sampling_after_warm_start(
         "probe_unique": probe_unique,
         "used_warm_start_probe": bool(use_warm_start_probe),
         "physical_unique_limit": physical_unique_limit,
+        "dimension_unique_floor": fallback["n_unq_samples_min"],
+        "debug_sample_cap": debug_sample_cap,
     }
 
 
@@ -871,12 +881,21 @@ def export_elph_vmc_nqs_artifacts(
     opt.n_unq_samples_max = int(resolved_sampling["n_unq_samples_max"])
     print(
         "Resolved ELPH VMC sampling: "
+        f"D={resolved_sampling['physical_unique_limit']}, "
+        f"U_dim={resolved_sampling['dimension_unique_floor']}, "
+        f"U_probe={resolved_sampling['probe_unique']}, "
         f"n_samples={opt.n_samples}, "
         f"n_samples_max={opt.n_samples_max}, "
         f"n_unq_samples_min={opt.n_unq_samples_min}, "
         f"n_unq_samples_max={opt.n_unq_samples_max}.",
         flush=True,
     )
+    if resolved_sampling["debug_sample_cap"]:
+        print(
+            "ELPH VMC sampling cap is below the automatic initial sample count; "
+            "using capped/debug sampling.",
+            flush=True,
+        )
     started = time.perf_counter()
     if int(train_epochs) > 0:
         opt.run(

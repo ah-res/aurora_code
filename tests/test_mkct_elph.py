@@ -137,6 +137,8 @@ def test_elph_vmc_sampling_resolves_from_h2_warm_start_unique_count():
     assert resolved["probe_n_samples"] == 2400
     assert resolved["probe_unique"] == 66
     assert resolved["physical_unique_limit"] == 2304
+    assert resolved["dimension_unique_floor"] == 48
+    assert not resolved["debug_sample_cap"]
 
 
 def test_elph_vmc_sampling_resolves_from_h2_3_warm_start_unique_count():
@@ -148,10 +150,25 @@ def test_elph_vmc_sampling_resolves_from_h2_3_warm_start_unique_count():
 
     assert resolved["n_samples"] == 8000
     assert resolved["n_samples_max"] == 80000
-    assert resolved["n_unq_samples_min"] == 156
+    assert resolved["n_unq_samples_min"] == 160
     assert resolved["n_unq_samples_max"] == 416
     assert resolved["probe_n_samples"] == 8000
     assert resolved["probe_unique"] == 208
+
+
+def test_elph_vmc_sampling_does_not_accept_collapsed_h2_3_warm_start_support():
+    resolved = _resolve_elph_vmc_sampling_after_warm_start(
+        _DummyWarmStartWavefunction(3),
+        coupled_dimension=25600,
+        use_warm_start_probe=True,
+    )
+
+    assert resolved["n_samples"] == 8000
+    assert resolved["n_samples_max"] == 80000
+    assert resolved["n_unq_samples_min"] == 160
+    assert resolved["n_unq_samples_max"] == 320
+    assert resolved["probe_unique"] == 3
+    assert resolved["dimension_unique_floor"] == 160
 
 
 def test_elph_vmc_sampling_defaults_are_capped_by_unique_target_budget():
@@ -184,6 +201,34 @@ def test_elph_vmc_unique_sample_window_is_capped_by_physical_limit():
 
     assert resolved["n_unq_samples_min"] == 4
     assert resolved["n_unq_samples_max"] == 4
+
+
+def test_elph_vmc_small_physical_space_caps_total_sample_max():
+    resolved = _resolve_elph_vmc_sampling_after_warm_start(
+        _DummyWarmStartWavefunction(16),
+        coupled_dimension=64,
+        use_warm_start_probe=True,
+    )
+
+    assert resolved["n_samples"] == 400
+    assert resolved["n_samples_max"] == 1280
+    assert resolved["n_unq_samples_min"] == 12
+    assert resolved["n_unq_samples_max"] == 32
+
+
+def test_elph_vmc_user_sample_max_below_auto_initial_samples_marks_debug_cap():
+    resolved = _resolve_elph_vmc_sampling_after_warm_start(
+        _DummyWarmStartWavefunction(208),
+        coupled_dimension=25600,
+        n_samples_max=5000,
+        use_warm_start_probe=True,
+    )
+
+    assert resolved["n_samples"] == 5000
+    assert resolved["n_samples_max"] == 5000
+    assert resolved["n_unq_samples_min"] == 160
+    assert resolved["n_unq_samples_max"] == 416
+    assert resolved["debug_sample_cap"]
 
 
 def test_elph_vmc_sampling_preserves_possible_overrides():
