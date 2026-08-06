@@ -458,6 +458,7 @@ from aurora_mkct import (
 from aurora_mkct import FCI_AS, MKCT_AS, MKCT_NQS_ELPH_AS, get_spe
 from aurora_mkct.elph import (
     calculate_pyscf_eph_couplings_and_frequencies,
+    clear_encoder_cuda_cache,
     identity_phonon_encoders,
     load_active_space_states,
     load_electronic_hamiltonian,
@@ -753,7 +754,10 @@ def optimize_elph_phonon_encoders(data_name, couplings, frequencies):
         f"macroiterations={result['n_macroiterations']}/"
         f"{result['max_macroiterations']}."
     )
-    return result["encoders"]
+    encoders = result["encoders"]
+    del result, electronic_hamiltonian, states
+    clear_encoder_cuda_cache(verbose=True)
+    return encoders
 
 
 def prepare_mkct_elph_modes(data_name):
