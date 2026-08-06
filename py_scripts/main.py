@@ -515,7 +515,7 @@ nqs_required = bool(
 electronic_structure_backend = "pyscf"
 # Select "cpu" for NumPy, "torch_cpu" for the testable Torch backend, or
 # "cuda" for the Torch GPU correlation-moment recurrence.
-device = "torch_cpu"
+device = "cuda"
 SAVE_SPECTRAL_DATA = True
 
 
@@ -640,6 +640,16 @@ def load_electron_phonon_couplings(path):
     if couplings.ndim != 2:
         raise ValueError("electron-phonon couplings must be a 2D array.")
     return couplings
+
+
+def torch_nqs_subprocess_env():
+    """Keep JAX/XLA off the GPU for Torch NQS subprocesses."""
+    env = os.environ.copy()
+    env.setdefault("JAX_PLATFORMS", "cpu")
+    env.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+    env.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.05")
+    env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+    return env
 
 
 def load_elph_phonon_encoders(path, n_modes):
@@ -958,6 +968,7 @@ if args.molecule_aware_nqs:
 
 nqs_command = [
     sys.executable, "-u", "-m", "aurora_mkct.nqs.run",
+    "-device", device,
     # "-c",
     ] + arc_command + direct_nqs_sampling_command + nn_command
 
@@ -999,7 +1010,7 @@ if nqs_required:
         reason = "requested" if args.retrain_nqs else "missing checkpoint"
         print(f"Running NQS training ({reason}).")
         start = time.perf_counter()
-        nqs = subprocess.run(nqs_command, check=True)
+        nqs = subprocess.run(nqs_command, check=True, env=torch_nqs_subprocess_env())
         workflow_timings["NQS training"] = time.perf_counter() - start
         print(f"NQS training time: {workflow_timings['NQS training']:.3f} s")
 
@@ -1032,7 +1043,7 @@ if nqs_required:
         reason = "requested" if args.retrain_nqs else "missing NQS artifacts"
         print(f"Running NQS moment/export ({reason}).")
         start = time.perf_counter()
-        kpm = subprocess.run(kpm_command, check=True)
+        kpm = subprocess.run(kpm_command, check=True, env=torch_nqs_subprocess_env())
         workflow_timings["NQS moment export"] = time.perf_counter() - start
         print(
             "NQS moment/export time: "
