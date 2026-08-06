@@ -7,11 +7,12 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 PYTHON_BIN="${PYTHON_BIN:-/home/ubuntu/miniconda3/envs/mkct/bin/python}"
 RESULT_ROOT="${RESULT_ROOT:-result/H2_main_total}"
 LOG_ROOT="${LOG_ROOT:-${RESULT_ROOT}/logs}"
+H2_RANGE="${H2_RANGE:-1 2 3 4}"
 
 cd "${REPO_ROOT}"
 mkdir -p "${LOG_ROOT}"
 
-for n in 1 2 3 ; do
+for n in ${H2_RANGE} ; do
     active_size=$((2 * n))
     mol_name="H2_${n}"
     run_label="${RUN_LABEL_PREFIX:-main_total}_${mol_name}"

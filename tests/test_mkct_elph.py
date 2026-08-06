@@ -106,6 +106,31 @@ def test_elph_vmc_unique_sample_target_scales_sublinearly_with_dimension():
     assert resolved["n_unq_samples_max"] == 320
 
 
+def test_elph_vmc_unique_sample_target_does_not_floor_small_h2_coupled_space_to_100():
+    args = SimpleNamespace(
+        elph_vmc_n_samples=None,
+        elph_vmc_n_samples_max=None,
+        elph_vmc_n_unq_samples_min=None,
+        elph_vmc_n_unq_samples_max=None,
+        elph_vmc_output_freq=50,
+        elph_vmc_max_export_dim=200000,
+    )
+
+    resolved = resolve_elph_vmc_hyperparameters(
+        args,
+        coupled_dimension=2304,
+        resolver=lambda dimension, **kwargs: {
+            "n_samps": 50 * dimension,
+            "n_samps_max": 500 * dimension,
+        },
+    )
+
+    assert resolved["n_samples"] == 115200
+    assert resolved["n_samples_max"] == 1152000
+    assert resolved["n_unq_samples_min"] == 48
+    assert resolved["n_unq_samples_max"] == 96
+
+
 def test_elph_vmc_unique_sample_target_preserves_overrides():
     args = SimpleNamespace(
         elph_vmc_n_samples=None,

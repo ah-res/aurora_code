@@ -278,7 +278,7 @@ def resolve_elph_vmc_hyperparameters(args, coupled_dimension, resolver):
     unique_target = int(
         min(
             5000,
-            max(100, np.ceil(np.sqrt(int(coupled_dimension)))),
+            max(10, np.ceil(np.sqrt(int(coupled_dimension)))),
         )
     )
     unique_max = int(min(5000, max(unique_target * 2, unique_target)))
