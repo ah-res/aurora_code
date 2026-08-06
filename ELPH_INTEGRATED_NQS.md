@@ -1172,110 +1172,127 @@ VMC calculation.
 Before encoding, the selected molecular ELPH Hamiltonian is represented in the
 direct-product basis
 
-```text
-|x, n_1, ..., n_M> = |x> \otimes |n_1> \otimes ... \otimes |n_M>,
-```
+$$
+\lvert x, n_1, \ldots, n_M \rangle
+= \lvert x \rangle \otimes \lvert n_1 \rangle
+\otimes \cdots \otimes \lvert n_M \rangle .
+$$
 
 where `x` is one electronic active-space configuration, `M` is the number of
 selected Huang-Rhys modes, and each local phonon coordinate has
 
-```text
-n_l = 0, ..., N_full - 1.
-```
+$$
+n_l = 0, \ldots, N_{\mathrm{full}} - 1 .
+$$
 
 For diagonal Holstein-style molecular couplings, the Hamiltonian used here has
 the form
 
-```text
-H_ep = H_e \otimes I_ph
-     + I_e \otimes sum_l omega_l b_l^\dagger b_l
-     + sum_l sum_p g_{p l} n_p \otimes (b_l^\dagger + b_l),
-```
+$$
+H_{\mathrm{ep}}
+= H_e \otimes I_{\mathrm{ph}}
++ I_e \otimes \sum_l \omega_l b_l^\dagger b_l
++ \sum_l \sum_p g_{p l} n_p \otimes
+  \left(b_l^\dagger + b_l\right) .
+$$
 
 with `p` running over spin-orbitals and `l` over selected phonon modes.  A local
 encoder for mode `l` is a tall matrix
 
-```text
-C_l in R^{N_full x N_enc},        C_l^T C_l = I_{N_enc},
-```
+$$
+C_l \in \mathbb{R}^{N_{\mathrm{full}} \times N_{\mathrm{enc}}},
+\qquad
+C_l^T C_l = I_{N_{\mathrm{enc}}}.
+$$
 
 which defines encoded phonon basis states
 
-```text
-|alpha_l>_enc = sum_{n_l=0}^{N_full-1} C_l[n_l, alpha_l] |n_l>.
-```
+$$
+\lvert \alpha_l \rangle_{\mathrm{enc}}
+= \sum_{n_l=0}^{N_{\mathrm{full}}-1}
+  C_l[n_l,\alpha_l] \lvert n_l \rangle .
+$$
 
 Therefore an encoded local phonon operator is projected as
 
-```text
-O_l^enc = C_l^T O_l C_l,
-```
+$$
+O_l^{\mathrm{enc}} = C_l^T O_l C_l .
+$$
 
 and the final encoded product space has dimension
 
-```text
-D_enc = D_e * product_l N_enc,l
-```
+$$
+D_{\mathrm{enc}} = D_e \prod_l N_{\mathrm{enc},l}
+$$
 
 instead of
 
-```text
-D_full = D_e * product_l N_full,l.
-```
+$$
+D_{\mathrm{full}} = D_e \prod_l N_{\mathrm{full},l}.
+$$
 
 The SVD construction alternates over modes.  When optimizing mode `l`, all other
 modes are projected by their current encoders, while mode `l` remains in the full
 local Fock basis:
 
-```text
-H^{half(l)} = H_ep projected by {C_j : j != l}, but not by C_l.
-```
+$$
+H^{\mathrm{half}(l)}
+= P_{\neq l}^{\dagger} H_{\mathrm{ep}} P_{\neq l},
+\qquad
+P_{\neq l}
+= I_e \otimes I_l \otimes \bigotimes_{j \neq l} C_j .
+$$
 
 The exact lowest state of this half-encoded Hamiltonian is
 
-```text
-|Psi^{half(l)}> =
-  sum_{x, n_l, alpha_{j != l}}
-  A^{(l)}_{n_l, (x, alpha_{j != l})}
-  |x> |n_l> product_{j != l} |alpha_j>_enc.
-```
+$$
+\lvert \Psi^{\mathrm{half}(l)} \rangle
+= \sum_{x,n_l,\{\alpha_{j \neq l}\}}
+  A^{(l)}_{n_l,\,(x,\{\alpha_{j \neq l}\})}
+  \lvert x \rangle \lvert n_l \rangle
+  \prod_{j \neq l} \lvert \alpha_j \rangle_{\mathrm{enc}} .
+$$
 
 The coefficient tensor is reshaped into the matrix
 
-```text
-A^{(l)} in C^{N_full x (D_e * product_{j != l} N_enc,j)}.
-```
+$$
+A^{(l)} \in
+\mathbb{C}^{N_{\mathrm{full}}
+\times \left(D_e \prod_{j \neq l} N_{\mathrm{enc},j}\right)} .
+$$
 
 The local reduced density matrix for mode `l` is then
 
-```text
-rho_l = A^{(l)} A^{(l)\dagger}.
-```
+$$
+\rho_l = A^{(l)} A^{(l)\dagger}.
+$$
 
 Equivalently, if
 
-```text
+$$
 A^{(l)} = U_l S_l V_l^\dagger,
-```
+$$
 
 then the eigenvectors of `rho_l` are the left singular vectors `U_l`.  The SVD
 encoder keeps the leading `N_enc` columns:
 
-```text
-C_l = U_l[:, 0:N_enc].
-```
+$$
+C_l = U_l[:, 0:N_{\mathrm{enc}}].
+$$
 
 The retained local weight recorded in the CSV is
 
-```text
-w_l = (sum_{a=0}^{N_enc-1} s_{l,a}^2) / (sum_a s_{l,a}^2),
-```
+$$
+w_l =
+\frac{\sum_{a=0}^{N_{\mathrm{enc}}-1} s_{l,a}^2}
+     {\sum_a s_{l,a}^2},
+$$
 
 and the reported discarded weight is
 
-```text
-epsilon_l = 1 - w_l.
-```
+$$
+\epsilon_l = 1 - w_l.
+$$
 
 Across modes, `svd_retained_weight_min = min_l w_l` and
 `svd_discarded_weight_max = max_l epsilon_l`.  These are direct diagnostics of
@@ -1286,9 +1303,9 @@ to assemble the fully encoded ELPH Hamiltonian, exports the encoded
 `*_elph_NQS_*` artifacts, and then runs the usual encoded MKCT-NQS-ELPH VMC
 optimization.  The VMC wavefunction is trained over encoded variables
 
-```text
-psi_theta(x, alpha_1, ..., alpha_M),
-```
+$$
+\psi_{\theta}(x,\alpha_1,\ldots,\alpha_M),
+$$
 
 not over the original full phonon occupations.  The SVD step therefore reduces
 the Hilbert space that VMC must sample, but it does not replace VMC and it does
