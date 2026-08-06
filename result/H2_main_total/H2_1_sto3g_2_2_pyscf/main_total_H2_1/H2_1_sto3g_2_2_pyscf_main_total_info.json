@@ -16,11 +16,11 @@
         ],
         [
           30,
-          0.0035692327441472897
+          0.0036343137290414857
         ],
         [
           32,
-          3.504605483177483e-13
+          1.2424371145887036e-14
         ]
       ],
       "use_nqs": true,
@@ -38,9 +38,9 @@
       "elph_nqs_result_variant": "qphonon_vmc",
       "elph_nqs_exported": true,
       "elph_nqs_backend": "vmc",
-      "elph_nqs_export_elapsed_s": 21.62248226599877,
+      "elph_nqs_export_elapsed_s": 19.783647629999905,
       "elph_nqs_encoding_elapsed_s": 0.0,
-      "elph_nqs_training_elapsed_s": 20.372034042999076,
+      "elph_nqs_training_elapsed_s": 18.526472687000933,
       "elph_nqs_training_history": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_training_history.csv",
       "elph_nqs_training_curve_png": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_training_curve.png",
       "elph_nqs_training_curve_pdf": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_training_curve.pdf"
@@ -55,7 +55,7 @@
         ],
         [
           16,
-          7.835932603662163e-06
+          6.74891992285057e-06
         ]
       ],
       "use_nqs": true,
@@ -73,9 +73,9 @@
       "elph_nqs_result_variant": "qphonon_vmc_enc_f8_r4",
       "elph_nqs_exported": true,
       "elph_nqs_backend": "vmc",
-      "elph_nqs_export_elapsed_s": 17.190639423999528,
+      "elph_nqs_export_elapsed_s": 16.154532070999267,
       "elph_nqs_encoding_elapsed_s": 0.0,
-      "elph_nqs_training_elapsed_s": 16.691317172999334,
+      "elph_nqs_training_elapsed_s": 15.666884586999004,
       "elph_nqs_training_history": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_history.csv",
       "elph_nqs_training_curve_png": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_curve.png",
       "elph_nqs_training_curve_pdf": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_curve.pdf"
