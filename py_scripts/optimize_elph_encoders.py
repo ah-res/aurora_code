@@ -1,0 +1,120 @@
+"""Optimize molecular ELPH phonon encoders in an isolated process."""
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Optimize molecular ELPH phonon encoders and save artifacts."
+    )
+    parser.add_argument("--data-name", required=True)
+    parser.add_argument("--couplings-file", required=True)
+    parser.add_argument("--frequencies-file", required=True)
+    parser.add_argument("--full-levels", type=int, required=True)
+    parser.add_argument("--encoded-levels", type=int, required=True)
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--initial-encoder-file", default=None)
+    parser.add_argument("--macroiterations", type=int, default=50)
+    parser.add_argument("--energy-tol", type=float, default=1e-10)
+    parser.add_argument("--c-tol", type=float, default=1e-8)
+    parser.add_argument("--dfsane-maxfev", type=int, default=100)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--backend", choices=("scipy", "cupy", "auto"), default="scipy")
+    parser.add_argument("--molecule-root", default="molecules")
+    return parser.parse_args()
+
+
+def load_elph_phonon_encoders(path, n_modes):
+    with np.load(path) as archive:
+        if "encoders" in archive:
+            encoders = np.asarray(archive["encoders"], dtype=np.complex128).copy()
+            if encoders.ndim != 3 or encoders.shape[0] != n_modes:
+                raise ValueError("'encoders' must have shape (n_modes, full, encoded).")
+            return tuple(encoders[index] for index in range(n_modes))
+        encoders = []
+        for index in range(n_modes):
+            key = f"encoder_{index}"
+            if key not in archive:
+                raise ValueError(
+                    "Encoder file must contain 'encoders' or keys "
+                    f"encoder_0 through encoder_{n_modes - 1}."
+                )
+            encoders.append(np.asarray(archive[key], dtype=np.complex128).copy())
+    return tuple(encoders)
+
+
+def main():
+    args = parse_args()
+
+    from aurora_mkct.elph import (
+        load_active_space_states,
+        load_electronic_hamiltonian,
+        optimize_molecular_phonon_encoders,
+        save_molecular_phonon_encoder_result,
+    )
+
+    couplings = np.load(args.couplings_file)
+    frequencies = np.load(args.frequencies_file)
+    initial_encoders = None
+    if args.initial_encoder_file is not None:
+        initial_encoders = load_elph_phonon_encoders(
+            args.initial_encoder_file,
+            couplings.shape[1],
+        )
+    electronic_hamiltonian = load_electronic_hamiltonian(
+        args.data_name,
+        path_root=args.molecule_root,
+    )
+    states = load_active_space_states(args.data_name, path_root=args.molecule_root)
+    result = optimize_molecular_phonon_encoders(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        frequencies,
+        args.full_levels,
+        args.encoded_levels,
+        initial_encoders=initial_encoders,
+        macroiterations=args.macroiterations,
+        energy_tol=args.energy_tol,
+        c_tol=args.c_tol,
+        dfsane_maxfev=args.dfsane_maxfev,
+        seed=args.seed,
+        verbose=True,
+        backend=args.backend,
+    )
+    encoder_path, history_path, plot_path = save_molecular_phonon_encoder_result(
+        args.output,
+        result,
+    )
+    print(
+        "Saved optimized molecular ELPH encoders: "
+        f"{encoder_path}; history: {history_path}; plot: {plot_path}; "
+        f"backend={result['backend']}; "
+        f"E_encoded={result['energy']:.12f}; "
+        f"converged={result['converged']}; "
+        f"macroiterations={result['n_macroiterations']}/"
+        f"{result['max_macroiterations']}."
+    )
+    if not result["converged"]:
+        print(
+            "WARNING: molecular ELPH encoder optimization did not converge "
+            f"within {result['max_macroiterations']} macroiterations "
+            f"(dE={result['final_energy_change']:.3e}, "
+            f"dC={result['final_c_change']:.3e}, "
+            f"residual={result['final_residual']:.3e})."
+        )
+
+
+if __name__ == "__main__":
+    main()
