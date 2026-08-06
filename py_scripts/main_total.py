@@ -53,7 +53,7 @@ def parse_args():
         default=True,
         help="Retrain the electronic NQS before MKCT-NQS; use --no-retrain-nqs to reuse caches.",
     )
-    parser.add_argument("--nqs-device", choices=("cpu", "torch_cpu", "cuda"), default="torch_cpu")
+    parser.add_argument("--nqs-device", choices=("cpu", "torch_cpu", "cuda"), default="cuda")
     parser.add_argument("--nqs-train-epochs", type=int, default=3000)
     parser.add_argument("--nqs-seed", type=int, default=111)
     parser.add_argument("--nqs-lr", type=float, default=0.001)
@@ -306,6 +306,16 @@ def load_electron_phonon_couplings(path):
     return couplings
 
 
+def torch_nqs_subprocess_env():
+    """Keep JAX/XLA off the GPU for Torch NQS subprocesses."""
+    env = os.environ.copy()
+    env.setdefault("JAX_PLATFORMS", "cpu")
+    env.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+    env.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.05")
+    env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+    return env
+
+
 def load_elph_phonon_encoders(path, n_modes):
     with np.load(path) as archive:
         if "encoders" in archive:
@@ -496,6 +506,8 @@ def main():
         "-u",
         "-m",
         "aurora_mkct.nqs.run",
+        "-device",
+        args.nqs_device,
         "-o",
         str(nqs_root),
         "-m",
@@ -584,7 +596,7 @@ def main():
         print(" ".join(train_command))
         if not args.dry_run:
             start = time.perf_counter()
-            subprocess.run(train_command, check=True)
+            subprocess.run(train_command, check=True, env=torch_nqs_subprocess_env())
             workflow_timings["NQS training"] = time.perf_counter() - start
     else:
         print(f"Using existing NQS checkpoint: {checkpoint}")
@@ -594,7 +606,7 @@ def main():
         print(" ".join(moments_command))
         if not args.dry_run:
             start = time.perf_counter()
-            subprocess.run(moments_command, check=True)
+            subprocess.run(moments_command, check=True, env=torch_nqs_subprocess_env())
             workflow_timings["NQS moment export"] = time.perf_counter() - start
     else:
         print("Using existing electronic NQS MKCT artifacts.")
