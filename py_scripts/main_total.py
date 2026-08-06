@@ -683,166 +683,167 @@ def main():
         )
     )
 
-    encoded_full_levels = args.encoded_full_phonon_levels
-    if encoded_full_levels is None:
-        # Match the encoded source operator to the largest selected unencoded
-        # local space unless the user explicitly requests a larger encoder.
-        encoded_full_levels = max(unencoded_phonon_dimensions)
-    if encoded_full_levels < max(unencoded_phonon_dimensions):
-        raise ValueError(
-            "--encoded-full-phonon-levels must be at least the largest selected "
-            f"unencoded local dimension ({max(unencoded_phonon_dimensions)})."
-        )
-    if args.elph_nqs_backend == "vmc" and not is_power_of_two(args.encoded_phonon_levels):
-        raise ValueError(
-            "--encoded-phonon-levels must be a power of two for "
-            "--elph-nqs-backend vmc."
-        )
-    encoder_result_dir = Path(args.result_root) / data_name / run_label_tag(args.run_label)
-    encoder_result_dir.mkdir(parents=True, exist_ok=True)
-    encoder_result_path = (
-        encoder_result_dir
-        / f"{data_name}_optimized_elph_encoders_f{encoded_full_levels}_r{args.encoded_phonon_levels}.npz"
-    )
-    encoder_history_path = encoder_result_path.with_suffix(".csv")
-    encoder_source = "identity"
-    if args.elph_encoder_file is not None:
-        encoded_phonon_encoders = load_elph_phonon_encoders(
-            args.elph_encoder_file,
-            elph_couplings.shape[1],
-        )
-        encoder_source = f"file:{args.elph_encoder_file}"
-        encoder_full_levels = tuple(
-            int(np.asarray(encoder).shape[0]) for encoder in encoded_phonon_encoders
-        )
-        too_small = [
-            (index, full_levels)
-            for index, full_levels in enumerate(encoder_full_levels)
-            if full_levels < max(unencoded_phonon_dimensions)
-        ]
-        if too_small:
-            detail = ", ".join(
-                f"mode {index}: full={full_levels}"
-                for index, full_levels in too_small
-            )
+    def prepare_encoded_elph_stage():
+        encoded_full_levels = args.encoded_full_phonon_levels
+        if encoded_full_levels is None:
+            # Match the encoded source operator to the largest selected
+            # unencoded local space unless the user requests a larger encoder.
+            encoded_full_levels = max(unencoded_phonon_dimensions)
+        if encoded_full_levels < max(unencoded_phonon_dimensions):
             raise ValueError(
-                "Encoded phonon encoder file is inconsistent with selected "
-                f"phonon cutoffs; {detail}, but at least "
-                f"{max(unencoded_phonon_dimensions)} levels are required."
+                "--encoded-full-phonon-levels must be at least the largest selected "
+                f"unencoded local dimension ({max(unencoded_phonon_dimensions)})."
             )
-    elif args.optimize_elph_encoders:
-        print(
-            "Optimizing molecular ELPH phonon encoders: "
-            f"full={encoded_full_levels}, encoded={args.encoded_phonon_levels}, "
-            f"macroiterations={args.elph_encoder_macroiterations}, "
-            f"backend={args.elph_encoder_backend}."
+        if args.elph_nqs_backend == "vmc" and not is_power_of_two(
+            args.encoded_phonon_levels
+        ):
+            raise ValueError(
+                "--encoded-phonon-levels must be a power of two for "
+                "--elph-nqs-backend vmc."
+            )
+        encoder_result_dir = (
+            Path(args.result_root) / data_name / run_label_tag(args.run_label)
         )
-        start = time.perf_counter()
-        if args.elph_encoder_backend in {"cupy", "auto"}:
-            optimize_elph_encoders_subprocess(
-                args,
-                data_name,
-                elph_couplings,
-                elph_frequencies,
-                encoded_full_levels,
-                encoder_result_path,
-            )
+        encoder_result_dir.mkdir(parents=True, exist_ok=True)
+        encoder_result_path = (
+            encoder_result_dir
+            / f"{data_name}_optimized_elph_encoders_f{encoded_full_levels}_r{args.encoded_phonon_levels}.npz"
+        )
+        encoder_history_path = encoder_result_path.with_suffix(".csv")
+        encoder_source = "identity"
+        if args.elph_encoder_file is not None:
             encoded_phonon_encoders = load_elph_phonon_encoders(
-                encoder_result_path,
+                args.elph_encoder_file,
                 elph_couplings.shape[1],
             )
-            encoder_result = load_encoder_metadata(encoder_result_path)
-            saved_encoder_history_path = encoder_history_path
-            saved_encoder_plot_path = encoder_history_path.with_suffix(".png")
+            encoder_source = f"file:{args.elph_encoder_file}"
+            encoder_full_levels = tuple(
+                int(np.asarray(encoder).shape[0]) for encoder in encoded_phonon_encoders
+            )
+            too_small = [
+                (index, full_levels)
+                for index, full_levels in enumerate(encoder_full_levels)
+                if full_levels < max(unencoded_phonon_dimensions)
+            ]
+            if too_small:
+                detail = ", ".join(
+                    f"mode {index}: full={full_levels}"
+                    for index, full_levels in too_small
+                )
+                raise ValueError(
+                    "Encoded phonon encoder file is inconsistent with selected "
+                    f"phonon cutoffs; {detail}, but at least "
+                    f"{max(unencoded_phonon_dimensions)} levels are required."
+                )
+        elif args.optimize_elph_encoders:
             print(
-                "Molecular ELPH encoder subprocess exited; CUDA context memory "
-                "should be released before Torch NQS training."
+                "Optimizing molecular ELPH phonon encoders for stage d: "
+                f"full={encoded_full_levels}, encoded={args.encoded_phonon_levels}, "
+                f"macroiterations={args.elph_encoder_macroiterations}, "
+                f"backend={args.elph_encoder_backend}."
             )
+            start = time.perf_counter()
+            if args.elph_encoder_backend in {"cupy", "auto"}:
+                optimize_elph_encoders_subprocess(
+                    args,
+                    data_name,
+                    elph_couplings,
+                    elph_frequencies,
+                    encoded_full_levels,
+                    encoder_result_path,
+                )
+                encoded_phonon_encoders = load_elph_phonon_encoders(
+                    encoder_result_path,
+                    elph_couplings.shape[1],
+                )
+                encoder_result = load_encoder_metadata(encoder_result_path)
+                saved_encoder_history_path = encoder_history_path
+                saved_encoder_plot_path = encoder_history_path.with_suffix(".png")
+                print(
+                    "Molecular ELPH encoder subprocess exited; CUDA context memory "
+                    "should be released before Torch NQS training."
+                )
+            else:
+                electronic_hamiltonian = load_electronic_hamiltonian(
+                    data_name,
+                    path_root="./molecules",
+                )
+                active_states = load_active_space_states(
+                    data_name, path_root="./molecules"
+                )
+                encoder_result = optimize_molecular_phonon_encoders(
+                    electronic_hamiltonian,
+                    active_states,
+                    elph_couplings,
+                    elph_frequencies,
+                    encoded_full_levels,
+                    args.encoded_phonon_levels,
+                    macroiterations=args.elph_encoder_macroiterations,
+                    energy_tol=args.elph_encoder_energy_tol,
+                    c_tol=args.elph_encoder_c_tol,
+                    dfsane_maxfev=args.elph_encoder_dfsane_maxfev,
+                    seed=args.elph_nqs_seed,
+                    verbose=True,
+                    backend=args.elph_encoder_backend,
+                )
+                encoded_phonon_encoders = tuple(encoder_result["encoders"])
+                _, saved_encoder_history_path, saved_encoder_plot_path = (
+                    save_molecular_phonon_encoder_result(
+                        encoder_result_path, encoder_result
+                    )
+                )
+                del electronic_hamiltonian, active_states
+            workflow_timings["ELPH encoder optimization"] = time.perf_counter() - start
+            encoder_source = f"optimized:{encoder_result_path}"
+            print(
+                "Saved optimized molecular ELPH encoders: "
+                f"{encoder_result_path}; history: {saved_encoder_history_path}; "
+                f"plot: {saved_encoder_plot_path}; "
+                f"backend={encoder_result.get('backend', args.elph_encoder_backend)}; "
+                f"converged={encoder_result['converged']}; "
+                f"macroiterations={encoder_result['n_macroiterations']}/"
+                f"{encoder_result['max_macroiterations']}."
+            )
+            if not encoder_result["converged"]:
+                print(
+                    "WARNING: molecular ELPH encoder optimization did not converge "
+                    f"within {encoder_result['max_macroiterations']} macroiterations "
+                    f"(dE={encoder_result['final_energy_change']:.3e}, "
+                    f"dC={encoder_result['final_c_change']:.3e}, "
+                    f"residual={encoder_result['final_residual']:.3e})."
+                )
+            del encoder_result
         else:
-            electronic_hamiltonian = load_electronic_hamiltonian(
-                data_name,
-                path_root="./molecules",
-            )
-            active_states = load_active_space_states(data_name, path_root="./molecules")
-            encoder_result = optimize_molecular_phonon_encoders(
-                electronic_hamiltonian,
-                active_states,
-                elph_couplings,
-                elph_frequencies,
+            encoded_phonon_encoders = identity_phonon_encoders(
+                elph_couplings.shape[1],
                 encoded_full_levels,
                 args.encoded_phonon_levels,
-                macroiterations=args.elph_encoder_macroiterations,
-                energy_tol=args.elph_encoder_energy_tol,
-                c_tol=args.elph_encoder_c_tol,
-                dfsane_maxfev=args.elph_encoder_dfsane_maxfev,
-                seed=args.elph_nqs_seed,
-                verbose=True,
-                backend=args.elph_encoder_backend,
             )
-            encoded_phonon_encoders = tuple(encoder_result["encoders"])
-            _, saved_encoder_history_path, saved_encoder_plot_path = (
-                save_molecular_phonon_encoder_result(
-                    encoder_result_path, encoder_result
-                )
+        encoded_dimensions = tuple(
+            int(np.asarray(encoder).shape[1]) for encoder in encoded_phonon_encoders
+        )
+        if args.elph_nqs_backend == "vmc":
+            validate_vmc_phonon_dimensions(
+                "Encoded MKCT-NQS-ELPH",
+                encoded_dimensions,
             )
-            del electronic_hamiltonian, active_states
-        workflow_timings["ELPH encoder optimization"] = time.perf_counter() - start
-        encoder_source = f"optimized:{encoder_result_path}"
         print(
-            "Saved optimized molecular ELPH encoders: "
-            f"{encoder_result_path}; history: {saved_encoder_history_path}; "
-            f"plot: {saved_encoder_plot_path}; "
-            f"backend={encoder_result.get('backend', args.elph_encoder_backend)}; "
-            f"converged={encoder_result['converged']}; "
-            f"macroiterations={encoder_result['n_macroiterations']}/"
-            f"{encoder_result['max_macroiterations']}."
-        )
-        if not encoder_result["converged"]:
-            print(
-                "WARNING: molecular ELPH encoder optimization did not converge "
-                f"within {encoder_result['max_macroiterations']} macroiterations "
-                f"(dE={encoder_result['final_energy_change']:.3e}, "
-                f"dC={encoder_result['final_c_change']:.3e}, "
-                f"residual={encoder_result['final_residual']:.3e})."
+            "Encoded phonon basis for stage d: "
+            + ", ".join(
+                f"mode {index}: full={np.asarray(encoder).shape[0]}, "
+                f"encoded={np.asarray(encoder).shape[1]}"
+                for index, encoder in enumerate(encoded_phonon_encoders)
             )
-        del encoder_result
-    else:
-        encoded_phonon_encoders = identity_phonon_encoders(
-            elph_couplings.shape[1],
-            encoded_full_levels,
-            args.encoded_phonon_levels,
+            + f"; source={encoder_source}"
         )
-    encoded_dimensions = tuple(
-        int(np.asarray(encoder).shape[1]) for encoder in encoded_phonon_encoders
-    )
-    if args.elph_nqs_backend == "vmc":
-        validate_vmc_phonon_dimensions(
-            "Encoded MKCT-NQS-ELPH",
-            encoded_dimensions,
-        )
-    print(
-        "Encoded phonon basis for final workflow: "
-        + ", ".join(
-            f"mode {index}: full={np.asarray(encoder).shape[0]}, "
-            f"encoded={np.asarray(encoder).shape[1]}"
-            for index, encoder in enumerate(encoded_phonon_encoders)
-        )
-        + f"; source={encoder_source}"
-    )
+        return encoded_phonon_encoders, encoded_dimensions
+
     unencoded_coupled_dimension = int(
         sector_dimension * np.prod(unencoded_phonon_dimensions, dtype=np.int64)
-    )
-    encoded_coupled_dimension = int(
-        sector_dimension * np.prod(encoded_dimensions, dtype=np.int64)
     )
     unencoded_elph_vmc = resolve_elph_vmc_hyperparameters(
         args,
         unencoded_coupled_dimension,
-        resolve_sampling_defaults,
-    )
-    encoded_elph_vmc = resolve_elph_vmc_hyperparameters(
-        args,
-        encoded_coupled_dimension,
         resolve_sampling_defaults,
     )
     print(
@@ -853,15 +854,6 @@ def main():
         f"n_unq_samples_min={format_auto(unencoded_elph_vmc['n_unq_samples_min'])}, "
         f"n_unq_samples_max={format_auto(unencoded_elph_vmc['n_unq_samples_max'])}, "
         f"max_export_dim={unencoded_elph_vmc['max_export_dim']}"
-    )
-    print(
-        "Encoded ELPH VMC requested hyperparameters: "
-        f"dimension={encoded_coupled_dimension}, "
-        f"n_samples={format_auto(encoded_elph_vmc['n_samples'])}, "
-        f"n_samples_max={format_auto(encoded_elph_vmc['n_samples_max'])}, "
-        f"n_unq_samples_min={format_auto(encoded_elph_vmc['n_unq_samples_min'])}, "
-        f"n_unq_samples_max={format_auto(encoded_elph_vmc['n_unq_samples_max'])}, "
-        f"max_export_dim={encoded_elph_vmc['max_export_dim']}"
     )
 
     if args.run_fci:
@@ -924,6 +916,25 @@ def main():
     spectra["MKCT-NQS-ELPH"] = (energy, intensity)
     info["MKCT-NQS-ELPH"] = unencoded_info
     workflow_timings["MKCT-NQS-ELPH total"] = time.perf_counter() - start
+
+    encoded_phonon_encoders, encoded_dimensions = prepare_encoded_elph_stage()
+    encoded_coupled_dimension = int(
+        sector_dimension * np.prod(encoded_dimensions, dtype=np.int64)
+    )
+    encoded_elph_vmc = resolve_elph_vmc_hyperparameters(
+        args,
+        encoded_coupled_dimension,
+        resolve_sampling_defaults,
+    )
+    print(
+        "Encoded ELPH VMC requested hyperparameters: "
+        f"dimension={encoded_coupled_dimension}, "
+        f"n_samples={format_auto(encoded_elph_vmc['n_samples'])}, "
+        f"n_samples_max={format_auto(encoded_elph_vmc['n_samples_max'])}, "
+        f"n_unq_samples_min={format_auto(encoded_elph_vmc['n_unq_samples_min'])}, "
+        f"n_unq_samples_max={format_auto(encoded_elph_vmc['n_unq_samples_max'])}, "
+        f"max_export_dim={encoded_elph_vmc['max_export_dim']}"
+    )
 
     start = time.perf_counter()
     energy, intensity, encoded_info = MKCT_NQS_ELPH_AS(
