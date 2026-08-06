@@ -73,6 +73,18 @@ values with `--nqs-n-samps`, `--nqs-n-samps-max`,
 `--nqs-n-unq-samps-min`, `--nqs-n-unq-samps-max`, `--nqs-output-freq`, and
 `--nqs-lr-lut`, or disable the policy with `--no-molecule-aware-nqs`.
 
+The ELPH VMC branches are also molecule-aware, using the final coupled
+electronic-phonon dimension separately for unencoded and encoded runs.  With
+`D_coupled = D_electronic * D_phonon`, the default unique-sample window is:
+
+```text
+n_unq_samps_min = min(5000, max(100, ceil(sqrt(D_coupled))))
+n_unq_samps_max = min(5000, 2 * n_unq_samps_min)
+```
+
+For H2_3 with `D_coupled = 25600`, this gives `160..320`.  Override these with
+`--elph-vmc-n-unq-samples-min` and `--elph-vmc-n-unq-samples-max`.
+
 Because the VMC ELPH backend maps retained phonon levels to qubits, each
 retained local phonon dimension must be a power of two.  The default encoded
 comparison derives the encoded source dimension from `phonon_cutoffs + 1`.

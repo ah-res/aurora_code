@@ -272,14 +272,29 @@ def resolve_elph_vmc_hyperparameters(args, coupled_dimension, resolver):
         coupled_dimension,
         n_samps=args.elph_vmc_n_samples,
         n_samps_max=args.elph_vmc_n_samples_max,
-        n_unq_samps_min=args.elph_vmc_n_unq_samples_min,
-        n_unq_samps_max=args.elph_vmc_n_unq_samples_max,
     )
+    # ELPH warm starts are often concentrated on a small physical support; using
+    # the full coupled dimension as the unique-sample target forces huge batches.
+    unique_target = int(
+        min(
+            5000,
+            max(100, np.ceil(np.sqrt(int(coupled_dimension)))),
+        )
+    )
+    unique_max = int(min(5000, max(unique_target * 2, unique_target)))
     return {
         "n_samples": sampling["n_samps"],
         "n_samples_max": sampling["n_samps_max"],
-        "n_unq_samples_min": sampling["n_unq_samps_min"],
-        "n_unq_samples_max": sampling["n_unq_samps_max"],
+        "n_unq_samples_min": (
+            unique_target
+            if args.elph_vmc_n_unq_samples_min is None
+            else int(args.elph_vmc_n_unq_samples_min)
+        ),
+        "n_unq_samples_max": (
+            unique_max
+            if args.elph_vmc_n_unq_samples_max is None
+            else int(args.elph_vmc_n_unq_samples_max)
+        ),
         "output_freq": int(args.elph_vmc_output_freq),
         "max_export_dim": int(args.elph_vmc_max_export_dim),
     }
@@ -307,11 +322,10 @@ def load_electron_phonon_couplings(path):
 
 
 def torch_nqs_subprocess_env():
-    """Keep JAX/XLA off the GPU for Torch NQS subprocesses."""
+    """Disable XLA preallocation without disabling JAX CUDA."""
     env = os.environ.copy()
-    env.setdefault("JAX_PLATFORMS", "cpu")
     env.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
-    env.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.05")
+    env.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.90")
     env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     return env
 
