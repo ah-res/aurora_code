@@ -77,7 +77,7 @@ def parse_args():
 
     parser.add_argument(
         "--phonon-cutoffs",
-        default="3",
+        default="7",
         help=(
             "Per-mode maximum phonon occupations after Huang-Rhys filtering. "
             "Default 3 gives four local levels, compatible with VMC qubit labels."
@@ -118,8 +118,8 @@ def parse_args():
     parser.add_argument("--elph-vmc-output-freq", type=int, default=50)
     parser.add_argument("--elph-vmc-max-export-dim", type=int, default=200000)
 
-    parser.add_argument("--encoded-full-phonon-levels", type=int, default=None)
-    parser.add_argument("--encoded-phonon-levels", type=int, default=2)
+    parser.add_argument("--encoded-full-phonon-levels", type=int, default=8)
+    parser.add_argument("--encoded-phonon-levels", type=int, default=4)
     parser.add_argument("--elph-encoder-file", default=None)
     parser.add_argument(
         "--elph-encoder-strategy",
