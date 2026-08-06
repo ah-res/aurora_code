@@ -337,8 +337,15 @@ def svd_molecular_phonon_encoders(
     encoded_phonon_levels,
     initial_encoders=None,
     macroiterations=10,
-    energy_tol=1e-10,
+    energy_tol=1e-8,
     c_tol=1e-8,
+    projector_tol=1e-4,
+    projector_stability_tol=0.25,
+    discarded_weight_tol=1e-6,
+    stability_window=3,
+    check_energy_convergence=True,
+    check_projector_convergence=True,
+    check_discarded_weight_convergence=True,
     verbose=True,
     backend="scipy",
 ):
@@ -357,6 +364,16 @@ def svd_molecular_phonon_encoders(
         raise ValueError("encoded_phonon_levels cannot exceed full_phonon_levels.")
     if full_phonon_levels < 1 or encoded_phonon_levels < 1:
         raise ValueError("phonon levels must be positive.")
+    if (
+        energy_tol < 0
+        or projector_tol < 0
+        or projector_stability_tol < 0
+        or discarded_weight_tol < 0
+    ):
+        raise ValueError("SVD convergence tolerances must be non-negative.")
+    stability_window = int(stability_window)
+    if stability_window < 1:
+        raise ValueError("stability_window must be positive.")
     backend = str(backend).lower()
     if backend not in {"scipy", "cupy", "auto"}:
         raise ValueError("encoder backend must be 'scipy', 'cupy', or 'auto'.")
@@ -374,9 +391,42 @@ def svd_molecular_phonon_encoders(
     converged = False
 
     max_macroiterations = int(macroiterations)
+
+    def _finite_recent(key):
+        values = [
+            float(record.get(key, np.nan))
+            for record in history
+            if np.isfinite(record.get(key, np.nan))
+        ]
+        if not values:
+            return np.asarray([], dtype=float)
+        return np.asarray(values[-stability_window:], dtype=float)
+
+    def _window_max(key):
+        values = _finite_recent(key)
+        if values.size == 0:
+            return np.inf
+        return float(np.max(values))
+
+    def _projector_stabilized():
+        values = _finite_recent("projector_change")
+        if values.size == 0:
+            return False, np.nan
+        # The floor handles exact or nearly exact fixed points; otherwise require
+        # the retained subspace-change metric itself to stabilize over a window.
+        if values[-1] <= projector_tol:
+            return True, 0.0
+        if values.size < stability_window:
+            return False, np.nan
+        spread = float(np.max(values) - np.min(values))
+        scale = max(float(np.mean(np.abs(values))), projector_tol)
+        relative_spread = spread / scale
+        return relative_spread <= projector_stability_tol, relative_spread
+
     for macro_index in range(max_macroiterations):
         new_encoders = []
         c_change = 0.0
+        projector_change = 0.0
         retained_weights = []
         discarded_weights = []
 
@@ -409,6 +459,13 @@ def svd_molecular_phonon_encoders(
             c_change = max(
                 c_change, float(np.linalg.norm(updated - encoders[mode_index]))
             )
+            # Projector change is invariant to SVD sign/rotation choices inside the retained subspace.
+            old_projector = encoders[mode_index] @ encoders[mode_index].conj().T
+            new_projector = updated @ updated.conj().T
+            projector_change = max(
+                projector_change,
+                float(np.linalg.norm(new_projector - old_projector)),
+            )
             retained_weights.append(float(retained_weight))
             discarded_weights.append(float(discarded_weight))
             new_encoders.append(updated)
@@ -436,26 +493,44 @@ def svd_molecular_phonon_encoders(
             "energy": float(energy),
             "energy_change": float(energy_change),
             "c_change": float(c_change),
+            "projector_change": float(projector_change),
             "orthonormality_error": float(orthonormality_error),
             "encoder_residual_before": np.nan,
             "encoder_residual_after": np.nan,
             "svd_retained_weight_min": float(np.min(retained_weights)),
             "svd_discarded_weight_max": float(np.max(discarded_weights)),
+            "energy_window_max": np.nan,
+            "projector_relative_spread": np.nan,
+            "discarded_weight_window_max": np.nan,
             "encoder_strategy": "svd",
         }
         history.append(record)
+        record["energy_window_max"] = _window_max("energy_change")
+        record["discarded_weight_window_max"] = _window_max(
+            "svd_discarded_weight_max"
+        )
+        projector_stable, projector_relative_spread = _projector_stabilized()
+        record["projector_relative_spread"] = float(projector_relative_spread)
         if verbose:
             print(
                 "Molecular ELPH SVD encoder macroiteration "
                 f"{macro_index}: E={energy:.12f}, dE={energy_change:.3e}, "
-                f"dC={c_change:.3e}, "
+                f"dP={projector_change:.3e}, dC={c_change:.3e}, "
                 f"discarded_weight={record['svd_discarded_weight_max']:.3e}"
             )
-        if (
-            previous_energy is not None
-            and energy_change < energy_tol
-            and c_change < c_tol
-        ):
+        energy_converged = (
+            (not check_energy_convergence)
+            or (previous_energy is not None and record["energy_window_max"] < energy_tol)
+        )
+        projector_converged = (
+            (not check_projector_convergence)
+            or projector_stable
+        )
+        discarded_weight_converged = (
+            (not check_discarded_weight_convergence)
+            or record["discarded_weight_window_max"] < discarded_weight_tol
+        )
+        if energy_converged and projector_converged and discarded_weight_converged:
             converged = True
             break
         previous_energy = energy
@@ -464,8 +539,13 @@ def svd_molecular_phonon_encoders(
     if not converged:
         warnings.warn(
             "Molecular ELPH SVD encoder construction reached the macroiteration "
-            f"cap ({max_macroiterations}) without convergence: "
+            f"hard cutoff ({max_macroiterations}) without convergence; "
+            "continuing with the final encoders so downstream spectra can be "
+            "produced. "
             f"dE={final_record.get('energy_change', np.nan):.3e}, "
+            f"dP={final_record.get('projector_change', np.nan):.3e}, "
+            "projector_relative_spread="
+            f"{final_record.get('projector_relative_spread', np.nan):.3e}, "
             f"dC={final_record.get('c_change', np.nan):.3e}, "
             "discarded_weight="
             f"{final_record.get('svd_discarded_weight_max', np.nan):.3e}.",
@@ -494,6 +574,10 @@ def svd_molecular_phonon_encoders(
         "n_macroiterations": int(len(history)),
         "max_macroiterations": int(max_macroiterations),
         "final_energy_change": float(final_record.get("energy_change", np.nan)),
+        "final_projector_change": float(final_record.get("projector_change", np.nan)),
+        "final_projector_relative_spread": float(
+            final_record.get("projector_relative_spread", np.nan)
+        ),
         "final_c_change": float(final_record.get("c_change", np.nan)),
         "final_residual": np.nan,
         "final_svd_retained_weight_min": float(
@@ -533,6 +617,9 @@ def _save_encoder_history_plot(history_path, history):
     c_change = np.asarray(
         [record.get("c_change", np.nan) for record in history], dtype=float
     )
+    projector_change = np.asarray(
+        [record.get("projector_change", np.nan) for record in history], dtype=float
+    )
     residual = np.asarray(
         [record.get("encoder_residual_after", np.nan) for record in history], dtype=float
     )
@@ -548,6 +635,7 @@ def _save_encoder_history_plot(history_path, history):
 
     diagnostics = [
         ("energy change", energy_change),
+        ("projector change", projector_change),
         ("encoder change", c_change),
         ("residual", residual),
         ("SVD discarded weight", svd_discarded_weight),
@@ -593,6 +681,12 @@ def save_molecular_phonon_encoder_result(path, result):
         final_energy_change=np.asarray(
             float(result.get("final_energy_change", np.nan))
         ),
+        final_projector_change=np.asarray(
+            float(result.get("final_projector_change", np.nan))
+        ),
+        final_projector_relative_spread=np.asarray(
+            float(result.get("final_projector_relative_spread", np.nan))
+        ),
         final_c_change=np.asarray(float(result.get("final_c_change", np.nan))),
         final_residual=np.asarray(float(result.get("final_residual", np.nan))),
         final_svd_retained_weight_min=np.asarray(
@@ -609,6 +703,10 @@ def save_molecular_phonon_encoder_result(path, result):
         "macroiteration",
         "energy",
         "energy_change",
+        "projector_change",
+        "projector_relative_spread",
+        "energy_window_max",
+        "discarded_weight_window_max",
         "c_change",
         "orthonormality_error",
         "encoder_residual_before",

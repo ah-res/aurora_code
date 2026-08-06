@@ -149,6 +149,29 @@ def parse_args():
     )
     parser.add_argument("--elph-encoder-energy-tol", type=float, default=1e-10)
     parser.add_argument("--elph-encoder-c-tol", type=float, default=1e-8)
+    parser.add_argument("--elph-svd-energy-tol", type=float, default=1e-8)
+    parser.add_argument("--elph-svd-projector-tol", type=float, default=1e-4)
+    parser.add_argument("--elph-svd-projector-stability-tol", type=float, default=0.25)
+    parser.add_argument("--elph-svd-discarded-weight-tol", type=float, default=1e-6)
+    parser.add_argument("--elph-svd-stability-window", type=int, default=3)
+    parser.add_argument(
+        "--elph-svd-check-energy",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Require SVD encoder energy-change convergence.",
+    )
+    parser.add_argument(
+        "--elph-svd-check-projector",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Require SVD encoder retained-subspace projector convergence.",
+    )
+    parser.add_argument(
+        "--elph-svd-check-discarded-weight",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Require SVD encoder discarded Schmidt-weight convergence.",
+    )
     parser.add_argument("--elph-encoder-dfsane-maxfev", type=int, default=100)
     parser.add_argument(
         "--elph-encoder-backend",
@@ -367,6 +390,8 @@ def load_encoder_metadata(path):
             "n_macroiterations",
             "max_macroiterations",
             "final_energy_change",
+            "final_projector_change",
+            "final_projector_relative_spread",
             "final_c_change",
             "final_residual",
             "final_svd_retained_weight_min",
@@ -413,6 +438,16 @@ def optimize_elph_encoders_subprocess(
         str(args.elph_encoder_energy_tol),
         "--c-tol",
         str(args.elph_encoder_c_tol),
+        "--svd-energy-tol",
+        str(args.elph_svd_energy_tol),
+        "--svd-projector-tol",
+        str(args.elph_svd_projector_tol),
+        "--svd-projector-stability-tol",
+        str(args.elph_svd_projector_stability_tol),
+        "--svd-discarded-weight-tol",
+        str(args.elph_svd_discarded_weight_tol),
+        "--svd-stability-window",
+        str(args.elph_svd_stability_window),
         "--dfsane-maxfev",
         str(args.elph_encoder_dfsane_maxfev),
         "--seed",
@@ -424,6 +459,12 @@ def optimize_elph_encoders_subprocess(
         "--molecule-root",
         "molecules",
     ]
+    if not args.elph_svd_check_energy:
+        command.append("--no-svd-check-energy")
+    if not args.elph_svd_check_projector:
+        command.append("--no-svd-check-projector")
+    if not args.elph_svd_check_discarded_weight:
+        command.append("--no-svd-check-discarded-weight")
     print(
         "Running molecular ELPH encoder optimization in an isolated subprocess "
         "so CUDA context memory is released before Torch NQS training."
@@ -811,7 +852,20 @@ def main():
                     backend=args.elph_encoder_backend,
                 )
                 if args.elph_encoder_strategy == "svd":
-                    encoder_result = svd_molecular_phonon_encoders(**encoder_kwargs)
+                    svd_kwargs = dict(
+                        encoder_kwargs,
+                        energy_tol=args.elph_svd_energy_tol,
+                        projector_tol=args.elph_svd_projector_tol,
+                        projector_stability_tol=args.elph_svd_projector_stability_tol,
+                        discarded_weight_tol=args.elph_svd_discarded_weight_tol,
+                        stability_window=args.elph_svd_stability_window,
+                        check_energy_convergence=args.elph_svd_check_energy,
+                        check_projector_convergence=args.elph_svd_check_projector,
+                        check_discarded_weight_convergence=(
+                            args.elph_svd_check_discarded_weight
+                        ),
+                    )
+                    encoder_result = svd_molecular_phonon_encoders(**svd_kwargs)
                 else:
                     encoder_result = optimize_molecular_phonon_encoders(
                         **encoder_kwargs,
@@ -819,6 +873,29 @@ def main():
                         seed=args.elph_nqs_seed,
                     )
                 encoded_phonon_encoders = tuple(encoder_result["encoders"])
+                if not encoder_result["converged"]:
+                    if encoder_result.get("encoder_strategy") == "svd":
+                        print(
+                            "WARNING: molecular ELPH SVD encoder construction did not "
+                            "converge within "
+                            f"{encoder_result['max_macroiterations']} macroiterations "
+                            f"(dE={encoder_result['final_energy_change']:.3e}, "
+                            "dP="
+                            f"{encoder_result.get('final_projector_change', np.nan):.3e}, "
+                            "projector_relative_spread="
+                            f"{encoder_result.get('final_projector_relative_spread', np.nan):.3e}, "
+                            f"dC={encoder_result['final_c_change']:.3e}, "
+                            "discarded_weight="
+                            f"{encoder_result.get('final_svd_discarded_weight_max', np.nan):.3e})."
+                        )
+                    else:
+                        print(
+                            "WARNING: molecular ELPH encoder optimization did not converge "
+                            f"within {encoder_result['max_macroiterations']} macroiterations "
+                            f"(dE={encoder_result['final_energy_change']:.3e}, "
+                            f"dC={encoder_result['final_c_change']:.3e}, "
+                            f"residual={encoder_result['final_residual']:.3e})."
+                        )
                 _, saved_encoder_history_path, saved_encoder_plot_path = (
                     save_molecular_phonon_encoder_result(
                         encoder_result_path, encoder_result
@@ -837,25 +914,6 @@ def main():
                 f"macroiterations={encoder_result['n_macroiterations']}/"
                 f"{encoder_result['max_macroiterations']}."
             )
-            if not encoder_result["converged"]:
-                if encoder_result.get("encoder_strategy") == "svd":
-                    print(
-                        "WARNING: molecular ELPH SVD encoder construction did not "
-                        "converge within "
-                        f"{encoder_result['max_macroiterations']} macroiterations "
-                        f"(dE={encoder_result['final_energy_change']:.3e}, "
-                        f"dC={encoder_result['final_c_change']:.3e}, "
-                        "discarded_weight="
-                        f"{encoder_result.get('final_svd_discarded_weight_max', np.nan):.3e})."
-                    )
-                else:
-                    print(
-                        "WARNING: molecular ELPH encoder optimization did not converge "
-                        f"within {encoder_result['max_macroiterations']} macroiterations "
-                        f"(dE={encoder_result['final_energy_change']:.3e}, "
-                        f"dC={encoder_result['final_c_change']:.3e}, "
-                        f"residual={encoder_result['final_residual']:.3e})."
-                    )
             del encoder_result
         else:
             encoded_phonon_encoders = identity_phonon_encoders(
