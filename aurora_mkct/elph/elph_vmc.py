@@ -903,6 +903,8 @@ def export_elph_vmc_nqs_artifacts(
             save_freq=None,
             save_final=False,
             output_freq=int(output_freq),
+            track_best_local_energy=True,
+            track_best_exact_energy=hilbert.size <= 5000,
         )
     training_elapsed_s = time.perf_counter() - started
     training_paths = _save_elph_vmc_training_curve(
@@ -916,12 +918,57 @@ def export_elph_vmc_nqs_artifacts(
             f"{training_paths['training_curve_pdf']}"
         )
 
-    psi0 = wavefunction.normalized_psi(states)
+    final_state_dict = {
+        key: value.detach().cpu().clone()
+        for key, value in wavefunction.model.state_dict().items()
+    }
+    final_psi0 = wavefunction.normalized_psi(states)
+    final_energy = _state_energy(final_psi0, ham_sp)
+    psi0 = final_psi0
+    energy = final_energy
+    best_exact_state_dict = getattr(opt, "best_exact_energy_state_dict", None)
+    if best_exact_state_dict is not None:
+        best_exact_energy = getattr(opt, "best_exact_energy", np.nan)
+        best_exact_step = getattr(opt, "best_exact_energy_step", None)
+        wavefunction.model.load_state_dict(best_exact_state_dict)
+        psi0 = wavefunction.normalized_psi(states)
+        energy = _state_energy(psi0, ham_sp)
+        print(
+            "ELPH VMC export selected best enumerated trajectory snapshot: "
+            f"step={best_exact_step}, "
+            f"tracked_exact_E={best_exact_energy:.12f}, "
+            f"export_exact_E={energy:.12f}."
+        )
+    best_state_dict = getattr(opt, "best_local_energy_state_dict", None)
+    if best_exact_state_dict is None and best_state_dict is not None:
+        wavefunction.model.load_state_dict(best_state_dict)
+        best_psi0 = wavefunction.normalized_psi(states)
+        best_energy = _state_energy(best_psi0, ham_sp)
+        best_local_energy = getattr(opt, "best_local_energy", np.nan)
+        best_step = getattr(opt, "best_local_energy_step", None)
+        # Local-energy minima are stochastic, so accept a snapshot only when its exact variational energy improves.
+        if best_energy <= final_energy:
+            psi0 = best_psi0
+            energy = best_energy
+            print(
+                "ELPH VMC export selected best sampled trajectory snapshot: "
+                f"step={best_step}, "
+                f"sampled_E_loc={best_local_energy:.12f}, "
+                f"exact_E={best_energy:.12f}."
+            )
+        else:
+            wavefunction.model.load_state_dict(final_state_dict)
+            print(
+                "ELPH VMC export kept final trajectory snapshot: "
+                f"final_exact_E={final_energy:.12f}, "
+                f"best_sampled_step={best_step}, "
+                f"best_sampled_E_loc={best_local_energy:.12f}, "
+                f"best_sampled_exact_E={best_energy:.12f}."
+            )
     dipoles = [
         _lift_electronic_sparse_operator_to_hilbert(dipole, hilbert)
         for dipole in electronic_sparse_dipoles
     ]
-    energy = float(np.real(np.vdot(psi0, ham_sp @ psi0)))
 
     hamiltonian_path = os.path.join(
         dataset_dir,

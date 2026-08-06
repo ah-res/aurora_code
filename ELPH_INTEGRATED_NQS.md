@@ -1147,6 +1147,194 @@ by default as
 macroiteration history beside it as CSV; `--elph-encoder-output` overrides the
 `.npz` destination.
 
+#### SVD Encoders Followed by VMC
+
+`main_total.py` also supports an SVD encoder construction before the encoded
+VMC stage.  This is selected with `--elph-encoder-strategy svd`:
+
+```bash
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -u py_scripts/main_total.py \
+  --mol-name H2O \
+  --basis sto-3g \
+  --active-electrons 8 \
+  --active-orbitals 6 \
+  --run-label h2o_svd_vmc \
+  --elph-nqs-backend vmc \
+  --elph-encoder-strategy svd \
+  --encoded-phonon-levels 2 \
+  --elph-encoder-macroiterations 5
+```
+
+Here SVD is not the final NQS training method.  It is a deterministic
+precompression step that defines the phonon basis used by the later encoded
+VMC calculation.
+
+Before encoding, the selected molecular ELPH Hamiltonian is represented in the
+direct-product basis
+
+$$
+\lvert x, n_1, \ldots, n_M \rangle
+= \lvert x \rangle \otimes \lvert n_1 \rangle
+\otimes \cdots \otimes \lvert n_M \rangle .
+$$
+
+where `x` is one electronic active-space configuration, `M` is the number of
+selected Huang-Rhys modes, and each local phonon coordinate has
+
+$$
+n_l = 0, \ldots, N_{\mathrm{full}} - 1 .
+$$
+
+For diagonal Holstein-style molecular couplings, the Hamiltonian used here has
+the form
+
+$$
+H_{\mathrm{ep}}
+= H_e \otimes I_{\mathrm{ph}}
++ I_e \otimes \sum_l \omega_l b_l^\dagger b_l
++ \sum_l \sum_p g_{p l} n_p \otimes
+  \left(b_l^\dagger + b_l\right) .
+$$
+
+with `p` running over spin-orbitals and `l` over selected phonon modes.  A local
+encoder for mode `l` is a tall matrix
+
+$$
+C_l \in \mathbb{R}^{N_{\mathrm{full}} \times N_{\mathrm{enc}}},
+\qquad
+C_l^T C_l = I_{N_{\mathrm{enc}}}.
+$$
+
+which defines encoded phonon basis states
+
+$$
+\lvert \alpha_l \rangle_{\mathrm{enc}}
+= \sum_{n_l=0}^{N_{\mathrm{full}}-1}
+  C_l[n_l,\alpha_l] \lvert n_l \rangle .
+$$
+
+Therefore an encoded local phonon operator is projected as
+
+$$
+O_l^{\mathrm{enc}} = C_l^T O_l C_l .
+$$
+
+and the final encoded product space has dimension
+
+$$
+D_{\mathrm{enc}} = D_e \prod_l N_{\mathrm{enc},l}
+$$
+
+instead of
+
+$$
+D_{\mathrm{full}} = D_e \prod_l N_{\mathrm{full},l}.
+$$
+
+The SVD construction alternates over modes.  When optimizing mode `l`, all other
+modes are projected by their current encoders, while mode `l` remains in the full
+local Fock basis:
+
+$$
+H^{\mathrm{half}(l)}
+= P_{\neq l}^{\dagger} H_{\mathrm{ep}} P_{\neq l},
+\qquad
+P_{\neq l}
+= I_e \otimes I_l \otimes \bigotimes_{j \neq l} C_j .
+$$
+
+The exact lowest state of this half-encoded Hamiltonian is
+
+$$
+\lvert \Psi^{\mathrm{half}(l)} \rangle
+= \sum_{x,n_l,\{\alpha_{j \neq l}\}}
+  A^{(l)}_{n_l,\,(x,\{\alpha_{j \neq l}\})}
+  \lvert x \rangle \lvert n_l \rangle
+  \prod_{j \neq l} \lvert \alpha_j \rangle_{\mathrm{enc}} .
+$$
+
+The coefficient tensor is reshaped into the matrix
+
+$$
+A^{(l)} \in
+\mathbb{C}^{N_{\mathrm{full}}
+\times \left(D_e \prod_{j \neq l} N_{\mathrm{enc},j}\right)} .
+$$
+
+The local reduced density matrix for mode `l` is then
+
+$$
+\rho_l = A^{(l)} A^{(l)\dagger}.
+$$
+
+Equivalently, if
+
+$$
+A^{(l)} = U_l S_l V_l^\dagger,
+$$
+
+then the eigenvectors of `rho_l` are the left singular vectors `U_l`.  The SVD
+encoder keeps the leading `N_enc` columns:
+
+$$
+C_l = U_l[:, 0:N_{\mathrm{enc}}].
+$$
+
+The retained local weight recorded in the CSV is
+
+$$
+w_l =
+\frac{\sum_{a=0}^{N_{\mathrm{enc}}-1} s_{l,a}^2}
+     {\sum_a s_{l,a}^2},
+$$
+
+and the reported discarded weight is
+
+$$
+\epsilon_l = 1 - w_l.
+$$
+
+Across modes, `svd_retained_weight_min = min_l w_l` and
+`svd_discarded_weight_max = max_l epsilon_l`.  These are direct diagnostics of
+whether the selected encoded local dimension is large enough.
+
+After the SVD sweep converges, `main_total.py` uses the resulting `C_l` matrices
+to assemble the fully encoded ELPH Hamiltonian, exports the encoded
+`*_elph_NQS_*` artifacts, and then runs the usual encoded MKCT-NQS-ELPH VMC
+optimization.  The VMC wavefunction is trained over encoded variables
+
+$$
+\psi_{\theta}(x,\alpha_1,\ldots,\alpha_M),
+$$
+
+not over the original full phonon occupations.  The SVD step therefore reduces
+the Hilbert space that VMC must sample, but it does not replace VMC and it does
+not directly provide the NQS parameters.
+
+For H2O/STO-3G with active space `8e/6o`, Huang-Rhys filtering selected two
+modes.  With four full local levels and two encoded levels per selected mode,
+the encoder-only comparison was:
+
+| Encoder strategy | Macroiterations | Converged | Encoded exact energy / Eh | Gap to full truncated ELPH / Eh | Main diagnostic |
+| --- | ---: | ---: | ---: | ---: | --- |
+| SVD | 3/5 | yes | `-75.274867500551` | `4.75e-11` | discarded weight `2.35e-11` |
+| DFSANE variational | 5/5 | no | `-75.167969616306` | `1.07e-1` | residual `8.61e-2` |
+| DFSANE variational | 23/50 | yes | `-75.194425823794` | `8.04e-2` | residual `6.35e-2` |
+
+This comparison only measures the encoder construction against the exact
+Hamiltonian in the same truncated ELPH space.  The subsequent encoded VMC still
+has its own sampling and optimization error.  In the H2O full `main_total.py`
+run above, the SVD encoder construction took about one second on CPU, reduced
+the coupled dimension from `3600` to `900`, and then the encoded VMC stage ran
+normally.
+
+The default strategy remains `--elph-encoder-strategy variational`; use
+`--no-optimize-elph-encoders` or `--elph-encoder-strategy identity` for plain
+lowest-Fock-level truncation.  Current SVD encoder artifacts are saved in the
+run result directory with a strategy tag, for example
+`<data_name>_optimized_elph_encoders_svd_f4_r2.npz`, plus matching `.csv` and
+`.png` files.
+
 ### VMC ELPH-NQS Backend
 
 The major molecular backend addition is sampled VMC training for ELPH-NQS:

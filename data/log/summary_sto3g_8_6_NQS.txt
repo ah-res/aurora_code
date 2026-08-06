@@ -1,4 +1,4 @@
-NQS Torch execution device: Torch CPU.
+NQS Torch execution device: Torch CPU (CUDA requested but unavailable).
 Lowest energy obtained in single step:
 	Minimum VMC energy : 0.00000 Hartree
 	Minimum local energy : -75.00554 Hartree
