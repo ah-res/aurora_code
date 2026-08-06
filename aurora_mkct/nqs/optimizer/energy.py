@@ -941,7 +941,8 @@ class PartialSamplingOptimizer(OptimizerBase):
         optimizer.zero_grad()
         print("done.")
 
-    def run(self, n_epochs, save_freq=None, save_final=False, reset_log=False, reset_optimizer=False, output_freq=50):
+    def run(self, n_epochs, save_freq=None, save_final=False, reset_log=False, reset_optimizer=False, output_freq=50,
+            track_best_local_energy=False, track_best_exact_energy=False):
         '''Optimise the wavefunction.
 
         Runs the optimisation process for n_epochs epoch's.  The number of SGD steps per epoch
@@ -960,6 +961,14 @@ class PartialSamplingOptimizer(OptimizerBase):
             self.reset_log()
         if reset_optimizer:
             self.reset_optimizer()
+        if track_best_local_energy:
+            self.best_local_energy = np.inf
+            self.best_local_energy_step = None
+            self.best_local_energy_state_dict = None
+        if track_best_exact_energy:
+            self.best_exact_energy = np.inf
+            self.best_exact_energy_step = None
+            self.best_exact_energy_state_dict = None
 
         __run_time_at_last_log = self.run_time
         __num_steps_at_last_log = self.n_steps
@@ -1054,6 +1063,24 @@ class PartialSamplingOptimizer(OptimizerBase):
             self.log[LogKey.E_LOC_VAR].append((self.n_steps, local_energy_variance))
             self.log[LogKey.N_UNIQUE_SAMP].append((self.n_steps, len(weights)))
             self.log[LogKey.TIME].append((self.n_steps, self.run_time))
+            if track_best_local_energy and np.isfinite(local_energy) and local_energy < self.best_local_energy:
+                self.best_local_energy = float(local_energy)
+                self.best_local_energy_step = int(self.n_steps)
+                # Store detached CPU tensors so VMC export can restore the best observed trajectory point.
+                self.best_local_energy_state_dict = {
+                    key: value.detach().cpu().clone()
+                    for key, value in self.wavefunction.model.state_dict().items()
+                }
+            if track_best_exact_energy:
+                exact_snapshot_energy = self.calculate_energy(normalise_psi=True)
+                if np.isfinite(exact_snapshot_energy) and exact_snapshot_energy < self.best_exact_energy:
+                    self.best_exact_energy = float(exact_snapshot_energy)
+                    self.best_exact_energy_step = int(self.n_steps)
+                    # Exact enumeration is cheap for small VMC exports and avoids trusting noisy sampled dips.
+                    self.best_exact_energy_state_dict = {
+                        key: value.detach().cpu().clone()
+                        for key, value in self.wavefunction.model.state_dict().items()
+                    }
 
             self.n_epochs += 1
 
