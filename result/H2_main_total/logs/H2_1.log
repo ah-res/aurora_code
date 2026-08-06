@@ -1,5 +1,3 @@
-/home/ubuntu/aurora/aurora_mkct/chem/_pyscf_molecular_data.py:74: SyntaxWarning: invalid escape sequence '\i'
-  h[p,q,r,s]=\int \phi_p(x)* \phi_q(y)* V_{elec-elec} \phi_r(y) \phi_s(x) dxdy
 main_total workflow order:
   a. MKCT
   b. MKCT-NQS
@@ -22,79 +20,7 @@ ELPH-NQS training backend: vmc.
     
 Electronic NQS molecule-aware hyperparameters: enabled=True, n_samps=1000, n_samps_max=10000, n_unq_samps_min=2, n_unq_samps_max=4, output_freq=1000, lr_lut=0.001
 Running electronic NQS training.
-/home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run -o data -m molecules/H2_1_sto3g_2_2_pyscf -single_phase -n 1 -output_freq 1000 -save_freq -1 -n_samps 1000 -n_samps_max 10000 -n_unq_samps_min 2 -n_unq_samps_max 4 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 3000
-E0806 11:49:57.474496    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 23.52GiB (25253904384 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
-E0806 11:49:57.474596    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 21.17GiB (22728513536 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
-E0806 11:49:57.474667    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 19.05GiB (20455661568 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
-E0806 11:49:57.474735    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 17.15GiB (18410094592 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
-E0806 11:49:57.474806    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 15.43GiB (16569084928 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
-E0806 11:49:57.474872    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 13.89GiB (14912176128 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
-E0806 11:49:57.474937    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 12.50GiB (13420957696 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
-E0806 11:49:57.475021    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 11.25GiB (12078861312 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
-E0806 11:49:57.475084    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 10.12GiB (10870974464 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
-E0806 11:49:57.475146    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 9.11GiB (9783876608 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
-E0806 11:49:57.475209    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 8.20GiB (8805488640 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
-E0806 11:49:57.475273    4291 cuda_executor.cc:1176] [0] Failed to allocate device memory of 7.38GiB (7924939776 bytes): RESOURCE_EXHAUSTED: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
-=== Source Location Trace: ===
-external/xla/xla/stream_executor/cuda/cuda_status.cc:45
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:226
-external/xla/xla/stream_executor/cuda/cuda_device_allocator.cc:403
-
+/home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run -device cuda -o data -m molecules/H2_1_sto3g_2_2_pyscf -single_phase -n 1 -output_freq 1000 -save_freq -1 -n_samps 1000 -n_samps_max 10000 -n_unq_samps_min 2 -n_unq_samps_max 4 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 3000
 Running experimental script: /home/ubuntu/aurora/aurora_mkct/nqs/_base.py
 Results will be saved to: data/
 
@@ -136,6 +62,7 @@ script options:
 	n_excitations_max : -1
 	no_restrictedH : False
 	reset_optimizer : False
+	device : cuda
 	post_training_summary : True
 	verbose : False
 	seed : 111
@@ -166,188 +93,24 @@ Initialised Hilbert space with N=4, and 4 physically valid configurations.
 
 --- Initialising NAQSComplex ---
 
-model device : cuda, out device : cpu
-	ComplexAutoregressiveMachine1D_OrbitalNade configured for 2 total electrons ([1]/[1] spin up/down).
-Configuring spin symettries:
-	--> use for amplitude = True
-	--> use for phase = False
-GPU found : model --> cuda...model prepared.
-self.qubit2model_permutation (overwritten) : tensor([2, 3, 0, 1])
-self.model2qubit_permutation (overwritten) : tensor([2, 3, 0, 1])
-self.state2model_permutation_shell : tensor([1, 0])
-self.model2state_permutation_shell : tensor([1, 0])
-NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
-
----Preparing Optimizer---
-
-	pre-processing Hamiltonian terms and coupling lookups...
-	Pauli Hamiltonian has K=15 terms:
-		--> there are 2 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 11 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Pauli dipole_0_1 has K=9 terms:
-		--> there are 3 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 7 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Resetting optimizer...done.
-
----System summary---
-
-Size of restricted subspace : 4.
-Qubit ordering in model : tensor([2, 3, 0, 1])
-
-ComplexAutoregressiveMachine1D_OrbitalNade(
-  (amp_layers): ModuleList(
-    (0): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=1, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (1): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=2, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-  )
-  (phase_layers): ModuleList(
-    (0): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=2, out_features=128, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=128, out_features=4, bias=True)
-        )
-      )
-    )
-  )
-  (amplitude_activation): SoftmaxLogProbAmps()
-)
-
----modules : parameters---
-
-amp_layers.0.layers.0.0.weight : 64
-amp_layers.0.layers.0.0.bias : 64
-amp_layers.0.layers.1.0.weight : 320
-amp_layers.0.layers.1.0.bias : 5
-amp_layers.1.layers.0.0.weight : 128
-amp_layers.1.layers.0.0.bias : 64
-amp_layers.1.layers.1.0.weight : 320
-amp_layers.1.layers.1.0.bias : 5
-phase_layers.0.layers.0.0.weight : 256
-phase_layers.0.layers.0.0.bias : 128
-phase_layers.0.layers.1.0.weight : 512
-phase_layers.0.layers.1.0.bias : 4
-
---> Total trainable params: 1870
-
-
-----------Pre-training NAQS.----------
-
-Pre-flattening NAQS amplitudes...using 1 batch(es) of size of at most 550000.
-done.
-Saving checkpoint data/energy_optimizer_sto3g_2_2_NQS.pth....directory already exists:  data
-directory already exists:  data
-Saved NAQSComplex wavefunction model to data/energy_optimizer_sto3g_2_2_NQS_naqs.pth.
-done.
-
-----------Training NAQS----------
-
-Training NAQS energy.  Samples will be weighted by their frequency.
-Saving checkpoint data/data/opt_0steps_NQS.pth....directory already exists:  data/data
-directory already exists:  data/data
-Saved NAQSComplex wavefunction model to data/data/opt_0steps_NQS_naqs.pth.
-done.
 Traceback (most recent call last):
   File "<frozen runpy>", line 198, in _run_module_as_main
   File "<frozen runpy>", line 88, in _run_code
   File "/home/ubuntu/aurora/aurora_mkct/nqs/run.py", line 3, in <module>
     run()
-  File "/home/ubuntu/aurora/aurora_mkct/nqs/_base.py", line 949, in run
+  File "/home/ubuntu/aurora/aurora_mkct/nqs/_base.py", line 956, in run
     run_from_parser(get_parser(*args, **kwargs))
-  File "/home/ubuntu/aurora/aurora_mkct/nqs/_base.py", line 908, in run_from_parser
+  File "/home/ubuntu/aurora/aurora_mkct/nqs/_base.py", line 914, in run_from_parser
     _run(molecule_fname=molecule_fname,
-  File "/home/ubuntu/aurora/aurora_mkct/nqs/_base.py", line 487, in _run
-    opt.run(n_epochs=n_train,
-  File "/home/ubuntu/aurora/aurora_mkct/nqs/optimizer/energy.py", line 1033, in run
-    states, counts, probs, log_psi = get_samples()
-                                     ^^^^^^^^^^^^^
-  File "/home/ubuntu/aurora/aurora_mkct/nqs/optimizer/energy.py", line 988, in get_samples
-    states, counts, probs, log_psi = self.wavefunction.sample(self.n_samples,
-                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/aurora/aurora_mkct/nqs/network/wavefunction.py", line 507, in sample
-    states, counts, probs, log_psi = self.model(num_samples, *args, **kwargs)
-                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/aurora/aurora_mkct/nqs/network/network/nade.py", line 776, in forward
-    return self._forward_sample(x, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/aurora/aurora_mkct/nqs/network/network/nade.py", line 655, in _forward_sample
-    amp_i, phase_i = self.__get_conditional_output(x_ins, i, ret_phase=True)
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/aurora/aurora_mkct/nqs/network/network/nade.py", line 562, in __get_conditional_output
-    amp_i = self.amp_layers[i](x_ins[0])
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/aurora/aurora_mkct/nqs/network/network/nade.py", line 112, in forward
-    return self.layers(x)
-           ^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/container.py", line 253, in forward
-    input = module(input)
-            ^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/container.py", line 253, in forward
-    input = module(input)
-            ^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/linear.py", line 134, in forward
-    return F.linear(input, self.weight, self.bias)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 18.38 MiB is free. Process 4026 has 24.04 GiB memory in use. Including non-PyTorch memory, this process has 7.28 GiB memory in use. Of the allocated memory 12.50 KiB is allocated by PyTorch, and 1.99 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+  File "/home/ubuntu/aurora/aurora_mkct/nqs/_base.py", line 345, in _run
+    wavefunction = NAQSComplex_NADE_orbitals(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: NAQSComplex_NADE_orbitals.__init__() got an unexpected keyword argument 'device'
 Traceback (most recent call last):
-  File "/home/ubuntu/aurora/py_scripts/main_total.py", line 1025, in <module>
+  File "/home/ubuntu/aurora/py_scripts/main_total.py", line 1037, in <module>
     main()
-  File "/home/ubuntu/aurora/py_scripts/main_total.py", line 587, in main
-    subprocess.run(train_command, check=True)
+  File "/home/ubuntu/aurora/py_scripts/main_total.py", line 599, in main
+    subprocess.run(train_command, check=True, env=torch_nqs_subprocess_env())
   File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/subprocess.py", line 571, in run
     raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['/home/ubuntu/miniconda3/envs/mkct/bin/python', '-u', '-m', 'aurora_mkct.nqs.run', '-o', 'data', '-m', 'molecules/H2_1_sto3g_2_2_pyscf', '-single_phase', '-n', '1', '-output_freq', '1000', '-save_freq', '-1', '-n_samps', '1000', '-n_samps_max', '10000', '-n_unq_samps_min', '2', '-n_unq_samps_max', '4', '-n_layer', '1', '-n_hid', '64', '-n_layer_phase', '1', '-n_hid_phase', '128', '-lr', '0.001', '-lr_lut', '0.001', '-s', '111', '-n_train', '3000']' returned non-zero exit status 1.
+subprocess.CalledProcessError: Command '['/home/ubuntu/miniconda3/envs/mkct/bin/python', '-u', '-m', 'aurora_mkct.nqs.run', '-device', 'cuda', '-o', 'data', '-m', 'molecules/H2_1_sto3g_2_2_pyscf', '-single_phase', '-n', '1', '-output_freq', '1000', '-save_freq', '-1', '-n_samps', '1000', '-n_samps_max', '10000', '-n_unq_samps_min', '2', '-n_unq_samps_max', '4', '-n_layer', '1', '-n_hid', '64', '-n_layer_phase', '1', '-n_hid_phase', '128', '-lr', '0.001', '-lr_lut', '0.001', '-s', '111', '-n_train', '3000']' returned non-zero exit status 1.
