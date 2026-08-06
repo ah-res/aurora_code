@@ -1081,9 +1081,64 @@ def train_full_product_nqs(
     return model, psi, energy, history
 
 
-def exact_ground_state(hamiltonian, initial_state=None):
+def _cupy_modules():
+    """Import CuPy modules only when a CUDA encoder solve is requested."""
+    try:
+        import cupy as cp
+        import cupyx.scipy.sparse as cupyx_sp
+        import cupyx.scipy.sparse.linalg as cupyx_spla
+    except ImportError as exc:
+        raise RuntimeError(
+            "CuPy encoder backend requested, but cupy/cupyx is not installed."
+        ) from exc
+    return cp, cupyx_sp, cupyx_spla
+
+
+def _cupy_ground_state(hamiltonian, initial_state=None):
+    """Return the lowest eigenpair using CuPy/CuPyX sparse or dense solvers."""
+    cp, cupyx_sp, cupyx_spla = _cupy_modules()
+    v0 = None
+    if initial_state is not None:
+        v0 = cp.asarray(np.asarray(initial_state, dtype=np.complex128).reshape(-1))
+        if v0.size != hamiltonian.shape[0]:
+            raise ValueError("initial_state dimension does not match Hamiltonian.")
+        norm = cp.linalg.norm(v0)
+        if float(cp.asnumpy(norm)) == 0:
+            raise ValueError("initial_state must not be zero.")
+        v0 = v0 / norm
+    if hamiltonian.shape[0] <= 64:
+        dense = cp.asarray(hamiltonian.toarray())
+        values, vectors = cp.linalg.eigh(dense)
+        return (
+            float(cp.asnumpy(values[0])),
+            cp.asnumpy(vectors[:, 0]).astype(np.complex128),
+        )
+    gpu_hamiltonian = cupyx_sp.csr_matrix(hamiltonian)
+    values, vectors = cupyx_spla.eigsh(gpu_hamiltonian, k=1, which="SA", v0=v0)
+    return (
+        float(cp.asnumpy(values[0])),
+        cp.asnumpy(vectors[:, 0]).astype(np.complex128),
+    )
+
+
+def exact_ground_state(hamiltonian, initial_state=None, backend="scipy"):
     """Return the lowest eigenpair for a small or sparse Hamiltonian."""
     hamiltonian = sp.csr_matrix(hamiltonian, dtype=np.complex128)
+    backend = str(backend).lower()
+    if backend not in {"scipy", "cupy", "auto"}:
+        raise ValueError("ground-state backend must be 'scipy', 'cupy', or 'auto'.")
+    if backend in {"cupy", "auto"}:
+        try:
+            return _cupy_ground_state(hamiltonian, initial_state=initial_state)
+        except Exception as exc:
+            if backend == "cupy":
+                raise
+            warnings.warn(
+                "CuPy encoder backend unavailable or failed "
+                f"({type(exc).__name__}: {exc}); falling back to SciPy.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
     v0 = None
     if initial_state is not None:
         v0 = np.asarray(initial_state, dtype=np.complex128).reshape(-1)

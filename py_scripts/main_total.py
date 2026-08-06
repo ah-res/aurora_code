@@ -139,6 +139,15 @@ def parse_args():
     parser.add_argument("--elph-encoder-energy-tol", type=float, default=1e-10)
     parser.add_argument("--elph-encoder-c-tol", type=float, default=1e-8)
     parser.add_argument("--elph-encoder-dfsane-maxfev", type=int, default=100)
+    parser.add_argument(
+        "--elph-encoder-backend",
+        choices=("scipy", "cupy", "auto"),
+        default="scipy",
+        help=(
+            "Backend for exact eigensolves inside molecular encoder optimization. "
+            "'cupy' requires cupy/cupyx; 'auto' falls back to SciPy if unavailable."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -633,7 +642,8 @@ def main():
         print(
             "Optimizing molecular ELPH phonon encoders: "
             f"full={encoded_full_levels}, encoded={args.encoded_phonon_levels}, "
-            f"macroiterations={args.elph_encoder_macroiterations}."
+            f"macroiterations={args.elph_encoder_macroiterations}, "
+            f"backend={args.elph_encoder_backend}."
         )
         start = time.perf_counter()
         electronic_hamiltonian = load_electronic_hamiltonian(
@@ -654,6 +664,7 @@ def main():
             dfsane_maxfev=args.elph_encoder_dfsane_maxfev,
             seed=args.elph_nqs_seed,
             verbose=True,
+            backend=args.elph_encoder_backend,
         )
         encoded_phonon_encoders = tuple(encoder_result["encoders"])
         _, saved_encoder_history_path, saved_encoder_plot_path = (
@@ -667,6 +678,7 @@ def main():
             "Saved optimized molecular ELPH encoders: "
             f"{encoder_result_path}; history: {saved_encoder_history_path}; "
             f"plot: {saved_encoder_plot_path}; "
+            f"backend={encoder_result['backend']}; "
             f"E_encoded={encoder_result['energy']:.12f}; "
             f"converged={encoder_result['converged']}; "
             f"macroiterations={encoder_result['n_macroiterations']}/"

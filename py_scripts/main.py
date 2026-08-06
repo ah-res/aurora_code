@@ -208,6 +208,15 @@ parser.add_argument(
     ),
 )
 parser.add_argument(
+    "--elph-encoder-backend",
+    choices=("scipy", "cupy", "auto"),
+    default="scipy",
+    help=(
+        "Backend for exact eigensolves inside molecular encoder optimization. "
+        "'cupy' requires cupy/cupyx; 'auto' falls back to SciPy if unavailable."
+    ),
+)
+parser.add_argument(
     "--electron-phonon-couplings",
     default=None,
     help=(
@@ -721,6 +730,7 @@ def optimize_elph_phonon_encoders(data_name, couplings, frequencies):
         c_tol=args.elph_encoder_c_tol,
         dfsane_maxfev=args.elph_encoder_dfsane_maxfev,
         seed=args.elph_encoder_seed,
+        backend=args.elph_encoder_backend,
     )
     output_path = (
         Path(args.elph_encoder_output)
@@ -738,6 +748,7 @@ def optimize_elph_phonon_encoders(data_name, couplings, frequencies):
     print(
         "Saved optimized molecular ELPH encoders: "
         f"{encoder_path}; history: {history_path}; plot: {plot_path}; "
+        f"backend={result['backend']}; "
         f"converged={result['converged']}; "
         f"macroiterations={result['n_macroiterations']}/"
         f"{result['max_macroiterations']}."

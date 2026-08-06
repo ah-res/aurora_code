@@ -27,6 +27,7 @@ from aurora_mkct.elph import (
     train_qubit_phonon_elph_nqs,
 )
 from aurora_mkct.elph.elph_nqs import _torch_sparse_from_scipy
+import aurora_mkct.elph.elph_nqs as elph_nqs_module
 from aurora_mkct.filenames import elph_nqs_artifact_name
 from aurora_mkct.mkct import MKCT_AS
 
@@ -46,6 +47,25 @@ def test_elph_hamiltonian_includes_harmonic_energy():
         hamiltonian.toarray(),
         0.7 * phonon_number(2).toarray(),
     )
+
+
+def test_exact_ground_state_auto_falls_back_when_cupy_unavailable(monkeypatch):
+    hamiltonian = sp.diags([2.0, -1.0, 0.5], format="csr")
+
+    def fail_cupy(*args, **kwargs):
+        raise RuntimeError("no cuda backend")
+
+    monkeypatch.setattr(elph_nqs_module, "_cupy_ground_state", fail_cupy)
+    with pytest.warns(RuntimeWarning, match="falling back to SciPy"):
+        energy, psi = exact_ground_state(hamiltonian, backend="auto")
+
+    np.testing.assert_allclose(energy, -1.0)
+    np.testing.assert_allclose(abs(psi[1]), 1.0)
+
+
+def test_exact_ground_state_rejects_unknown_backend():
+    with pytest.raises(ValueError, match="backend"):
+        exact_ground_state(sp.identity(2, format="csr"), backend="unknown")
 
 
 def test_spinless_holstein_matches_two_site_reference_shape():
