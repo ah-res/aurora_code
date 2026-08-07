@@ -2,20 +2,20 @@
 set -euo pipefail
 
 # Run the full MKCT/MKCT-NQS/MKCT-NQS-ELPH workflow for the standard molecule
-# suite, using SVD phonon encoding with the CuPy eigensolver backend.
+# suite, using variational phonon encoding with the CuPy eigensolver backend.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 PYTHON="${PYTHON:-/home/ubuntu/miniconda3/envs/mkct/bin/python}"
-RESULT_ROOT="${RESULT_ROOT:-result}"
-RUN_LABEL="${RUN_LABEL:-svd_cupy_vmc_cuda}"
+RESULT_ROOT="${RESULT_ROOT:-result/variational}"
+RUN_LABEL="${RUN_LABEL:-variational_cupy_vmc_cuda}"
 BASIS="${BASIS:-sto-3g}"
 BACKEND="${BACKEND:-pyscf}"
 
 NQS_DEVICE="${NQS_DEVICE:-cuda}"
 ELPH_ENCODER_BACKEND="${ELPH_ENCODER_BACKEND:-cupy}"
-ELPH_ENCODER_STRATEGY="${ELPH_ENCODER_STRATEGY:-svd}"
+ELPH_ENCODER_STRATEGY="${ELPH_ENCODER_STRATEGY:-variational}"
 ELPH_NQS_BACKEND="${ELPH_NQS_BACKEND:-vmc}"
 
 NQS_TRAIN_EPOCHS="${NQS_TRAIN_EPOCHS:-3000}"
