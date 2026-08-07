@@ -361,12 +361,15 @@ def _run_moments(molecule_fname="molecules/H2",
         e_gs = np.asarray(psi).conj().T@(ham_sp@np.asarray(psi))
 
         H_SCALE = math.ceil(np.abs(e_gs))+5
-        print("H_SCALE:", H_SCALE)
-        print("e_gs:",e_gs)
-        
-        if N_moments==0:
-            N_moments = 400*math.ceil(np.abs(e_gs))
-        print("N_moments:", N_moments)
+        if export_only:
+            print("CF-MKCT NQS export energy:", e_gs)
+            N_moments = 0
+        else:
+            print("H_SCALE:", H_SCALE)
+            print("e_gs:",e_gs)
+            if N_moments==0:
+                N_moments = 400*math.ceil(np.abs(e_gs))
+            print("N_moments:", N_moments)
 
         misc = np.array([e_gs,H_SCALE,N_moments])
 
