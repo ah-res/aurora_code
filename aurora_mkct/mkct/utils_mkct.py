@@ -380,6 +380,8 @@ def export_mkct_elph_nqs_artifacts(
             "training_curve_pdf": result.training_curve_pdf_path,
             "sampling": result.sampling,
             "backend": "vmc",
+            "export_skipped": bool(result.export_skipped),
+            "skip_reason": result.skip_reason,
         }
     encoding_elapsed_s = 0.0
     if phonon_encoders is None:
@@ -949,6 +951,40 @@ def MKCT_NQS_ELPH_AS(
             vmc_max_export_dimension=elph_vmc_max_export_dimension,
         )
         export_elapsed_s = time.perf_counter() - started
+    if export_summary is not None and export_summary.get("export_skipped", False):
+        info = {
+            "N_cutoff": None,
+            "cutoff_tolerance": float(cutoff_tolerance),
+            "history": [],
+            "use_nqs": True,
+            "electron_phonon_coupling": True,
+            "broadening_eV": None,
+            "moment_alpha": bool(moment_alpha),
+            "moment_alpha_basis": moment_alpha_basis,
+            "lanczos_scaling": bool(lanczos_scaling),
+            "lanczos_center": np.nan,
+            "lanczos_scale": np.nan,
+            "workflow": "mkct_NQS_elph",
+            "elph_nqs_artifact_variant": artifact_variant,
+            "elph_nqs_result_variant": artifact_variant,
+            "elph_nqs_exported": False,
+            "elph_nqs_export_skipped": True,
+            "elph_nqs_skip_reason": export_summary.get("skip_reason"),
+            "elph_nqs_backend": elph_nqs_backend,
+            "elph_nqs_export_elapsed_s": float(export_elapsed_s),
+            "elph_nqs_encoding_elapsed_s": float(
+                export_summary.get("encoding_elapsed_s", 0.0)
+            ),
+            "elph_nqs_training_elapsed_s": 0.0,
+            "elph_nqs_sampling": export_summary.get("sampling"),
+        }
+        print(
+            "Skipping MKCT-NQS-ELPH spectrum because ELPH VMC artifact export "
+            f"was skipped: {info['elph_nqs_skip_reason']}",
+            flush=True,
+        )
+        empty = np.asarray([], dtype=float)
+        return (empty, empty, info) if return_info else (empty, empty)
     result = MKCT_AS(
         data_name,
         N_cutoff=N_cutoff,

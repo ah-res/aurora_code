@@ -47,14 +47,16 @@ class ElphVMCTrainingResult:
     history: tuple[float | None, ...]
     training_elapsed_s: float
     artifact_variant: str
-    hamiltonian_path: str
-    dipoles_path: str
-    state_path: str
-    energy_path: str
+    hamiltonian_path: str | None
+    dipoles_path: str | None
+    state_path: str | None
+    energy_path: str | None
     training_history_path: str | None = None
     training_curve_png_path: str | None = None
     training_curve_pdf_path: str | None = None
     sampling: dict | None = None
+    export_skipped: bool = False
+    skip_reason: str | None = None
 
 
 class ElphQubitHilbert:
@@ -786,9 +788,27 @@ def export_elph_vmc_nqs_artifacts(
     n_phonon_qubits = int(sum(phonon_widths))
     hilbert = ElphQubitHilbert(electronic_states, n_phonon_qubits)
     if hilbert.size > int(max_export_dimension):
-        raise ValueError(
+        reason = (
             "ELPH VMC export requires full restricted-basis enumeration for MKCT; "
             f"dimension {hilbert.size} exceeds max_export_dimension."
+        )
+        print(f"WARNING: {reason} Skipping this ELPH VMC export.", flush=True)
+        return ElphVMCTrainingResult(
+            energy=np.nan,
+            psi0=np.empty(0, dtype=np.complex128),
+            history=(),
+            training_elapsed_s=0.0,
+            artifact_variant=artifact_variant,
+            hamiltonian_path=None,
+            dipoles_path=None,
+            state_path=None,
+            energy_path=None,
+            sampling={
+                "physical_unique_limit": int(hilbert.size),
+                "max_export_dimension": int(max_export_dimension),
+            },
+            export_skipped=True,
+            skip_reason=reason,
         )
     wavefunction = ElphQubitWavefunction(hilbert, hidden_size=hidden_size, seed=seed)
     initial_sampling = _resolve_elph_vmc_sampling_after_warm_start(

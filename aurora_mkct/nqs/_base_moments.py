@@ -44,6 +44,7 @@ def _run_moments(molecule_fname="molecules/H2",
          pretrained_model_loc=None,
          continue_experiment=False,
          reset_optimizer=False,
+         export_only=False,
 
          qubit_ordering=-1,
          masking = NadeMasking.PARTIAL,
@@ -369,26 +370,31 @@ def _run_moments(molecule_fname="molecules/H2",
 
         misc = np.array([e_gs,H_SCALE,N_moments])
 
-        ham_tilde_sp = prep_Hamiltonian(ham_sp, H_CENTER, H_SCALE, alpha=alpha)
-
         dipole_expectations = np.asarray([
             np.vdot(psi, dipole @ psi) for dipole in dip_sp_XYZ
         ])
         print("Removed elastic dipole expectations:", dipole_expectations)
-        moments_list_XYZ = correlation_moments(
-            ham_tilde_sp,
-            dip_sp_XYZ,
-            psi,
-            N_moments,
-            center_dipoles=True,
-            device=device,
-        )
+        if export_only:
+            print(
+                "Skipping KPM correlation moments; exporting CF-MKCT operator "
+                "and state artifacts only."
+            )
+        else:
+            ham_tilde_sp = prep_Hamiltonian(ham_sp, H_CENTER, H_SCALE, alpha=alpha)
+            moments_list_XYZ = correlation_moments(
+                ham_tilde_sp,
+                dip_sp_XYZ,
+                psi,
+                N_moments,
+                center_dipoles=True,
+                device=device,
+            )
 
-        # Save beside the loaded molecular dataset so custom path_root values
-        # and backend-qualified datasets remain self-contained.
-        with open(os.path.join(
-                molecule_dir, nqs_artifact_name(mol_name, "moments_XYZ.pkl")), 'wb') as f:
-            pickle.dump(moments_list_XYZ,f)
+            # Save beside the loaded molecular dataset so custom path_root values
+            # and backend-qualified datasets remain self-contained.
+            with open(os.path.join(
+                    molecule_dir, nqs_artifact_name(mol_name, "moments_XYZ.pkl")), 'wb') as f:
+                pickle.dump(moments_list_XYZ,f)
 
         with open(os.path.join(
                 molecule_dir, nqs_artifact_name(mol_name, "ham_sp.pkl")), 'wb') as f:
@@ -506,6 +512,9 @@ def get_parser(molecule='molecules/H2',
 
     parser.add_argument('-r', '--resetOpt', default=reset_opt, action='store_true',
                         help='Reset the parameter optimizer.')
+
+    parser.add_argument('--export-only', default=False, action='store_true',
+                        help='Export CF-MKCT NQS operators/state without computing KPM moments.')
 
     parser.add_argument('-n_samps', nargs='?', default=n_samps, type=int,
                         help='The (initial) number of samples per batch')
@@ -652,12 +661,12 @@ def run_from_parser(parser, args_list=None):
              "weight_by_psi", "no_mask_psi", "full_mask_psi", "n_train", "n_pretrain", "n_lut", "n_hid", "n_layer", "n_hid_phase", "n_layer_phase",
              "output_freq", "save_freq",
              "comb_amp_phase", "no_amp_sym", "phase_sym", "single_phase", "loadH", "overwriteH", "presolveH", "n_excitations_max",
-             "no_restrictedH", "reset_optimizer", "device", "verbose", "seed"],
+             "no_restrictedH", "reset_optimizer", "export_only", "device", "verbose", "seed"],
             [molecule_fname, args.hamiltonian_fname, exp_name, args.H_SCALE, args.H_CENTER, args.N_moments, args.number, args.load, args.cont, args.qubit_ordering, args.lr, args.lr_lut,
              args.n_samps, int(args.n_samps_max), int(args.n_unq_samps_max), int(args.n_unq_samps_min),
              args.weight_by_psi, args.no_mask_psi, args.full_mask_psi, args.n_train, args.n_pretrain, args.n_lut, args.n_hid, args.n_layer,
              args.n_hid_phase, args.n_layer_phase, args.output_freq, args.save_freq,
-             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.device, args.verbose, args.seed]
+             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.export_only, args.device, args.verbose, args.seed]
     ):
         print(f"\t{label} : {val}")
     print("")
@@ -699,6 +708,7 @@ def run_from_parser(parser, args_list=None):
          aggregate_phase=not args.single_phase,
          use_restrictedH=not args.no_restrictedH,
          reset_optimizer=args.resetOpt,
+         export_only=args.export_only,
          device=args.device,
          verbose=args.verbose,
          seed=args.seed)
