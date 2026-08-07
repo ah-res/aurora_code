@@ -5,13 +5,18 @@ from torch import nn
 
 import numpy as np
 
-from snqs_kpm.nqs.utils.hilbert import Encoding, Hilbert
-from snqs_kpm.nqs.utils.plotting import plot_training
-from snqs_kpm.nqs.utils.system import load_molecule, load_dipole_series, set_global_seed
+from aurora_mkct.nqs.utils.hilbert import Encoding, Hilbert
+from aurora_mkct.nqs.utils.plotting import plot_training
+from aurora_mkct.nqs.utils.system import (
+    load_molecule,
+    load_dipole_series,
+    set_global_seed,
+    torch_execution_summary,
+)
 
-from snqs_kpm.nqs.network.network.base import InputEncoding, NadeMasking
-from snqs_kpm.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
-from snqs_kpm.nqs.network.network.activations import (SoftmaxProbAmps,
+from aurora_mkct.nqs.network.network.base import InputEncoding, NadeMasking
+from aurora_mkct.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
+from aurora_mkct.nqs.network.network.activations import (SoftmaxProbAmps,
                                           SoftmaxLogProbAmps,
                                           SoftmaxProbAmpsToLogProbAmps,
                                           SoftmaxProbsToLogProbAmps,
@@ -19,12 +24,11 @@ from snqs_kpm.nqs.network.network.activations import (SoftmaxProbAmps,
                                           ScaledTanh, ScaledHardTanh, ScaledSin, ScaledStep, LogSigmoid,
                                           ScaledSigmoid)
 
-from snqs_kpm.nqs.optimizer.energy import PartialSamplingOptimizer
-from snqs_kpm.nqs.optimizer.utils import LogKey
+from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
+from aurora_mkct.nqs.optimizer.utils import LogKey
 
-from snqs_kpm.nqs.utils.functional import export_script, export_summary
-from snqs_kpm.nqs.utils.ascii import success
-from snqs_kpm.filenames import active_space_tag, basis_tag, nqs_tagged_stem
+from aurora_mkct.nqs.utils.functional import export_script, export_summary
+from aurora_mkct.filenames import active_space_tag, basis_tag, nqs_tagged_stem
 import argparse
 
 import warnings
@@ -219,6 +223,7 @@ def _run(molecule_fname="molecules/H2",
          overwrite_pauli_hamiltonian=True,
 
          verbose=False,
+         device="cuda",
          seed=-1,
          post_training_summary=True):
 
@@ -339,8 +344,11 @@ def _run(molecule_fname="molecules/H2",
 
         wavefunction = NAQSComplex_NADE_orbitals(
             hilbert,
+            device=device,
             **wavefunction_args
         )
+        execution_device_summary = torch_execution_summary(wavefunction.device)
+        print(f"NQS Torch execution device: {execution_device_summary}.")
 
         if pretrained_model_loc is not None:
             print("\n---Loading pre-trained model---\n")
@@ -503,6 +511,7 @@ def _run(molecule_fname="molecules/H2",
         fig.savefig(fname + '.png')
 
         summary = []
+        summary.append(f"NQS Torch execution device: {execution_device_summary}.")
 
         chem_acc = 1.6e-3
         energy = np.array([e for i, e in opt.log[LogKey.E]])
@@ -631,6 +640,7 @@ def get_parser(molecule='molecules/H2',
                restrict_H=True,
                reset_opt=False,
                verbose=False,
+               device="cuda",
                seed=-1
                ):
     parser = argparse.ArgumentParser(description='Run experimental script.', allow_abbrev=True)
@@ -753,6 +763,9 @@ def get_parser(molecule='molecules/H2',
 
     parser.add_argument('-v', '--verbose', default=verbose, action='store_true',
                         help='Verbose logging.')
+
+    parser.add_argument('-device', choices=['cpu', 'torch_cpu', 'cuda'], default=device,
+                        help='Torch execution device for the NAQS wavefunction.')
 
     parser.add_argument('-s','--seed', nargs='?', default=seed, type=int,
                         help='Training seed.')
@@ -878,7 +891,6 @@ def run_from_parser(parser):
         print("")
         from py_scripts.nevergrad_nqs_search import run_search
         run_search(nevergrad_args)
-        success()
         return
 
     print(f"Running experimental script: {__file__}\nResults will be saved to: {exp_name}/")
@@ -889,12 +901,12 @@ def run_from_parser(parser):
              "weight_by_psi", "no_mask_psi", "full_mask_psi", "n_train", "training_stages", "reset_optimizer_between_stages", "n_pretrain", "n_lut", "n_hid", "n_layer", "n_hid_phase", "n_layer_phase",
              "output_freq", "save_freq",
              "comb_amp_phase", "no_amp_sym", "phase_sym", "single_phase", "loadH", "overwriteH", "presolveH", "n_excitations_max",
-             "no_restrictedH", "reset_optimizer", "post_training_summary", "verbose", "seed"],
+             "no_restrictedH", "reset_optimizer", "device", "post_training_summary", "verbose", "seed"],
             [molecule_fname, args.hamiltonian_fname, exp_name, args.number, args.load, args.cont, args.qubit_ordering, args.lr, args.lr_lut,
              args.n_samps, int(args.n_samps_max), int(args.n_unq_samps_max), int(args.n_unq_samps_min),
              args.weight_by_psi, args.no_mask_psi, args.full_mask_psi, args.n_train, _format_training_stages(training_stages), args.reset_optimizer_between_stages, args.n_pretrain, args.n_lut, args.n_hid, args.n_layer,
              args.n_hid_phase, args.n_layer_phase, args.output_freq, args.save_freq,
-             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.post_training_summary, args.verbose, args.seed]
+             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.device, args.post_training_summary, args.verbose, args.seed]
     ):
         print(f"\t{label} : {val}")
     print("")
@@ -936,10 +948,9 @@ def run_from_parser(parser):
          use_restrictedH=not args.no_restrictedH,
          reset_optimizer=args.resetOpt,
          verbose=args.verbose,
+         device=args.device,
          seed=args.seed,
          post_training_summary=args.post_training_summary)
-
-    success()
 
 def run(*args, **kwargs):
     run_from_parser(get_parser(*args, **kwargs))

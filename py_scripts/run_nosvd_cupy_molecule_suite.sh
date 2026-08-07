@@ -8,8 +8,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 PYTHON="${PYTHON:-/home/ubuntu/miniconda3/envs/mkct/bin/python}"
-RESULT_ROOT="${RESULT_ROOT:-result/svd_debug}"
-RUN_LABEL="${RUN_LABEL:-variational_cupy_vmc_cuda}"
+RESULT_ROOT="${RESULT_ROOT:-result/svd_prod}"
+RUN_LABEL="${RUN_LABEL:-svd_cupy_vmc_cuda}"
 BASIS="${BASIS:-sto-3g}"
 BACKEND="${BACKEND:-pyscf}"
 
