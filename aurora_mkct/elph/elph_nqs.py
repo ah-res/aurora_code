@@ -149,25 +149,20 @@ def _mode_operator(local_operator, mode_index, dimensions):
 
 
 def _orthonormalize_columns(matrix):
-    """Return a real matrix with orthonormal columns."""
+    """Return a matrix with orthonormal columns, preserving complex gauges."""
     matrix = np.asarray(matrix)
-    if np.iscomplexobj(matrix):
-        max_imaginary = np.max(np.abs(matrix.imag), initial=0.0)
-        if max_imaginary > 1e-10:
-            raise ValueError(
-                "real variational encoders received non-negligible imaginary "
-                f"components ({max_imaginary:.3e})."
-            )
-        matrix = matrix.real
-    matrix = np.asarray(matrix, dtype=float)
     if matrix.ndim != 2:
         raise ValueError("encoder matrix must be two-dimensional.")
     if matrix.shape[0] < matrix.shape[1]:
         raise ValueError("encoder cannot have more columns than rows.")
+    dtype = np.complex128 if np.iscomplexobj(matrix) else float
+    matrix = np.asarray(matrix, dtype=dtype)
     q, r = np.linalg.qr(matrix)
-    signs = np.sign(np.diag(r))
-    signs[signs == 0] = 1.0
-    return q[:, :matrix.shape[1]] * signs[:matrix.shape[1]]
+    diagonal = np.diag(r)[: matrix.shape[1]]
+    phases = np.ones_like(diagonal, dtype=dtype)
+    nonzero = np.abs(diagonal) > 0
+    phases[nonzero] = np.conj(diagonal[nonzero]) / np.abs(diagonal[nonzero])
+    return q[:, : matrix.shape[1]] * phases
 
 
 def _identity_encoder(full_levels, encoded_levels):

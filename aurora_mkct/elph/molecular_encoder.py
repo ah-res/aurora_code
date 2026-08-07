@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import gc
+import json
 from pathlib import Path
 import warnings
 
@@ -90,7 +91,7 @@ def _initial_encoders(n_modes, full_phonon_levels, encoded_phonon_levels, encode
         raise ValueError("initial encoders must include one matrix per mode.")
     normalized = []
     for mode_index, encoder in enumerate(encoders):
-        encoder = np.asarray(encoder, dtype=float)
+        encoder = np.asarray(encoder)
         if encoder.shape != (full_phonon_levels, encoded_phonon_levels):
             raise ValueError(
                 f"encoder {mode_index} has shape {encoder.shape}; expected "
@@ -304,28 +305,61 @@ def _svd_encoder_from_half_state(
     )
     density = amplitudes @ amplitudes.conj().T
     density = 0.5 * (density + density.conj().T)
-    max_imaginary = np.max(np.abs(density.imag), initial=0.0)
-    if max_imaginary > 1e-8:
-        raise ValueError(
-            "real SVD phonon encoder density received non-negligible imaginary "
-            f"components ({max_imaginary:.3e})."
-        )
-    values, vectors = np.linalg.eigh(density.real)
+    values, vectors = np.linalg.eigh(density)
     order = np.argsort(values)[::-1]
     values = np.maximum(values[order], 0.0)
     vectors = vectors[:, order]
     encoder = _orthonormalize_columns(vectors[:, :encoded_phonon_levels])
     for column in range(encoder.shape[1]):
         pivot = int(np.argmax(np.abs(encoder[:, column])))
-        if encoder[pivot, column] < 0:
-            encoder[:, column] *= -1.0
+        pivot_value = encoder[pivot, column]
+        if abs(pivot_value) > 0:
+            # Fix the arbitrary one-vector phase before the subsequent
+            # multi-vector Procrustes alignment.
+            encoder[:, column] *= np.conj(pivot_value) / abs(pivot_value)
     total_weight = float(np.sum(values))
     retained_weight = (
         1.0
         if total_weight <= 0.0
         else float(np.sum(values[:encoded_phonon_levels]) / total_weight)
     )
-    return encoder, retained_weight, max(0.0, 1.0 - retained_weight)
+    return encoder, retained_weight, max(0.0, 1.0 - retained_weight), values
+
+
+def _procrustes_align_encoder(encoder, reference):
+    """Rotate retained columns to the nearest gauge of a reference encoder."""
+    encoder = np.asarray(encoder)
+    reference = np.asarray(reference)
+    if encoder.shape != reference.shape:
+        raise ValueError("encoder and reference shapes must match for alignment.")
+    overlap = encoder.conj().T @ reference
+    left, _, right_h = np.linalg.svd(overlap, full_matrices=False)
+    aligned = encoder @ (left @ right_h)
+    if np.isrealobj(encoder) and np.isrealobj(reference):
+        aligned = aligned.real
+    return _orthonormalize_columns(aligned)
+
+
+def _svd_subspace_diagnostics(old_encoder, new_encoder):
+    """Return gauge-invariant retained-subspace motion diagnostics."""
+    old_encoder = np.asarray(old_encoder)
+    new_encoder = np.asarray(new_encoder)
+    old_projector = old_encoder @ old_encoder.conj().T
+    new_projector = new_encoder @ new_encoder.conj().T
+    overlap = old_encoder.conj().T @ new_encoder
+    singular_values = np.linalg.svd(overlap, compute_uv=False)
+    singular_values = np.clip(np.real(singular_values), 0.0, 1.0)
+    if singular_values.size == 0:
+        min_overlap = np.nan
+        max_angle = np.nan
+    else:
+        min_overlap = float(np.min(singular_values))
+        max_angle = float(np.arccos(min_overlap))
+    return {
+        "dP": float(np.linalg.norm(new_projector - old_projector)),
+        "min_subspace_overlap": min_overlap,
+        "max_principal_angle": max_angle,
+    }
 
 
 def svd_molecular_phonon_encoders(
@@ -342,10 +376,13 @@ def svd_molecular_phonon_encoders(
     projector_tol=1e-4,
     projector_stability_tol=0.25,
     discarded_weight_tol=1e-6,
+    cutoff_gap_tol=1e-10,
     stability_window=3,
     check_energy_convergence=True,
     check_projector_convergence=True,
     check_discarded_weight_convergence=True,
+    snapshot_macroiterations=None,
+    force_macroiterations=False,
     verbose=True,
     backend="scipy",
 ):
@@ -369,6 +406,7 @@ def svd_molecular_phonon_encoders(
         or projector_tol < 0
         or projector_stability_tol < 0
         or discarded_weight_tol < 0
+        or cutoff_gap_tol < 0
     ):
         raise ValueError("SVD convergence tolerances must be non-negative.")
     stability_window = int(stability_window)
@@ -387,10 +425,19 @@ def svd_molecular_phonon_encoders(
         initial_encoders,
     )
     history = []
+    mode_history = []
+    encoder_snapshots = {}
     previous_energy = None
     converged = False
 
     max_macroiterations = int(macroiterations)
+    snapshot_targets = set()
+    if snapshot_macroiterations is not None:
+        snapshot_targets = {
+            int(value)
+            for value in snapshot_macroiterations
+            if 1 <= int(value) <= max_macroiterations
+        }
 
     def _finite_recent(key):
         values = [
@@ -426,9 +473,13 @@ def svd_molecular_phonon_encoders(
     for macro_index in range(max_macroiterations):
         new_encoders = []
         c_change = 0.0
+        raw_c_change = 0.0
         projector_change = 0.0
+        max_principal_angle = 0.0
+        min_subspace_overlap = 1.0
         retained_weights = []
         discarded_weights = []
+        cutoff_gaps = []
 
         for mode_index in range(n_modes):
             half_encoded_hamiltonian = (
@@ -449,28 +500,66 @@ def svd_molecular_phonon_encoders(
                 full_phonon_levels if index == mode_index else encoded_phonon_levels
                 for index in range(n_modes)
             ]
-            updated, retained_weight, discarded_weight = _svd_encoder_from_half_state(
+            old_encoder = encoders[mode_index]
+            (
+                updated_raw,
+                retained_weight,
+                discarded_weight,
+                schmidt_weights,
+            ) = _svd_encoder_from_half_state(
                 half_state,
                 n_electron_states,
                 mode_dimensions,
                 mode_index,
                 encoded_phonon_levels,
             )
-            c_change = max(
-                c_change, float(np.linalg.norm(updated - encoders[mode_index]))
+            updated = _procrustes_align_encoder(updated_raw, old_encoder)
+            mode_raw_c_change = float(np.linalg.norm(updated_raw - old_encoder))
+            mode_c_change = float(np.linalg.norm(updated - old_encoder))
+            subspace = _svd_subspace_diagnostics(old_encoder, updated)
+            if encoded_phonon_levels < len(schmidt_weights):
+                cutoff_gap = float(
+                    schmidt_weights[encoded_phonon_levels - 1]
+                    - schmidt_weights[encoded_phonon_levels]
+                )
+            else:
+                cutoff_gap = np.nan
+            c_change = max(c_change, mode_c_change)
+            raw_c_change = max(raw_c_change, mode_raw_c_change)
+            projector_change = max(projector_change, subspace["dP"])
+            max_principal_angle = max(
+                max_principal_angle, subspace["max_principal_angle"]
             )
-            # Projector change is invariant to SVD sign/rotation choices inside the retained subspace.
-            old_projector = encoders[mode_index] @ encoders[mode_index].conj().T
-            new_projector = updated @ updated.conj().T
-            projector_change = max(
-                projector_change,
-                float(np.linalg.norm(new_projector - old_projector)),
+            min_subspace_overlap = min(
+                min_subspace_overlap, subspace["min_subspace_overlap"]
             )
             retained_weights.append(float(retained_weight))
             discarded_weights.append(float(discarded_weight))
+            if np.isfinite(cutoff_gap):
+                cutoff_gaps.append(cutoff_gap)
+            mode_history.append(
+                {
+                    "macroiteration": int(macro_index),
+                    "mode": int(mode_index),
+                    "dC_raw": mode_raw_c_change,
+                    "dC_aligned": mode_c_change,
+                    "dP": subspace["dP"],
+                    "min_subspace_overlap": subspace["min_subspace_overlap"],
+                    "max_principal_angle": subspace["max_principal_angle"],
+                    "svd_retained_weight": float(retained_weight),
+                    "svd_discarded_weight": float(discarded_weight),
+                    "svd_cutoff_gap": cutoff_gap,
+                    "schmidt_weights": [float(value) for value in schmidt_weights],
+                }
+            )
             new_encoders.append(updated)
 
         encoders = new_encoders
+        completed_macroiteration = macro_index + 1
+        if completed_macroiteration in snapshot_targets:
+            encoder_snapshots[completed_macroiteration] = tuple(
+                encoder.copy() for encoder in encoders
+            )
         encoded_hamiltonian = build_encoded_conventional_electron_phonon_hamiltonian(
             electronic_hamiltonian,
             states,
@@ -493,12 +582,19 @@ def svd_molecular_phonon_encoders(
             "energy": float(energy),
             "energy_change": float(energy_change),
             "c_change": float(c_change),
+            "dC_aligned": float(c_change),
+            "raw_c_change": float(raw_c_change),
             "projector_change": float(projector_change),
+            "max_principal_angle": float(max_principal_angle),
+            "min_subspace_overlap": float(min_subspace_overlap),
             "orthonormality_error": float(orthonormality_error),
             "encoder_residual_before": np.nan,
             "encoder_residual_after": np.nan,
             "svd_retained_weight_min": float(np.min(retained_weights)),
             "svd_discarded_weight_max": float(np.max(discarded_weights)),
+            "svd_cutoff_gap_min": (
+                float(np.min(cutoff_gaps)) if cutoff_gaps else np.nan
+            ),
             "energy_window_max": np.nan,
             "projector_relative_spread": np.nan,
             "discarded_weight_window_max": np.nan,
@@ -530,7 +626,12 @@ def svd_molecular_phonon_encoders(
             (not check_discarded_weight_convergence)
             or record["discarded_weight_window_max"] < discarded_weight_tol
         )
-        if energy_converged and projector_converged and discarded_weight_converged:
+        if (
+            not force_macroiterations
+            and energy_converged
+            and projector_converged
+            and discarded_weight_converged
+        ):
             converged = True
             break
         previous_energy = energy
@@ -546,9 +647,21 @@ def svd_molecular_phonon_encoders(
             f"dP={final_record.get('projector_change', np.nan):.3e}, "
             "projector_relative_spread="
             f"{final_record.get('projector_relative_spread', np.nan):.3e}, "
-            f"dC={final_record.get('c_change', np.nan):.3e}, "
+            f"dC_aligned={final_record.get('c_change', np.nan):.3e}, "
+            f"dC_raw={final_record.get('raw_c_change', np.nan):.3e}, "
             "discarded_weight="
             f"{final_record.get('svd_discarded_weight_max', np.nan):.3e}.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+    if (
+        np.isfinite(final_record.get("svd_cutoff_gap_min", np.nan))
+        and final_record["svd_cutoff_gap_min"] < cutoff_gap_tol
+    ):
+        warnings.warn(
+            "Molecular ELPH SVD encoder retained/discarded cutoff is poorly "
+            "conditioned: min gap between retained and first discarded local "
+            f"Schmidt weights is {final_record['svd_cutoff_gap_min']:.3e}.",
             RuntimeWarning,
             stacklevel=2,
         )
@@ -567,6 +680,8 @@ def svd_molecular_phonon_encoders(
     return {
         "encoders": tuple(encoders),
         "history": history,
+        "mode_history": mode_history,
+        "encoder_snapshots": encoder_snapshots,
         "energy": float(final_energy),
         "psi0": final_state,
         "hamiltonian": final_hamiltonian,
@@ -579,12 +694,22 @@ def svd_molecular_phonon_encoders(
             final_record.get("projector_relative_spread", np.nan)
         ),
         "final_c_change": float(final_record.get("c_change", np.nan)),
+        "final_raw_c_change": float(final_record.get("raw_c_change", np.nan)),
+        "final_max_principal_angle": float(
+            final_record.get("max_principal_angle", np.nan)
+        ),
+        "final_min_subspace_overlap": float(
+            final_record.get("min_subspace_overlap", np.nan)
+        ),
         "final_residual": np.nan,
         "final_svd_retained_weight_min": float(
             final_record.get("svd_retained_weight_min", np.nan)
         ),
         "final_svd_discarded_weight_max": float(
             final_record.get("svd_discarded_weight_max", np.nan)
+        ),
+        "final_svd_cutoff_gap_min": float(
+            final_record.get("svd_cutoff_gap_min", np.nan)
         ),
         "backend": backend,
         "encoder_strategy": "svd",
@@ -617,6 +742,9 @@ def _save_encoder_history_plot(history_path, history):
     c_change = np.asarray(
         [record.get("c_change", np.nan) for record in history], dtype=float
     )
+    raw_c_change = np.asarray(
+        [record.get("raw_c_change", np.nan) for record in history], dtype=float
+    )
     projector_change = np.asarray(
         [record.get("projector_change", np.nan) for record in history], dtype=float
     )
@@ -636,7 +764,8 @@ def _save_encoder_history_plot(history_path, history):
     diagnostics = [
         ("energy change", energy_change),
         ("projector change", projector_change),
-        ("encoder change", c_change),
+        ("aligned encoder change", c_change),
+        ("raw encoder change", raw_c_change),
         ("residual", residual),
         ("SVD discarded weight", svd_discarded_weight),
     ]
@@ -671,7 +800,7 @@ def save_molecular_phonon_encoder_result(path, result):
     """Save optimized encoders and macroiteration history."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    encoders = np.asarray(result["encoders"], dtype=float)
+    encoders = np.asarray(result["encoders"], dtype=np.complex128)
     np.savez(
         path,
         encoders=encoders,
@@ -688,12 +817,24 @@ def save_molecular_phonon_encoder_result(path, result):
             float(result.get("final_projector_relative_spread", np.nan))
         ),
         final_c_change=np.asarray(float(result.get("final_c_change", np.nan))),
+        final_raw_c_change=np.asarray(
+            float(result.get("final_raw_c_change", np.nan))
+        ),
+        final_max_principal_angle=np.asarray(
+            float(result.get("final_max_principal_angle", np.nan))
+        ),
+        final_min_subspace_overlap=np.asarray(
+            float(result.get("final_min_subspace_overlap", np.nan))
+        ),
         final_residual=np.asarray(float(result.get("final_residual", np.nan))),
         final_svd_retained_weight_min=np.asarray(
             float(result.get("final_svd_retained_weight_min", np.nan))
         ),
         final_svd_discarded_weight_max=np.asarray(
             float(result.get("final_svd_discarded_weight_max", np.nan))
+        ),
+        final_svd_cutoff_gap_min=np.asarray(
+            float(result.get("final_svd_cutoff_gap_min", np.nan))
         ),
         backend=np.asarray(str(result.get("backend", "scipy"))),
         encoder_strategy=np.asarray(str(result.get("encoder_strategy", "variational"))),
@@ -704,15 +845,20 @@ def save_molecular_phonon_encoder_result(path, result):
         "energy",
         "energy_change",
         "projector_change",
+        "max_principal_angle",
+        "min_subspace_overlap",
         "projector_relative_spread",
         "energy_window_max",
         "discarded_weight_window_max",
         "c_change",
+        "dC_aligned",
+        "raw_c_change",
         "orthonormality_error",
         "encoder_residual_before",
         "encoder_residual_after",
         "svd_retained_weight_min",
         "svd_discarded_weight_max",
+        "svd_cutoff_gap_min",
         "encoder_strategy",
     ]
     with history_path.open("w", newline="") as file:
@@ -720,5 +866,30 @@ def save_molecular_phonon_encoder_result(path, result):
         writer.writeheader()
         for record in result["history"]:
             writer.writerow({field: record.get(field, "") for field in fieldnames})
+    mode_history = list(result.get("mode_history", ()))
+    if mode_history:
+        mode_history_path = path.with_name(f"{path.stem}_modes.csv")
+        mode_fieldnames = [
+            "macroiteration",
+            "mode",
+            "dC_raw",
+            "dC_aligned",
+            "dP",
+            "min_subspace_overlap",
+            "max_principal_angle",
+            "svd_retained_weight",
+            "svd_discarded_weight",
+            "svd_cutoff_gap",
+            "schmidt_weights_json",
+        ]
+        with mode_history_path.open("w", newline="") as file:
+            writer = csv.DictWriter(file, fieldnames=mode_fieldnames)
+            writer.writeheader()
+            for record in mode_history:
+                row = {field: record.get(field, "") for field in mode_fieldnames}
+                row["schmidt_weights_json"] = json.dumps(
+                    record.get("schmidt_weights", ())
+                )
+                writer.writerow(row)
     plot_path = _save_encoder_history_plot(history_path, result["history"])
     return path, history_path, plot_path

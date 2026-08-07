@@ -153,6 +153,7 @@ def parse_args():
     parser.add_argument("--elph-svd-projector-tol", type=float, default=1e-4)
     parser.add_argument("--elph-svd-projector-stability-tol", type=float, default=0.25)
     parser.add_argument("--elph-svd-discarded-weight-tol", type=float, default=1e-6)
+    parser.add_argument("--elph-svd-cutoff-gap-tol", type=float, default=1e-10)
     parser.add_argument("--elph-svd-stability-window", type=int, default=3)
     parser.add_argument(
         "--elph-svd-check-energy",
@@ -446,6 +447,8 @@ def optimize_elph_encoders_subprocess(
         str(args.elph_svd_projector_stability_tol),
         "--svd-discarded-weight-tol",
         str(args.elph_svd_discarded_weight_tol),
+        "--svd-cutoff-gap-tol",
+        str(args.elph_svd_cutoff_gap_tol),
         "--svd-stability-window",
         str(args.elph_svd_stability_window),
         "--dfsane-maxfev",
@@ -859,6 +862,7 @@ def main():
                         projector_tol=args.elph_svd_projector_tol,
                         projector_stability_tol=args.elph_svd_projector_stability_tol,
                         discarded_weight_tol=args.elph_svd_discarded_weight_tol,
+                        cutoff_gap_tol=args.elph_svd_cutoff_gap_tol,
                         stability_window=args.elph_svd_stability_window,
                         check_energy_convergence=args.elph_svd_check_energy,
                         check_projector_convergence=args.elph_svd_check_projector,

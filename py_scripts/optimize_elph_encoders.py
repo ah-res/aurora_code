@@ -32,6 +32,7 @@ def parse_args():
     parser.add_argument("--svd-projector-tol", type=float, default=1e-4)
     parser.add_argument("--svd-projector-stability-tol", type=float, default=0.25)
     parser.add_argument("--svd-discarded-weight-tol", type=float, default=1e-6)
+    parser.add_argument("--svd-cutoff-gap-tol", type=float, default=1e-10)
     parser.add_argument("--svd-stability-window", type=int, default=3)
     parser.add_argument(
         "--svd-check-energy",
@@ -125,6 +126,7 @@ def main():
             projector_tol=args.svd_projector_tol,
             projector_stability_tol=args.svd_projector_stability_tol,
             discarded_weight_tol=args.svd_discarded_weight_tol,
+            cutoff_gap_tol=args.svd_cutoff_gap_tol,
             stability_window=args.svd_stability_window,
             check_energy_convergence=args.svd_check_energy,
             check_projector_convergence=args.svd_check_projector,

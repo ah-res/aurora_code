@@ -1,5 +1,6 @@
 """Dataset-level helpers for frequency-domain MKCT spectra."""
 
+import hashlib
 import os
 import pickle
 import time
@@ -27,6 +28,16 @@ from aurora_mkct.mkct.mkctpy import CFMKCT
 HARTREE_TO_EV = 27.211386245988
 CUTOFF_START = 10
 CUTOFF_STEP = 20
+
+
+def _encoder_digest(phonon_encoders):
+    """Return a short content hash identifying the encoded phonon basis."""
+    digest = hashlib.sha256()
+    for encoder in phonon_encoders:
+        matrix = np.ascontiguousarray(np.asarray(encoder, dtype=np.complex128))
+        digest.update(np.asarray(matrix.shape, dtype=np.int64).tobytes())
+        digest.update(matrix.view(np.float64).tobytes())
+    return digest.hexdigest()[:12]
 
 
 def _existing_nqs_artifact(prefix, data_name, suffix):
@@ -64,8 +75,11 @@ def _elph_nqs_encoder_variant_tag(use_qubit_phonon_nqs=False, phonon_encoders=No
             if len(set(result_levels)) == 1
             else "x".join(str(level) for level in result_levels)
         )
-        # full/result levels identify the projected basis used by this cache.
-        parts.append(f"enc_f{full_tag}_r{result_tag}")
+        # The digest prevents reusing NQS/MKCT artifacts across different
+        # encoder gauges or projector snapshots with identical dimensions.
+        parts.append(
+            f"enc_f{full_tag}_r{result_tag}_h{_encoder_digest(phonon_encoders)}"
+        )
     return "_".join(parts) if parts else None
 
 

@@ -1,0 +1,2 @@
+data_name,selected_modes,phonon_cutoffs,full_levels,encoded_levels,macroiterations,save_iterations,mkct_cutoff,broadening_ev
+H2_1_sto3g_2_2_pyscf,0,7,8,4,50,"1,2,3,5,10,20,50",40,0.0
