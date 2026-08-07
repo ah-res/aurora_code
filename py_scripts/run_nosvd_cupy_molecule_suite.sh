@@ -8,14 +8,14 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 PYTHON="${PYTHON:-/home/ubuntu/miniconda3/envs/mkct/bin/python}"
-RESULT_ROOT="${RESULT_ROOT:-result/variational}"
+RESULT_ROOT="${RESULT_ROOT:-result/svd_debug}"
 RUN_LABEL="${RUN_LABEL:-variational_cupy_vmc_cuda}"
 BASIS="${BASIS:-sto-3g}"
 BACKEND="${BACKEND:-pyscf}"
 
 NQS_DEVICE="${NQS_DEVICE:-cuda}"
 ELPH_ENCODER_BACKEND="${ELPH_ENCODER_BACKEND:-cupy}"
-ELPH_ENCODER_STRATEGY="${ELPH_ENCODER_STRATEGY:-variational}"
+ELPH_ENCODER_STRATEGY="${ELPH_ENCODER_STRATEGY:-svd}"
 ELPH_NQS_BACKEND="${ELPH_NQS_BACKEND:-vmc}"
 
 NQS_TRAIN_EPOCHS="${NQS_TRAIN_EPOCHS:-3000}"
@@ -40,7 +40,8 @@ export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:T
 mkdir -p "$RESULT_ROOT/logs"
 
 MOLECULES=(
-  "H2O 8 6"
+  "H2_1 2 2"
+  "H2_2 4 4"
   "N2 10 8"
   "O2 12 8"
   "NH3 8 7"
