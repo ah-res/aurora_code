@@ -223,6 +223,7 @@ def _run(molecule_fname="molecules/H2",
          overwrite_pauli_hamiltonian=True,
 
          verbose=False,
+         device="cuda",
          seed=-1,
          post_training_summary=True):
 
@@ -343,6 +344,7 @@ def _run(molecule_fname="molecules/H2",
 
         wavefunction = NAQSComplex_NADE_orbitals(
             hilbert,
+            device=device,
             **wavefunction_args
         )
         execution_device_summary = torch_execution_summary(wavefunction.device)
@@ -638,6 +640,7 @@ def get_parser(molecule='molecules/H2',
                restrict_H=True,
                reset_opt=False,
                verbose=False,
+               device="cuda",
                seed=-1
                ):
     parser = argparse.ArgumentParser(description='Run experimental script.', allow_abbrev=True)
@@ -760,6 +763,9 @@ def get_parser(molecule='molecules/H2',
 
     parser.add_argument('-v', '--verbose', default=verbose, action='store_true',
                         help='Verbose logging.')
+
+    parser.add_argument('-device', choices=['cpu', 'torch_cpu', 'cuda'], default=device,
+                        help='Torch execution device for the NAQS wavefunction.')
 
     parser.add_argument('-s','--seed', nargs='?', default=seed, type=int,
                         help='Training seed.')
@@ -895,12 +901,12 @@ def run_from_parser(parser):
              "weight_by_psi", "no_mask_psi", "full_mask_psi", "n_train", "training_stages", "reset_optimizer_between_stages", "n_pretrain", "n_lut", "n_hid", "n_layer", "n_hid_phase", "n_layer_phase",
              "output_freq", "save_freq",
              "comb_amp_phase", "no_amp_sym", "phase_sym", "single_phase", "loadH", "overwriteH", "presolveH", "n_excitations_max",
-             "no_restrictedH", "reset_optimizer", "post_training_summary", "verbose", "seed"],
+             "no_restrictedH", "reset_optimizer", "device", "post_training_summary", "verbose", "seed"],
             [molecule_fname, args.hamiltonian_fname, exp_name, args.number, args.load, args.cont, args.qubit_ordering, args.lr, args.lr_lut,
              args.n_samps, int(args.n_samps_max), int(args.n_unq_samps_max), int(args.n_unq_samps_min),
              args.weight_by_psi, args.no_mask_psi, args.full_mask_psi, args.n_train, _format_training_stages(training_stages), args.reset_optimizer_between_stages, args.n_pretrain, args.n_lut, args.n_hid, args.n_layer,
              args.n_hid_phase, args.n_layer_phase, args.output_freq, args.save_freq,
-             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.post_training_summary, args.verbose, args.seed]
+             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.device, args.post_training_summary, args.verbose, args.seed]
     ):
         print(f"\t{label} : {val}")
     print("")
@@ -942,6 +948,7 @@ def run_from_parser(parser):
          use_restrictedH=not args.no_restrictedH,
          reset_optimizer=args.resetOpt,
          verbose=args.verbose,
+         device=args.device,
          seed=args.seed,
          post_training_summary=args.post_training_summary)
 

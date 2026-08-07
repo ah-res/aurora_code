@@ -1,0 +1,152 @@
+{
+  "data_name": "H2_2_sto3g_4_4_pyscf",
+  "structure_name": "H2_2",
+  "basis": "sto-3g",
+  "active_electrons": 4,
+  "active_orbitals": 4,
+  "sector_dimension": 36,
+  "elph_info": {
+    "MKCT-NQS-ELPH-ENC": {
+      "N_cutoff": 90,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.0026535678476523887
+        ],
+        [
+          50,
+          0.003691815211001833
+        ],
+        [
+          70,
+          0.0037238065689073887
+        ],
+        [
+          90,
+          4.6579796956633224e-05
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "qphonon_vmc_enc_f8_r4",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "qphonon_vmc_enc_f8_r4",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 74.74039315499977,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 72.22281992300032,
+      "elph_nqs_training_history": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 1200,
+        "n_samples_max": 11520,
+        "n_unq_samples_min": 24,
+        "n_unq_samples_max": 48,
+        "probe_n_samples": 1200,
+        "probe_unique": 11,
+        "used_warm_start_probe": true,
+        "physical_unique_limit": 576,
+        "dimension_unique_floor": 24,
+        "debug_sample_cap": false
+      }
+    },
+    "MKCT-NQS-ELPH": {
+      "N_cutoff": 210,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.003152903233612429
+        ],
+        [
+          50,
+          0.004059601326880506
+        ],
+        [
+          70,
+          0.0046970447325696395
+        ],
+        [
+          90,
+          0.004672635416454524
+        ],
+        [
+          110,
+          0.0027599212256280226
+        ],
+        [
+          130,
+          0.006199020201200601
+        ],
+        [
+          150,
+          0.006314140943294694
+        ],
+        [
+          170,
+          0.002612179789101736
+        ],
+        [
+          190,
+          0.0019566890333359253
+        ],
+        [
+          210,
+          0.0001840856397243462
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "qphonon_vmc",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "qphonon_vmc",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 128.61901179699998,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 125.61552942299977,
+      "elph_nqs_training_history": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/H2_2_sto3g_4_4_pyscf/H2_2_sto3g_4_4_pyscf_elph_NQS_qphonon_vmc_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 2400,
+        "n_samples_max": 24000,
+        "n_unq_samples_min": 48,
+        "n_unq_samples_max": 96,
+        "probe_n_samples": 2400,
+        "probe_unique": 12,
+        "used_warm_start_probe": true,
+        "physical_unique_limit": 2304,
+        "dimension_unique_floor": 48,
+        "debug_sample_cap": false
+      }
+    }
+  }
+}

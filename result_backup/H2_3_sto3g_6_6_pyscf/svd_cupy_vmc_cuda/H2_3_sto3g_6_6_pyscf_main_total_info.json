@@ -1,0 +1,472 @@
+{
+  "data_name": "H2_3_sto3g_6_6_pyscf",
+  "structure_name": "H2_3",
+  "basis": "sto-3g",
+  "active_electrons": 6,
+  "active_orbitals": 6,
+  "sector_dimension": 400,
+  "elph_info": {
+    "MKCT-NQS-ELPH-ENC": {
+      "N_cutoff": 730,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.005143827001517789
+        ],
+        [
+          50,
+          0.00707375530982357
+        ],
+        [
+          70,
+          0.008615226713762992
+        ],
+        [
+          90,
+          0.007972192333155643
+        ],
+        [
+          110,
+          0.006682120424618791
+        ],
+        [
+          130,
+          0.0078072279051068436
+        ],
+        [
+          150,
+          0.006787212777601025
+        ],
+        [
+          170,
+          0.007157351195557481
+        ],
+        [
+          190,
+          0.005821141569956526
+        ],
+        [
+          210,
+          0.006719950599516691
+        ],
+        [
+          230,
+          0.004854028264017154
+        ],
+        [
+          250,
+          0.004182476715285111
+        ],
+        [
+          270,
+          0.005371164601679288
+        ],
+        [
+          290,
+          0.004080357118613929
+        ],
+        [
+          310,
+          0.003973557612279856
+        ],
+        [
+          330,
+          0.003722957282954887
+        ],
+        [
+          350,
+          0.004522288296679334
+        ],
+        [
+          370,
+          0.003993671735715535
+        ],
+        [
+          390,
+          0.004438610216227968
+        ],
+        [
+          410,
+          0.0025527463356146457
+        ],
+        [
+          430,
+          0.0019132919778136173
+        ],
+        [
+          450,
+          0.0024967347145826656
+        ],
+        [
+          470,
+          0.003048752602937018
+        ],
+        [
+          490,
+          0.0022794051770023333
+        ],
+        [
+          510,
+          0.002767417676545891
+        ],
+        [
+          530,
+          0.0014899994827170047
+        ],
+        [
+          550,
+          0.0020312694828265904
+        ],
+        [
+          570,
+          0.0016191144302684943
+        ],
+        [
+          590,
+          0.001705739969864141
+        ],
+        [
+          610,
+          0.001091449391102395
+        ],
+        [
+          630,
+          0.0013401357519785813
+        ],
+        [
+          650,
+          0.0013179799901267156
+        ],
+        [
+          670,
+          0.0016139115744203015
+        ],
+        [
+          690,
+          0.0020489308945381627
+        ],
+        [
+          710,
+          0.0019337137098182752
+        ],
+        [
+          730,
+          0.0007797642806795875
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "qphonon_vmc_enc_f8_r4",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "qphonon_vmc_enc_f8_r4",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 144.96784866000007,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 138.74331302599967,
+      "elph_nqs_training_history": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 4000,
+        "n_samples_max": 40000,
+        "n_unq_samples_min": 80,
+        "n_unq_samples_max": 160,
+        "probe_n_samples": 4000,
+        "probe_unique": 56,
+        "used_warm_start_probe": true,
+        "physical_unique_limit": 6400,
+        "dimension_unique_floor": 80,
+        "debug_sample_cap": false
+      }
+    },
+    "MKCT-NQS-ELPH": {
+      "N_cutoff": 1170,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.005142482581936802
+        ],
+        [
+          50,
+          0.007056530519666371
+        ],
+        [
+          70,
+          0.007674085131891726
+        ],
+        [
+          90,
+          0.007478791306865944
+        ],
+        [
+          110,
+          0.008125858527409777
+        ],
+        [
+          130,
+          0.008686361790901775
+        ],
+        [
+          150,
+          0.008599868164418215
+        ],
+        [
+          170,
+          0.006927683486824519
+        ],
+        [
+          190,
+          0.00715162423891784
+        ],
+        [
+          210,
+          0.008033333257865635
+        ],
+        [
+          230,
+          0.007824332037063127
+        ],
+        [
+          250,
+          0.006594472506986452
+        ],
+        [
+          270,
+          0.005602990004628753
+        ],
+        [
+          290,
+          0.006704851207101251
+        ],
+        [
+          310,
+          0.006232647608811963
+        ],
+        [
+          330,
+          0.005014160232684951
+        ],
+        [
+          350,
+          0.004819007338854485
+        ],
+        [
+          370,
+          0.004330247690114906
+        ],
+        [
+          390,
+          0.0046722076027800215
+        ],
+        [
+          410,
+          0.006286348096634442
+        ],
+        [
+          430,
+          0.006332908872499285
+        ],
+        [
+          450,
+          0.005258350122936045
+        ],
+        [
+          470,
+          0.0037139016437332108
+        ],
+        [
+          490,
+          0.0029920469338464268
+        ],
+        [
+          510,
+          0.0039749649845561555
+        ],
+        [
+          530,
+          0.004278246057188284
+        ],
+        [
+          550,
+          0.0028542817568433126
+        ],
+        [
+          570,
+          0.0030950269191914463
+        ],
+        [
+          590,
+          0.003017124351044211
+        ],
+        [
+          610,
+          0.002181811135218175
+        ],
+        [
+          630,
+          0.002370936995023497
+        ],
+        [
+          650,
+          0.0025643880637132377
+        ],
+        [
+          670,
+          0.0029644282598609503
+        ],
+        [
+          690,
+          0.0026618322317895344
+        ],
+        [
+          710,
+          0.0025169469133476357
+        ],
+        [
+          730,
+          0.0026083517363487893
+        ],
+        [
+          750,
+          0.0020106384995751798
+        ],
+        [
+          770,
+          0.0020446291243940654
+        ],
+        [
+          790,
+          0.002904724896080389
+        ],
+        [
+          810,
+          0.0017839322428693624
+        ],
+        [
+          830,
+          0.001689662976433039
+        ],
+        [
+          850,
+          0.0018529832543624216
+        ],
+        [
+          870,
+          0.0019099844966040285
+        ],
+        [
+          890,
+          0.0017474718657658152
+        ],
+        [
+          910,
+          0.0016195912905513678
+        ],
+        [
+          930,
+          0.0016699219359412698
+        ],
+        [
+          950,
+          0.001649095478177977
+        ],
+        [
+          970,
+          0.001628747865710987
+        ],
+        [
+          990,
+          0.0016333135661495291
+        ],
+        [
+          1010,
+          0.0015752181056007896
+        ],
+        [
+          1030,
+          0.0014916592073950885
+        ],
+        [
+          1050,
+          0.001243163170809354
+        ],
+        [
+          1070,
+          0.0017987402489204963
+        ],
+        [
+          1090,
+          0.0015306369764517519
+        ],
+        [
+          1110,
+          0.0011933902072855207
+        ],
+        [
+          1130,
+          0.0011197170546075944
+        ],
+        [
+          1150,
+          0.0014040296164939483
+        ],
+        [
+          1170,
+          0.000913886234811751
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "qphonon_vmc",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "qphonon_vmc",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 429.4702416719997,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 410.7357818969999,
+      "elph_nqs_training_history": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 8000,
+        "n_samples_max": 80000,
+        "n_unq_samples_min": 160,
+        "n_unq_samples_max": 320,
+        "probe_n_samples": 8000,
+        "probe_unique": 74,
+        "used_warm_start_probe": true,
+        "physical_unique_limit": 25600,
+        "dimension_unique_floor": 160,
+        "debug_sample_cap": false
+      }
+    }
+  }
+}
