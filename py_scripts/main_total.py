@@ -533,8 +533,8 @@ def main():
 
     dataset_dir = Path("molecules") / data_name
     mol_dir = str(dataset_dir)
-    nqs_root = Path("data")
     nqs_dir = Path("data") / data_name
+    nqs_root = nqs_dir
     nqs_dir.mkdir(parents=True, exist_ok=True)
 
     metadata_path = dataset_dir / f"{data_name}_active_space.json"
