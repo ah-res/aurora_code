@@ -1,0 +1,108 @@
+{
+  "data_name": "H2_1_sto3g_2_2_pyscf",
+  "structure_name": "H2_1",
+  "basis": "sto-3g",
+  "active_electrons": 2,
+  "active_orbitals": 2,
+  "sector_dimension": 4,
+  "elph_info": {
+    "MKCT-NQS-ELPH-ENC": {
+      "N_cutoff": 16,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          16,
+          2.401821567291247e-05
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "qphonon_vmc_enc_f8_r4",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "qphonon_vmc_enc_f8_r4",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 30.40069540400009,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 28.730430107999837,
+      "elph_nqs_training_history": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 200,
+        "n_samples_max": 320,
+        "n_unq_samples_min": 4,
+        "n_unq_samples_max": 8,
+        "probe_n_samples": 200,
+        "probe_unique": 4,
+        "used_warm_start_probe": true,
+        "physical_unique_limit": 16,
+        "dimension_unique_floor": 4,
+        "debug_sample_cap": false
+      }
+    },
+    "MKCT-NQS-ELPH": {
+      "N_cutoff": 32,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.003633104534469912
+        ],
+        [
+          32,
+          1.080436596171089e-09
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "qphonon_vmc",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "qphonon_vmc",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 34.25940589699985,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 33.41856563700003,
+      "elph_nqs_training_history": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 300,
+        "n_samples_max": 640,
+        "n_unq_samples_min": 6,
+        "n_unq_samples_max": 12,
+        "probe_n_samples": 300,
+        "probe_unique": 4,
+        "used_warm_start_probe": true,
+        "physical_unique_limit": 32,
+        "dimension_unique_floor": 6,
+        "debug_sample_cap": false
+      }
+    }
+  }
+}

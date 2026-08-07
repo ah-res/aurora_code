@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-PYTHON="${PYTHON:-/home/ah494165/miniforge3/envs/KPNQS/bin/python}"
+PYTHON="${PYTHON:-/home/ubuntu/miniconda3/envs/mkct/bin/python}"
 RESULT_ROOT="${RESULT_ROOT:-result}"
 RUN_LABEL="${RUN_LABEL:-svd_cupy_vmc_cuda}"
 BASIS="${BASIS:-sto-3g}"
@@ -40,9 +40,7 @@ export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:T
 mkdir -p "$RESULT_ROOT/logs"
 
 MOLECULES=(
-  "H2_1 2 2"
   "H2O 8 6"
-  "C2 8 8"
   "N2 10 8"
   "O2 12 8"
   "NH3 8 7"
@@ -54,7 +52,7 @@ run_one() {
   local active_electrons="$3"
   local active_orbitals="$4"
   local safe_mol="${mol_name//[^A-Za-z0-9_.-]/_}"
-  local log_file="$RESULT_ROOT/logs/${index}_${safe_mol}_${RUN_LABEL}.log"
+  local log_file="$RESULT_ROOT/logs/${safe_mol}_${RUN_LABEL}.log"
 
   local cmd=(
     "$PYTHON" -u py_scripts/main_total.py

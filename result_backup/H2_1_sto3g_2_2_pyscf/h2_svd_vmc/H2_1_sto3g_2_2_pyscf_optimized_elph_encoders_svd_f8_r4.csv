@@ -1,0 +1,3 @@
+macroiteration,energy,energy_change,c_change,orthonormality_error,encoder_residual_before,encoder_residual_after,svd_retained_weight_min,svd_discarded_weight_max,encoder_strategy
+0,-1.2806126926899932,inf,3.0063825295413835,6.023286382935014e-16,nan,nan,1.0,0.0,svd
+1,-1.2806126926899932,0.0,0.0,6.023286382935014e-16,nan,nan,1.0,0.0,svd

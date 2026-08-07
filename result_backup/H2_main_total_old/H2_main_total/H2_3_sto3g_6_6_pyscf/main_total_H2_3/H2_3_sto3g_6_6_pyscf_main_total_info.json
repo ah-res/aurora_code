@@ -1,0 +1,312 @@
+{
+  "data_name": "H2_3_sto3g_6_6_pyscf",
+  "structure_name": "H2_3",
+  "basis": "sto-3g",
+  "active_electrons": 6,
+  "active_orbitals": 6,
+  "sector_dimension": 400,
+  "elph_info": {
+    "MKCT-NQS-ELPH": {
+      "N_cutoff": 1110,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.005891013309904107
+        ],
+        [
+          50,
+          0.007499480426770593
+        ],
+        [
+          70,
+          0.007416018643501758
+        ],
+        [
+          90,
+          0.008317246184255738
+        ],
+        [
+          110,
+          0.011279639624395684
+        ],
+        [
+          130,
+          0.010094890999763404
+        ],
+        [
+          150,
+          0.009036287987309365
+        ],
+        [
+          170,
+          0.0074134586506877705
+        ],
+        [
+          190,
+          0.0066399625589714465
+        ],
+        [
+          210,
+          0.007700509610391323
+        ],
+        [
+          230,
+          0.008183783209719112
+        ],
+        [
+          250,
+          0.006805488951890163
+        ],
+        [
+          270,
+          0.0076354807929910045
+        ],
+        [
+          290,
+          0.00725223182908258
+        ],
+        [
+          310,
+          0.006287983729886508
+        ],
+        [
+          330,
+          0.00505209422622176
+        ],
+        [
+          350,
+          0.0055773557626346715
+        ],
+        [
+          370,
+          0.005272714815676863
+        ],
+        [
+          390,
+          0.004999269141255306
+        ],
+        [
+          410,
+          0.005155574745938527
+        ],
+        [
+          430,
+          0.004903470132887394
+        ],
+        [
+          450,
+          0.005392270490703972
+        ],
+        [
+          470,
+          0.002076959069476731
+        ],
+        [
+          490,
+          0.00295601026350025
+        ],
+        [
+          510,
+          0.0042965406648262875
+        ],
+        [
+          530,
+          0.003604375585263998
+        ],
+        [
+          550,
+          0.0031371989346953184
+        ],
+        [
+          570,
+          0.0032679874728454013
+        ],
+        [
+          590,
+          0.0024566932628945536
+        ],
+        [
+          610,
+          0.002481703929707977
+        ],
+        [
+          630,
+          0.003169031635914238
+        ],
+        [
+          650,
+          0.002311558836691763
+        ],
+        [
+          670,
+          0.0025927294551584476
+        ],
+        [
+          690,
+          0.0021945123779125632
+        ],
+        [
+          710,
+          0.00258713639812376
+        ],
+        [
+          730,
+          0.0018065445890566721
+        ],
+        [
+          750,
+          0.0022563983524907668
+        ],
+        [
+          770,
+          0.0016802331942304448
+        ],
+        [
+          790,
+          0.0021016275852361725
+        ],
+        [
+          810,
+          0.002333486093253963
+        ],
+        [
+          830,
+          0.002560488078303489
+        ],
+        [
+          850,
+          0.0022856880469396415
+        ],
+        [
+          870,
+          0.002267498020473284
+        ],
+        [
+          890,
+          0.0015121997762156665
+        ],
+        [
+          910,
+          0.0016388866187494972
+        ],
+        [
+          930,
+          0.0019775242162144236
+        ],
+        [
+          950,
+          0.0016265184767304812
+        ],
+        [
+          970,
+          0.0018055619685541737
+        ],
+        [
+          990,
+          0.0017126940999422906
+        ],
+        [
+          1010,
+          0.0018813969745357809
+        ],
+        [
+          1030,
+          0.0015605955320757703
+        ],
+        [
+          1050,
+          0.001742248889965889
+        ],
+        [
+          1070,
+          0.001476509494388016
+        ],
+        [
+          1090,
+          0.0012247480981055984
+        ],
+        [
+          1110,
+          0.0009974170181910314
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "qphonon_vmc",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "qphonon_vmc",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 2335.0966459460005,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 2321.120346506,
+      "elph_nqs_training_history": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_training_curve.pdf"
+    },
+    "MKCT-NQS-ELPH-ENC": {
+      "N_cutoff": 110,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.002125886962169806
+        ],
+        [
+          50,
+          0.002220730282765014
+        ],
+        [
+          70,
+          0.002529924181562509
+        ],
+        [
+          90,
+          0.002575871379913522
+        ],
+        [
+          110,
+          0.00036487309929202793
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "qphonon_vmc_enc_f8_r4",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "qphonon_vmc_enc_f8_r4",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 433.4844209370003,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 429.72662648799997,
+      "elph_nqs_training_history": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/H2_3_sto3g_6_6_pyscf/H2_3_sto3g_6_6_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_training_curve.pdf"
+    }
+  }
+}
