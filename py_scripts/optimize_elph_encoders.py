@@ -81,6 +81,17 @@ def load_elph_phonon_encoders(path, n_modes):
     return tuple(encoders)
 
 
+def electron_phonon_mode_count(couplings):
+    couplings = np.asarray(couplings)
+    if couplings.ndim == 1:
+        return 1
+    if couplings.ndim == 2:
+        return couplings.shape[1]
+    if couplings.ndim == 3:
+        return couplings.shape[2]
+    raise ValueError("electron-phonon couplings must be a 2D or 3D array.")
+
+
 def main():
     args = parse_args()
 
@@ -98,7 +109,7 @@ def main():
     if args.initial_encoder_file is not None:
         initial_encoders = load_elph_phonon_encoders(
             args.initial_encoder_file,
-            couplings.shape[1],
+            electron_phonon_mode_count(couplings),
         )
     electronic_hamiltonian = load_electronic_hamiltonian(
         args.data_name,

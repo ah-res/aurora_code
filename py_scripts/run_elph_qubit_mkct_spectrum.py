@@ -46,6 +46,12 @@ def parse_args():
     )
     parser.add_argument("--encoder-file", default=None)
     parser.add_argument("--phonon-cutoffs", default="7")
+    parser.add_argument(
+        "--elph-coupling-model",
+        choices=("diagonal", "full-one-body"),
+        default="diagonal",
+        help="Use density-only g_i n_i coupling or full g_pq c†_p c_q coupling.",
+    )
     parser.add_argument("--huang-rhys-cutoff", type=float, default=0.01)
     parser.add_argument("--full-levels", type=int, default=None)
     parser.add_argument("--encoded-levels", type=int, default=4)
@@ -101,6 +107,17 @@ def load_elph_phonon_encoders(path, n_modes):
     return tuple(encoders)
 
 
+def electron_phonon_mode_count(couplings):
+    couplings = np.asarray(couplings)
+    if couplings.ndim == 1:
+        return 1
+    if couplings.ndim == 2:
+        return couplings.shape[1]
+    if couplings.ndim == 3:
+        return couplings.shape[2]
+    raise ValueError("electron-phonon couplings must be a 2D or 3D array.")
+
+
 def resolve_filtered_modes(args):
     from aurora_mkct.elph import (
         calculate_pyscf_eph_couplings_and_frequencies,
@@ -109,9 +126,14 @@ def resolve_filtered_modes(args):
     )
 
     couplings, frequencies = calculate_pyscf_eph_couplings_and_frequencies(
-        args.data_name, path_root=args.molecule_root
+        args.data_name,
+        path_root=args.molecule_root,
+        coupling_model=args.elph_coupling_model,
     )
-    cutoffs = parse_phonon_cutoffs(args.phonon_cutoffs, n_modes=couplings.shape[1])
+    mode_axis = 1 if couplings.ndim == 2 else 2
+    cutoffs = parse_phonon_cutoffs(
+        args.phonon_cutoffs, n_modes=couplings.shape[mode_axis]
+    )
     filtered_couplings, filtered_cutoffs, selected_modes, _, _ = (
         select_huang_rhys_modes_for_couplings(
             couplings,
@@ -121,7 +143,7 @@ def resolve_filtered_modes(args):
         )
     )
     return (
-        np.asarray(filtered_couplings, dtype=float),
+        np.asarray(filtered_couplings),
         np.asarray(frequencies[selected_modes], dtype=float),
         tuple(int(value) for value in filtered_cutoffs),
         tuple(int(value) for value in selected_modes),
@@ -140,9 +162,10 @@ def build_svd_encoders(args, output_dir, couplings, frequencies, phonon_cutoffs)
     if args.encoding_strategy == "load":
         if args.encoder_file is None:
             raise ValueError("--encoder-file is required with --encoding-strategy load.")
-        return load_elph_phonon_encoders(args.encoder_file, couplings.shape[1]), str(
-            args.encoder_file
-        )
+        return load_elph_phonon_encoders(
+            args.encoder_file,
+            electron_phonon_mode_count(couplings),
+        ), str(args.encoder_file)
 
     full_levels = (
         int(args.full_levels)
@@ -156,7 +179,11 @@ def build_svd_encoders(args, output_dir, couplings, frequencies, phonon_cutoffs)
         )
     if args.encoding_strategy == "identity":
         return (
-            identity_phonon_encoders(couplings.shape[1], full_levels, args.encoded_levels),
+            identity_phonon_encoders(
+                electron_phonon_mode_count(couplings),
+                full_levels,
+                args.encoded_levels,
+            ),
             "",
         )
 

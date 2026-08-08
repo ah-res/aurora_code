@@ -101,6 +101,17 @@ def _initial_encoders(n_modes, full_phonon_levels, encoded_phonon_levels, encode
     return normalized
 
 
+def _coupling_n_modes(couplings):
+    couplings = np.asarray(couplings)
+    if couplings.ndim == 1:
+        return 1
+    if couplings.ndim == 2:
+        return couplings.shape[1]
+    if couplings.ndim == 3:
+        return couplings.shape[2]
+    raise ValueError("couplings must be a 2D matrix or 3D one-body tensor.")
+
+
 def optimize_molecular_phonon_encoders(
     electronic_hamiltonian,
     states,
@@ -118,13 +129,13 @@ def optimize_molecular_phonon_encoders(
     backend="scipy",
 ):
     """Optimize molecular local phonon encoders by exact encoded-state updates."""
-    couplings = np.asarray(couplings, dtype=float)
+    couplings = np.asarray(couplings)
     if couplings.ndim == 1:
         couplings = couplings[:, None]
     frequencies = np.asarray(phonon_frequencies, dtype=float).reshape(-1)
-    if couplings.ndim != 2:
-        raise ValueError("couplings must be a 2D matrix.")
-    if couplings.shape[1] != frequencies.size:
+    if couplings.ndim not in (2, 3):
+        raise ValueError("couplings must be a 2D matrix or 3D one-body tensor.")
+    if _coupling_n_modes(couplings) != frequencies.size:
         raise ValueError("couplings and phonon_frequencies must have same modes.")
     full_phonon_levels = int(full_phonon_levels)
     encoded_phonon_levels = int(encoded_phonon_levels)
@@ -136,7 +147,7 @@ def optimize_molecular_phonon_encoders(
     if backend not in {"scipy", "cupy", "auto"}:
         raise ValueError("encoder backend must be 'scipy', 'cupy', or 'auto'.")
 
-    n_modes = int(couplings.shape[1])
+    n_modes = int(_coupling_n_modes(couplings))
     encoders = _initial_encoders(
         n_modes,
         full_phonon_levels,
@@ -387,13 +398,13 @@ def svd_molecular_phonon_encoders(
     backend="scipy",
 ):
     """Build molecular local phonon encoders from half-encoded SVD sweeps."""
-    couplings = np.asarray(couplings, dtype=float)
+    couplings = np.asarray(couplings)
     if couplings.ndim == 1:
         couplings = couplings[:, None]
     frequencies = np.asarray(phonon_frequencies, dtype=float).reshape(-1)
-    if couplings.ndim != 2:
-        raise ValueError("couplings must be a 2D matrix.")
-    if couplings.shape[1] != frequencies.size:
+    if couplings.ndim not in (2, 3):
+        raise ValueError("couplings must be a 2D matrix or 3D one-body tensor.")
+    if _coupling_n_modes(couplings) != frequencies.size:
         raise ValueError("couplings and phonon_frequencies must have same modes.")
     full_phonon_levels = int(full_phonon_levels)
     encoded_phonon_levels = int(encoded_phonon_levels)
@@ -416,7 +427,7 @@ def svd_molecular_phonon_encoders(
     if backend not in {"scipy", "cupy", "auto"}:
         raise ValueError("encoder backend must be 'scipy', 'cupy', or 'auto'.")
 
-    n_modes = int(couplings.shape[1])
+    n_modes = int(_coupling_n_modes(couplings))
     n_electron_states = int(np.asarray(states).shape[0])
     encoders = _initial_encoders(
         n_modes,

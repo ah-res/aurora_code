@@ -1,0 +1,2 @@
+C0s,N_cutoff,broadening_ev,build_elapsed_s,data_name,dimension,encoder_file,encoding,encoding_strategy,ground_elapsed_s,ground_energy,ground_residual,n_points,nnz,phonon_cutoffs,phonon_widths,selected_modes,spectrum_elapsed_s,workflow,xlim
+1.7915248703684221e+00,8,0.0,1.4871635069139302,H2_1_sto3g_2_2_pyscf,32,,False,,0.021289093885570765,-1.2806126926899932,1.2728306355346673e-15,120,120,7,3,0,0.0008466090075671673,elph_qubit_mkct_unencoded,50.0

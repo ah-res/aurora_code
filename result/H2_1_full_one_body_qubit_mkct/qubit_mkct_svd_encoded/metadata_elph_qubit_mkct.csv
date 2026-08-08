@@ -1,0 +1,2 @@
+C0s,N_cutoff,broadening_ev,build_elapsed_s,data_name,dimension,encoder_file,encoding,encoding_strategy,ground_elapsed_s,ground_energy,ground_residual,n_points,nnz,phonon_cutoffs,phonon_widths,selected_modes,spectrum_elapsed_s,workflow,xlim
+1.7915248703684221e+00,8,0.0,0.019942243117839098,H2_1_sto3g_2_2_pyscf,16,result/H2_1_full_one_body_qubit_mkct/qubit_mkct_svd_encoded/svd_encoders.npz,True,svd,0.0002000918611884117,-1.2806126926899928,5.995586992053714e-16,120,80,7,2,0,0.0007993690669536591,elph_qubit_mkct_encoded,50.0

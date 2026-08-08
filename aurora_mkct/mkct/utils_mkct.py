@@ -15,6 +15,7 @@ from aurora_mkct.elph import (
     build_encoded_conventional_electron_phonon_hamiltonian,
     build_electron_phonon_hamiltonian,
     calculate_pyscf_eph_couplings_and_frequencies,
+    exact_ground_state,
     export_elph_nqs_artifacts,
     export_elph_vmc_nqs_artifacts,
     lift_electronic_state_to_elph,
@@ -39,6 +40,17 @@ def _encoder_digest(phonon_encoders):
         digest.update(np.asarray(matrix.shape, dtype=np.int64).tobytes())
         digest.update(matrix.view(np.float64).tobytes())
     return digest.hexdigest()[:12]
+
+
+def _coupling_n_modes(couplings):
+    couplings = np.asarray(couplings)
+    if couplings.ndim == 1:
+        return 1
+    if couplings.ndim == 2:
+        return couplings.shape[1]
+    if couplings.ndim == 3:
+        return couplings.shape[2]
+    raise ValueError("couplings must be a 2D matrix or 3D one-body tensor.")
 
 
 def _existing_nqs_artifact(prefix, data_name, suffix):
@@ -389,7 +401,7 @@ def export_mkct_elph_nqs_artifacts(
             )
         )
     else:
-        resolved_couplings = np.asarray(couplings, dtype=float)
+        resolved_couplings = np.asarray(couplings)
         if phonon_frequencies is None:
             _, resolved_frequencies = calculate_pyscf_eph_couplings_and_frequencies(
                 data_name, path_root=path_root
@@ -398,11 +410,12 @@ def export_mkct_elph_nqs_artifacts(
             resolved_frequencies = np.asarray(phonon_frequencies, dtype=float)
     if resolved_couplings.ndim == 1:
         resolved_couplings = resolved_couplings[:, None]
+    n_coupling_modes = _coupling_n_modes(resolved_couplings)
     resolved_cutoffs = parse_phonon_cutoffs(
-        phonon_cutoffs, n_modes=resolved_couplings.shape[1]
+        phonon_cutoffs, n_modes=n_coupling_modes
     )
     resolved_frequencies = np.asarray(resolved_frequencies, dtype=float).reshape(-1)
-    if resolved_frequencies.size != resolved_couplings.shape[1]:
+    if resolved_frequencies.size != n_coupling_modes:
         raise ValueError("phonon_frequencies must match selected coupling modes.")
     states = load_active_space_states(data_name, path_root=path_root)
     artifact_variant = _elph_nqs_encoder_variant_tag(
@@ -411,6 +424,15 @@ def export_mkct_elph_nqs_artifacts(
         ),
         phonon_encoders=phonon_encoders,
     )
+    if nqs_backend != "vmc" and int(vmc_exact_init_epochs) > 0:
+        artifact_variant = "_".join(
+            part
+            for part in (
+                artifact_variant,
+                _artifact_label_tag(f"exactinit_{vmc_exact_init_epochs}"),
+            )
+            if part is not None
+        )
     if nqs_backend == "vmc":
         if not use_qubit_phonon_nqs:
             raise ValueError("ELPH VMC backend requires use_qubit_phonon_nqs=True.")
@@ -568,6 +590,23 @@ def export_mkct_elph_nqs_artifacts(
             initial_state = _lift_electronic_state_to_encoded_elph(
                 electronic_initial_state, basis, phonon_encoders
             )
+    effective_init_epochs = int(init_epochs)
+    if nqs_backend != "vmc" and int(vmc_exact_init_epochs) > 0:
+        print(
+            "ELPH-NQS exact supervised initialization target: "
+            f"backend={nqs_backend}, epochs={int(vmc_exact_init_epochs)}.",
+            flush=True,
+        )
+        exact_energy, exact_state = exact_ground_state(
+            hamiltonian, initial_state=initial_state
+        )
+        initial_state = exact_state
+        effective_init_epochs = int(vmc_exact_init_epochs)
+        print(
+            "ELPH-NQS exact supervised initialization target built: "
+            f"E={exact_energy:.12f}.",
+            flush=True,
+        )
     summary = export_elph_nqs_artifacts(
         data_name,
         hamiltonian,
@@ -581,7 +620,7 @@ def export_mkct_elph_nqs_artifacts(
         seed=seed,
         max_dense_dimension=max_dense_dimension,
         initial_state=initial_state,
-        init_epochs=init_epochs,
+        init_epochs=effective_init_epochs,
         use_qubit_phonon_nqs=use_qubit_phonon_nqs,
         artifact_variant=artifact_variant,
     )
@@ -1041,6 +1080,15 @@ def MKCT_NQS_ELPH_AS(
         ),
         phonon_encoders=elph_phonon_encoders,
     )
+    if elph_nqs_backend != "vmc" and int(elph_vmc_exact_init_epochs) > 0:
+        artifact_variant = "_".join(
+            part
+            for part in (
+                artifact_variant,
+                _artifact_label_tag(f"exactinit_{elph_vmc_exact_init_epochs}"),
+            )
+            if part is not None
+        )
     if elph_nqs_backend == "vmc":
         if elph_vmc_phonon_parameterization not in {"qubit", "modewise"}:
             raise ValueError(
