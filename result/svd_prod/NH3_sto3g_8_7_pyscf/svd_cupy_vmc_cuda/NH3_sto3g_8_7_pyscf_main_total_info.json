@@ -1,0 +1,64 @@
+{
+  "data_name": "NH3_sto3g_8_7_pyscf",
+  "structure_name": "NH3",
+  "basis": "sto-3g",
+  "active_electrons": 8,
+  "active_orbitals": 7,
+  "sector_dimension": 1225,
+  "elph_info": {
+    "MKCT-NQS-ELPH-ENC": {
+      "N_cutoff": null,
+      "cutoff_tolerance": 0.001,
+      "history": [],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": NaN,
+      "lanczos_scale": NaN,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "qphonon_vmc_enc_f8_r4_h3299f0e99d0d",
+      "elph_nqs_result_variant": "qphonon_vmc_enc_f8_r4_h3299f0e99d0d",
+      "elph_nqs_exported": false,
+      "elph_nqs_export_skipped": true,
+      "elph_nqs_skip_reason": "ELPH VMC export requires full restricted-basis enumeration for MKCT; dimension 1254400 exceeds max_export_dimension.",
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 2.007490764997783,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 0.0,
+      "elph_nqs_sampling": {
+        "physical_unique_limit": 1254400,
+        "max_export_dimension": 200000
+      }
+    },
+    "MKCT-NQS-ELPH": {
+      "N_cutoff": null,
+      "cutoff_tolerance": 0.001,
+      "history": [],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": NaN,
+      "lanczos_scale": NaN,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "qphonon_vmc",
+      "elph_nqs_result_variant": "qphonon_vmc",
+      "elph_nqs_exported": false,
+      "elph_nqs_export_skipped": true,
+      "elph_nqs_skip_reason": "ELPH VMC export requires full restricted-basis enumeration for MKCT; dimension 40140800 exceeds max_export_dimension.",
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 67.44747795700096,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 0.0,
+      "elph_nqs_sampling": {
+        "physical_unique_limit": 40140800,
+        "max_export_dimension": 200000
+      }
+    }
+  }
+}
