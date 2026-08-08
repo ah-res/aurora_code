@@ -1,0 +1,590 @@
+{
+  "data_name": "N2_sto3g_10_8_pyscf",
+  "structure_name": "N2",
+  "basis": "sto-3g",
+  "active_electrons": 10,
+  "active_orbitals": 8,
+  "sector_dimension": 3136,
+  "elph_info": {
+    "MKCT-NQS-ELPH-ENC": {
+      "N_cutoff": 1990,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.008111552753819482
+        ],
+        [
+          50,
+          0.00933880004715442
+        ],
+        [
+          70,
+          0.009454715675133556
+        ],
+        [
+          90,
+          0.009008954994860511
+        ],
+        [
+          110,
+          0.008750963311938165
+        ],
+        [
+          130,
+          0.009056889529821048
+        ],
+        [
+          150,
+          0.008656306882613212
+        ],
+        [
+          170,
+          0.008151698035729894
+        ],
+        [
+          190,
+          0.00789650968042545
+        ],
+        [
+          210,
+          0.00853499756396934
+        ],
+        [
+          230,
+          0.008498213090144837
+        ],
+        [
+          250,
+          0.007717153895790348
+        ],
+        [
+          270,
+          0.007627393628261205
+        ],
+        [
+          290,
+          0.007312671213171272
+        ],
+        [
+          310,
+          0.007621578426689015
+        ],
+        [
+          330,
+          0.007696220352514152
+        ],
+        [
+          350,
+          0.007397468436368314
+        ],
+        [
+          370,
+          0.007299474915374322
+        ],
+        [
+          390,
+          0.0072956510851190605
+        ],
+        [
+          410,
+          0.006859457154993763
+        ],
+        [
+          430,
+          0.006884722925953879
+        ],
+        [
+          450,
+          0.006774304662597388
+        ],
+        [
+          470,
+          0.006858343308506945
+        ],
+        [
+          490,
+          0.006600403519997747
+        ],
+        [
+          510,
+          0.006046078209831318
+        ],
+        [
+          530,
+          0.006288174673403716
+        ],
+        [
+          550,
+          0.006173933415333973
+        ],
+        [
+          570,
+          0.006052486373630398
+        ],
+        [
+          590,
+          0.0065023799526266945
+        ],
+        [
+          610,
+          0.006184157302419843
+        ],
+        [
+          630,
+          0.005629684262312868
+        ],
+        [
+          650,
+          0.006168764781723798
+        ],
+        [
+          670,
+          0.005869413728537472
+        ],
+        [
+          690,
+          0.006246538909077261
+        ],
+        [
+          710,
+          0.004999995916586957
+        ],
+        [
+          730,
+          0.005016563080652732
+        ],
+        [
+          750,
+          0.005247300479234024
+        ],
+        [
+          770,
+          0.005251618244364643
+        ],
+        [
+          790,
+          0.005055536468014677
+        ],
+        [
+          810,
+          0.005327867663798652
+        ],
+        [
+          830,
+          0.004478527670525373
+        ],
+        [
+          850,
+          0.004185592914203737
+        ],
+        [
+          870,
+          0.004262024774284871
+        ],
+        [
+          890,
+          0.004428118981315627
+        ],
+        [
+          910,
+          0.004769176213254276
+        ],
+        [
+          930,
+          0.004373919679414523
+        ],
+        [
+          950,
+          0.004073401215463779
+        ],
+        [
+          970,
+          0.004005001908785098
+        ],
+        [
+          990,
+          0.00365321152932294
+        ],
+        [
+          1010,
+          0.00489709684031243
+        ],
+        [
+          1030,
+          0.0036904273723437405
+        ],
+        [
+          1050,
+          0.003861121163668424
+        ],
+        [
+          1070,
+          0.0034739779701383052
+        ],
+        [
+          1090,
+          0.0040085841619413864
+        ],
+        [
+          1110,
+          0.003782741709594832
+        ],
+        [
+          1130,
+          0.0031848974120021007
+        ],
+        [
+          1150,
+          0.0030650550617391595
+        ],
+        [
+          1170,
+          0.00311075944931951
+        ],
+        [
+          1190,
+          0.003312703074461619
+        ],
+        [
+          1210,
+          0.0028388621549686483
+        ],
+        [
+          1230,
+          0.003048256118311982
+        ],
+        [
+          1250,
+          0.003325549882913709
+        ],
+        [
+          1270,
+          0.0031392973767255653
+        ],
+        [
+          1290,
+          0.0028260387556359933
+        ],
+        [
+          1310,
+          0.002751342762888443
+        ],
+        [
+          1330,
+          0.003038512803530036
+        ],
+        [
+          1350,
+          0.0027453474076718698
+        ],
+        [
+          1370,
+          0.002592503466648524
+        ],
+        [
+          1390,
+          0.002486071298124746
+        ],
+        [
+          1410,
+          0.0022236116146896094
+        ],
+        [
+          1430,
+          0.0025470177612119133
+        ],
+        [
+          1450,
+          0.0022896838888970057
+        ],
+        [
+          1470,
+          0.001744208090239964
+        ],
+        [
+          1490,
+          0.0019280273411923894
+        ],
+        [
+          1510,
+          0.0018057574961325576
+        ],
+        [
+          1530,
+          0.0017250780208634313
+        ],
+        [
+          1550,
+          0.0021007824698245497
+        ],
+        [
+          1570,
+          0.0016542634011367872
+        ],
+        [
+          1590,
+          0.0018452291201206358
+        ],
+        [
+          1610,
+          0.0017813053363313423
+        ],
+        [
+          1630,
+          0.0016712231604572897
+        ],
+        [
+          1650,
+          0.0014841140334129694
+        ],
+        [
+          1670,
+          0.001666264972346959
+        ],
+        [
+          1690,
+          0.001548296197473606
+        ],
+        [
+          1710,
+          0.0014979404073811326
+        ],
+        [
+          1730,
+          0.0015691271378511084
+        ],
+        [
+          1750,
+          0.001778303288844268
+        ],
+        [
+          1770,
+          0.00149085792674638
+        ],
+        [
+          1790,
+          0.0014686026494732656
+        ],
+        [
+          1810,
+          0.0013725565921178047
+        ],
+        [
+          1830,
+          0.001126610390015336
+        ],
+        [
+          1850,
+          0.0012438400475806458
+        ],
+        [
+          1870,
+          0.0012007372446089083
+        ],
+        [
+          1890,
+          0.0013857226590896045
+        ],
+        [
+          1910,
+          0.0013342550799720766
+        ],
+        [
+          1930,
+          0.0011907370563972815
+        ],
+        [
+          1950,
+          0.0011526178256481441
+        ],
+        [
+          1970,
+          0.0011914530501130362
+        ],
+        [
+          1990,
+          0.0009484405412006396
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "mphonon_vmc_enc_f8_r4_h5114e55c14a4_initloss_normalized_state_exactinit_1000_opt_sampled-sr_srdamp_0.01_srmax_1",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "mphonon_vmc_enc_f8_r4_h5114e55c14a4_initloss_normalized_state_exactinit_1000_opt_sampled-sr_srdamp_0.01_srmax_1",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 1045.2628499179991,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 949.5162411500005,
+      "elph_nqs_training_history": "./molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h5114e55c14a4_initloss_normalized_state_exactinit_1000_opt_sampled_sr_srdamp_0_01_srmax_1_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h5114e55c14a4_initloss_normalized_state_exactinit_1000_opt_sampled_sr_srdamp_0_01_srmax_1_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h5114e55c14a4_initloss_normalized_state_exactinit_1000_opt_sampled_sr_srdamp_0_01_srmax_1_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 5600,
+        "n_samples_max": 56000,
+        "n_unq_samples_min": 112,
+        "n_unq_samples_max": 224,
+        "probe_n_samples": 5600,
+        "probe_unique": 4,
+        "used_warm_start_probe": true,
+        "physical_unique_limit": 12544,
+        "dimension_unique_floor": 112,
+        "debug_sample_cap": false,
+        "phonon_nqs_parameterization": "modewise",
+        "exact_init_epochs": 1000,
+        "phonon_vacuum_strategy": "physical",
+        "init_loss_mode": "normalized_state",
+        "vmc_optimizer": "sampled-sr",
+        "sr_damping": 0.01,
+        "sr_max_update_norm": 1.0,
+        "export_probe_n_samples": 5600,
+        "export_probe_unique": 25
+      }
+    },
+    "MKCT-NQS-ELPH": {
+      "N_cutoff": 410,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.008305784847360782
+        ],
+        [
+          50,
+          0.00803657768469164
+        ],
+        [
+          70,
+          0.008189415443973011
+        ],
+        [
+          90,
+          0.007127156521817857
+        ],
+        [
+          110,
+          0.006227154745866082
+        ],
+        [
+          130,
+          0.005002840311118156
+        ],
+        [
+          150,
+          0.003704737966983147
+        ],
+        [
+          170,
+          0.0025783430778505948
+        ],
+        [
+          190,
+          0.00290352069441564
+        ],
+        [
+          210,
+          0.003244375907936295
+        ],
+        [
+          230,
+          0.0016538630609223203
+        ],
+        [
+          250,
+          0.002010776192375033
+        ],
+        [
+          270,
+          0.001960435911154004
+        ],
+        [
+          290,
+          0.0019571150145512874
+        ],
+        [
+          310,
+          0.001720134036911631
+        ],
+        [
+          330,
+          0.001770237512937469
+        ],
+        [
+          350,
+          0.0015418020328471977
+        ],
+        [
+          370,
+          0.0015776625285442018
+        ],
+        [
+          390,
+          0.0015056853571803772
+        ],
+        [
+          410,
+          0.000996680283426026
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "mphonon_vmc_initloss_normalized_state_exactinit_1000_opt_sampled-sr_srdamp_0.01_srmax_1",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "mphonon_vmc_initloss_normalized_state_exactinit_1000_opt_sampled-sr_srdamp_0.01_srmax_1",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 1252.019709084001,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 1086.7609768420007,
+      "elph_nqs_training_history": "./molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_elph_NQS_mphonon_vmc_initloss_normalized_state_exactinit_1000_opt_sampled_sr_srdamp_0_01_srmax_1_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_elph_NQS_mphonon_vmc_initloss_normalized_state_exactinit_1000_opt_sampled_sr_srdamp_0_01_srmax_1_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_elph_NQS_mphonon_vmc_initloss_normalized_state_exactinit_1000_opt_sampled_sr_srdamp_0_01_srmax_1_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 7950,
+        "n_samples_max": 79500,
+        "n_unq_samples_min": 159,
+        "n_unq_samples_max": 318,
+        "probe_n_samples": 7950,
+        "probe_unique": 10,
+        "used_warm_start_probe": true,
+        "physical_unique_limit": 25088,
+        "dimension_unique_floor": 159,
+        "debug_sample_cap": false,
+        "phonon_nqs_parameterization": "modewise",
+        "exact_init_epochs": 1000,
+        "phonon_vacuum_strategy": "physical",
+        "init_loss_mode": "normalized_state",
+        "vmc_optimizer": "sampled-sr",
+        "sr_damping": 0.01,
+        "sr_max_update_norm": 1.0,
+        "export_probe_n_samples": 7950,
+        "export_probe_unique": 15
+      }
+    }
+  }
+}

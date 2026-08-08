@@ -7,19 +7,19 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${REPO_ROOT}"
 
-PYTHON_BIN="${PYTHON_BIN:-/home/ah494165/miniforge3/envs/KPNQS/bin/python}"
-MOL_NAME="${MOL_NAME:-H2O}"
+PYTHON_BIN="${PYTHON_BIN:-/home/ubuntu/miniconda3/envs/mkct/bin/python}"
+MOL_NAME="${MOL_NAME:-N2}"
 BASIS="${BASIS:-sto-3g}"
-ACTIVE_ELECTRONS="${ACTIVE_ELECTRONS:-8}"
-ACTIVE_ORBITALS="${ACTIVE_ORBITALS:-6}"
+ACTIVE_ELECTRONS="${ACTIVE_ELECTRONS:-10}"
+ACTIVE_ORBITALS="${ACTIVE_ORBITALS:-8}"
 BACKEND="${BACKEND:-pyscf}"
 NQS_DEVICE="${NQS_DEVICE:-cuda}"
 ELPH_ENCODER_STRATEGY="${ELPH_ENCODER_STRATEGY:-svd}"
 ELPH_ENCODER_BACKEND="${ELPH_ENCODER_BACKEND:-cupy}"
 
 MOLECULE_TAG="${MOLECULE_TAG:-${MOL_NAME}_${BASIS//[^A-Za-z0-9]/}_${ACTIVE_ELECTRONS}_${ACTIVE_ORBITALS}_${BACKEND}}"
-RESULT_ROOT="${RESULT_ROOT:-result/${MOLECULE_TAG}_sr_vmc_epoch_benchmark}"
-LOG_ROOT="${LOG_ROOT:-result/logs/${MOLECULE_TAG}_sr_vmc_epoch_benchmark}"
+RESULT_ROOT="${RESULT_ROOT:-result/${MOLECULE_TAG}_sr_vmc_epoch_benchmark_sr0_001}"
+LOG_ROOT="${LOG_ROOT:-result/logs/${MOLECULE_TAG}_sr_vmc_epoch_benchmark0_001}"
 
 # Override from the environment, e.g.
 #   EPOCH_GRID="0 25 50 75 100 150" bash py_scripts/benchmark_h2o_sr_vmc_epochs.sh
@@ -49,7 +49,7 @@ for vmc_epochs in ${EPOCH_GRID}; do
         --elph-vmc-exact-init-epochs 1000 \
         --elph-vmc-train-epochs "${vmc_epochs}" \
         --elph-vmc-optimizer sampled-sr \
-        --elph-vmc-sr-damping 1e-2 \
+        --elph-vmc-sr-damping 1e-3 \
         --elph-vmc-sr-max-update-norm 1 \
         --elph-encoder-strategy "${ELPH_ENCODER_STRATEGY}" \
         --elph-encoder-backend "${ELPH_ENCODER_BACKEND}" \

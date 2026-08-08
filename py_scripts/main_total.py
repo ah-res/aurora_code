@@ -103,11 +103,11 @@ def parse_args():
             "Defaults to --elph-nqs-train-epochs."
         ),
     )
-    parser.add_argument("--elph-nqs-lr", type=float, default=0.005)
+    parser.add_argument("--elph-nqs-lr", type=float, default=0.001)
     parser.add_argument("--elph-nqs-seed", type=int, default=0)
     parser.add_argument("--elph-nqs-hidden-size", type=int, default=16)
     parser.add_argument("--elph-nqs-max-enumerated-dim", type=int, default=200000)
-    parser.add_argument("--elph-nqs-init-epochs", type=int, default=100)
+    parser.add_argument("--elph-nqs-init-epochs", type=int, default=0)
     parser.add_argument(
         "--elph-nqs-backend",
         choices=("vmc", "enumerated"),
@@ -163,7 +163,7 @@ def parse_args():
     parser.add_argument(
         "--elph-encoder-strategy",
         choices=("variational", "svd", "identity"),
-        default="variational",
+        default="svd",
         help=(
             "How to construct stage-d molecular phonon encoders when no "
             "--elph-encoder-file is provided. 'svd' uses local Schmidt vectors "
@@ -216,7 +216,7 @@ def parse_args():
     parser.add_argument(
         "--elph-encoder-backend",
         choices=("scipy", "cupy", "auto"),
-        default="scipy",
+        default="auto",
         help=(
             "Backend for exact eigensolves inside molecular encoder optimization. "
             "'cupy' requires cupy/cupyx; 'auto' falls back to SciPy if unavailable."
