@@ -17,7 +17,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${REPO_ROOT}"
 
-PYTHON_BIN="${PYTHON_BIN:-/home/ah494165/miniforge3/envs/KPNQS/bin/python}"
+PYTHON_BIN="${PYTHON_BIN:-/home/ubuntu/miniconda3/envs/mkct/bin/python}"
 BASIS="${BASIS:-sto-3g}"
 BACKEND="${BACKEND:-pyscf}"
 RESULT_ROOT="${RESULT_ROOT:-result/main_total_elph_suite}"
@@ -49,7 +49,7 @@ ENCODED_PHONON_LEVELS="${ENCODED_PHONON_LEVELS:-4}"
 ELPH_ENCODER_STRATEGY="${ELPH_ENCODER_STRATEGY:-svd}"
 ELPH_ENCODER_BACKEND="${ELPH_ENCODER_BACKEND:-cupy}"
 ELPH_ENCODER_MACROITERATIONS="${ELPH_ENCODER_MACROITERATIONS:-50}"
-ELPH_QUBIT_GROUND_BACKEND="${ELPH_QUBIT_GROUND_BACKEND:-scipy}"
+ELPH_QUBIT_GROUND_BACKEND="${ELPH_QUBIT_GROUND_BACKEND:-auto}"
 ELPH_QUBIT_MKCT_CUTOFF="${ELPH_QUBIT_MKCT_CUTOFF:-70}"
 
 XLIM="${XLIM:-50}"
@@ -64,13 +64,13 @@ mkdir -p "${RESULT_ROOT}" "${LOG_ROOT}" "${MPLCONFIGDIR}"
 
 MOLECULES=(
   "H2_1 2 2"
-  "H2_2 4 4"
-  "N2 10 8"
-  "NH3 8 7"
-  "C2H4O 18 16"
-  "H2O 8 6"
-  "H2S 8 6"
-  "C6H6 30 30"
+ # "H2_2 4 4"
+ # "N2 10 8"
+ # "NH3 8 7"
+ # "C2H4O 18 16"
+ # "H2O 8 6"
+ # "H2S 8 6"
+ # "C6H6 30 30"
 )
 
 failures=()
