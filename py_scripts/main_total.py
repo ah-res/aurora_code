@@ -46,6 +46,34 @@ def parse_args():
     parser.add_argument("--run-label", default="main_total")
     parser.add_argument("--save", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--run-mkct", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument(
+        "--run-mkct-nqs",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
+    parser.add_argument(
+        "--run-mkct-elph-qubit",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Run exact coupled ELPH MKCT in the qubit representation without NQS.",
+    )
+    parser.add_argument(
+        "--run-mkct-elph-qubit-encoded",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Run exact SVD-encoded coupled ELPH MKCT in the qubit representation without NQS.",
+    )
+    parser.add_argument(
+        "--run-mkct-nqs-elph",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
+    parser.add_argument(
+        "--run-mkct-nqs-elph-encoded",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
 
     parser.add_argument(
         "--retrain-nqs",
@@ -87,6 +115,18 @@ def parse_args():
     parser.add_argument("--elph-mode-hr-cutoff", type=float, default=0.01)
     parser.add_argument("--elph-eigsh-tol", type=float, default=1e-10)
     parser.add_argument("--elph-eigsh-maxiter", type=int, default=1000)
+    parser.add_argument("--elph-qubit-mkct-cutoff", type=int, default=70)
+    parser.add_argument(
+        "--elph-qubit-ground-backend",
+        choices=("scipy", "cupy", "auto"),
+        default="scipy",
+    )
+    parser.add_argument("--elph-qubit-broadening-ev", type=float, default=0.0)
+    parser.add_argument(
+        "--elph-qubit-broadening-profile",
+        choices=("gaussian", "lorentzian"),
+        default="gaussian",
+    )
     parser.add_argument(
         "--retrain-elph-nqs",
         action=argparse.BooleanOptionalAction,
@@ -519,6 +559,12 @@ def main():
 
     import matplotlib.pyplot as plt
     from py_scripts.nevergrad_nqs_search import resolve_sampling_defaults
+    from py_scripts.run_elph_qubit_mkct_spectrum import (
+        build_qubit_sparse_problem,
+        build_spectrum as build_qubit_elph_spectrum,
+        save_spectrum as save_qubit_elph_spectrum,
+        solve_ground_state as solve_qubit_elph_ground_state,
+    )
     from aurora_mkct import (
         FCI_AS,
         MKCT_AS,
@@ -547,16 +593,29 @@ def main():
     print("main_total workflow order:")
     if args.run_fci:
         print("  1. FCI")
-    print("  a. MKCT")
-    print("  b. MKCT-NQS")
-    print("  c. MKCT-NQS-ELPH from the trained electronic NQS with phonon encoding")
-    print("  d. MKCT-NQS-ELPH from the trained electronic NQS")
+    if args.run_mkct:
+        print("  a. MKCT")
+    if args.run_mkct_nqs:
+        print("  b. MKCT-NQS")
+    if args.run_mkct_elph_qubit_encoded:
+        print("  c. exact qubit MKCT-ELPH with phonon encoding")
+    if args.run_mkct_elph_qubit:
+        print("  d. exact qubit MKCT-ELPH")
+    if args.run_mkct_nqs_elph_encoded:
+        print("  e. MKCT-NQS-ELPH from the trained electronic NQS with phonon encoding")
+    if args.run_mkct_nqs_elph:
+        print("  f. MKCT-NQS-ELPH from the trained electronic NQS")
 
     if args.dry_run:
         print("Dry run requested; commands will be printed but not executed.")
     if args.elph_nqs_backend == "vmc" and not args.elph_nqs_qubit_phonons:
         print("ELPH-NQS VMC backend selected; enabling qubit phonon labels.")
         args.elph_nqs_qubit_phonons = True
+    args.molecule_root = "molecules"
+    args.output_root = str(Path(args.result_root) / run_label_tag(args.run_label))
+    args.mkct_cutoff = int(args.elph_qubit_mkct_cutoff)
+    args.broadening_ev = float(args.elph_qubit_broadening_ev)
+    args.profile = args.elph_qubit_broadening_profile
     print("Electronic NQS training backend: VMC.")
     print(f"ELPH-NQS training backend: {args.elph_nqs_backend}.")
 
@@ -571,6 +630,7 @@ def main():
         run_ccsd=False,
         run_ccsd_t=True,
     )
+    args.data_name = data_name
     workflow_timings["molecular data"] = time.perf_counter() - start
 
     dataset_dir = Path("molecules") / data_name
@@ -589,6 +649,14 @@ def main():
     run_tag = (
         f"{basis_tag(args.basis)}_"
         f"{active_space_tag(resolved_active_electrons, resolved_active_orbitals)}"
+    )
+    result_dir = Path(args.result_root) / data_name / run_label_tag(args.run_label)
+    result_dir.mkdir(parents=True, exist_ok=True)
+    args.output_root = str(result_dir)
+    needs_electronic_nqs = (
+        args.run_mkct_nqs
+        or args.run_mkct_nqs_elph
+        or args.run_mkct_nqs_elph_encoded
     )
 
     sampling, nqs_output_freq, nqs_lr_lut = resolve_electronic_nqs_hyperparameters(
@@ -703,34 +771,39 @@ def main():
         str(args.nqs_train_epochs),
     ]
 
-    if args.retrain_nqs or not checkpoint.is_file():
-        print("Running electronic NQS training.")
-        print(" ".join(train_command))
-        if not args.dry_run:
-            start = time.perf_counter()
-            subprocess.run(train_command, check=True, env=torch_nqs_subprocess_env())
-            workflow_timings["NQS training"] = time.perf_counter() - start
-    else:
-        print(f"Using existing NQS checkpoint: {checkpoint}")
+    if needs_electronic_nqs:
+        if args.retrain_nqs or not checkpoint.is_file():
+            print("Running electronic NQS training.")
+            print(" ".join(train_command))
+            if not args.dry_run:
+                start = time.perf_counter()
+                subprocess.run(train_command, check=True, env=torch_nqs_subprocess_env())
+                workflow_timings["NQS training"] = time.perf_counter() - start
+        else:
+            print(f"Using existing NQS checkpoint: {checkpoint}")
 
-    if args.retrain_nqs or not nqs_artifacts_ready(dataset_dir, data_name, nqs_artifact_name):
-        print("Running electronic NQS moment/artifact export.")
-        print(" ".join(moments_command))
-        if not args.dry_run:
-            start = time.perf_counter()
-            subprocess.run(moments_command, check=True, env=torch_nqs_subprocess_env())
-            workflow_timings["NQS moment export"] = time.perf_counter() - start
+        if args.retrain_nqs or not nqs_artifacts_ready(dataset_dir, data_name, nqs_artifact_name):
+            print("Running electronic NQS moment/artifact export.")
+            print(" ".join(moments_command))
+            if not args.dry_run:
+                start = time.perf_counter()
+                subprocess.run(moments_command, check=True, env=torch_nqs_subprocess_env())
+                workflow_timings["NQS moment export"] = time.perf_counter() - start
+        else:
+            print("Using existing electronic NQS MKCT artifacts.")
     else:
-        print("Using existing electronic NQS MKCT artifacts.")
+        print("No NQS-dependent methods requested; skipping electronic NQS training/export.")
 
     if args.dry_run:
         return
 
-    state_path = existing_nqs_artifact(dataset_dir, data_name, "psi0.npy", nqs_artifact_name)
-    if not state_path.is_file():
-        raise FileNotFoundError(f"Missing electronic NQS state artifact: {state_path}")
-    electronic_nqs_initial_state = np.load(state_path)
-    print(f"Loaded electronic NQS initial state for ELPH warm-start: {state_path}")
+    electronic_nqs_initial_state = None
+    if needs_electronic_nqs:
+        state_path = existing_nqs_artifact(dataset_dir, data_name, "psi0.npy", nqs_artifact_name)
+        if not state_path.is_file():
+            raise FileNotFoundError(f"Missing electronic NQS state artifact: {state_path}")
+        electronic_nqs_initial_state = np.load(state_path)
+        print(f"Loaded electronic NQS initial state for ELPH warm-start: {state_path}")
 
     def prepare_mkct_elph_modes():
         calculated_couplings, frequencies_hartree = (
@@ -987,182 +1060,278 @@ def main():
     unencoded_coupled_dimension = int(
         sector_dimension * np.prod(unencoded_phonon_dimensions, dtype=np.int64)
     )
-    unencoded_elph_vmc = resolve_elph_vmc_hyperparameters(
-        args,
-        unencoded_coupled_dimension,
-        resolve_sampling_defaults,
-    )
-    print(
-        "Unencoded ELPH VMC requested hyperparameters: "
-        f"dimension={unencoded_coupled_dimension}, "
-        f"train_epochs={args.elph_vmc_train_epochs if args.elph_vmc_train_epochs is not None else args.elph_nqs_train_epochs}, "
-        f"exact_init_epochs={args.elph_vmc_exact_init_epochs}, "
-        f"optimizer={args.elph_vmc_optimizer}, "
-        f"n_samples={format_auto(unencoded_elph_vmc['n_samples'])}, "
-        f"n_samples_max={format_auto(unencoded_elph_vmc['n_samples_max'])}, "
-        f"n_unq_samples_min={format_auto(unencoded_elph_vmc['n_unq_samples_min'])}, "
-        f"n_unq_samples_max={format_auto(unencoded_elph_vmc['n_unq_samples_max'])}, "
-        f"max_export_dim={unencoded_elph_vmc['max_export_dim']}"
-    )
+    if args.run_mkct_nqs_elph:
+        unencoded_elph_vmc = resolve_elph_vmc_hyperparameters(
+            args,
+            unencoded_coupled_dimension,
+            resolve_sampling_defaults,
+        )
+        print(
+            "Unencoded ELPH VMC requested hyperparameters: "
+            f"dimension={unencoded_coupled_dimension}, "
+            f"train_epochs={args.elph_vmc_train_epochs if args.elph_vmc_train_epochs is not None else args.elph_nqs_train_epochs}, "
+            f"exact_init_epochs={args.elph_vmc_exact_init_epochs}, "
+            f"optimizer={args.elph_vmc_optimizer}, "
+            f"n_samples={format_auto(unencoded_elph_vmc['n_samples'])}, "
+            f"n_samples_max={format_auto(unencoded_elph_vmc['n_samples_max'])}, "
+            f"n_unq_samples_min={format_auto(unencoded_elph_vmc['n_unq_samples_min'])}, "
+            f"n_unq_samples_max={format_auto(unencoded_elph_vmc['n_unq_samples_max'])}, "
+            f"max_export_dim={unencoded_elph_vmc['max_export_dim']}"
+        )
+    else:
+        unencoded_elph_vmc = None
 
     if args.run_fci:
         start = time.perf_counter()
         spectra["FCI"] = FCI_AS(data_name, SAVE=False)
         workflow_timings["FCI spectrum"] = time.perf_counter() - start
 
-    start = time.perf_counter()
-    spectra["MKCT"] = MKCT_AS(
-        data_name,
-        XLIM=args.xlim,
-        SAVE=False,
-        n_points=args.n_points,
-        use_nqs=False,
-        cutoff_tolerance=args.spectral_convergence,
-    )
-    workflow_timings["MKCT spectrum"] = time.perf_counter() - start
+    if args.run_mkct:
+        start = time.perf_counter()
+        spectra["MKCT"] = MKCT_AS(
+            data_name,
+            XLIM=args.xlim,
+            SAVE=False,
+            n_points=args.n_points,
+            use_nqs=False,
+            cutoff_tolerance=args.spectral_convergence,
+        )
+        workflow_timings["MKCT spectrum"] = time.perf_counter() - start
 
-    start = time.perf_counter()
-    spectra["MKCT-NQS"] = MKCT_AS(
-        data_name,
-        XLIM=args.xlim,
-        SAVE=False,
-        n_points=args.n_points,
-        use_nqs=True,
-        cutoff_tolerance=args.spectral_convergence,
-    )
-    workflow_timings["MKCT-NQS spectrum"] = time.perf_counter() - start
+    if args.run_mkct_nqs:
+        start = time.perf_counter()
+        spectra["MKCT-NQS"] = MKCT_AS(
+            data_name,
+            XLIM=args.xlim,
+            SAVE=False,
+            n_points=args.n_points,
+            use_nqs=True,
+            cutoff_tolerance=args.spectral_convergence,
+        )
+        workflow_timings["MKCT-NQS spectrum"] = time.perf_counter() - start
 
-    encoded_phonon_encoders, encoded_dimensions = prepare_encoded_elph_stage()
-    encoded_coupled_dimension = int(
-        sector_dimension * np.prod(encoded_dimensions, dtype=np.int64)
+    needs_encoded_elph = (
+        args.run_mkct_elph_qubit_encoded or args.run_mkct_nqs_elph_encoded
     )
-    encoded_elph_vmc = resolve_elph_vmc_hyperparameters(
-        args,
-        encoded_coupled_dimension,
-        resolve_sampling_defaults,
-    )
+    if needs_encoded_elph:
+        encoded_phonon_encoders, encoded_dimensions = prepare_encoded_elph_stage()
+        encoded_coupled_dimension = int(
+            sector_dimension * np.prod(encoded_dimensions, dtype=np.int64)
+        )
+    else:
+        encoded_phonon_encoders = None
+        encoded_dimensions = ()
+        encoded_coupled_dimension = 0
+
+    def run_exact_qubit_elph_stage(method, encoders):
+        start = time.perf_counter()
+        hamiltonian, dipoles, phonon_widths = build_qubit_sparse_problem(
+            args,
+            elph_couplings,
+            elph_frequencies,
+            phonon_cutoffs,
+            encoders,
+        )
+        build_elapsed = time.perf_counter() - start
+        print(
+            f"Built {method} exact qubit ELPH Hamiltonian: "
+            f"dim={hamiltonian.shape[0]}, nnz={hamiltonian.nnz}, "
+            f"phonon_widths={phonon_widths}"
+        )
+        start = time.perf_counter()
+        ground_energy, psi0 = solve_qubit_elph_ground_state(
+            hamiltonian, args.elph_qubit_ground_backend
+        )
+        ground_elapsed = time.perf_counter() - start
+        residual = float(np.linalg.norm(hamiltonian @ psi0 - ground_energy * psi0))
+        print(
+            f"{method} exact qubit ELPH ground state: "
+            f"E0={ground_energy:.12f} Eh; residual={residual:.3e}; "
+            f"solve_time={ground_elapsed:.3f} s"
+        )
+        spectrum = build_qubit_elph_spectrum(
+            hamiltonian,
+            dipoles,
+            psi0,
+            ground_energy,
+            args,
+        )
+        metadata = {
+            "data_name": data_name,
+            "workflow": method,
+            "encoding": bool(encoders is not None),
+            "encoding_strategy": args.elph_encoder_strategy if encoders is not None else "",
+            "encoder_file": args.elph_encoder_file or "",
+            "selected_modes": "",
+            "phonon_cutoffs": ",".join(str(value) for value in phonon_cutoffs),
+            "phonon_widths": ",".join(str(value) for value in phonon_widths),
+            "dimension": int(hamiltonian.shape[0]),
+            "nnz": int(hamiltonian.nnz),
+            "ground_energy": float(ground_energy),
+            "ground_residual": residual,
+            "N_cutoff": int(spectrum["N_cutoff"]),
+            "xlim": float(args.xlim),
+            "n_points": int(args.n_points),
+            "broadening_ev": float(args.elph_qubit_broadening_ev),
+            "build_elapsed_s": float(build_elapsed),
+            "ground_elapsed_s": float(ground_elapsed),
+            "spectrum_elapsed_s": float(0.0),
+            "C0s": ",".join(f"{value:.16e}" for value in spectrum["C0s"]),
+        }
+        if args.save:
+            tag = "qubit_mkct_svd_encoded" if encoders is not None else "qubit_mkct_unencoded"
+            save_qubit_elph_spectrum(result_dir / tag, spectrum, metadata)
+        spectra[method] = (
+            spectrum["energy_ev"],
+            spectrum["isotropic_normalized"],
+        )
+        info[method] = metadata
+        workflow_timings[f"{method} total"] = time.perf_counter() - start + build_elapsed
+
+    if args.run_mkct_elph_qubit_encoded:
+        run_exact_qubit_elph_stage("MKCT-ELPH-QUBIT-ENC", encoded_phonon_encoders)
+
+    if args.run_mkct_elph_qubit:
+        run_exact_qubit_elph_stage("MKCT-ELPH-QUBIT", None)
+
+    if args.run_mkct_nqs_elph_encoded:
+        encoded_elph_vmc = resolve_elph_vmc_hyperparameters(
+            args,
+            encoded_coupled_dimension,
+            resolve_sampling_defaults,
+        )
+    else:
+        encoded_elph_vmc = None
     elph_vmc_train_epochs = (
         args.elph_nqs_train_epochs
         if args.elph_vmc_train_epochs is None
         else int(args.elph_vmc_train_epochs)
     )
-    print(
-        "Encoded ELPH VMC requested hyperparameters: "
-        f"dimension={encoded_coupled_dimension}, "
-        f"train_epochs={elph_vmc_train_epochs}, "
-        f"exact_init_epochs={args.elph_vmc_exact_init_epochs}, "
-        f"optimizer={args.elph_vmc_optimizer}, "
-        f"n_samples={format_auto(encoded_elph_vmc['n_samples'])}, "
-        f"n_samples_max={format_auto(encoded_elph_vmc['n_samples_max'])}, "
-        f"n_unq_samples_min={format_auto(encoded_elph_vmc['n_unq_samples_min'])}, "
-        f"n_unq_samples_max={format_auto(encoded_elph_vmc['n_unq_samples_max'])}, "
-        f"max_export_dim={encoded_elph_vmc['max_export_dim']}"
-    )
-
-    start = time.perf_counter()
-    energy, intensity, encoded_info = MKCT_NQS_ELPH_AS(
-        data_name,
-        XLIM=args.xlim,
-        SAVE=False,
-        n_points=args.n_points,
-        electron_phonon_couplings=elph_couplings,
-        electron_phonon_frequencies=elph_frequencies,
-        phonon_cutoffs=phonon_cutoffs,
-        export_if_missing=True,
-        overwrite_elph_nqs=True if args.retrain_elph_nqs else False,
-        elph_nqs_train_epochs=elph_vmc_train_epochs,
-        elph_nqs_lr=args.elph_nqs_lr,
-        elph_nqs_seed=args.elph_nqs_seed,
-        elph_nqs_hidden_size=(args.elph_nqs_hidden_size,),
-        elph_nqs_max_dense_dimension=args.elph_nqs_max_enumerated_dim,
-        elph_nqs_initial_state=electronic_nqs_initial_state,
-        elph_nqs_init_epochs=args.elph_nqs_init_epochs,
-        elph_phonon_encoders=encoded_phonon_encoders,
-        elph_nqs_qubit_phonons=args.elph_nqs_qubit_phonons,
-        elph_nqs_backend=args.elph_nqs_backend,
-        elph_vmc_n_samples=encoded_elph_vmc["n_samples"],
-        elph_vmc_n_samples_max=encoded_elph_vmc["n_samples_max"],
-        elph_vmc_n_unq_samples_min=encoded_elph_vmc["n_unq_samples_min"],
-        elph_vmc_n_unq_samples_max=encoded_elph_vmc["n_unq_samples_max"],
-        elph_vmc_output_freq=encoded_elph_vmc["output_freq"],
-        elph_vmc_max_export_dimension=encoded_elph_vmc["max_export_dim"],
-        elph_vmc_phonon_parameterization=args.elph_vmc_phonon_parameterization,
-        elph_vmc_exact_init_epochs=args.elph_vmc_exact_init_epochs,
-        elph_vmc_phonon_vacuum_strategy=args.elph_vmc_phonon_vacuum_strategy,
-        elph_vmc_init_loss_mode=args.elph_vmc_init_loss_mode,
-        elph_vmc_optimizer=args.elph_vmc_optimizer,
-        elph_vmc_sr_damping=args.elph_vmc_sr_damping,
-        elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
-        N_cutoff=None,
-        cutoff_tolerance=args.spectral_convergence,
-        return_info=True,
-    )
-    info["MKCT-NQS-ELPH-ENC"] = encoded_info
-    if encoded_info.get("elph_nqs_export_skipped", False):
+    if args.run_mkct_nqs_elph_encoded:
         print(
-            "MKCT-NQS-ELPH encoded spectrum skipped: "
-            f"{encoded_info.get('elph_nqs_skip_reason')}"
+            "Encoded ELPH VMC requested hyperparameters: "
+            f"dimension={encoded_coupled_dimension}, "
+            f"train_epochs={elph_vmc_train_epochs}, "
+            f"exact_init_epochs={args.elph_vmc_exact_init_epochs}, "
+            f"optimizer={args.elph_vmc_optimizer}, "
+            f"n_samples={format_auto(encoded_elph_vmc['n_samples'])}, "
+            f"n_samples_max={format_auto(encoded_elph_vmc['n_samples_max'])}, "
+            f"n_unq_samples_min={format_auto(encoded_elph_vmc['n_unq_samples_min'])}, "
+            f"n_unq_samples_max={format_auto(encoded_elph_vmc['n_unq_samples_max'])}, "
+            f"max_export_dim={encoded_elph_vmc['max_export_dim']}"
         )
-    else:
-        spectra["MKCT-NQS-ELPH-ENC"] = (energy, intensity)
-    workflow_timings["MKCT-NQS-ELPH encoded total"] = time.perf_counter() - start
+        start = time.perf_counter()
+        energy, intensity, encoded_info = MKCT_NQS_ELPH_AS(
+            data_name,
+            XLIM=args.xlim,
+            SAVE=False,
+            n_points=args.n_points,
+            electron_phonon_couplings=elph_couplings,
+            electron_phonon_frequencies=elph_frequencies,
+            phonon_cutoffs=phonon_cutoffs,
+            export_if_missing=True,
+            overwrite_elph_nqs=True if args.retrain_elph_nqs else False,
+            elph_nqs_train_epochs=elph_vmc_train_epochs,
+            elph_nqs_lr=args.elph_nqs_lr,
+            elph_nqs_seed=args.elph_nqs_seed,
+            elph_nqs_hidden_size=(args.elph_nqs_hidden_size,),
+            elph_nqs_max_dense_dimension=args.elph_nqs_max_enumerated_dim,
+            elph_nqs_initial_state=electronic_nqs_initial_state,
+            elph_nqs_init_epochs=args.elph_nqs_init_epochs,
+            elph_phonon_encoders=encoded_phonon_encoders,
+            elph_nqs_qubit_phonons=args.elph_nqs_qubit_phonons,
+            elph_nqs_backend=args.elph_nqs_backend,
+            elph_vmc_n_samples=encoded_elph_vmc["n_samples"],
+            elph_vmc_n_samples_max=encoded_elph_vmc["n_samples_max"],
+            elph_vmc_n_unq_samples_min=encoded_elph_vmc["n_unq_samples_min"],
+            elph_vmc_n_unq_samples_max=encoded_elph_vmc["n_unq_samples_max"],
+            elph_vmc_output_freq=encoded_elph_vmc["output_freq"],
+            elph_vmc_max_export_dimension=encoded_elph_vmc["max_export_dim"],
+            elph_vmc_phonon_parameterization=args.elph_vmc_phonon_parameterization,
+            elph_vmc_exact_init_epochs=args.elph_vmc_exact_init_epochs,
+            elph_vmc_phonon_vacuum_strategy=args.elph_vmc_phonon_vacuum_strategy,
+            elph_vmc_init_loss_mode=args.elph_vmc_init_loss_mode,
+            elph_vmc_optimizer=args.elph_vmc_optimizer,
+            elph_vmc_sr_damping=args.elph_vmc_sr_damping,
+            elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
+            N_cutoff=None,
+            cutoff_tolerance=args.spectral_convergence,
+            return_info=True,
+        )
+        info["MKCT-NQS-ELPH-ENC"] = encoded_info
+        if encoded_info.get("elph_nqs_export_skipped", False):
+            print(
+                "MKCT-NQS-ELPH encoded spectrum skipped: "
+                f"{encoded_info.get('elph_nqs_skip_reason')}"
+            )
+        else:
+            spectra["MKCT-NQS-ELPH-ENC"] = (energy, intensity)
+        workflow_timings["MKCT-NQS-ELPH encoded total"] = time.perf_counter() - start
 
-    start = time.perf_counter()
-    energy, intensity, unencoded_info = MKCT_NQS_ELPH_AS(
-        data_name,
-        XLIM=args.xlim,
-        SAVE=False,
-        n_points=args.n_points,
-        electron_phonon_couplings=elph_couplings,
-        electron_phonon_frequencies=elph_frequencies,
-        phonon_cutoffs=phonon_cutoffs,
-        export_if_missing=True,
-        overwrite_elph_nqs=args.retrain_elph_nqs,
-        elph_nqs_train_epochs=elph_vmc_train_epochs,
-        elph_nqs_lr=args.elph_nqs_lr,
-        elph_nqs_seed=args.elph_nqs_seed,
-        elph_nqs_hidden_size=(args.elph_nqs_hidden_size,),
-        elph_nqs_max_dense_dimension=args.elph_nqs_max_enumerated_dim,
-        elph_nqs_initial_state=electronic_nqs_initial_state,
-        elph_nqs_init_epochs=args.elph_nqs_init_epochs,
-        elph_nqs_qubit_phonons=args.elph_nqs_qubit_phonons,
-        elph_nqs_backend=args.elph_nqs_backend,
-        elph_vmc_n_samples=unencoded_elph_vmc["n_samples"],
-        elph_vmc_n_samples_max=unencoded_elph_vmc["n_samples_max"],
-        elph_vmc_n_unq_samples_min=unencoded_elph_vmc["n_unq_samples_min"],
-        elph_vmc_n_unq_samples_max=unencoded_elph_vmc["n_unq_samples_max"],
-        elph_vmc_output_freq=unencoded_elph_vmc["output_freq"],
-        elph_vmc_max_export_dimension=unencoded_elph_vmc["max_export_dim"],
-        elph_vmc_phonon_parameterization=args.elph_vmc_phonon_parameterization,
-        elph_vmc_exact_init_epochs=args.elph_vmc_exact_init_epochs,
-        elph_vmc_phonon_vacuum_strategy=args.elph_vmc_phonon_vacuum_strategy,
-        elph_vmc_init_loss_mode=args.elph_vmc_init_loss_mode,
-        elph_vmc_optimizer=args.elph_vmc_optimizer,
-        elph_vmc_sr_damping=args.elph_vmc_sr_damping,
-        elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
-        N_cutoff=None,
-        cutoff_tolerance=args.spectral_convergence,
-        return_info=True,
-    )
-    info["MKCT-NQS-ELPH"] = unencoded_info
-    if unencoded_info.get("elph_nqs_export_skipped", False):
-        print(
-            "MKCT-NQS-ELPH spectrum skipped: "
-            f"{unencoded_info.get('elph_nqs_skip_reason')}"
+    if args.run_mkct_nqs_elph:
+        start = time.perf_counter()
+        energy, intensity, unencoded_info = MKCT_NQS_ELPH_AS(
+            data_name,
+            XLIM=args.xlim,
+            SAVE=False,
+            n_points=args.n_points,
+            electron_phonon_couplings=elph_couplings,
+            electron_phonon_frequencies=elph_frequencies,
+            phonon_cutoffs=phonon_cutoffs,
+            export_if_missing=True,
+            overwrite_elph_nqs=args.retrain_elph_nqs,
+            elph_nqs_train_epochs=elph_vmc_train_epochs,
+            elph_nqs_lr=args.elph_nqs_lr,
+            elph_nqs_seed=args.elph_nqs_seed,
+            elph_nqs_hidden_size=(args.elph_nqs_hidden_size,),
+            elph_nqs_max_dense_dimension=args.elph_nqs_max_enumerated_dim,
+            elph_nqs_initial_state=electronic_nqs_initial_state,
+            elph_nqs_init_epochs=args.elph_nqs_init_epochs,
+            elph_nqs_qubit_phonons=args.elph_nqs_qubit_phonons,
+            elph_nqs_backend=args.elph_nqs_backend,
+            elph_vmc_n_samples=unencoded_elph_vmc["n_samples"],
+            elph_vmc_n_samples_max=unencoded_elph_vmc["n_samples_max"],
+            elph_vmc_n_unq_samples_min=unencoded_elph_vmc["n_unq_samples_min"],
+            elph_vmc_n_unq_samples_max=unencoded_elph_vmc["n_unq_samples_max"],
+            elph_vmc_output_freq=unencoded_elph_vmc["output_freq"],
+            elph_vmc_max_export_dimension=unencoded_elph_vmc["max_export_dim"],
+            elph_vmc_phonon_parameterization=args.elph_vmc_phonon_parameterization,
+            elph_vmc_exact_init_epochs=args.elph_vmc_exact_init_epochs,
+            elph_vmc_phonon_vacuum_strategy=args.elph_vmc_phonon_vacuum_strategy,
+            elph_vmc_init_loss_mode=args.elph_vmc_init_loss_mode,
+            elph_vmc_optimizer=args.elph_vmc_optimizer,
+            elph_vmc_sr_damping=args.elph_vmc_sr_damping,
+            elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
+            N_cutoff=None,
+            cutoff_tolerance=args.spectral_convergence,
+            return_info=True,
         )
-    else:
-        spectra["MKCT-NQS-ELPH"] = (energy, intensity)
-    workflow_timings["MKCT-NQS-ELPH total"] = time.perf_counter() - start
+        info["MKCT-NQS-ELPH"] = unencoded_info
+        if unencoded_info.get("elph_nqs_export_skipped", False):
+            print(
+                "MKCT-NQS-ELPH spectrum skipped: "
+                f"{unencoded_info.get('elph_nqs_skip_reason')}"
+            )
+        else:
+            spectra["MKCT-NQS-ELPH"] = (energy, intensity)
+        workflow_timings["MKCT-NQS-ELPH total"] = time.perf_counter() - start
 
     for method, method_info in info.items():
         if method_info.get("elph_nqs_export_skipped", False):
             print(f"{method} skipped: {method_info.get('elph_nqs_skip_reason')}")
             continue
         print(f"{method} N_cutoff/moments used: {method_info['N_cutoff']}")
-        print(
-            f"{method} export/training time: "
-            f"{method_info.get('elph_nqs_export_elapsed_s', 0.0):.3f} s"
-        )
+        if "elph_nqs_export_elapsed_s" in method_info:
+            print(
+                f"{method} export/training time: "
+                f"{method_info.get('elph_nqs_export_elapsed_s', 0.0):.3f} s"
+            )
+        elif "ground_energy" in method_info:
+            print(
+                f"{method} exact qubit dimension={method_info['dimension']}, "
+                f"E0={method_info['ground_energy']:.12f} Eh, "
+                f"residual={method_info['ground_residual']:.3e}"
+            )
 
     print("main_total timings:")
     for stage, elapsed in workflow_timings.items():
@@ -1171,12 +1340,16 @@ def main():
     result_dir = Path(args.result_root) / data_name / run_label_tag(args.run_label)
     result_dir.mkdir(parents=True, exist_ok=True)
     print(f"Run result directory: {result_dir}")
-    copied_training_pdfs = copy_nqs_training_pdfs(
-        result_dir,
-        data_name,
-        run_tag,
-        nqs_dir,
-        info,
+    copied_training_pdfs = (
+        copy_nqs_training_pdfs(
+            result_dir,
+            data_name,
+            run_tag,
+            nqs_dir,
+            info,
+        )
+        if needs_electronic_nqs
+        else []
     )
     for pdf_path in copied_training_pdfs:
         print(f"Copied NQS training PDF to {pdf_path}")
@@ -1185,6 +1358,8 @@ def main():
         "FCI": "FCI",
         "MKCT": "MKCT",
         "MKCT-NQS": "MKCT_NQS",
+        "MKCT-ELPH-QUBIT": "MKCT_ELPH_QUBIT",
+        "MKCT-ELPH-QUBIT-ENC": "MKCT_ELPH_QUBIT_ENC",
         "MKCT-NQS-ELPH": "MKCT_NQS_ELPH",
         "MKCT-NQS-ELPH-ENC": "MKCT_NQS_ELPH_ENC",
     }
@@ -1220,9 +1395,14 @@ def main():
         "FCI": ("--", "FCI"),
         "MKCT": (":", "MKCT"),
         "MKCT-NQS": ("-.", "MKCT-NQS"),
+        "MKCT-ELPH-QUBIT": ("-", "MKCT-ELPH qubit exact"),
+        "MKCT-ELPH-QUBIT-ENC": ("--", "MKCT-ELPH qubit exact encoded"),
         "MKCT-NQS-ELPH": ("-", "MKCT-NQS-ELPH"),
         "MKCT-NQS-ELPH-ENC": ("--", "MKCT-NQS-ELPH encoded"),
     }
+    if not spectra:
+        print("No spectra were requested; main_total finished after setup.")
+        return
     plt.figure(dpi=350)
     for method, (energy, intensity) in spectra.items():
         style, label = plot_styles[method]
