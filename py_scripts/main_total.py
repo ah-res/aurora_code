@@ -94,6 +94,15 @@ def parse_args():
         help="Retrain ELPH-NQS artifacts before MKCT-NQS-ELPH; use --no-retrain-elph-nqs to reuse caches.",
     )
     parser.add_argument("--elph-nqs-train-epochs", type=int, default=3000)
+    parser.add_argument(
+        "--elph-vmc-train-epochs",
+        type=int,
+        default=None,
+        help=(
+            "Number of post-initialization ELPH VMC energy-optimization steps. "
+            "Defaults to --elph-nqs-train-epochs."
+        ),
+    )
     parser.add_argument("--elph-nqs-lr", type=float, default=0.005)
     parser.add_argument("--elph-nqs-seed", type=int, default=0)
     parser.add_argument("--elph-nqs-hidden-size", type=int, default=16)
@@ -117,6 +126,36 @@ def parse_args():
     parser.add_argument("--elph-vmc-n-unq-samples-max", type=int, default=None)
     parser.add_argument("--elph-vmc-output-freq", type=int, default=50)
     parser.add_argument("--elph-vmc-max-export-dim", type=int, default=200000)
+    parser.add_argument(
+        "--elph-vmc-phonon-parameterization",
+        choices=("qubit", "modewise"),
+        default="qubit",
+        help="NQS phonon variable grouping; Hamiltonian remains qubit encoded.",
+    )
+    parser.add_argument(
+        "--elph-vmc-exact-init-epochs",
+        type=int,
+        default=0,
+        help="Optional supervised pretraining epochs against exact encoded/full ELPH ground state.",
+    )
+    parser.add_argument(
+        "--elph-vmc-phonon-vacuum-strategy",
+        choices=("physical", "zero_label"),
+        default="physical",
+    )
+    parser.add_argument(
+        "--elph-vmc-init-loss-mode",
+        choices=("log_phase", "normalized_state"),
+        default="normalized_state",
+    )
+    parser.add_argument(
+        "--elph-vmc-optimizer",
+        choices=("adam", "sampled-sr"),
+        default="adam",
+        help="VMC energy optimizer after optional supervised initialization.",
+    )
+    parser.add_argument("--elph-vmc-sr-damping", type=float, default=1e-3)
+    parser.add_argument("--elph-vmc-sr-max-update-norm", type=float, default=10.0)
 
     parser.add_argument("--encoded-full-phonon-levels", type=int, default=8)
     parser.add_argument("--encoded-phonon-levels", type=int, default=4)
@@ -956,6 +995,9 @@ def main():
     print(
         "Unencoded ELPH VMC requested hyperparameters: "
         f"dimension={unencoded_coupled_dimension}, "
+        f"train_epochs={args.elph_vmc_train_epochs if args.elph_vmc_train_epochs is not None else args.elph_nqs_train_epochs}, "
+        f"exact_init_epochs={args.elph_vmc_exact_init_epochs}, "
+        f"optimizer={args.elph_vmc_optimizer}, "
         f"n_samples={format_auto(unencoded_elph_vmc['n_samples'])}, "
         f"n_samples_max={format_auto(unencoded_elph_vmc['n_samples_max'])}, "
         f"n_unq_samples_min={format_auto(unencoded_elph_vmc['n_unq_samples_min'])}, "
@@ -999,9 +1041,17 @@ def main():
         encoded_coupled_dimension,
         resolve_sampling_defaults,
     )
+    elph_vmc_train_epochs = (
+        args.elph_nqs_train_epochs
+        if args.elph_vmc_train_epochs is None
+        else int(args.elph_vmc_train_epochs)
+    )
     print(
         "Encoded ELPH VMC requested hyperparameters: "
         f"dimension={encoded_coupled_dimension}, "
+        f"train_epochs={elph_vmc_train_epochs}, "
+        f"exact_init_epochs={args.elph_vmc_exact_init_epochs}, "
+        f"optimizer={args.elph_vmc_optimizer}, "
         f"n_samples={format_auto(encoded_elph_vmc['n_samples'])}, "
         f"n_samples_max={format_auto(encoded_elph_vmc['n_samples_max'])}, "
         f"n_unq_samples_min={format_auto(encoded_elph_vmc['n_unq_samples_min'])}, "
@@ -1020,7 +1070,7 @@ def main():
         phonon_cutoffs=phonon_cutoffs,
         export_if_missing=True,
         overwrite_elph_nqs=True if args.retrain_elph_nqs else False,
-        elph_nqs_train_epochs=args.elph_nqs_train_epochs,
+        elph_nqs_train_epochs=elph_vmc_train_epochs,
         elph_nqs_lr=args.elph_nqs_lr,
         elph_nqs_seed=args.elph_nqs_seed,
         elph_nqs_hidden_size=(args.elph_nqs_hidden_size,),
@@ -1036,6 +1086,13 @@ def main():
         elph_vmc_n_unq_samples_max=encoded_elph_vmc["n_unq_samples_max"],
         elph_vmc_output_freq=encoded_elph_vmc["output_freq"],
         elph_vmc_max_export_dimension=encoded_elph_vmc["max_export_dim"],
+        elph_vmc_phonon_parameterization=args.elph_vmc_phonon_parameterization,
+        elph_vmc_exact_init_epochs=args.elph_vmc_exact_init_epochs,
+        elph_vmc_phonon_vacuum_strategy=args.elph_vmc_phonon_vacuum_strategy,
+        elph_vmc_init_loss_mode=args.elph_vmc_init_loss_mode,
+        elph_vmc_optimizer=args.elph_vmc_optimizer,
+        elph_vmc_sr_damping=args.elph_vmc_sr_damping,
+        elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
         N_cutoff=None,
         cutoff_tolerance=args.spectral_convergence,
         return_info=True,
@@ -1061,7 +1118,7 @@ def main():
         phonon_cutoffs=phonon_cutoffs,
         export_if_missing=True,
         overwrite_elph_nqs=args.retrain_elph_nqs,
-        elph_nqs_train_epochs=args.elph_nqs_train_epochs,
+        elph_nqs_train_epochs=elph_vmc_train_epochs,
         elph_nqs_lr=args.elph_nqs_lr,
         elph_nqs_seed=args.elph_nqs_seed,
         elph_nqs_hidden_size=(args.elph_nqs_hidden_size,),
@@ -1076,6 +1133,13 @@ def main():
         elph_vmc_n_unq_samples_max=unencoded_elph_vmc["n_unq_samples_max"],
         elph_vmc_output_freq=unencoded_elph_vmc["output_freq"],
         elph_vmc_max_export_dimension=unencoded_elph_vmc["max_export_dim"],
+        elph_vmc_phonon_parameterization=args.elph_vmc_phonon_parameterization,
+        elph_vmc_exact_init_epochs=args.elph_vmc_exact_init_epochs,
+        elph_vmc_phonon_vacuum_strategy=args.elph_vmc_phonon_vacuum_strategy,
+        elph_vmc_init_loss_mode=args.elph_vmc_init_loss_mode,
+        elph_vmc_optimizer=args.elph_vmc_optimizer,
+        elph_vmc_sr_damping=args.elph_vmc_sr_damping,
+        elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
         N_cutoff=None,
         cutoff_tolerance=args.spectral_convergence,
         return_info=True,

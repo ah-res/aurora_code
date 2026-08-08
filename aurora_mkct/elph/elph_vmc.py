@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import product
+import json
 import math
 import os
 import pickle
@@ -19,6 +20,7 @@ from aurora_mkct.elph.elph_nqs import (
     MixedRadixVariable,
     ProductElectronPhononBasis,
     _encoded_local_operator,
+    exact_ground_state,
     phonon_basis,
     phonon_displacement,
     phonon_number,
@@ -55,6 +57,7 @@ class ElphVMCTrainingResult:
     training_curve_png_path: str | None = None
     training_curve_pdf_path: str | None = None
     sampling: dict | None = None
+    diagnostics: dict | None = None
     export_skipped: bool = False
     skip_reason: str | None = None
 
@@ -312,61 +315,118 @@ class ElphQubitWavefunction:
         return states, counts.float(), probs, self.log_psi(states)
 
 
-def _pretrain_vmc_from_electronic_state(
+class ElphModewisePhononWavefunction(ElphQubitWavefunction):
+    """Autoregressive adapter that treats each phonon mode as one category."""
+
+    def __init__(self, hilbert, phonon_widths, hidden_size=(16,), seed=0):
+        self.hilbert = hilbert
+        self.phonon_widths = tuple(int(width) for width in phonon_widths)
+        if sum(self.phonon_widths) != hilbert.n_phonon_qubits:
+            raise ValueError("phonon_widths do not match the Hilbert phonon width.")
+        variables = [
+            MixedRadixVariable("electron_site", 2, f"e{index}")
+            for index in range(hilbert.n_electronic_qubits)
+        ]
+        variables.extend(
+            MixedRadixVariable("phonon", 2**width, f"ph{mode}")
+            for mode, width in enumerate(self.phonon_widths)
+        )
+        self.model = MixedRadixAutoregressiveNQS(
+            variables, hidden_size=hidden_size, seed=seed
+        ).double()
+
+    def _labels(self, states):
+        bits = torch.as_tensor(states, dtype=torch.long)
+        if self.hilbert.encoding == Encoding.SIGNED:
+            bits = (bits > 0).long()
+        electronic = bits[:, : self.hilbert.n_electronic_qubits]
+        phonon_bits = bits[:, self.hilbert.n_electronic_qubits :]
+        phonon_labels = []
+        offset = 0
+        for width in self.phonon_widths:
+            local_bits = phonon_bits[:, offset : offset + width]
+            weights = torch.as_tensor(
+                2 ** np.arange(width - 1, -1, -1, dtype=np.int64),
+                dtype=torch.long,
+                device=bits.device,
+            )
+            phonon_labels.append((local_bits * weights).sum(dim=1, keepdim=True))
+            offset += width
+        if phonon_labels:
+            return torch.cat([electronic, *phonon_labels], dim=1)
+        return electronic
+
+
+def _pretrain_vmc_to_state(
     wavefunction,
     states,
-    electronic_indices,
-    phonon_indices,
-    electronic_initial_state,
+    target_state,
     n_epochs,
     lr,
     output_freq,
+    description,
+    loss_mode="normalized_state",
 ):
-    """Warm-start ELPH VMC from |electronic NQS> tensor |phonon vacuum>."""
-    electronic_initial_state = np.asarray(
-        electronic_initial_state, dtype=np.complex128
-    ).reshape(-1)
-    if electronic_initial_state.size <= np.max(electronic_indices):
-        raise ValueError("electronic_initial_state is too small for ELPH basis.")
-    electronic_norm = np.linalg.norm(electronic_initial_state)
-    if not np.isfinite(electronic_norm) or electronic_norm == 0.0:
-        raise ValueError("electronic_initial_state has zero or invalid norm.")
-    electronic_initial_state = electronic_initial_state / electronic_norm
-
-    target = np.zeros(electronic_indices.size, dtype=np.complex128)
-    vacuum_mask = phonon_indices == 0
-    target[vacuum_mask] = electronic_initial_state[electronic_indices[vacuum_mask]]
+    target = np.asarray(target_state, dtype=np.complex128).reshape(-1)
     target_norm = np.linalg.norm(target)
     if not np.isfinite(target_norm) or target_norm == 0.0:
-        raise ValueError("lifted ELPH VMC initial state has zero or invalid norm.")
+        raise ValueError("VMC pretraining target has zero or invalid norm.")
     target = target / target_norm
+    if target.size != len(states):
+        raise ValueError("VMC pretraining target dimension does not match states.")
 
+    if loss_mode not in {"log_phase", "normalized_state"}:
+        raise ValueError("loss_mode must be either 'log_phase' or 'normalized_state'.")
     floor = 1e-12
-    target_log_amp = torch.as_tensor(
-        np.log(np.maximum(np.abs(target), floor)), dtype=torch.float64
-    )
-    target_phase = torch.as_tensor(np.angle(target), dtype=torch.float64)
-    phase_mask = torch.as_tensor(np.abs(target) > floor, dtype=torch.bool)
+    if loss_mode == "log_phase":
+        target_log_amp = torch.as_tensor(
+            np.log(np.maximum(np.abs(target), floor)), dtype=torch.float64
+        )
+        target_phase = torch.as_tensor(np.angle(target), dtype=torch.float64)
+        phase_mask = torch.as_tensor(np.abs(target) > floor, dtype=torch.bool)
+        target_complex = None
+    else:
+        target_log_amp = None
+        target_phase = None
+        phase_mask = None
+        target_complex = torch.as_tensor(target, dtype=torch.complex128)
     optimizer = torch.optim.Adam(wavefunction.parameters(), lr=float(lr))
     states = torch.as_tensor(states, dtype=wavefunction.hilbert._state_torch_dtype)
-    batches = torch.arange(states.shape[0]).chunk(max(1, (states.shape[0] - 1) // 50000 + 1))
+    if loss_mode == "log_phase":
+        batches = torch.arange(states.shape[0]).chunk(
+            max(1, (states.shape[0] - 1) // 50000 + 1)
+        )
+    else:
+        batches = (torch.arange(states.shape[0]),)
     print(
-        "Warm-starting ELPH VMC from electronic NQS lifted into the phonon vacuum "
-        f"for {int(n_epochs)} epochs."
+        f"Warm-starting ELPH VMC from {description} for {int(n_epochs)} epochs "
+        f"using {loss_mode} loss."
     )
     started = time.perf_counter()
     for epoch in range(1, int(n_epochs) + 1):
         last_loss = None
         for batch in batches:
             optimizer.zero_grad()
-            log_psi = wavefunction.log_psi(states[batch])
-            loss = F.mse_loss(log_psi[:, 0], target_log_amp[batch])
-            batch_phase_mask = phase_mask[batch]
-            if torch.any(batch_phase_mask):
-                phase_error = torch.sin(
-                    log_psi[batch_phase_mask, 1] - target_phase[batch][batch_phase_mask]
-                )
-                loss = loss + F.mse_loss(phase_error, torch.zeros_like(phase_error))
+            if loss_mode == "log_phase":
+                log_psi = wavefunction.log_psi(states[batch])
+                loss = F.mse_loss(log_psi[:, 0], target_log_amp[batch])
+                batch_phase_mask = phase_mask[batch]
+                if torch.any(batch_phase_mask):
+                    phase_error = torch.sin(
+                        log_psi[batch_phase_mask, 1]
+                        - target_phase[batch][batch_phase_mask]
+                    )
+                    loss = loss + F.mse_loss(
+                        phase_error, torch.zeros_like(phase_error)
+                    )
+            else:
+                psi_components = wavefunction.psi(states[batch])
+                psi = torch.complex(psi_components[:, 0], psi_components[:, 1])
+                norm = torch.linalg.vector_norm(psi)
+                if float(norm.detach().cpu()) == 0.0:
+                    raise ValueError("VMC wavefunction produced a zero pretraining state.")
+                psi = psi / norm
+                loss = torch.mean(torch.abs(psi - target_complex[batch]) ** 2)
             loss.backward()
             optimizer.step()
             last_loss = loss
@@ -379,10 +439,43 @@ def _pretrain_vmc_from_electronic_state(
             started = time.perf_counter()
 
 
+def _pretrain_vmc_from_electronic_state(
+    wavefunction,
+    states,
+    electronic_indices,
+    phonon_indices,
+    electronic_initial_state,
+    phonon_vacuum_amplitudes,
+    n_epochs,
+    lr,
+    output_freq,
+    vacuum_description="the selected phonon vacuum",
+    loss_mode="log_phase",
+):
+    """Warm-start ELPH VMC from |electronic NQS> tensor a phonon state."""
+    target = _lift_electronic_state_to_qubit_hilbert(
+        electronic_initial_state,
+        electronic_indices,
+        phonon_indices,
+        phonon_vacuum_amplitudes=phonon_vacuum_amplitudes,
+    )
+    _pretrain_vmc_to_state(
+        wavefunction,
+        states,
+        target,
+        n_epochs,
+        lr,
+        output_freq,
+        f"electronic NQS lifted into {vacuum_description}",
+        loss_mode=loss_mode,
+    )
+
+
 def _lift_electronic_state_to_qubit_hilbert(
     electronic_initial_state,
     electronic_indices,
     phonon_indices,
+    phonon_vacuum_amplitudes=None,
 ):
     """Lift an electronic state into the sorted ELPH qubit Hilbert ordering."""
     electronic_initial_state = np.asarray(
@@ -395,18 +488,164 @@ def _lift_electronic_state_to_qubit_hilbert(
         raise ValueError("electronic_initial_state has zero or invalid norm.")
     electronic_initial_state = electronic_initial_state / electronic_norm
 
+    if phonon_vacuum_amplitudes is None:
+        phonon_vacuum_amplitudes = np.zeros(
+            int(np.max(phonon_indices, initial=0)) + 1, dtype=np.complex128
+        )
+        phonon_vacuum_amplitudes[0] = 1.0
+    phonon_vacuum_amplitudes = np.asarray(
+        phonon_vacuum_amplitudes, dtype=np.complex128
+    ).reshape(-1)
+    if phonon_vacuum_amplitudes.size <= np.max(phonon_indices):
+        raise ValueError("phonon_vacuum_amplitudes is too small for ELPH basis.")
+    phonon_norm = np.linalg.norm(phonon_vacuum_amplitudes)
+    if not np.isfinite(phonon_norm) or phonon_norm == 0.0:
+        raise ValueError("phonon_vacuum_amplitudes has zero or invalid norm.")
+    phonon_vacuum_amplitudes = phonon_vacuum_amplitudes / phonon_norm
+
     target = np.zeros(electronic_indices.size, dtype=np.complex128)
-    vacuum_mask = phonon_indices == 0
-    target[vacuum_mask] = electronic_initial_state[electronic_indices[vacuum_mask]]
+    target[:] = (
+        electronic_initial_state[electronic_indices]
+        * phonon_vacuum_amplitudes[phonon_indices]
+    )
     target_norm = np.linalg.norm(target)
     if not np.isfinite(target_norm) or target_norm == 0.0:
         raise ValueError("lifted ELPH VMC initial state has zero or invalid norm.")
     return target / target_norm
 
 
+def _encoded_phonon_vacuum_amplitudes(phonon_indices, phonon_widths, phonon_encoders):
+    """Return amplitudes of the physical Fock vacuum in encoded qubit labels."""
+    phonon_indices = np.asarray(phonon_indices, dtype=np.int64).reshape(-1)
+    n_phonon_states = int(np.max(phonon_indices, initial=0)) + 1
+    widths = tuple(int(width) for width in phonon_widths)
+    total_width = int(sum(widths))
+    if phonon_encoders is None:
+        amplitudes = np.zeros(n_phonon_states, dtype=np.complex128)
+        amplitudes[0] = 1.0
+        return amplitudes
+    if len(phonon_encoders) != len(widths):
+        raise ValueError("phonon_encoders and phonon_widths must have same length.")
+    local_vacua = []
+    for mode_index, (encoder, width) in enumerate(zip(phonon_encoders, widths)):
+        encoder = np.asarray(encoder, dtype=np.complex128)
+        if encoder.ndim != 2:
+            raise ValueError(f"phonon encoder {mode_index} must be two-dimensional.")
+        if encoder.shape[1] != 2**width:
+            raise ValueError(
+                f"phonon encoder {mode_index} retained dimension does not match "
+                "its qubit width."
+            )
+        # Encoded basis vector |alpha> = sum_n C[n, alpha] |n>, so
+        # <alpha|0> = C[0, alpha]^*.
+        local_vacua.append(np.conjugate(encoder[0, :]))
+
+    amplitudes = np.empty(n_phonon_states, dtype=np.complex128)
+    mode_offsets = np.cumsum((0,) + widths)
+    shape = (2,) * total_width
+    for phonon_index in range(n_phonon_states):
+        bits = np.asarray(np.unravel_index(phonon_index, shape), dtype=np.int64)
+        amplitude = 1.0 + 0.0j
+        for mode_index, local in enumerate(local_vacua):
+            start = int(mode_offsets[mode_index])
+            stop = int(mode_offsets[mode_index + 1])
+            local_bits = bits[start:stop]
+            alpha = int(np.ravel_multi_index(tuple(local_bits), (2,) * local_bits.size))
+            amplitude *= local[alpha]
+        amplitudes[phonon_index] = amplitude
+    norm = np.linalg.norm(amplitudes)
+    if not np.isfinite(norm) or norm == 0.0:
+        raise ValueError("encoded phonon vacuum amplitudes have invalid norm.")
+    return amplitudes / norm
+
+
+def _phonon_vacuum_amplitudes_by_strategy(
+    phonon_indices,
+    phonon_widths,
+    phonon_encoders,
+    strategy="physical",
+):
+    """Return the warm-start phonon vacuum selected for VMC diagnostics."""
+    if strategy == "physical":
+        return _encoded_phonon_vacuum_amplitudes(
+            phonon_indices,
+            phonon_widths,
+            phonon_encoders,
+        )
+    if strategy == "zero_label":
+        return _encoded_phonon_vacuum_amplitudes(
+            phonon_indices,
+            phonon_widths,
+            None,
+        )
+    raise ValueError("phonon_vacuum_strategy must be 'physical' or 'zero_label'.")
+
+
+def _physical_phonon_vacuum_weight(state, electronic_indices, phonon_indices, vacuum):
+    """Return weight in electronic x physical encoded phonon-vacuum subspace."""
+    state = np.asarray(state, dtype=np.complex128).reshape(-1)
+    electronic_indices = np.asarray(electronic_indices, dtype=np.int64)
+    phonon_indices = np.asarray(phonon_indices, dtype=np.int64)
+    vacuum = np.asarray(vacuum, dtype=np.complex128).reshape(-1)
+    weight = 0.0
+    for electronic_index in np.unique(electronic_indices):
+        mask = electronic_indices == int(electronic_index)
+        amplitude = np.vdot(vacuum[phonon_indices[mask]], state[mask])
+        weight += float(abs(amplitude) ** 2)
+    return weight
+
+
 def _state_energy(state, hamiltonian):
     state = np.asarray(state, dtype=np.complex128).reshape(-1)
     return float(np.real(np.vdot(state, hamiltonian @ state)))
+
+
+def _state_variance(state, hamiltonian):
+    state = np.asarray(state, dtype=np.complex128).reshape(-1)
+    h_state = hamiltonian @ state
+    energy = np.vdot(state, h_state)
+    return float(max(0.0, np.real(np.vdot(h_state, h_state) - energy.conjugate() * energy)))
+
+
+def _response_state_error(psi, psi_exact, dipoles):
+    errors = []
+    overlaps = []
+    for dipole in dipoles:
+        phi = dipole @ psi
+        phi_exact = dipole @ psi_exact
+        phi = phi - np.vdot(psi, phi) * psi
+        phi_exact = phi_exact - np.vdot(psi_exact, phi_exact) * psi_exact
+        norm = np.linalg.norm(phi)
+        exact_norm = np.linalg.norm(phi_exact)
+        if norm <= 0.0 or exact_norm <= 0.0:
+            continue
+        phi = phi / norm
+        phi_exact = phi_exact / exact_norm
+        overlap = np.vdot(phi_exact, phi)
+        phase = overlap / abs(overlap) if abs(overlap) > 0 else 1.0
+        errors.append(float(np.linalg.norm(phi / phase - phi_exact)))
+        overlaps.append(float(abs(overlap) ** 2))
+    if not errors:
+        return {"response_state_error_max": np.nan, "response_state_overlap_min": np.nan}
+    return {
+        "response_state_error_max": float(np.max(errors)),
+        "response_state_overlap_min": float(np.min(overlaps)),
+    }
+
+
+def _exact_state_quality_diagnostics(state, hamiltonian, dipoles):
+    exact_energy, exact_state = exact_ground_state(hamiltonian)
+    energy = _state_energy(state, hamiltonian)
+    overlap = np.vdot(exact_state, state)
+    diagnostics = {
+        "exact_encoded_energy": float(exact_energy),
+        "nqs_energy": float(energy),
+        "delta_E": float(energy - exact_energy),
+        "variance": _state_variance(state, hamiltonian),
+        "fidelity": float(abs(overlap) ** 2),
+    }
+    diagnostics.update(_response_state_error(state, exact_state, dipoles))
+    return diagnostics
 
 
 def _dimension_based_elph_vmc_sampling(coupled_dimension):
@@ -513,6 +752,146 @@ def _resolve_elph_vmc_sampling_after_warm_start(
         "dimension_unique_floor": fallback["n_unq_samples_min"],
         "debug_sample_cap": debug_sample_cap,
     }
+
+
+def _sample_unique_probe(wavefunction, n_samples):
+    """Return unique support size from a small NQS sampling probe."""
+    if n_samples is None or int(n_samples) <= 0:
+        return {"n_samples": 0, "unique": None}
+    states, counts, probs, log_psi = wavefunction.sample(int(n_samples))
+    unique = int(len(states))
+    del states, counts, probs, log_psi
+    return {"n_samples": int(n_samples), "unique": unique}
+
+
+def _trainable_parameters(wavefunction):
+    return [param for param in wavefunction.parameters() if param.requires_grad]
+
+
+def _flatten_optional_grads(grads, params):
+    pieces = []
+    for grad, param in zip(grads, params):
+        if grad is None:
+            pieces.append(torch.zeros_like(param, dtype=torch.float64).reshape(-1))
+        else:
+            pieces.append(grad.detach().to(torch.float64).reshape(-1))
+    return torch.cat(pieces).cpu().numpy()
+
+
+def _apply_flat_update(params, update, lr):
+    offset = 0
+    with torch.no_grad():
+        for param in params:
+            size = param.numel()
+            delta = torch.as_tensor(
+                update[offset : offset + size].reshape(param.shape),
+                dtype=param.dtype,
+                device=param.device,
+            )
+            param.add_(-float(lr) * delta)
+            offset += size
+
+
+def _sampled_sr_step(opt, wavefunction, lr, damping, max_update_norm):
+    """Take one sampled stochastic-reconfiguration step in NQS tangent space."""
+    params = _trainable_parameters(wavefunction)
+    states, counts, _, log_psi = wavefunction.sample(opt.n_samples)
+    weights = counts.detach().cpu().numpy().astype(float)
+    weights = weights / np.sum(weights)
+    state_indices = wavefunction.hilbert.state2idx(states, use_restricted_idxs=False)
+    psi_torch = torch.exp(torch.complex(log_psi[:, 0], log_psi[:, 1]))
+    psi = psi_torch.detach().cpu().numpy().astype(np.complex128)
+    sampled_hamiltonian = opt.pauli_hamiltonian.get_H(state_indices)
+    local_energy = np.asarray(sampled_hamiltonian @ psi, dtype=np.complex128) / psi
+    energy = np.sum(weights * local_energy)
+    centered_energy = local_energy - energy
+
+    derivative_rows = []
+    for state in states:
+        wavefunction.model.zero_grad(set_to_none=True)
+        log_values = wavefunction.log_psi(state.reshape(1, -1))
+        amp_grads = torch.autograd.grad(
+            log_values[0, 0],
+            params,
+            retain_graph=True,
+            allow_unused=True,
+        )
+        phase_grads = torch.autograd.grad(
+            log_values[0, 1],
+            params,
+            retain_graph=False,
+            allow_unused=True,
+        )
+        derivative_rows.append(
+            _flatten_optional_grads(amp_grads, params)
+            + 1j * _flatten_optional_grads(phase_grads, params)
+        )
+    operators = np.asarray(derivative_rows, dtype=np.complex128)
+    mean_operator = np.sum(weights[:, None] * operators, axis=0)
+    centered = operators - mean_operator[None, :]
+
+    gram = (centered * weights[:, None]) @ centered.conj().T
+    gram += float(damping) * np.eye(gram.shape[0], dtype=np.complex128)
+    try:
+        alpha = np.linalg.solve(gram, centered_energy)
+    except np.linalg.LinAlgError:
+        alpha = np.linalg.lstsq(gram, centered_energy, rcond=None)[0]
+    # Parameters are real tensors, so use the real part of the complex update.
+    update = 2.0 * np.real(centered.conj().T @ (weights * alpha))
+    update_norm = float(np.linalg.norm(update))
+    if np.isfinite(update_norm) and update_norm > float(max_update_norm):
+        update *= float(max_update_norm) / update_norm
+    _apply_flat_update(params, update, lr)
+
+    local_energy_variance = float(
+        np.sum(weights * (np.real(local_energy) - np.real(energy)) ** 2)
+    )
+    opt.n_steps += 1
+    opt.n_epochs += 1
+    opt.log[LogKey.E_LOC].append((opt.n_steps, float(np.real(energy))))
+    opt.log[LogKey.E_LOC_VAR].append((opt.n_steps, local_energy_variance))
+    opt.log[LogKey.N_UNIQUE_SAMP].append((opt.n_steps, int(len(states))))
+    opt.log[LogKey.TIME].append((opt.n_steps, opt.run_time))
+    return float(np.real(energy)), local_energy_variance, int(len(states)), update_norm
+
+
+def _run_sampled_sr(
+    opt,
+    wavefunction,
+    n_epochs,
+    lr,
+    damping,
+    max_update_norm,
+    output_freq,
+):
+    """Run sampled SR with the same log keys as PartialSamplingOptimizer."""
+    print(
+        "Training ELPH VMC with sampled stochastic reconfiguration: "
+        f"epochs={int(n_epochs)}, damping={float(damping):.3e}, "
+        f"max_update_norm={float(max_update_norm):.3e}.",
+        flush=True,
+    )
+    started = time.perf_counter()
+    for epoch in range(1, int(n_epochs) + 1):
+        step_started = time.perf_counter()
+        energy, variance, n_unique, update_norm = _sampled_sr_step(
+            opt,
+            wavefunction,
+            lr,
+            damping,
+            max_update_norm,
+        )
+        opt.run_time += time.perf_counter() - step_started
+        if epoch == 1 or epoch % int(output_freq) == 0:
+            elapsed = time.perf_counter() - started
+            print(
+                f"Sampled-SR epoch {opt.n_epochs}: "
+                f"E_loc={energy:.8f}, var={variance:.5e}, "
+                f"unique={n_unique}, update_norm={update_norm:.3e}, "
+                f"elapsed={elapsed:.3f} s",
+                flush=True,
+            )
+            started = time.perf_counter()
 
 
 def _pauli_string_matrix(labels):
@@ -770,8 +1149,17 @@ def export_elph_vmc_nqs_artifacts(
     artifact_variant="qphonon_vmc",
     electronic_initial_state=None,
     init_epochs=0,
+    phonon_nqs_parameterization="qubit",
+    exact_init_epochs=0,
+    phonon_vacuum_strategy="physical",
+    init_loss_mode="normalized_state",
+    vmc_optimizer="adam",
+    sr_damping=1e-3,
+    sr_max_update_norm=10.0,
 ):
     """Train ELPH-NQS with VMC sampling and export MKCT-compatible artifacts."""
+    if vmc_optimizer not in {"adam", "sampled-sr"}:
+        raise ValueError("vmc_optimizer must be either 'adam' or 'sampled-sr'.")
     dataset_dir = os.path.join(path_root, str(data_name))
     dataset_dir_abs = os.path.abspath(dataset_dir)
     os.makedirs(dataset_dir_abs, exist_ok=True)
@@ -787,6 +1175,17 @@ def export_elph_vmc_nqs_artifacts(
     )
     n_phonon_qubits = int(sum(phonon_widths))
     hilbert = ElphQubitHilbert(electronic_states, n_phonon_qubits)
+    physical_phonon_vacuum_amplitudes = _encoded_phonon_vacuum_amplitudes(
+        hilbert.phonon_indices,
+        phonon_widths,
+        phonon_encoders,
+    )
+    warm_start_phonon_vacuum_amplitudes = _phonon_vacuum_amplitudes_by_strategy(
+        hilbert.phonon_indices,
+        phonon_widths,
+        phonon_encoders,
+        strategy=phonon_vacuum_strategy,
+    )
     if hilbert.size > int(max_export_dimension):
         reason = (
             "ELPH VMC export requires full restricted-basis enumeration for MKCT; "
@@ -806,11 +1205,30 @@ def export_elph_vmc_nqs_artifacts(
             sampling={
                 "physical_unique_limit": int(hilbert.size),
                 "max_export_dimension": int(max_export_dimension),
+                "phonon_nqs_parameterization": str(phonon_nqs_parameterization),
+                "phonon_vacuum_strategy": str(phonon_vacuum_strategy),
+                "vmc_optimizer": str(vmc_optimizer),
             },
             export_skipped=True,
             skip_reason=reason,
         )
-    wavefunction = ElphQubitWavefunction(hilbert, hidden_size=hidden_size, seed=seed)
+    if phonon_nqs_parameterization == "qubit":
+        wavefunction = ElphQubitWavefunction(
+            hilbert, hidden_size=hidden_size, seed=seed
+        )
+    elif phonon_nqs_parameterization == "modewise":
+        wavefunction = ElphModewisePhononWavefunction(
+            hilbert,
+            phonon_widths,
+            hidden_size=hidden_size,
+            seed=seed,
+        )
+    else:
+        raise ValueError(
+            "phonon_nqs_parameterization must be either 'qubit' or 'modewise'."
+        )
+    if init_loss_mode not in {"log_phase", "normalized_state"}:
+        raise ValueError("init_loss_mode must be either 'log_phase' or 'normalized_state'.")
     initial_sampling = _resolve_elph_vmc_sampling_after_warm_start(
         wavefunction,
         hilbert.size,
@@ -846,18 +1264,30 @@ def export_elph_vmc_nqs_artifacts(
     opt.pauli_hamiltonian.update_H(full_idxs, check_unseen=True, assume_unique=True)
     opt.pauli_hamiltonian.freeze_H()
     ham_sp = opt.pauli_hamiltonian.get_restricted_H().tocsr()
+    exact_pretrain_state = None
+    exact_pretrain_energy = None
+    if int(exact_init_epochs) > 0:
+        exact_pretrain_energy, exact_pretrain_state = exact_ground_state(ham_sp)
     target_state = None
     if electronic_initial_state is not None:
         target_state = _lift_electronic_state_to_qubit_hilbert(
             electronic_initial_state,
             hilbert.electronic_indices,
             hilbert.phonon_indices,
+            phonon_vacuum_amplitudes=warm_start_phonon_vacuum_amplitudes,
         )
-        # This is the actual variational energy of |NQS_e> tensor |0_ph>.
+        physical_target_weight = _physical_phonon_vacuum_weight(
+            target_state,
+            hilbert.electronic_indices,
+            hilbert.phonon_indices,
+            physical_phonon_vacuum_amplitudes,
+        )
+        # This is the actual variational energy of the selected lifted warm start.
         print(
-            "ELPH VMC lifted electronic-vacuum target: "
+            "ELPH VMC lifted electronic warm-start target: "
             f"E={_state_energy(target_state, ham_sp):.12f}, "
-            f"phonon_vacuum_weight=1.000000.",
+            f"phonon_vacuum_strategy={phonon_vacuum_strategy}, "
+            f"physical_phonon_vacuum_weight={physical_target_weight:.8f}.",
             flush=True,
         )
     if electronic_initial_state is not None and int(init_epochs) > 0:
@@ -867,21 +1297,58 @@ def export_elph_vmc_nqs_artifacts(
             hilbert.electronic_indices,
             hilbert.phonon_indices,
             electronic_initial_state,
+            warm_start_phonon_vacuum_amplitudes,
             init_epochs,
             lr,
             output_freq,
+            (
+                "the physical encoded phonon vacuum"
+                if phonon_vacuum_strategy == "physical"
+                else "the legacy encoded label-0 phonon sector"
+            ),
+            loss_mode=init_loss_mode,
         )
-    if target_state is not None:
+    if exact_pretrain_state is not None:
+        print(
+            "ELPH VMC exact encoded pretraining target: "
+            f"E={float(exact_pretrain_energy):.12f}.",
+            flush=True,
+        )
+        _pretrain_vmc_to_state(
+            wavefunction,
+            states,
+            exact_pretrain_state,
+            exact_init_epochs,
+            lr,
+            output_freq,
+            "the exact encoded electron-phonon ground state",
+            loss_mode="normalized_state",
+        )
+    report_target_state = (
+        exact_pretrain_state if exact_pretrain_state is not None else target_state
+    )
+    report_target_label = (
+        "exact_encoded_ground"
+        if exact_pretrain_state is not None
+        else "electronic_phonon_vacuum"
+    )
+    if report_target_state is not None:
         warm_state = wavefunction.normalized_psi(states)
-        fidelity = abs(np.vdot(target_state, warm_state)) ** 2
+        fidelity = abs(np.vdot(report_target_state, warm_state)) ** 2
         vacuum_weight = float(
-            np.sum(np.abs(warm_state[hilbert.phonon_indices == 0]) ** 2)
+            _physical_phonon_vacuum_weight(
+                warm_state,
+                hilbert.electronic_indices,
+                hilbert.phonon_indices,
+                physical_phonon_vacuum_amplitudes,
+            )
         )
         print(
             "ELPH VMC state before energy optimization: "
             f"E={_state_energy(warm_state, ham_sp):.12f}, "
+            f"target={report_target_label}, "
             f"target_fidelity={fidelity:.8f}, "
-            f"phonon_vacuum_weight={vacuum_weight:.8f}.",
+            f"physical_phonon_vacuum_weight={vacuum_weight:.8f}.",
             flush=True,
         )
     resolved_sampling = _resolve_elph_vmc_sampling_after_warm_start(
@@ -895,6 +1362,15 @@ def export_elph_vmc_nqs_artifacts(
             target_state is not None and int(init_epochs) > 0
         ),
     )
+    resolved_sampling["phonon_nqs_parameterization"] = str(
+        phonon_nqs_parameterization
+    )
+    resolved_sampling["exact_init_epochs"] = int(exact_init_epochs)
+    resolved_sampling["phonon_vacuum_strategy"] = str(phonon_vacuum_strategy)
+    resolved_sampling["init_loss_mode"] = str(init_loss_mode)
+    resolved_sampling["vmc_optimizer"] = str(vmc_optimizer)
+    resolved_sampling["sr_damping"] = float(sr_damping)
+    resolved_sampling["sr_max_update_norm"] = float(sr_max_update_norm)
     opt.n_samples = int(resolved_sampling["n_samples"])
     opt.n_samples_max = int(resolved_sampling["n_samples_max"])
     opt.n_unq_samples_min = int(resolved_sampling["n_unq_samples_min"])
@@ -918,14 +1394,25 @@ def export_elph_vmc_nqs_artifacts(
         )
     started = time.perf_counter()
     if int(train_epochs) > 0:
-        opt.run(
-            int(train_epochs),
-            save_freq=None,
-            save_final=False,
-            output_freq=int(output_freq),
-            track_best_local_energy=True,
-            track_best_exact_energy=hilbert.size <= 5000,
-        )
+        if vmc_optimizer == "adam":
+            opt.run(
+                int(train_epochs),
+                save_freq=None,
+                save_final=False,
+                output_freq=int(output_freq),
+                track_best_local_energy=True,
+                track_best_exact_energy=hilbert.size <= 5000,
+            )
+        else:
+            _run_sampled_sr(
+                opt,
+                wavefunction,
+                int(train_epochs),
+                float(lr),
+                float(sr_damping),
+                float(sr_max_update_norm),
+                int(output_freq),
+            )
     training_elapsed_s = time.perf_counter() - started
     training_paths = _save_elph_vmc_training_curve(
         dataset_dir, data_name, opt, artifact_variant
@@ -985,10 +1472,29 @@ def export_elph_vmc_nqs_artifacts(
                 f"best_sampled_E_loc={best_local_energy:.12f}, "
                 f"best_sampled_exact_E={best_energy:.12f}."
             )
+    export_probe = _sample_unique_probe(wavefunction, opt.n_samples)
+    resolved_sampling["export_probe_n_samples"] = int(export_probe["n_samples"])
+    resolved_sampling["export_probe_unique"] = export_probe["unique"]
+    print(
+        "ELPH VMC export sampling probe: "
+        f"samples={resolved_sampling['export_probe_n_samples']}, "
+        f"unique={resolved_sampling['export_probe_unique']}.",
+        flush=True,
+    )
     dipoles = [
         _lift_electronic_sparse_operator_to_hilbert(dipole, hilbert)
         for dipole in electronic_sparse_dipoles
     ]
+    diagnostics = _exact_state_quality_diagnostics(psi0, ham_sp, dipoles)
+    print(
+        "ELPH VMC exact-state diagnostics: "
+        f"delta_E={diagnostics['delta_E']:.3e}, "
+        f"variance={diagnostics['variance']:.3e}, "
+        f"fidelity={diagnostics['fidelity']:.8f}, "
+        "response_state_error_max="
+        f"{diagnostics['response_state_error_max']:.3e}.",
+        flush=True,
+    )
 
     hamiltonian_path = os.path.join(
         dataset_dir,
@@ -1014,6 +1520,14 @@ def export_elph_vmc_nqs_artifacts(
         pickle.dump(dipoles, handle)
     np.save(state_path, psi0)
     np.save(energy_path, np.asarray([energy, np.nan, 0], dtype=np.complex128))
+    diagnostics_path = os.path.join(
+        dataset_dir,
+        elph_nqs_artifact_name(
+            data_name, "state_diagnostics.json", variant=artifact_variant
+        ),
+    )
+    with open(diagnostics_path, "w") as handle:
+        json.dump(diagnostics, handle, indent=2, sort_keys=True)
     return ElphVMCTrainingResult(
         energy=energy,
         psi0=psi0,
@@ -1028,4 +1542,5 @@ def export_elph_vmc_nqs_artifacts(
         training_curve_png_path=training_paths.get("training_curve_png"),
         training_curve_pdf_path=training_paths.get("training_curve_pdf"),
         sampling=resolved_sampling,
+        diagnostics=diagnostics,
     )

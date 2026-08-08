@@ -1,0 +1,2 @@
+C0s,N_cutoff,broadening_ev,build_elapsed_s,data_name,dimension,encoder_artifact_variant,encoder_file,encoding,encoding_strategy,ground_elapsed_s,ground_energy,n_points,phonon_cutoffs,selected_modes,spectrum_elapsed_s,workflow,xlim
+"6.8240520386543002e-01,1.4657114222160335e+00,1.0090896201267081e+00",30,0.0,0.02198873506858945,H2O_sto3g_8_6_pyscf,3600,qphonon_enc_f8_r4_hf5b1ad28eef0,result/H2O_sto3g_8_6_pyscf/svd_encoder_debug/encoders_macro_003.npz,True,load,0.09258216619491577,-75.4259313605335,300,"7,7","1,2",0.07217346411198378,elph_enumerated_encoded,50.0

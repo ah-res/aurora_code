@@ -1,0 +1,202 @@
+/home/ah494165/.config/matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /tmp/matplotlib-ax8_q2hu because there was an issue with the default path ({configdir}); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+Huang-Rhys mode selection (cutoff=0.01, total_S=9.25599173e+01, target=9.16343181e+01)
+mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
+0, 2849.35825541, 2.012660718380e-02, 9.255991729181e+01, 9.255991729181e+01, KEPT
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1330 terms:
+		--> there are 216 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 624 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+Warm-starting ELPH VMC from the exact encoded electron-phonon ground state for 1000 epochs using normalized_state loss.
+	ELPH VMC warm-start epoch 1: loss=1.59033e-04, elapsed=0.816 s
+	ELPH VMC warm-start epoch 50: loss=1.76632e-05, elapsed=35.765 s
+	ELPH VMC warm-start epoch 100: loss=1.49072e-05, elapsed=36.765 s
+	ELPH VMC warm-start epoch 150: loss=1.32669e-05, elapsed=36.150 s
+	ELPH VMC warm-start epoch 200: loss=6.26174e-06, elapsed=36.080 s
+	ELPH VMC warm-start epoch 250: loss=6.32459e-06, elapsed=36.141 s
+	ELPH VMC warm-start epoch 300: loss=5.89352e-06, elapsed=36.262 s
+	ELPH VMC warm-start epoch 350: loss=5.10228e-06, elapsed=36.267 s
+	ELPH VMC warm-start epoch 400: loss=4.67353e-06, elapsed=35.951 s
+	ELPH VMC warm-start epoch 450: loss=3.66183e-06, elapsed=35.986 s
+	ELPH VMC warm-start epoch 500: loss=3.38752e-06, elapsed=36.068 s
+	ELPH VMC warm-start epoch 550: loss=3.12533e-06, elapsed=35.876 s
+	ELPH VMC warm-start epoch 600: loss=2.81681e-06, elapsed=35.834 s
+	ELPH VMC warm-start epoch 650: loss=2.84618e-06, elapsed=35.647 s
+	ELPH VMC warm-start epoch 700: loss=2.65427e-06, elapsed=35.549 s
+	ELPH VMC warm-start epoch 750: loss=2.62495e-06, elapsed=35.641 s
+	ELPH VMC warm-start epoch 800: loss=2.60257e-06, elapsed=36.065 s
+	ELPH VMC warm-start epoch 850: loss=2.62262e-06, elapsed=36.098 s
+	ELPH VMC warm-start epoch 900: loss=2.94102e-06, elapsed=35.688 s
+	ELPH VMC warm-start epoch 950: loss=2.19452e-06, elapsed=35.902 s
+	ELPH VMC warm-start epoch 1000: loss=2.05984e-06, elapsed=35.679 s
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/stability/opt_0steps_NQS.pth....directory already exists:  /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/stability
+Saved ELPH VMC wavefunction model to /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/stability/opt_0steps_NQS_naqs.pth.
+done.
+Epoch 1 (1 SGD steps with 500.0 samples (23 unq.) : <E>=N/A, <E_loc>=-107.73514 +/- 0.00000, var(<E_loc>)=0.01465, epoch time=0.02s, total time=0.5s			
+Epoch 25 (24 SGD steps with 500.0 samples (23 unq.) : <E>=N/A, <E_loc>=-107.73178 +/- 0.01205, var(<E_loc>)=0.00334, epoch time=0.39s, total time=10.3s			
+Training NAQS energy.  Samples will be weighted by their frequency.
+Epoch 50 (25 SGD steps with 500.0 samples (18 unq.) : <E>=N/A, <E_loc>=-107.73783 +/- 0.00573, var(<E_loc>)=0.00147, epoch time=0.41s, total time=20.7s			
+Training NAQS energy.  Samples will be weighted by their frequency.
+Epoch 75 (25 SGD steps with 500.0 samples (25 unq.) : <E>=N/A, <E_loc>=-107.74052 +/- 0.00490, var(<E_loc>)=0.00269, epoch time=0.42s, total time=31.1s			
+Training NAQS energy.  Samples will be weighted by their frequency.
+	...15 unique samples generated --> increasing batch size to 0.0M at epoch 75.
+Epoch 100 (25 SGD steps with 2.0k samples (38 unq.) : <E>=N/A, <E_loc>=-107.75643 +/- 0.00249, var(<E_loc>)=0.00122, epoch time=0.44s, total time=42.1s			
+Warm-starting ELPH VMC from electronic NQS lifted into the physical encoded phonon vacuum for 100 epochs using normalized_state loss.
+	ELPH VMC warm-start epoch 1: loss=1.58624e-04, elapsed=0.837 s
+	ELPH VMC warm-start epoch 50: loss=8.97727e-06, elapsed=36.340 s
+	ELPH VMC warm-start epoch 100: loss=7.55671e-06, elapsed=36.712 s
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1186 terms:
+		--> there are 216 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 576 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_1p000/lambda_0p000/opt_0steps_NQS.pth....directory already exists:  /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_1p000/lambda_0p000
+Saved ELPH VMC wavefunction model to /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_1p000/lambda_0p000/opt_0steps_NQS_naqs.pth.
+done.
+	...6 unique samples generated --> increasing batch size to 0.0M at epoch 0.
+Epoch 1 (1 SGD steps with 2.0k samples (19 unq.) : <E>=N/A, <E_loc>=-107.46863 +/- 0.00000, var(<E_loc>)=0.00628, epoch time=0.03s, total time=0.9s			
+Epoch 25 (24 SGD steps with 2.0k samples (6 unq.) : <E>=N/A, <E_loc>=-107.47619 +/- 0.00251, var(<E_loc>)=0.00027, epoch time=0.39s, total time=10.6s			
+Training NAQS energy.  Samples will be weighted by their frequency.
+Epoch 50 (25 SGD steps with 2.0k samples (4 unq.) : <E>=N/A, <E_loc>=-107.47995 +/- 0.00040, var(<E_loc>)=0.00000, epoch time=0.41s, total time=20.9s			
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1330 terms:
+		--> there are 216 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 624 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_1p000/lambda_1p000/opt_0steps_NQS.pth....directory already exists:  /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_1p000/lambda_1p000
+Saved ELPH VMC wavefunction model to /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_1p000/lambda_1p000/opt_0steps_NQS_naqs.pth.
+done.
+	...4 unique samples generated --> increasing batch size to 0.0M at epoch 0.
+Epoch 1 (1 SGD steps with 2.0k samples (4 unq.) : <E>=N/A, <E_loc>=-107.58187 +/- 0.00000, var(<E_loc>)=0.00272, epoch time=0.03s, total time=0.9s			
+Epoch 25 (24 SGD steps with 2.0k samples (5 unq.) : <E>=N/A, <E_loc>=-107.60138 +/- 0.01179, var(<E_loc>)=0.00076, epoch time=0.40s, total time=10.9s			
+Training NAQS energy.  Samples will be weighted by their frequency.
+Epoch 50 (25 SGD steps with 2.0k samples (5 unq.) : <E>=N/A, <E_loc>=-107.62550 +/- 0.00244, var(<E_loc>)=0.00086, epoch time=0.42s, total time=21.3s			
+Warm-starting ELPH VMC from electronic NQS lifted into the physical encoded phonon vacuum for 100 epochs using normalized_state loss.
+	ELPH VMC warm-start epoch 1: loss=1.58624e-04, elapsed=0.771 s
+	ELPH VMC warm-start epoch 50: loss=8.97727e-06, elapsed=37.019 s
+	ELPH VMC warm-start epoch 100: loss=7.55671e-06, elapsed=37.943 s
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1186 terms:
+		--> there are 216 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 576 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_0p500_1p000/lambda_0p000/opt_0steps_NQS.pth....directory already exists:  /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_0p500_1p000/lambda_0p000
+Saved ELPH VMC wavefunction model to /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_0p500_1p000/lambda_0p000/opt_0steps_NQS_naqs.pth.
+done.
+	...9 unique samples generated --> increasing batch size to 0.0M at epoch 0.
+Epoch 1 (1 SGD steps with 2.0k samples (16 unq.) : <E>=N/A, <E_loc>=-107.46969 +/- 0.00000, var(<E_loc>)=0.00494, epoch time=0.04s, total time=0.9s			
+Epoch 25 (24 SGD steps with 2.0k samples (9 unq.) : <E>=N/A, <E_loc>=-107.48262 +/- 0.02301, var(<E_loc>)=0.00148, epoch time=0.40s, total time=10.8s			
+Training NAQS energy.  Samples will be weighted by their frequency.
+Epoch 50 (25 SGD steps with 2.0k samples (9 unq.) : <E>=N/A, <E_loc>=-107.47992 +/- 0.00035, var(<E_loc>)=0.00037, epoch time=0.42s, total time=21.2s			
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1330 terms:
+		--> there are 216 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 624 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_0p500_1p000/lambda_0p500/opt_0steps_NQS.pth....directory already exists:  /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_0p500_1p000/lambda_0p500
+Saved ELPH VMC wavefunction model to /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_0p500_1p000/lambda_0p500/opt_0steps_NQS_naqs.pth.
+done.
+	...4 unique samples generated --> increasing batch size to 0.0M at epoch 0.
+Epoch 1 (1 SGD steps with 2.0k samples (6 unq.) : <E>=N/A, <E_loc>=-107.53109 +/- 0.00000, var(<E_loc>)=0.00062, epoch time=0.04s, total time=0.9s			
+Epoch 25 (24 SGD steps with 2.0k samples (4 unq.) : <E>=N/A, <E_loc>=-107.53975 +/- 0.01615, var(<E_loc>)=0.00008, epoch time=0.40s, total time=11.0s			
+Training NAQS energy.  Samples will be weighted by their frequency.
+Epoch 50 (25 SGD steps with 2.0k samples (4 unq.) : <E>=N/A, <E_loc>=-107.54252 +/- 0.00274, var(<E_loc>)=0.00011, epoch time=0.42s, total time=21.5s			
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1330 terms:
+		--> there are 216 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 624 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_0p500_1p000/lambda_1p000/opt_0steps_NQS.pth....directory already exists:  /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_0p500_1p000/lambda_1p000
+Saved ELPH VMC wavefunction model to /home/ah494165/KPNQS/result/elph_vmc_basin_diagnostics/N2_sto3g_10_8_pyscf/continuation_0p000_0p500_1p000/lambda_1p000/opt_0steps_NQS_naqs.pth.
+done.
+	...4 unique samples generated --> increasing batch size to 0.0M at epoch 0.
+Epoch 1 (1 SGD steps with 2.0k samples (4 unq.) : <E>=N/A, <E_loc>=-107.62155 +/- 0.00000, var(<E_loc>)=0.00086, epoch time=0.04s, total time=0.9s			
+Epoch 25 (24 SGD steps with 2.0k samples (5 unq.) : <E>=N/A, <E_loc>=-107.63859 +/- 0.01018, var(<E_loc>)=0.00056, epoch time=0.41s, total time=11.1s			
+Training NAQS energy.  Samples will be weighted by their frequency.
+Epoch 50 (25 SGD steps with 2.0k samples (4 unq.) : <E>=N/A, <E_loc>=-107.66179 +/- 0.00258, var(<E_loc>)=0.00041, epoch time=0.43s, total time=21.9s			
+Wrote basin diagnostics under result/elph_vmc_basin_diagnostics in 1246.246 s.

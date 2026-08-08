@@ -1,0 +1,10 @@
+/home/ah494165/.config/matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /tmp/matplotlib-1bqehhfq because there was an issue with the default path ({configdir}); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+Huang-Rhys mode selection (cutoff=0.01, total_S=3.84910248e+02, target=3.81061145e+02)
+mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
+0, 2322.60329908, 3.020513632821e-02, 3.849102477477e+02, 3.849102477477e+02, KEPT
+2, 2031.01607577, 0.000000000000e+00, 0.000000000000e+00, 3.849102477477e+02, DISCARDED
+1, 2031.01607577, 0.000000000000e+00, 0.000000000000e+00, 3.849102477477e+02, DISCARDED
+Solving enumerated ELPH ground state (dim=16, backend=scipy)...
+Enumerated ELPH ground state solved in 0.000 s; E0=-1.280612692690 Eh
+Saved enumerated ELPH spectrum under result/H2_1_sto3g_2_2_pyscf/elph_enumerated_encoded; normalized intensity: result/H2_1_sto3g_2_2_pyscf/elph_enumerated_encoded/intensity_elph_enumerated.npy; raw CSV: result/H2_1_sto3g_2_2_pyscf/elph_enumerated_encoded/spectrum_elph_enumerated.csv; plot: result/H2_1_sto3g_2_2_pyscf/elph_enumerated_encoded/spectrum_elph_enumerated.png

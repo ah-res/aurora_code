@@ -3,6 +3,7 @@
 import hashlib
 import os
 import pickle
+import re
 import time
 
 import numpy as np
@@ -54,7 +55,9 @@ def _existing_nqs_artifact(prefix, data_name, suffix):
 def _elph_nqs_encoder_variant_tag(use_qubit_phonon_nqs=False, phonon_encoders=None):
     """Return the ELPH-NQS cache/result variant for phonon encoding choices."""
     parts = []
-    if use_qubit_phonon_nqs:
+    if use_qubit_phonon_nqs == "modewise":
+        parts.append("mphonon")
+    elif use_qubit_phonon_nqs:
         parts.append("qphonon")
     if phonon_encoders is not None:
         shapes = []
@@ -81,6 +84,21 @@ def _elph_nqs_encoder_variant_tag(use_qubit_phonon_nqs=False, phonon_encoders=No
             f"enc_f{full_tag}_r{result_tag}_h{_encoder_digest(phonon_encoders)}"
         )
     return "_".join(parts) if parts else None
+
+
+def _artifact_label_tag(label):
+    if label is None:
+        return None
+    tag = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(label).strip())
+    tag = tag.strip("_")
+    return tag or None
+
+
+def _hidden_size_variant_tag(hidden_size):
+    widths = tuple(int(width) for width in np.atleast_1d(hidden_size))
+    if widths == (16,):
+        return None
+    return "hs" + "x".join(str(width) for width in widths)
 
 
 def _existing_elph_nqs_artifact(prefix, data_name, suffix, artifact_variant=None):
@@ -267,6 +285,46 @@ def _electron_phonon_ground_guess(electronic_hamiltonian, phonon_dimension):
     return guess / norm, electronic_energies[0].item()
 
 
+def _encoded_product_vacuum_for_basis(basis, phonon_encoders):
+    """Return physical Fock-vacuum amplitudes in an encoded product basis."""
+    if phonon_encoders is None:
+        vacuum = np.zeros(basis.n_phonon_states, dtype=np.complex128)
+        matches = np.flatnonzero(np.all(basis.phonon_states == 0, axis=1))
+        if matches.size != 1:
+            raise ValueError("phonon basis must contain exactly one vacuum state.")
+        vacuum[int(matches[0])] = 1.0
+        return vacuum
+    if len(phonon_encoders) != basis.phonon_states.shape[1]:
+        raise ValueError("phonon_encoders must include one encoder per mode.")
+    local_vacua = [
+        np.conjugate(np.asarray(encoder, dtype=np.complex128)[0, :])
+        for encoder in phonon_encoders
+    ]
+    vacuum = np.empty(basis.n_phonon_states, dtype=np.complex128)
+    for row, labels in enumerate(np.asarray(basis.phonon_states, dtype=np.int64)):
+        amplitude = 1.0 + 0.0j
+        for mode_index, alpha in enumerate(labels):
+            amplitude *= local_vacua[mode_index][int(alpha)]
+        vacuum[row] = amplitude
+    norm = np.linalg.norm(vacuum)
+    if not np.isfinite(norm) or norm == 0.0:
+        raise ValueError("encoded phonon vacuum has invalid norm.")
+    return vacuum / norm
+
+
+def _lift_electronic_state_to_encoded_elph(electronic_state, basis, phonon_encoders):
+    """Lift an electronic state into physical |0_ph> in the encoded basis."""
+    electronic_state = np.asarray(electronic_state, dtype=np.complex128).reshape(-1)
+    if electronic_state.size != basis.n_electron_states:
+        raise ValueError("electronic_state dimension does not match the basis.")
+    norm = np.linalg.norm(electronic_state)
+    if not np.isfinite(norm) or norm == 0.0:
+        raise ValueError("electronic_state must not be zero.")
+    electronic_state = electronic_state / norm
+    phonon_vacuum = _encoded_product_vacuum_for_basis(basis, phonon_encoders)
+    return np.kron(electronic_state, phonon_vacuum)
+
+
 def _load_qubit_operator_artifacts(data_name, path_root="./molecules"):
     dataset_dir = os.path.join(path_root, data_name)
     prefix = os.path.join(dataset_dir, data_name)
@@ -306,6 +364,14 @@ def export_mkct_elph_nqs_artifacts(
     vmc_n_unq_samples_max: int | None = None,
     vmc_output_freq: int = 50,
     vmc_max_export_dimension: int = 200000,
+    vmc_phonon_parameterization: str = "qubit",
+    vmc_exact_init_epochs: int = 0,
+    vmc_artifact_label: str | None = None,
+    vmc_phonon_vacuum_strategy: str = "physical",
+    vmc_init_loss_mode: str = "normalized_state",
+    vmc_optimizer: str = "adam",
+    vmc_sr_damping: float = 1e-3,
+    vmc_sr_max_update_norm: float = 10.0,
 ):
     """Build molecular MKCT-ELPH operators and export ELPH-NQS caches.
 
@@ -340,19 +406,46 @@ def export_mkct_elph_nqs_artifacts(
         raise ValueError("phonon_frequencies must match selected coupling modes.")
     states = load_active_space_states(data_name, path_root=path_root)
     artifact_variant = _elph_nqs_encoder_variant_tag(
-        use_qubit_phonon_nqs=use_qubit_phonon_nqs,
+        use_qubit_phonon_nqs=(
+            vmc_phonon_parameterization if nqs_backend == "vmc" else use_qubit_phonon_nqs
+        ),
         phonon_encoders=phonon_encoders,
     )
     if nqs_backend == "vmc":
         if not use_qubit_phonon_nqs:
             raise ValueError("ELPH VMC backend requires use_qubit_phonon_nqs=True.")
-        variant_parts = ["qphonon", "vmc"]
+        if vmc_phonon_parameterization not in {"qubit", "modewise"}:
+            raise ValueError(
+                "vmc_phonon_parameterization must be either 'qubit' or 'modewise'."
+            )
+        if vmc_optimizer not in {"adam", "sampled-sr"}:
+            raise ValueError("vmc_optimizer must be either 'adam' or 'sampled-sr'.")
+        variant_parts = [
+            "mphonon" if vmc_phonon_parameterization == "modewise" else "qphonon",
+            "vmc",
+        ]
         encoded_tag = _elph_nqs_encoder_variant_tag(
             use_qubit_phonon_nqs=False,
             phonon_encoders=phonon_encoders,
         )
         if encoded_tag is not None:
             variant_parts.append(encoded_tag)
+        hidden_size_tag = _hidden_size_variant_tag(nqs_hidden_size)
+        if hidden_size_tag is not None:
+            variant_parts.append(hidden_size_tag)
+        if vmc_phonon_vacuum_strategy != "physical":
+            variant_parts.append(_artifact_label_tag(vmc_phonon_vacuum_strategy))
+        if vmc_init_loss_mode != "log_phase":
+            variant_parts.append(_artifact_label_tag(f"initloss_{vmc_init_loss_mode}"))
+        if int(vmc_exact_init_epochs) > 0:
+            variant_parts.append(_artifact_label_tag(f"exactinit_{vmc_exact_init_epochs}"))
+        if vmc_optimizer != "adam":
+            variant_parts.append(_artifact_label_tag(f"opt_{vmc_optimizer}"))
+            variant_parts.append(_artifact_label_tag(f"srdamp_{vmc_sr_damping:g}"))
+            variant_parts.append(_artifact_label_tag(f"srmax_{vmc_sr_max_update_norm:g}"))
+        label_tag = _artifact_label_tag(vmc_artifact_label)
+        if label_tag is not None:
+            variant_parts.append(label_tag)
         artifact_variant = "_".join(variant_parts)
         qubit_hamiltonian, qubit_dipoles = _load_qubit_operator_artifacts(
             data_name, path_root=path_root
@@ -382,6 +475,13 @@ def export_mkct_elph_nqs_artifacts(
             artifact_variant=artifact_variant,
             electronic_initial_state=electronic_initial_state,
             init_epochs=init_epochs,
+            phonon_nqs_parameterization=vmc_phonon_parameterization,
+            exact_init_epochs=vmc_exact_init_epochs,
+            phonon_vacuum_strategy=vmc_phonon_vacuum_strategy,
+            init_loss_mode=vmc_init_loss_mode,
+            vmc_optimizer=vmc_optimizer,
+            sr_damping=vmc_sr_damping,
+            sr_max_update_norm=vmc_sr_max_update_norm,
         )
         return {
             "data_name": str(data_name),
@@ -393,6 +493,7 @@ def export_mkct_elph_nqs_artifacts(
             "training_curve_png": result.training_curve_png_path,
             "training_curve_pdf": result.training_curve_pdf_path,
             "sampling": result.sampling,
+            "diagnostics": result.diagnostics,
             "backend": "vmc",
             "export_skipped": bool(result.export_skipped),
             "skip_reason": result.skip_reason,
@@ -459,7 +560,14 @@ def export_mkct_elph_nqs_artifacts(
     )
     initial_state = None
     if electronic_initial_state is not None:
-        initial_state = lift_electronic_state_to_elph(electronic_initial_state, basis)
+        if phonon_encoders is None:
+            initial_state = lift_electronic_state_to_elph(
+                electronic_initial_state, basis
+            )
+        else:
+            initial_state = _lift_electronic_state_to_encoded_elph(
+                electronic_initial_state, basis, phonon_encoders
+            )
     summary = export_elph_nqs_artifacts(
         data_name,
         hamiltonian,
@@ -902,6 +1010,14 @@ def MKCT_NQS_ELPH_AS(
     elph_vmc_n_unq_samples_max: int | None = None,
     elph_vmc_output_freq: int = 50,
     elph_vmc_max_export_dimension: int = 200000,
+    elph_vmc_phonon_parameterization: str = "qubit",
+    elph_vmc_exact_init_epochs: int = 0,
+    elph_vmc_artifact_label: str | None = None,
+    elph_vmc_phonon_vacuum_strategy: str = "physical",
+    elph_vmc_init_loss_mode: str = "normalized_state",
+    elph_vmc_optimizer: str = "adam",
+    elph_vmc_sr_damping: float = 1e-3,
+    elph_vmc_sr_max_update_norm: float = 10.0,
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
@@ -918,11 +1034,29 @@ def MKCT_NQS_ELPH_AS(
     if elph_nqs_backend == "vmc" and not elph_nqs_qubit_phonons:
         raise ValueError("ELPH VMC backend requires elph_nqs_qubit_phonons=True.")
     artifact_variant = _elph_nqs_encoder_variant_tag(
-        use_qubit_phonon_nqs=elph_nqs_qubit_phonons,
+        use_qubit_phonon_nqs=(
+            elph_vmc_phonon_parameterization
+            if elph_nqs_backend == "vmc"
+            else elph_nqs_qubit_phonons
+        ),
         phonon_encoders=elph_phonon_encoders,
     )
     if elph_nqs_backend == "vmc":
-        variant_parts = ["qphonon", "vmc"]
+        if elph_vmc_phonon_parameterization not in {"qubit", "modewise"}:
+            raise ValueError(
+                "elph_vmc_phonon_parameterization must be either "
+                "'qubit' or 'modewise'."
+            )
+        if elph_vmc_optimizer not in {"adam", "sampled-sr"}:
+            raise ValueError(
+                "elph_vmc_optimizer must be either 'adam' or 'sampled-sr'."
+            )
+        variant_parts = [
+            "mphonon"
+            if elph_vmc_phonon_parameterization == "modewise"
+            else "qphonon",
+            "vmc",
+        ]
         encoded_tag = _elph_nqs_encoder_variant_tag(
             use_qubit_phonon_nqs=False,
             phonon_encoders=elph_phonon_encoders,
@@ -930,6 +1064,28 @@ def MKCT_NQS_ELPH_AS(
         # use_qubit_phonon_nqs=False only to avoid unintended repeated prefix
         if encoded_tag is not None:
             variant_parts.append(encoded_tag)
+        hidden_size_tag = _hidden_size_variant_tag(elph_nqs_hidden_size)
+        if hidden_size_tag is not None:
+            variant_parts.append(hidden_size_tag)
+        if elph_vmc_phonon_vacuum_strategy != "physical":
+            variant_parts.append(_artifact_label_tag(elph_vmc_phonon_vacuum_strategy))
+        if elph_vmc_init_loss_mode != "log_phase":
+            variant_parts.append(
+                _artifact_label_tag(f"initloss_{elph_vmc_init_loss_mode}")
+            )
+        if int(elph_vmc_exact_init_epochs) > 0:
+            variant_parts.append(
+                _artifact_label_tag(f"exactinit_{elph_vmc_exact_init_epochs}")
+            )
+        if elph_vmc_optimizer != "adam":
+            variant_parts.append(_artifact_label_tag(f"opt_{elph_vmc_optimizer}"))
+            variant_parts.append(_artifact_label_tag(f"srdamp_{elph_vmc_sr_damping:g}"))
+            variant_parts.append(
+                _artifact_label_tag(f"srmax_{elph_vmc_sr_max_update_norm:g}")
+            )
+        label_tag = _artifact_label_tag(elph_vmc_artifact_label)
+        if label_tag is not None:
+            variant_parts.append(label_tag)
         artifact_variant = "_".join(variant_parts)
     export_summary = None
     export_elapsed_s = 0.0
@@ -963,6 +1119,14 @@ def MKCT_NQS_ELPH_AS(
             vmc_n_unq_samples_max=elph_vmc_n_unq_samples_max,
             vmc_output_freq=elph_vmc_output_freq,
             vmc_max_export_dimension=elph_vmc_max_export_dimension,
+            vmc_phonon_parameterization=elph_vmc_phonon_parameterization,
+            vmc_exact_init_epochs=elph_vmc_exact_init_epochs,
+            vmc_artifact_label=elph_vmc_artifact_label,
+            vmc_phonon_vacuum_strategy=elph_vmc_phonon_vacuum_strategy,
+            vmc_init_loss_mode=elph_vmc_init_loss_mode,
+            vmc_optimizer=elph_vmc_optimizer,
+            vmc_sr_damping=elph_vmc_sr_damping,
+            vmc_sr_max_update_norm=elph_vmc_sr_max_update_norm,
         )
         export_elapsed_s = time.perf_counter() - started
     if export_summary is not None and export_summary.get("export_skipped", False):

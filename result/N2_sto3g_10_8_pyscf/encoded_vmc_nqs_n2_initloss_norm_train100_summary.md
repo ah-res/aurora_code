@@ -1,0 +1,12 @@
+# Encoded ELPH VMC/NQS Benchmark Summary
+
+Input: `result/N2_sto3g_10_8_pyscf/encoded_vmc_nqs_n2_initloss_norm_train100.csv`
+
+## N2_sto3g_10_8_pyscf
+
+Best state-quality row by response error then fidelity: `qubit` / `physical` (sample_factor=1.0, unique_factor=1.0).
+
+| parameterization | warm_start | n | dE mean | variance mean | fidelity mean | response err mean | spectrum L2 mean | M0 delta mean |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| qubit | physical | 1 | 1.49288467e-01 | 3.24138774e-01 | 8.82158871e-01 | 4.41008142e-01 |  |  |
+

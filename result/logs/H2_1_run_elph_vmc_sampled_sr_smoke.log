@@ -1,0 +1,23 @@
+/home/ah494165/.config/matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /tmp/matplotlib-ba009byj because there was an issue with the default path ({configdir}); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=23 terms:
+		--> there are 3 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 14 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=9 terms:
+		--> there are 3 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 7 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+ELPH VMC exact encoded pretraining target: E=-1.151372302343.
+Warm-starting ELPH VMC from the exact encoded electron-phonon ground state for 1 epochs using normalized_state loss.
+	ELPH VMC warm-start epoch 1: loss=7.26292e-02, elapsed=0.016 s
+ELPH VMC state before energy optimization: E=-0.467475308852, target=exact_encoded_ground, target_fidelity=0.03977672, physical_phonon_vacuum_weight=0.11236571.
+Resolved ELPH VMC sampling: D=32, U_dim=6, U_probe=None, n_samples=50, n_samples_max=100, n_unq_samples_min=4, n_unq_samples_max=32.
+Training ELPH VMC with sampled stochastic reconfiguration: epochs=1, damping=1.000e-02, max_update_norm=1.000e+00.
+Sampled-SR epoch 1: E_loc=-0.54981427, var=1.17701e-01, unique=20, update_norm=1.273e+01, elapsed=0.227 s
+Saved ELPH VMC training history: ./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_initloss_normalized_state_exactinit_1_opt_sampled_sr_srdamp_0_01_srmax_1_sr_prod_smoke_training_history.csv; curves: ./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_initloss_normalized_state_exactinit_1_opt_sampled_sr_srdamp_0_01_srmax_1_sr_prod_smoke_training_curve.png, ./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_initloss_normalized_state_exactinit_1_opt_sampled_sr_srdamp_0_01_srmax_1_sr_prod_smoke_training_curve.pdf
+ELPH VMC export sampling probe: samples=50, unique=26.
+ELPH VMC exact-state diagnostics: delta_E=6.842e-01, variance=1.776e-01, fidelity=0.03981794, response_state_error_max=1.141e+00.
+Exported VMC ELPH-NQS artifacts: variant=mphonon_vmc_initloss_normalized_state_exactinit_1_opt_sampled-sr_srdamp_0.01_srmax_1_sr_prod_smoke, dimension=32, energy=-0.467160904501

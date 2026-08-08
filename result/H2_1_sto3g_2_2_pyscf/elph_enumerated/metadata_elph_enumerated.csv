@@ -1,0 +1,2 @@
+C0s,N_cutoff,broadening_ev,build_elapsed_s,data_name,dimension,encoder_artifact_variant,encoder_file,encoding,encoding_strategy,ground_elapsed_s,ground_energy,n_points,phonon_cutoffs,selected_modes,spectrum_elapsed_s,workflow,xlim
+1.7915248703684217e+00,32,0.15,0.006898655090481043,H2_1_sto3g_2_2_pyscf,32,,,False,,0.009968196041882038,-1.2806126926899926,1000,7,0,0.008876257110387087,elph_enumerated,50.0

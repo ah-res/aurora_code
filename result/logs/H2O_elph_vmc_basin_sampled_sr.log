@@ -1,0 +1,92 @@
+/home/ah494165/.config/matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /tmp/matplotlib-zfyj5srh because there was an issue with the default path ({configdir}); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+Huang-Rhys mode selection (cutoff=0.01, total_S=9.56804548e+01, target=9.47236502e+01)
+mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
+2, 2079.83970779, 1.163360916223e-02, 7.951742933335e+01, 7.951742933335e+01, KEPT
+1, 4353.38157992, 1.588327066599e-02, 1.616302544379e+01, 9.568045477714e+01, KEPT
+0, 4647.64057017, 3.380006407747e-07, 6.015343523758e-09, 9.568045478315e+01, DISCARDED
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1037 terms:
+		--> there are 110 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 397 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+Warm-starting ELPH VMC from the exact encoded electron-phonon ground state for 1000 epochs using normalized_state loss.
+	ELPH VMC warm-start epoch 1: loss=5.50410e-04, elapsed=0.258 s
+	ELPH VMC warm-start epoch 50: loss=1.54361e-05, elapsed=9.280 s
+	ELPH VMC warm-start epoch 100: loss=7.24867e-06, elapsed=9.750 s
+	ELPH VMC warm-start epoch 150: loss=6.47470e-06, elapsed=9.737 s
+	ELPH VMC warm-start epoch 200: loss=6.21482e-06, elapsed=9.448 s
+	ELPH VMC warm-start epoch 250: loss=6.47602e-06, elapsed=9.223 s
+	ELPH VMC warm-start epoch 300: loss=5.96357e-06, elapsed=9.306 s
+	ELPH VMC warm-start epoch 350: loss=5.90041e-06, elapsed=9.257 s
+	ELPH VMC warm-start epoch 400: loss=5.83201e-06, elapsed=9.180 s
+	ELPH VMC warm-start epoch 450: loss=5.85447e-06, elapsed=9.269 s
+	ELPH VMC warm-start epoch 500: loss=5.70784e-06, elapsed=9.398 s
+	ELPH VMC warm-start epoch 550: loss=5.21714e-06, elapsed=9.263 s
+	ELPH VMC warm-start epoch 600: loss=5.22998e-06, elapsed=9.120 s
+	ELPH VMC warm-start epoch 650: loss=3.11548e-06, elapsed=9.009 s
+	ELPH VMC warm-start epoch 700: loss=2.21481e-06, elapsed=9.085 s
+	ELPH VMC warm-start epoch 750: loss=1.69445e-06, elapsed=9.187 s
+	ELPH VMC warm-start epoch 800: loss=1.39123e-06, elapsed=9.456 s
+	ELPH VMC warm-start epoch 850: loss=1.95638e-06, elapsed=9.340 s
+	ELPH VMC warm-start epoch 900: loss=1.19696e-06, elapsed=9.195 s
+	ELPH VMC warm-start epoch 950: loss=1.16940e-06, elapsed=9.160 s
+	ELPH VMC warm-start epoch 1000: loss=1.25177e-06, elapsed=9.150 s
+Sampled-SR epoch 1: E_loc=-75.38919464, unique=18, update_norm=1.961e+01, elapsed=0.590 s
+Sampled-SR epoch 25: E_loc=-75.38956021, unique=24, update_norm=4.270e+01, elapsed=14.101 s
+Sampled-SR epoch 26: E_loc=-75.38826472, unique=18, update_norm=3.457e+01, elapsed=0.570 s
+Sampled-SR epoch 50: E_loc=-75.39008734, unique=18, update_norm=7.198e+01, elapsed=14.265 s
+Warm-starting ELPH VMC from electronic NQS lifted into the physical encoded phonon vacuum for 100 epochs using normalized_state loss.
+	ELPH VMC warm-start epoch 1: loss=5.55818e-04, elapsed=0.188 s
+	ELPH VMC warm-start epoch 50: loss=2.15109e-05, elapsed=8.926 s
+	ELPH VMC warm-start epoch 100: loss=1.01261e-05, elapsed=9.030 s
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=821 terms:
+		--> there are 110 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 325 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1037 terms:
+		--> there are 110 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 397 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+Wrote basin diagnostics under result/elph_vmc_basin_diagnostics_sampled_sr in 251.992 s.
