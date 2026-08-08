@@ -23,8 +23,8 @@
       "xlim": 50.0,
       "n_points": 1000,
       "broadening_ev": 0.0,
-      "build_elapsed_s": 0.8441047169981175,
-      "ground_elapsed_s": 0.08512976599740796,
+      "build_elapsed_s": 0.8430110440021963,
+      "ground_elapsed_s": 0.08108234999963315,
       "spectrum_elapsed_s": 0.0,
       "C0s": "1.7915248703684208e+00"
     },
@@ -45,8 +45,8 @@
       "xlim": 50.0,
       "n_points": 1000,
       "broadening_ev": 0.0,
-      "build_elapsed_s": 0.014000675000716,
-      "ground_elapsed_s": 0.0014793720038142055,
+      "build_elapsed_s": 0.014183252002112567,
+      "ground_elapsed_s": 0.0014727720044902526,
       "spectrum_elapsed_s": 0.0,
       "C0s": "1.7915248703684212e+00"
     },
@@ -60,7 +60,7 @@
         ],
         [
           16,
-          0.0004981400930359043
+          0.000520670703462296
         ]
       ],
       "use_nqs": true,
@@ -78,9 +78,9 @@
       "elph_nqs_result_variant": "mphonon_vmc_enc_f8_r4_hb34ac0aa61ca_initloss_normalized_state_exactinit_1000",
       "elph_nqs_exported": true,
       "elph_nqs_backend": "vmc",
-      "elph_nqs_export_elapsed_s": 8.98617553099757,
+      "elph_nqs_export_elapsed_s": 8.768213885006844,
       "elph_nqs_encoding_elapsed_s": 0.0,
-      "elph_nqs_training_elapsed_s": 4.090183110005455,
+      "elph_nqs_training_elapsed_s": 4.037409550997836,
       "elph_nqs_training_history": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hb34ac0aa61ca_initloss_normalized_state_exactinit_1000_training_history.csv",
       "elph_nqs_training_curve_png": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hb34ac0aa61ca_initloss_normalized_state_exactinit_1000_training_curve.png",
       "elph_nqs_training_curve_pdf": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hb34ac0aa61ca_initloss_normalized_state_exactinit_1000_training_curve.pdf",
