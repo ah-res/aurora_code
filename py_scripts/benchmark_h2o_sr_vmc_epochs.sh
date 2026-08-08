@@ -13,6 +13,9 @@ BASIS="${BASIS:-sto-3g}"
 ACTIVE_ELECTRONS="${ACTIVE_ELECTRONS:-8}"
 ACTIVE_ORBITALS="${ACTIVE_ORBITALS:-6}"
 BACKEND="${BACKEND:-pyscf}"
+NQS_DEVICE="${NQS_DEVICE:-cuda}"
+ELPH_ENCODER_STRATEGY="${ELPH_ENCODER_STRATEGY:-svd}"
+ELPH_ENCODER_BACKEND="${ELPH_ENCODER_BACKEND:-cupy}"
 
 MOLECULE_TAG="${MOLECULE_TAG:-${MOL_NAME}_${BASIS//[^A-Za-z0-9]/}_${ACTIVE_ELECTRONS}_${ACTIVE_ORBITALS}_${BACKEND}}"
 RESULT_ROOT="${RESULT_ROOT:-result/${MOLECULE_TAG}_sr_vmc_epoch_benchmark}"
@@ -40,6 +43,7 @@ for vmc_epochs in ${EPOCH_GRID}; do
         --active-electrons "${ACTIVE_ELECTRONS}" \
         --active-orbitals "${ACTIVE_ORBITALS}" \
         --backend "${BACKEND}" \
+        --nqs-device "${NQS_DEVICE}" \
         --elph-nqs-backend vmc \
         --elph-vmc-phonon-parameterization modewise \
         --elph-vmc-exact-init-epochs 1000 \
@@ -47,6 +51,8 @@ for vmc_epochs in ${EPOCH_GRID}; do
         --elph-vmc-optimizer sampled-sr \
         --elph-vmc-sr-damping 1e-2 \
         --elph-vmc-sr-max-update-norm 1 \
+        --elph-encoder-strategy "${ELPH_ENCODER_STRATEGY}" \
+        --elph-encoder-backend "${ELPH_ENCODER_BACKEND}" \
         --result-root "${run_result_root}" \
         --run-label "${run_label}" \
         "$@" \

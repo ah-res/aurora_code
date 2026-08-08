@@ -1,0 +1,518 @@
+"""Run exact qubit-representation ELPH MKCT spectra without NQS training."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import os
+from pathlib import Path
+import sys
+import time
+
+import numpy as np
+import scipy.sparse as sp
+import torch
+
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+HARTREE_TO_EV = 27.211386245988
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description=(
+            "Compute exact coupled ELPH MKCT spectra from the qubit Hamiltonian "
+            "representation, with optional SVD phonon encoding and no NQS training."
+        )
+    )
+    parser.add_argument("--data-name", required=True)
+    parser.add_argument("--molecule-root", default="molecules")
+    parser.add_argument("--output-root", default=None)
+    parser.add_argument(
+        "--workflow",
+        choices=("both", "encoded", "unencoded"),
+        default="both",
+        help="Run encoded, unencoded, or both qubit exact coupled spectra.",
+    )
+    parser.add_argument(
+        "--encoding-strategy",
+        choices=("svd", "identity", "load"),
+        default="svd",
+        help="How to obtain encoders for the encoded branch.",
+    )
+    parser.add_argument("--encoder-file", default=None)
+    parser.add_argument("--phonon-cutoffs", default="7")
+    parser.add_argument("--huang-rhys-cutoff", type=float, default=0.01)
+    parser.add_argument("--full-levels", type=int, default=None)
+    parser.add_argument("--encoded-levels", type=int, default=4)
+    parser.add_argument("--encoder-macroiterations", type=int, default=50)
+    parser.add_argument(
+        "--encoder-backend",
+        choices=("scipy", "cupy", "auto"),
+        default="cupy",
+    )
+    parser.add_argument("--svd-energy-tol", type=float, default=1e-8)
+    parser.add_argument("--svd-projector-tol", type=float, default=1e-4)
+    parser.add_argument("--svd-projector-stability-tol", type=float, default=0.25)
+    parser.add_argument("--svd-discarded-weight-tol", type=float, default=1e-6)
+    parser.add_argument("--svd-cutoff-gap-tol", type=float, default=1e-10)
+    parser.add_argument("--svd-stability-window", type=int, default=3)
+    parser.add_argument(
+        "--ground-backend",
+        choices=("scipy", "cupy", "auto"),
+        default="scipy",
+    )
+    parser.add_argument("--mkct-cutoff", type=int, default=70)
+    parser.add_argument("--xlim", type=float, default=50.0)
+    parser.add_argument("--n-points", type=int, default=1000)
+    parser.add_argument(
+        "--broadening-ev",
+        type=float,
+        default=0.0,
+        help=(
+            "0 saves the finite-CF stick spectrum on the grid; positive applies "
+            "Gaussian/Lorentzian broadening."
+        ),
+    )
+    parser.add_argument("--profile", choices=("gaussian", "lorentzian"), default="gaussian")
+    return parser.parse_args()
+
+
+def load_elph_phonon_encoders(path, n_modes):
+    with np.load(path) as archive:
+        if "encoders" in archive:
+            encoders = np.asarray(archive["encoders"], dtype=np.complex128).copy()
+            if encoders.ndim != 3 or encoders.shape[0] != n_modes:
+                raise ValueError("'encoders' must have shape (n_modes, full, encoded).")
+            return tuple(encoders[index] for index in range(n_modes))
+        encoders = []
+        for index in range(n_modes):
+            key = f"encoder_{index}"
+            if key not in archive:
+                raise ValueError(
+                    "Encoder file must contain 'encoders' or keys "
+                    f"encoder_0 through encoder_{n_modes - 1}."
+                )
+            encoders.append(np.asarray(archive[key], dtype=np.complex128).copy())
+    return tuple(encoders)
+
+
+def resolve_filtered_modes(args):
+    from aurora_mkct.elph import (
+        calculate_pyscf_eph_couplings_and_frequencies,
+        parse_phonon_cutoffs,
+        select_huang_rhys_modes_for_couplings,
+    )
+
+    couplings, frequencies = calculate_pyscf_eph_couplings_and_frequencies(
+        args.data_name, path_root=args.molecule_root
+    )
+    cutoffs = parse_phonon_cutoffs(args.phonon_cutoffs, n_modes=couplings.shape[1])
+    filtered_couplings, filtered_cutoffs, selected_modes, _, _ = (
+        select_huang_rhys_modes_for_couplings(
+            couplings,
+            frequencies,
+            cutoffs,
+            cutoff=args.huang_rhys_cutoff,
+        )
+    )
+    return (
+        np.asarray(filtered_couplings, dtype=float),
+        np.asarray(frequencies[selected_modes], dtype=float),
+        tuple(int(value) for value in filtered_cutoffs),
+        tuple(int(value) for value in selected_modes),
+    )
+
+
+def build_svd_encoders(args, output_dir, couplings, frequencies, phonon_cutoffs):
+    from aurora_mkct.elph import (
+        identity_phonon_encoders,
+        load_active_space_states,
+        load_electronic_hamiltonian,
+        save_molecular_phonon_encoder_result,
+        svd_molecular_phonon_encoders,
+    )
+
+    if args.encoding_strategy == "load":
+        if args.encoder_file is None:
+            raise ValueError("--encoder-file is required with --encoding-strategy load.")
+        return load_elph_phonon_encoders(args.encoder_file, couplings.shape[1]), str(
+            args.encoder_file
+        )
+
+    full_levels = (
+        int(args.full_levels)
+        if args.full_levels is not None
+        else int(max(phonon_cutoffs) + 1)
+    )
+    if any(cutoff + 1 != full_levels for cutoff in phonon_cutoffs):
+        raise ValueError(
+            "SVD/identity encoding expects uniform local full levels. "
+            "Pass matching --phonon-cutoffs or load explicit encoders."
+        )
+    if args.encoding_strategy == "identity":
+        return (
+            identity_phonon_encoders(couplings.shape[1], full_levels, args.encoded_levels),
+            "",
+        )
+
+    electronic_hamiltonian = load_electronic_hamiltonian(
+        args.data_name, path_root=args.molecule_root
+    )
+    states = load_active_space_states(args.data_name, path_root=args.molecule_root)
+    result = svd_molecular_phonon_encoders(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        frequencies,
+        full_levels,
+        args.encoded_levels,
+        macroiterations=args.encoder_macroiterations,
+        energy_tol=args.svd_energy_tol,
+        projector_tol=args.svd_projector_tol,
+        projector_stability_tol=args.svd_projector_stability_tol,
+        discarded_weight_tol=args.svd_discarded_weight_tol,
+        cutoff_gap_tol=args.svd_cutoff_gap_tol,
+        stability_window=args.svd_stability_window,
+        backend=args.encoder_backend,
+        verbose=True,
+    )
+    encoder_path, history_path, plot_path = save_molecular_phonon_encoder_result(
+        output_dir / "svd_encoders.npz", result
+    )
+    print(
+        "Saved SVD encoders: "
+        f"{encoder_path}; history: {history_path}; plot: {plot_path}",
+        flush=True,
+    )
+    return tuple(result["encoders"]), str(encoder_path)
+
+
+def build_qubit_sparse_problem(args, couplings, frequencies, phonon_cutoffs, encoders):
+    from aurora_mkct.elph import load_active_space_states
+    from aurora_mkct.elph.elph_vmc import (
+        ElphModewisePhononWavefunction,
+        ElphQubitHilbert,
+        build_elph_vmc_qubit_hamiltonian,
+    )
+    from aurora_mkct.mkct.utils_mkct import _load_qubit_operator_artifacts
+    from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
+
+    states = load_active_space_states(args.data_name, path_root=args.molecule_root)
+    qubit_hamiltonian, qubit_dipoles = _load_qubit_operator_artifacts(
+        args.data_name, path_root=args.molecule_root
+    )
+    elph_qubit_hamiltonian, phonon_widths = build_elph_vmc_qubit_hamiltonian(
+        qubit_hamiltonian,
+        couplings,
+        frequencies,
+        phonon_cutoffs,
+        states.shape[1],
+        phonon_encoders=encoders,
+    )
+    hilbert = ElphQubitHilbert(states, sum(phonon_widths))
+    # The optimizer infrastructure is used only to materialize sparse Pauli
+    # matrices in the restricted qubit basis; no NQS training or sampling is run.
+    wavefunction = ElphModewisePhononWavefunction(
+        hilbert, phonon_widths, hidden_size=(1,), seed=0
+    )
+    opt = PartialSamplingOptimizer(
+        wavefunction=wavefunction,
+        qubit_hamiltonian=elph_qubit_hamiltonian,
+        qubit_dipole_series=list(qubit_dipoles),
+        pre_compute_H=False,
+        normalise_psi=True,
+        optimizer=torch.optim.Adam,
+        optimizer_args={"lr": 1e-3},
+        save_loc=str(Path(args.output_root or "result").resolve()),
+        n_samples=1,
+        n_samples_max=1,
+        n_unq_samples_min=1,
+        n_unq_samples_max=1,
+        log_exact_energy=False,
+        pauli_hamiltonian_dtype=np.float64,
+    )
+    full_indices = hilbert.restricted2full_basis_idxs
+    opt.pauli_hamiltonian.update_H(full_indices, check_unseen=True, assume_unique=True)
+    opt.pauli_hamiltonian.freeze_H()
+    for index in range(len(qubit_dipoles)):
+        opt.pauli_hamiltonian.update_dip_series(
+            index, full_indices, check_unseen=True, assume_unique=True
+        )
+        opt.pauli_hamiltonian.freeze_dip_series(index)
+    hamiltonian = sp.csr_matrix(
+        opt.pauli_hamiltonian.get_restricted_H(), dtype=np.complex128
+    )
+    dipoles = [
+        sp.csr_matrix(
+            opt.pauli_hamiltonian.get_restricted_dip_series(index),
+            dtype=np.complex128,
+        )
+        for index in range(len(qubit_dipoles))
+    ]
+    return hamiltonian, dipoles, tuple(int(width) for width in phonon_widths)
+
+
+def solve_ground_state(hamiltonian, backend):
+    from aurora_mkct.elph import exact_ground_state
+
+    return exact_ground_state(hamiltonian, backend=backend)
+
+
+def build_spectrum(hamiltonian, dipoles, psi0, energy, args):
+    from aurora_mkct.mkct.mkctpy import CFMKCT
+    from aurora_mkct.mkct.utils_mkct import _stick_spectrum
+
+    omega_grid = np.linspace(0.0, float(args.xlim) / HARTREE_TO_EV, int(args.n_points))
+    order = min(int(args.mkct_cutoff), int(hamiltonian.shape[0]))
+    mkct = CFMKCT(
+        H=hamiltonian,
+        dip_sp_XYZ=dipoles,
+        N_cutoff=order,
+        psi0=np.asarray(psi0, dtype=np.complex128).reshape(-1),
+        E0=float(energy),
+    )
+    mkct.build_jacobi()
+    if args.broadening_ev > 0.0:
+        result = mkct.spectrum(
+            omega_grid,
+            float(args.broadening_ev) / HARTREE_TO_EV,
+            profile=args.profile,
+        )
+    else:
+        result = _stick_spectrum(mkct, omega_grid)
+    isotropic_raw = np.asarray(result["isotropic"], dtype=float)
+    maximum = float(np.max(isotropic_raw)) if isotropic_raw.size else 0.0
+    return {
+        "N_cutoff": order,
+        "energy_ev": omega_grid * HARTREE_TO_EV,
+        "directional_raw": np.asarray(result["directional"], dtype=float),
+        "isotropic_raw": isotropic_raw,
+        "isotropic_normalized": (
+            isotropic_raw / maximum if maximum > 0.0 else isotropic_raw.copy()
+        ),
+        "C0s": np.asarray(result["C0s"], dtype=float),
+    }
+
+
+def save_spectrum(output_dir, spectrum, metadata):
+    output_dir.mkdir(parents=True, exist_ok=True)
+    np.save(output_dir / "energy_elph_qubit_mkct.npy", spectrum["energy_ev"])
+    np.save(
+        output_dir / "intensity_elph_qubit_mkct.npy",
+        spectrum["isotropic_normalized"],
+    )
+    np.save(
+        output_dir / "intensity_raw_elph_qubit_mkct.npy",
+        spectrum["isotropic_raw"],
+    )
+    np.save(
+        output_dir / "directional_raw_elph_qubit_mkct.npy",
+        spectrum["directional_raw"],
+    )
+    with (output_dir / "spectrum_elph_qubit_mkct.csv").open("w", newline="") as file:
+        fieldnames = ["energy_ev", "isotropic_raw", "isotropic_normalized"] + [
+            f"direction_{index}_raw"
+            for index in range(spectrum["directional_raw"].shape[0])
+        ]
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        for grid_index, energy_ev in enumerate(spectrum["energy_ev"]):
+            row = {
+                "energy_ev": float(energy_ev),
+                "isotropic_raw": float(spectrum["isotropic_raw"][grid_index]),
+                "isotropic_normalized": float(
+                    spectrum["isotropic_normalized"][grid_index]
+                ),
+            }
+            for direction_index in range(spectrum["directional_raw"].shape[0]):
+                row[f"direction_{direction_index}_raw"] = float(
+                    spectrum["directional_raw"][direction_index, grid_index]
+                )
+            writer.writerow(row)
+    with (output_dir / "metadata_elph_qubit_mkct.csv").open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=sorted(metadata))
+        writer.writeheader()
+        writer.writerow(metadata)
+    plot_spectrum(output_dir / "spectrum_elph_qubit_mkct.png", spectrum, metadata)
+
+
+def plot_spectrum(path, spectrum, metadata):
+    import matplotlib.pyplot as plt
+
+    energy = np.asarray(spectrum["energy_ev"], dtype=float)
+    directional = np.asarray(spectrum["directional_raw"], dtype=float)
+    maximum = float(np.max(spectrum["isotropic_raw"])) if energy.size else 0.0
+    directional_normalized = (
+        directional / maximum if maximum > 0.0 else directional.copy()
+    )
+    fig, axes = plt.subplots(2, 1, figsize=(7.2, 6.0), sharex=True)
+    axes[0].plot(
+        energy,
+        spectrum["isotropic_normalized"],
+        color="black",
+        linewidth=1.6,
+        label="isotropic",
+    )
+    axes[0].set_ylabel("Normalized intensity")
+    axes[0].set_title(
+        f"{metadata['data_name']} {metadata['workflow']} "
+        f"(dim={metadata['dimension']}, N={metadata['N_cutoff']})"
+    )
+    axes[0].grid(True, alpha=0.3)
+    axes[0].legend()
+    labels = "XYZ" if directional.shape[0] == 3 else None
+    for direction_index, values in enumerate(directional_normalized):
+        label = labels[direction_index] if labels else f"direction {direction_index}"
+        axes[1].plot(energy, values, linewidth=1.2, label=label)
+    axes[1].plot(
+        energy,
+        spectrum["isotropic_normalized"],
+        color="black",
+        linewidth=1.0,
+        alpha=0.7,
+        label="isotropic",
+    )
+    axes[1].set_xlabel("Excitation energy / eV")
+    axes[1].set_ylabel("Directional / peak")
+    axes[1].grid(True, alpha=0.3)
+    axes[1].legend()
+    axes[1].set_xlim(0.0, float(metadata["xlim"]))
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+def run_case(args, output_root, case, couplings, frequencies, phonon_cutoffs, selected_modes):
+    encoded = case == "encoded"
+    output_dir = output_root / ("qubit_mkct_svd_encoded" if encoded else "qubit_mkct_unencoded")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    encoder_path = ""
+    encoders = None
+    if encoded:
+        encoders, encoder_path = build_svd_encoders(
+            args, output_dir, couplings, frequencies, phonon_cutoffs
+        )
+    started = time.perf_counter()
+    hamiltonian, dipoles, phonon_widths = build_qubit_sparse_problem(
+        args, couplings, frequencies, phonon_cutoffs, encoders
+    )
+    build_elapsed = time.perf_counter() - started
+    print(
+        f"Built {case} qubit ELPH Hamiltonian: "
+        f"dim={hamiltonian.shape[0]}, nnz={hamiltonian.nnz}, "
+        f"phonon_widths={phonon_widths}",
+        flush=True,
+    )
+    started = time.perf_counter()
+    ground_energy, psi0 = solve_ground_state(hamiltonian, args.ground_backend)
+    ground_elapsed = time.perf_counter() - started
+    residual = float(np.linalg.norm(hamiltonian @ psi0 - ground_energy * psi0))
+    print(
+        f"Solved {case} exact qubit ELPH ground state in {ground_elapsed:.3f} s; "
+        f"E0={ground_energy:.12f} Eh; residual={residual:.3e}",
+        flush=True,
+    )
+    started = time.perf_counter()
+    spectrum = build_spectrum(hamiltonian, dipoles, psi0, ground_energy, args)
+    spectrum_elapsed = time.perf_counter() - started
+    metadata = {
+        "data_name": args.data_name,
+        "workflow": f"elph_qubit_mkct_{case}",
+        "encoding": bool(encoded),
+        "encoding_strategy": args.encoding_strategy if encoded else "",
+        "encoder_file": encoder_path,
+        "selected_modes": ",".join(str(value) for value in selected_modes),
+        "phonon_cutoffs": ",".join(str(value) for value in phonon_cutoffs),
+        "phonon_widths": ",".join(str(value) for value in phonon_widths),
+        "dimension": int(hamiltonian.shape[0]),
+        "nnz": int(hamiltonian.nnz),
+        "ground_energy": float(ground_energy),
+        "ground_residual": residual,
+        "N_cutoff": int(spectrum["N_cutoff"]),
+        "xlim": float(args.xlim),
+        "n_points": int(args.n_points),
+        "broadening_ev": float(args.broadening_ev),
+        "build_elapsed_s": float(build_elapsed),
+        "ground_elapsed_s": float(ground_elapsed),
+        "spectrum_elapsed_s": float(spectrum_elapsed),
+        "C0s": ",".join(f"{value:.16e}" for value in spectrum["C0s"]),
+    }
+    save_spectrum(output_dir, spectrum, metadata)
+    print(
+        f"Saved {case} exact qubit ELPH MKCT spectrum under {output_dir}; "
+        f"plot={output_dir / 'spectrum_elph_qubit_mkct.png'}",
+        flush=True,
+    )
+    return case, spectrum, metadata
+
+
+def save_overlay(output_root, results):
+    if len(results) < 2:
+        return
+    import matplotlib.pyplot as plt
+
+    output_root.mkdir(parents=True, exist_ok=True)
+    energy = results[0][1]["energy_ev"]
+    with (output_root / "qubit_mkct_overlay.csv").open("w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["energy_ev"] + [f"{case}_normalized" for case, _, _ in results])
+        for index, energy_ev in enumerate(energy):
+            writer.writerow(
+                [float(energy_ev)]
+                + [float(spectrum["isotropic_normalized"][index]) for _, spectrum, _ in results]
+            )
+    fig, axis = plt.subplots(figsize=(7.2, 4.2))
+    for case, spectrum, metadata in results:
+        axis.plot(
+            spectrum["energy_ev"],
+            spectrum["isotropic_normalized"],
+            linewidth=1.5,
+            label=(
+                f"{case}, dim={metadata['dimension']}, "
+                f"E0={metadata['ground_energy']:.6f}"
+            ),
+        )
+    axis.set_xlabel("Excitation energy / eV")
+    axis.set_ylabel("Normalized intensity")
+    axis.set_xlim(0.0, float(results[0][2]["xlim"]))
+    axis.grid(True, alpha=0.3)
+    axis.legend()
+    fig.tight_layout()
+    fig.savefig(output_root / "qubit_mkct_overlay.png", dpi=200)
+    plt.close(fig)
+
+
+def main():
+    args = parse_args()
+    output_root = (
+        Path(args.output_root)
+        if args.output_root is not None
+        else Path("result") / args.data_name / "elph_qubit_mkct"
+    )
+    args.output_root = str(output_root)
+    output_root.mkdir(parents=True, exist_ok=True)
+    couplings, frequencies, phonon_cutoffs, selected_modes = resolve_filtered_modes(args)
+    cases = ("unencoded", "encoded") if args.workflow == "both" else (args.workflow,)
+    results = [
+        run_case(
+            args,
+            output_root,
+            case,
+            couplings,
+            frequencies,
+            phonon_cutoffs,
+            selected_modes,
+        )
+        for case in cases
+    ]
+    save_overlay(output_root, results)
+    print(f"Qubit exact ELPH MKCT workflow complete: {output_root}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
