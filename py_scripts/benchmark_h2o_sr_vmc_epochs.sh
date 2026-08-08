@@ -3,6 +3,10 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+cd "${REPO_ROOT}"
+
 PYTHON_BIN="${PYTHON_BIN:-/home/ah494165/miniforge3/envs/KPNQS/bin/python}"
 MOL_NAME="${MOL_NAME:-H2O}"
 BASIS="${BASIS:-sto-3g}"
@@ -19,6 +23,8 @@ LOG_ROOT="${LOG_ROOT:-result/logs/${MOLECULE_TAG}_sr_vmc_epoch_benchmark}"
 EPOCH_GRID="${EPOCH_GRID:-0 25 50 75 100 150 200}"
 
 mkdir -p "${RESULT_ROOT}" "${LOG_ROOT}"
+export MPLCONFIGDIR="${MPLCONFIGDIR:-${RESULT_ROOT}/.matplotlib}"
+mkdir -p "${MPLCONFIGDIR}"
 
 run_index=0
 for vmc_epochs in ${EPOCH_GRID}; do
@@ -28,7 +34,7 @@ for vmc_epochs in ${EPOCH_GRID}; do
     log_file="${LOG_ROOT}/$(printf '%02d' "${run_index}")_${run_label}.log"
 
     echo "[$(date --iso-8601=seconds)] Running ${run_label}; log=${log_file}"
-    "${PYTHON_BIN}" -u py_scripts/main_total.py \
+    if ! "${PYTHON_BIN}" -u py_scripts/main_total.py \
         --mol-name "${MOL_NAME}" \
         --basis "${BASIS}" \
         --active-electrons "${ACTIVE_ELECTRONS}" \
@@ -44,7 +50,11 @@ for vmc_epochs in ${EPOCH_GRID}; do
         --result-root "${run_result_root}" \
         --run-label "${run_label}" \
         "$@" \
-        > "${log_file}" 2>&1
+        > "${log_file}" 2>&1; then
+        echo "[$(date --iso-8601=seconds)] FAILED ${run_label}; showing tail of ${log_file}" >&2
+        tail -80 "${log_file}" >&2 || true
+        exit 1
+    fi
     echo "[$(date --iso-8601=seconds)] Finished ${run_label}"
 done
 
