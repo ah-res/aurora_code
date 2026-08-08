@@ -11,6 +11,7 @@ Sequence:
 import argparse
 import csv
 import json
+import math
 import os
 import re
 import shutil
@@ -1438,8 +1439,48 @@ def main():
         result_dir
         / f"{data_name}_spectra_{method_tag}_{args.spectral_convergence}.png"
     )
+    plt.tight_layout()
     plt.savefig(figure_name)
     print(f"main_total spectra saved in {figure_name}")
+    plt.close()
+
+    if len(spectra) > 1:
+        n_panels = len(spectra)
+        n_cols = min(2, n_panels)
+        n_rows = int(math.ceil(n_panels / n_cols))
+        fig, axes = plt.subplots(
+            n_rows,
+            n_cols,
+            figsize=(6.0 * n_cols, 2.6 * n_rows),
+            dpi=350,
+            sharex=True,
+            sharey=True,
+            squeeze=False,
+        )
+        flat_axes = axes.reshape(-1)
+        for axis, (method, (energy, intensity)) in zip(flat_axes, spectra.items()):
+            style, label = plot_styles[method]
+            axis.plot(energy, intensity, style)
+            axis.set_xlim(0.0, args.xlim)
+            axis.set_title(label)
+            axis.grid(alpha=0.25, linewidth=0.5)
+        for axis in flat_axes[n_panels:]:
+            axis.set_visible(False)
+        for axis in axes[-1, :]:
+            if axis.get_visible():
+                axis.set_xlabel("Energy (eV)")
+        for axis in axes[:, 0]:
+            if axis.get_visible():
+                axis.set_ylabel("Intensity (a.u.)")
+        fig.suptitle(f"Absorption Spectrum for {structure_name} @ {args.basis}")
+        subplot_figure_name = (
+            result_dir
+            / f"{data_name}_spectra_subplots_{method_tag}_{args.spectral_convergence}.png"
+        )
+        fig.tight_layout()
+        fig.savefig(subplot_figure_name)
+        plt.close(fig)
+        print(f"main_total subplot spectra saved in {subplot_figure_name}")
 
 
 if __name__ == "__main__":
