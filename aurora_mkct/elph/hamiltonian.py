@@ -215,21 +215,62 @@ def _active_diagonal_eph_couplings(metadata, eph_matrix):
     return couplings
 
 
+def _active_full_eph_couplings(metadata, eph_matrix):
+    active_orbitals = [int(index) for index in metadata["active_orbitals"]]
+    active = np.asarray(eph_matrix[:, active_orbitals, :][:, :, active_orbitals])
+    max_antihermitian = np.max(
+        np.abs(active - np.swapaxes(active.conj(), 1, 2)), initial=0.0
+    )
+    if max_antihermitian > 1e-8:
+        raise ValueError(
+            "pyscf.eph returned a non-Hermitian active-space coupling block "
+            f"(max anti-Hermitian element {max_antihermitian:.3e})."
+        )
+    active = 0.5 * (active + np.swapaxes(active.conj(), 1, 2))
+
+    n_active = len(active_orbitals)
+    n_modes = active.shape[0]
+    couplings = np.zeros(
+        (2 * n_active, 2 * n_active, n_modes), dtype=np.complex128
+    )
+    for p in range(n_active):
+        for q in range(n_active):
+            couplings[2 * p, 2 * q, :] = active[:, p, q]
+            couplings[2 * p + 1, 2 * q + 1, :] = active[:, p, q]
+    if np.max(np.abs(couplings.imag), initial=0.0) <= 1e-12:
+        couplings = np.real(couplings)
+    return couplings
+
+
 def calculate_pyscf_eph_couplings_and_frequencies(
-    data_name, path_root="./molecules", nqs=False
+    data_name, path_root="./molecules", nqs=False, coupling_model="diagonal"
 ):
-    """Calculate active-space ``g[i, alpha]`` and mode frequencies in Hartree."""
+    """Calculate active-space EPH couplings and mode frequencies in Hartree.
+
+    ``coupling_model="diagonal"`` returns the historical Holstein-like
+    ``g[i, alpha]`` density coupling. ``"full-one-body"`` returns
+    ``g[p, q, alpha]`` for spin-conserving orbital relaxation terms.
+    """
     metadata, eph_matrix, frequencies_hartree = _calculate_pyscf_eph_matrix(
         data_name, path_root, nqs
     )
-    couplings = _active_diagonal_eph_couplings(metadata, eph_matrix)
+    if coupling_model == "diagonal":
+        couplings = _active_diagonal_eph_couplings(metadata, eph_matrix)
+    elif coupling_model == "full-one-body":
+        couplings = _active_full_eph_couplings(metadata, eph_matrix)
+    else:
+        raise ValueError(
+            "coupling_model must be either 'diagonal' or 'full-one-body'."
+        )
     return couplings, frequencies_hartree
 
 
-def calculate_pyscf_eph_couplings(data_name, path_root="./molecules", nqs=False):
-    """Calculate diagonal active-space ``g[i, alpha]`` with ``pyscf.eph``."""
+def calculate_pyscf_eph_couplings(
+    data_name, path_root="./molecules", nqs=False, coupling_model="diagonal"
+):
+    """Calculate active-space EPH couplings with ``pyscf.eph``."""
     couplings, _ = calculate_pyscf_eph_couplings_and_frequencies(
-        data_name, path_root=path_root, nqs=nqs
+        data_name, path_root=path_root, nqs=nqs, coupling_model=coupling_model
     )
     return couplings
 
@@ -307,25 +348,27 @@ def select_huang_rhys_modes_for_couplings(
     cutoff=0.01,
 ):
     """Filter coupling columns by cumulative Huang-Rhys factor."""
-    couplings = np.asarray(couplings, dtype=float)
-    if couplings.ndim != 2:
-        raise ValueError("couplings must be a 2D matrix.")
+    couplings = np.asarray(couplings)
+    if couplings.ndim not in (2, 3):
+        raise ValueError("couplings must be a 2D matrix or 3D one-body tensor.")
     frequencies_hartree = np.asarray(frequencies_hartree, dtype=float).reshape(-1)
-    if frequencies_hartree.size != couplings.shape[1]:
+    mode_axis = 1 if couplings.ndim == 2 else 2
+    if frequencies_hartree.size != couplings.shape[mode_axis]:
         raise ValueError(
             "Number of frequencies must match the number of coupling modes."
         )
 
     cutoffs = np.asarray(
-        parse_phonon_cutoffs(phonon_cutoffs, n_modes=couplings.shape[1]),
+        parse_phonon_cutoffs(phonon_cutoffs, n_modes=couplings.shape[mode_axis]),
         dtype=int,
     )
-    mode_g = np.sqrt(np.mean(couplings ** 2, axis=0))
+    # Use RMS/Frobenius mode strength for both diagonal and one-body tensors.
+    mode_g = np.sqrt(np.mean(np.abs(couplings) ** 2, axis=tuple(range(mode_axis))))
     selected, _, _, s_all = select_modes_huang_rhys(
         frequencies_hartree, mode_g, cutoff=cutoff
     )
     return (
-        couplings[:, selected],
+        couplings[:, selected] if couplings.ndim == 2 else couplings[:, :, selected],
         tuple(int(value) for value in cutoffs[selected]),
         selected,
         mode_g,
@@ -422,6 +465,91 @@ def occupation_matrix(states, spin_orbital):
     return sp.diags(occupations, format="csr", dtype=np.complex128)
 
 
+def one_body_matrix(states, coefficients, atol=1e-12):
+    """Build ``Σ_pq coefficients[p,q] c†_p c_q`` in the active determinant basis."""
+    states = np.asarray(states)
+    if states.ndim != 2:
+        raise ValueError("states must be a 2D array.")
+    coefficients = np.asarray(coefficients, dtype=np.complex128)
+    if coefficients.shape != (states.shape[1], states.shape[1]):
+        raise ValueError("coefficients must have shape (n_spin_orbitals, n_spin_orbitals).")
+
+    index_by_state = {tuple(int(bit) for bit in state): index for index, state in enumerate(states)}
+    rows = []
+    cols = []
+    data = []
+    for col, ket in enumerate(states.astype(np.int8, copy=False)):
+        for p in range(states.shape[1]):
+            for q in range(states.shape[1]):
+                coefficient = coefficients[p, q]
+                if abs(coefficient) <= atol:
+                    continue
+                if p == q:
+                    if ket[q] > 0:
+                        rows.append(col)
+                        cols.append(col)
+                        data.append(coefficient)
+                    continue
+                if ket[q] == 0 or ket[p] != 0:
+                    continue
+                after_annihilation = ket.copy()
+                annihilation_sign = -1 if int(np.sum(after_annihilation[:q])) % 2 else 1
+                after_annihilation[q] = 0
+                creation_sign = -1 if int(np.sum(after_annihilation[:p])) % 2 else 1
+                after_annihilation[p] = 1
+                row = index_by_state.get(tuple(int(bit) for bit in after_annihilation))
+                if row is None:
+                    continue
+                rows.append(row)
+                cols.append(col)
+                data.append(coefficient * annihilation_sign * creation_sign)
+    return sp.csr_matrix(
+        (data, (rows, cols)),
+        shape=(states.shape[0], states.shape[0]),
+        dtype=np.complex128,
+    )
+
+
+def _coupling_electronic_operators(states, couplings):
+    couplings = np.asarray(couplings)
+    if couplings.ndim == 1:
+        couplings = couplings[:, None]
+    if couplings.ndim == 2:
+        n_spin_orbitals, n_modes = couplings.shape
+        if states.shape[1] != n_spin_orbitals:
+            raise ValueError(
+                "coupling rows must match the number of spin-orbitals/qubits."
+            )
+        return tuple(
+            sp.diags(states @ couplings[:, mode_index], dtype=np.complex128, format="csr")
+            for mode_index in range(n_modes)
+        )
+    if couplings.ndim == 3:
+        n_spin_orbitals, n_spin_orbitals_col, n_modes = couplings.shape
+        if n_spin_orbitals != n_spin_orbitals_col:
+            raise ValueError("one-body couplings must be square in spin-orbital axes.")
+        if states.shape[1] != n_spin_orbitals:
+            raise ValueError(
+                "coupling tensor axes must match the number of spin-orbitals/qubits."
+            )
+        return tuple(
+            one_body_matrix(states, couplings[:, :, mode_index])
+            for mode_index in range(n_modes)
+        )
+    raise ValueError("couplings must be a 2D matrix or 3D one-body tensor.")
+
+
+def _coupling_n_modes(couplings):
+    couplings = np.asarray(couplings)
+    if couplings.ndim == 1:
+        return 1
+    if couplings.ndim == 2:
+        return couplings.shape[1]
+    if couplings.ndim == 3:
+        return couplings.shape[2]
+    raise ValueError("couplings must be a 2D matrix or 3D one-body tensor.")
+
+
 def build_conventional_electron_phonon_hamiltonian(
     electronic_hamiltonian,
     states,
@@ -454,16 +582,9 @@ def build_conventional_electron_phonon_hamiltonian(
     if states.shape[0] != electronic_dimension:
         raise ValueError("states must have one row per electronic basis state.")
 
-    couplings = np.asarray(couplings, dtype=float)
-    if couplings.ndim == 1:
-        couplings = couplings[:, None]
-    if couplings.ndim != 2:
-        raise ValueError("couplings must be a 2D matrix.")
-    n_spin_orbitals, n_modes = couplings.shape
-    if states.shape[1] != n_spin_orbitals:
-        raise ValueError(
-            "coupling rows must match the number of spin-orbitals/qubits."
-        )
+    couplings = np.asarray(couplings)
+    n_modes = _coupling_n_modes(couplings)
+    coupling_operators = _coupling_electronic_operators(states, couplings)
     if phonon_frequencies is None:
         raise ValueError("phonon_frequencies are required.")
     phonon_frequencies = np.asarray(phonon_frequencies, dtype=float).reshape(-1)
@@ -502,18 +623,9 @@ def build_conventional_electron_phonon_hamiltonian(
         )
         for mode_index, cutoff in enumerate(phonon_cutoffs)
     ]
-    occupations = [
-        occupation_matrix(states, spin_orbital)
-        for spin_orbital in range(n_spin_orbitals)
-    ]
-
-    for spin_orbital, occupation in enumerate(occupations):
-        for mode_index, displacement in enumerate(displacements):
-            coupling = couplings[spin_orbital, mode_index]
-            if coupling != 0:
-                hamiltonian += coupling * sp.kron(
-                    occupation, displacement, format="csr"
-                )
+    for coupling_operator, displacement in zip(coupling_operators, displacements):
+        if coupling_operator.nnz:
+            hamiltonian += sp.kron(coupling_operator, displacement, format="csr")
     return hamiltonian.tocsr()
 
 
@@ -545,16 +657,9 @@ def build_encoded_conventional_electron_phonon_hamiltonian(
     if states.shape[0] != electronic_dimension:
         raise ValueError("states must have one row per electronic basis state.")
 
-    couplings = np.asarray(couplings, dtype=float)
-    if couplings.ndim == 1:
-        couplings = couplings[:, None]
-    if couplings.ndim != 2:
-        raise ValueError("couplings must be a 2D matrix.")
-    n_spin_orbitals, n_modes = couplings.shape
-    if states.shape[1] != n_spin_orbitals:
-        raise ValueError(
-            "coupling rows must match the number of spin-orbitals/qubits."
-        )
+    couplings = np.asarray(couplings)
+    n_modes = _coupling_n_modes(couplings)
+    coupling_operators = _coupling_electronic_operators(states, couplings)
 
     phonon_frequencies = np.asarray(phonon_frequencies, dtype=float).reshape(-1)
     if phonon_frequencies.size != n_modes:
@@ -606,19 +711,11 @@ def build_encoded_conventional_electron_phonon_hamiltonian(
                 electronic_identity, number, format="csr"
             )
 
-    for mode_index, displacement in enumerate(encoded_displacements):
-        # Contract Σ_p g[p,mode] n_p into one electronic diagonal per mode.
-        effective_coupling = states @ couplings[:, mode_index]
-        if np.any(effective_coupling != 0):
-            hamiltonian += sp.kron(
-                sp.diags(
-                    effective_coupling,
-                    dtype=np.complex128,
-                    format="csr",
-                ),
-                displacement,
-                format="csr",
-            )
+    for coupling_operator, displacement in zip(
+        coupling_operators, encoded_displacements
+    ):
+        if coupling_operator.nnz:
+            hamiltonian += sp.kron(coupling_operator, displacement, format="csr")
     return hamiltonian.tocsr()
 
 
@@ -652,16 +749,9 @@ def build_half_encoded_conventional_electron_phonon_hamiltonian(
     if states.shape[0] != electronic_dimension:
         raise ValueError("states must have one row per electronic basis state.")
 
-    couplings = np.asarray(couplings, dtype=float)
-    if couplings.ndim == 1:
-        couplings = couplings[:, None]
-    if couplings.ndim != 2:
-        raise ValueError("couplings must be a 2D matrix.")
-    n_spin_orbitals, n_modes = couplings.shape
-    if states.shape[1] != n_spin_orbitals:
-        raise ValueError(
-            "coupling rows must match the number of spin-orbitals/qubits."
-        )
+    couplings = np.asarray(couplings)
+    n_modes = _coupling_n_modes(couplings)
+    coupling_operators = _coupling_electronic_operators(states, couplings)
     if not 0 <= target_mode < n_modes:
         raise ValueError("target_mode is out of range.")
 
@@ -718,17 +808,9 @@ def build_half_encoded_conventional_electron_phonon_hamiltonian(
                 electronic_identity, number, format="csr"
             )
 
-    occupations = [
-        occupation_matrix(states, spin_orbital)
-        for spin_orbital in range(n_spin_orbitals)
-    ]
-    for spin_orbital, occupation in enumerate(occupations):
-        for mode_index, displacement in enumerate(displacements):
-            coupling = couplings[spin_orbital, mode_index]
-            if coupling != 0:
-                hamiltonian += coupling * sp.kron(
-                    occupation, displacement, format="csr"
-                )
+    for coupling_operator, displacement in zip(coupling_operators, displacements):
+        if coupling_operator.nnz:
+            hamiltonian += sp.kron(coupling_operator, displacement, format="csr")
     return hamiltonian.tocsr()
 
 

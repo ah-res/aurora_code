@@ -112,6 +112,12 @@ def parse_args():
         ),
     )
     parser.add_argument("--electron-phonon-couplings", default=None)
+    parser.add_argument(
+        "--elph-coupling-model",
+        choices=("diagonal", "full-one-body"),
+        default="diagonal",
+        help="Use density-only g_i n_i coupling or full g_pq c†_p c_q coupling.",
+    )
     parser.add_argument("--elph-mode-hr-cutoff", type=float, default=0.01)
     parser.add_argument("--elph-eigsh-tol", type=float, default=1e-10)
     parser.add_argument("--elph-eigsh-maxiter", type=int, default=1000)
@@ -427,9 +433,20 @@ def load_electron_phonon_couplings(path):
     if path is None:
         return None
     couplings = np.load(path)
-    if couplings.ndim != 2:
-        raise ValueError("electron-phonon couplings must be a 2D array.")
+    if couplings.ndim not in (2, 3):
+        raise ValueError("electron-phonon couplings must be a 2D or 3D array.")
     return couplings
+
+
+def electron_phonon_mode_count(couplings):
+    couplings = np.asarray(couplings)
+    if couplings.ndim == 1:
+        return 1
+    if couplings.ndim == 2:
+        return couplings.shape[1]
+    if couplings.ndim == 3:
+        return couplings.shape[2]
+    raise ValueError("electron-phonon couplings must be a 2D or 3D array.")
 
 
 def torch_nqs_subprocess_env():
@@ -494,7 +511,7 @@ def optimize_elph_encoders_subprocess(
     input_dir.mkdir(parents=True, exist_ok=True)
     couplings_path = input_dir / f"{Path(output_path).stem}_couplings.npy"
     frequencies_path = input_dir / f"{Path(output_path).stem}_frequencies.npy"
-    np.save(couplings_path, np.asarray(couplings, dtype=float))
+    np.save(couplings_path, np.asarray(couplings))
     np.save(frequencies_path, np.asarray(frequencies, dtype=float))
     command = [
         sys.executable,
@@ -807,13 +824,17 @@ def main():
 
     def prepare_mkct_elph_modes():
         calculated_couplings, frequencies_hartree = (
-            calculate_pyscf_eph_couplings_and_frequencies(data_name)
+            calculate_pyscf_eph_couplings_and_frequencies(
+                data_name,
+                coupling_model=args.elph_coupling_model,
+            )
         )
         explicit_couplings = load_electron_phonon_couplings(
             args.electron_phonon_couplings
         )
         couplings = calculated_couplings if explicit_couplings is None else explicit_couplings
-        if couplings.shape[1] != frequencies_hartree.size:
+        coupling_mode_axis = 1 if couplings.ndim == 2 else 2
+        if couplings.shape[coupling_mode_axis] != frequencies_hartree.size:
             raise ValueError(
                 "Explicit electron-phonon couplings must include one column per "
                 "PySCF vibrational mode."
@@ -896,7 +917,7 @@ def main():
         if args.elph_encoder_file is not None:
             encoded_phonon_encoders = load_elph_phonon_encoders(
                 args.elph_encoder_file,
-                elph_couplings.shape[1],
+                electron_phonon_mode_count(elph_couplings),
             )
             encoder_source = f"file:{args.elph_encoder_file}"
             encoder_full_levels = tuple(
@@ -937,7 +958,7 @@ def main():
                 )
                 encoded_phonon_encoders = load_elph_phonon_encoders(
                     encoder_result_path,
-                    elph_couplings.shape[1],
+                    electron_phonon_mode_count(elph_couplings),
                 )
                 encoder_result = load_encoder_metadata(encoder_result_path)
                 saved_encoder_history_path = encoder_history_path
@@ -1034,7 +1055,7 @@ def main():
             del encoder_result
         else:
             encoded_phonon_encoders = identity_phonon_encoders(
-                elph_couplings.shape[1],
+                electron_phonon_mode_count(elph_couplings),
                 encoded_full_levels,
                 args.encoded_phonon_levels,
             )

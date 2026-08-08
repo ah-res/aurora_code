@@ -29,7 +29,8 @@ from aurora_mkct.filenames import elph_nqs_artifact_name
 from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
 from aurora_mkct.nqs.optimizer.utils import LogKey
 from aurora_mkct.nqs.utils.hilbert import Encoding
-from aurora_mkct.ops import QubitOperator
+from aurora_mkct.ops import FermionOperator, QubitOperator
+from aurora_mkct.transforms import jordan_wigner
 
 
 _PAULI_MATRICES = {
@@ -939,6 +940,57 @@ def _occupation_qubit_operator(index):
     return 0.5 * QubitOperator((), 1.0) - 0.5 * QubitOperator(((index, "Z"),), 1.0)
 
 
+def _one_body_qubit_operator(coefficients, atol=1e-12):
+    coefficients = np.asarray(coefficients, dtype=np.complex128)
+    if coefficients.ndim != 2 or coefficients.shape[0] != coefficients.shape[1]:
+        raise ValueError("one-body coupling coefficients must be a square matrix.")
+    fermion_operator = FermionOperator()
+    for p in range(coefficients.shape[0]):
+        for q in range(coefficients.shape[1]):
+            coefficient = coefficients[p, q]
+            if abs(coefficient) > atol:
+                fermion_operator += FermionOperator(((p, 1), (q, 0)), coefficient)
+    return jordan_wigner(fermion_operator)
+
+
+def _coupling_qubit_operators(couplings):
+    couplings = np.asarray(couplings)
+    if couplings.ndim == 1:
+        couplings = couplings[:, None]
+    if couplings.ndim == 2:
+        return tuple(
+            sum(
+                (
+                    couplings[spin_orbital, mode_index]
+                    * _occupation_qubit_operator(spin_orbital)
+                    for spin_orbital in range(couplings.shape[0])
+                    if couplings[spin_orbital, mode_index] != 0
+                ),
+                QubitOperator(),
+            )
+            for mode_index in range(couplings.shape[1])
+        )
+    if couplings.ndim == 3:
+        if couplings.shape[0] != couplings.shape[1]:
+            raise ValueError("one-body couplings must be square in spin-orbital axes.")
+        return tuple(
+            _one_body_qubit_operator(couplings[:, :, mode_index])
+            for mode_index in range(couplings.shape[2])
+        )
+    raise ValueError("couplings must be a 2D matrix or 3D one-body tensor.")
+
+
+def _coupling_qubit_n_modes(couplings):
+    couplings = np.asarray(couplings)
+    if couplings.ndim == 1:
+        return 1
+    if couplings.ndim == 2:
+        return couplings.shape[1]
+    if couplings.ndim == 3:
+        return couplings.shape[2]
+    raise ValueError("couplings must be a 2D matrix or 3D one-body tensor.")
+
+
 def _phonon_qubit_specs_from_encoders(phonon_cutoffs, phonon_encoders=None):
     if phonon_encoders is None:
         dimensions = tuple(int(cutoff) + 1 for cutoff in phonon_cutoffs)
@@ -987,12 +1039,13 @@ def build_elph_vmc_qubit_hamiltonian(
         )
     )
     del dimensions
-    couplings = np.asarray(couplings, dtype=float)
-    if couplings.ndim == 1:
-        couplings = couplings[:, None]
+    couplings = np.asarray(couplings)
     frequencies = np.asarray(phonon_frequencies, dtype=float).reshape(-1)
-    if couplings.shape[1] != len(widths):
+    if _coupling_qubit_n_modes(couplings) != len(widths):
         raise ValueError("couplings and phonon_frequencies must match modes.")
+    if frequencies.size != len(widths):
+        raise ValueError("phonon_frequencies must include one value per mode.")
+    coupling_operators = _coupling_qubit_operators(couplings)
     operator = QubitOperator()
     operator += electronic_qubit_hamiltonian
     offset = int(n_electronic_qubits)
@@ -1001,12 +1054,7 @@ def build_elph_vmc_qubit_hamiltonian(
         displacement = _matrix_to_qubit_operator(displacement_ops[mode_index], offset)
         if frequencies[mode_index] != 0:
             operator += float(frequencies[mode_index]) * number
-        for spin_orbital in range(couplings.shape[0]):
-            coupling = couplings[spin_orbital, mode_index]
-            if coupling != 0:
-                operator += float(coupling) * (
-                    _occupation_qubit_operator(spin_orbital) * displacement
-                )
+        operator += coupling_operators[mode_index] * displacement
         offset += width
     return operator, widths
 
