@@ -1,0 +1,45 @@
+{
+  "active_ccsd_t_energy": -148.1627574117589,
+  "active_electrons": 18,
+  "active_orbitals": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "basis": "sto-3g",
+  "completed_calculations": {
+    "ccsd": false,
+    "ccsd_t": true,
+    "cisd": false,
+    "fci": false,
+    "mp2": false,
+    "scf": true
+  },
+  "core_orbitals": [
+    0,
+    1,
+    2
+  ],
+  "electronic_structure_backend": "pyscf",
+  "n_alpha": 9,
+  "n_beta": 9,
+  "orbital_basis": "canonical_mo",
+  "periodic_boundary": false,
+  "sector_dimension": 130873600,
+  "structure_name": "C2H4O",
+  "total_electrons": 24,
+  "total_orbitals": 19
+}

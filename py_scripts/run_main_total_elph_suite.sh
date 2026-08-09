@@ -63,14 +63,10 @@ export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:T
 mkdir -p "${RESULT_ROOT}" "${LOG_ROOT}" "${MPLCONFIGDIR}"
 
 MOLECULES=(
-  "H2_1 2 2"
- # "H2_2 4 4"
- # "N2 10 8"
- # "NH3 8 7"
- # "C2H4O 18 16"
- # "H2O 8 6"
- # "H2S 8 6"
- # "C6H6 30 30"
+  "C2H4O 18 16"
+  "H2O 8 6"
+  "H2S 8 6"
+  "C6H6 30 30"
 )
 
 failures=()
