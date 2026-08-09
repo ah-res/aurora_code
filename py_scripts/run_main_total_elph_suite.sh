@@ -51,6 +51,10 @@ ELPH_ENCODER_BACKEND="${ELPH_ENCODER_BACKEND:-cupy}"
 ELPH_ENCODER_MACROITERATIONS="${ELPH_ENCODER_MACROITERATIONS:-50}"
 ELPH_QUBIT_GROUND_BACKEND="${ELPH_QUBIT_GROUND_BACKEND:-scipy}"
 ELPH_QUBIT_MKCT_CUTOFF="${ELPH_QUBIT_MKCT_CUTOFF:-70}"
+ELPH_QUBIT_PAULI_MATERIALIZER="${ELPH_QUBIT_PAULI_MATERIALIZER:-direct}"
+ELPH_QUBIT_PAULI_CHUNK_SIZE="${ELPH_QUBIT_PAULI_CHUNK_SIZE:-auto}"
+ELPH_QUBIT_PAULI_MEMORY_FRACTION="${ELPH_QUBIT_PAULI_MEMORY_FRACTION:-0.10}"
+ELPH_QUBIT_PAULI_MEMORY_LIMIT_GB="${ELPH_QUBIT_PAULI_MEMORY_LIMIT_GB:-8.0}"
 
 XLIM="${XLIM:-50}"
 N_POINTS="${N_POINTS:-1000}"
@@ -137,6 +141,10 @@ for entry in "${MOLECULES[@]}"; do
         --elph-encoder-macroiterations "${ELPH_ENCODER_MACROITERATIONS}"
         --elph-qubit-ground-backend "${ELPH_QUBIT_GROUND_BACKEND}"
         --elph-qubit-mkct-cutoff "${ELPH_QUBIT_MKCT_CUTOFF}"
+        --elph-qubit-pauli-materializer "${ELPH_QUBIT_PAULI_MATERIALIZER}"
+        --elph-qubit-pauli-chunk-size "${ELPH_QUBIT_PAULI_CHUNK_SIZE}"
+        --elph-qubit-pauli-memory-fraction "${ELPH_QUBIT_PAULI_MEMORY_FRACTION}"
+        --elph-qubit-pauli-memory-limit-gb "${ELPH_QUBIT_PAULI_MEMORY_LIMIT_GB}"
       )
 
       echo "[$(date --iso-8601=seconds)] Running ${run_label}; log=${log_file}"

@@ -73,6 +73,33 @@ def parse_args():
         default="scipy",
     )
     parser.add_argument("--mkct-cutoff", type=int, default=70)
+    parser.add_argument(
+        "--pauli-materializer",
+        choices=("direct", "optimizer"),
+        default="direct",
+        help=(
+            "How to materialize exact qubit sparse matrices. 'direct' uses "
+            "RAM-aware chunked Pauli application; 'optimizer' uses the legacy "
+            "PartialSamplingOptimizer path."
+        ),
+    )
+    parser.add_argument(
+        "--pauli-chunk-size",
+        default="auto",
+        help="Chunk size for direct Pauli materialization, or 'auto'.",
+    )
+    parser.add_argument(
+        "--pauli-memory-fraction",
+        type=float,
+        default=0.10,
+        help="Fraction of currently available host RAM used for auto chunk sizing.",
+    )
+    parser.add_argument(
+        "--pauli-memory-limit-gb",
+        type=float,
+        default=8.0,
+        help="Hard cap in GB for auto direct-materializer temporary arrays.",
+    )
     parser.add_argument("--xlim", type=float, default=50.0)
     parser.add_argument("--n-points", type=int, default=1000)
     parser.add_argument(
@@ -219,31 +246,176 @@ def build_svd_encoders(args, output_dir, couplings, frequencies, phonon_cutoffs)
     return tuple(result["encoders"]), str(encoder_path)
 
 
-def build_qubit_sparse_problem(args, couplings, frequencies, phonon_cutoffs, encoders):
-    from aurora_mkct.elph import load_active_space_states
-    from aurora_mkct.elph.elph_vmc import (
-        ElphModewisePhononWavefunction,
-        ElphQubitHilbert,
-        build_elph_vmc_qubit_hamiltonian,
+def _available_host_ram_bytes():
+    try:
+        import psutil
+
+        return int(psutil.virtual_memory().available)
+    except Exception:
+        pass
+    if hasattr(os, "sysconf"):
+        try:
+            pages = int(os.sysconf("SC_AVPHYS_PAGES"))
+            page_size = int(os.sysconf("SC_PAGE_SIZE"))
+            return pages * page_size
+        except (OSError, ValueError):
+            pass
+    return 2 * 1024**3
+
+
+def _resolve_pauli_chunk_size(args, n_states):
+    requested = str(getattr(args, "pauli_chunk_size", "auto")).strip().lower()
+    if requested != "auto":
+        chunk_size = int(requested)
+        if chunk_size < 1:
+            raise ValueError("--pauli-chunk-size must be positive or 'auto'.")
+        return min(chunk_size, int(n_states))
+
+    memory_fraction = float(getattr(args, "pauli_memory_fraction", 0.10))
+    memory_limit_gb = float(getattr(args, "pauli_memory_limit_gb", 8.0))
+    if not 0.0 < memory_fraction <= 1.0:
+        raise ValueError("--pauli-memory-fraction must be in (0, 1].")
+    if memory_limit_gb <= 0.0:
+        raise ValueError("--pauli-memory-limit-gb must be positive.")
+    available = _available_host_ram_bytes()
+    budget = min(int(available * memory_fraction), int(memory_limit_gb * 1024**3))
+    # Direct term application keeps source, destination, row, parity, and data
+    # temporaries for one chunk. This is intentionally conservative.
+    bytes_per_state = 128
+    chunk_size = max(1024, budget // bytes_per_state)
+    chunk_size = min(int(chunk_size), int(n_states), 1_000_000)
+    print(
+        "Direct Pauli materializer auto chunking: "
+        f"available_ram={available / 1024**3:.3f} GiB, "
+        f"budget={budget / 1024**3:.3f} GiB, chunk_size={chunk_size}.",
+        flush=True,
     )
-    from aurora_mkct.mkct.utils_mkct import _load_qubit_operator_artifacts
+    return int(chunk_size)
+
+
+def _term_masks(term):
+    flip_mask = 0
+    phase_mask = 0
+    n_y = 0
+    for index, label in term:
+        if index >= 63:
+            raise ValueError(
+                "Direct Pauli materialization requires fewer than 63 qubits "
+                "because restricted basis indices are stored in signed int64."
+            )
+        bit = 1 << int(index)
+        if label in {"X", "Y"}:
+            flip_mask |= bit
+        if label in {"Y", "Z"}:
+            phase_mask |= bit
+        if label == "Y":
+            n_y += 1
+    return np.int64(flip_mask), np.int64(phase_mask), n_y
+
+
+def _pauli_operator_to_restricted_sparse(operator, hilbert, chunk_size, label):
+    from aurora_mkct.nqs.utils.hamiltonian_math import popcount_parity
+
+    full_indices = np.asarray(hilbert.restricted2full_basis_idxs, dtype=np.int64)
+    n_states = int(full_indices.size)
+    shape = (n_states, n_states)
+    pieces = []
+    n_emitted = 0
+    terms = list(operator.terms.items())
+    print(
+        f"Direct Pauli materializer for {label}: dim={n_states}, "
+        f"terms={len(terms)}, chunk_size={chunk_size}.",
+        flush=True,
+    )
+    for term_index, (term, coefficient) in enumerate(terms, start=1):
+        coefficient = complex(coefficient)
+        if coefficient == 0.0:
+            continue
+        flip_mask, phase_mask, n_y = _term_masks(term)
+        y_phase = (1j) ** n_y
+        term_pieces = []
+        for start in range(0, n_states, chunk_size):
+            stop = min(start + chunk_size, n_states)
+            source = full_indices[start:stop]
+            destination = np.bitwise_xor(source, flip_mask)
+            rows = hilbert.full2restricted_idx(destination)
+            valid = rows >= 0
+            if not np.any(valid):
+                continue
+            cols = np.arange(start, stop, dtype=np.int64)[valid]
+            rows = np.asarray(rows[valid], dtype=np.int64)
+            selected_source = source[valid]
+            parity = popcount_parity(
+                np.bitwise_and(selected_source, phase_mask).reshape(-1, 1)
+            ).reshape(-1)
+            signs = parity.astype(np.float64)
+            data = (coefficient * y_phase) * signs.astype(np.complex128)
+            term_pieces.append(
+                sp.coo_matrix((data, (rows, cols)), shape=shape, dtype=np.complex128)
+            )
+            n_emitted += int(data.size)
+        if term_pieces:
+            term_matrix = term_pieces[0]
+            for piece in term_pieces[1:]:
+                term_matrix = term_matrix + piece
+            pieces.append(term_matrix.tocsr())
+        if term_index == 1 or term_index == len(terms) or term_index % 250 == 0:
+            print(
+                f"  {label}: processed Pauli term {term_index}/{len(terms)}, "
+                f"emitted_entries={n_emitted}.",
+                flush=True,
+            )
+    if not pieces:
+        return sp.csr_matrix(shape, dtype=np.complex128)
+    matrix = pieces[0]
+    for piece in pieces[1:]:
+        matrix = matrix + piece
+    matrix = matrix.tocsr()
+    matrix.sum_duplicates()
+    matrix.eliminate_zeros()
+    print(
+        f"Direct Pauli materializer for {label} finished: nnz={matrix.nnz}.",
+        flush=True,
+    )
+    return matrix
+
+
+def _build_qubit_sparse_problem_direct(
+    args,
+    elph_qubit_hamiltonian,
+    qubit_dipoles,
+    hilbert,
+):
+    if hilbert.N >= 63:
+        raise ValueError(
+            "Exact qubit ELPH sparse materialization currently requires fewer "
+            f"than 63 total qubits; got {hilbert.N}."
+        )
+    chunk_size = _resolve_pauli_chunk_size(args, hilbert.size)
+    hamiltonian = _pauli_operator_to_restricted_sparse(
+        elph_qubit_hamiltonian, hilbert, chunk_size, "Hamiltonian"
+    )
+    dipoles = [
+        _pauli_operator_to_restricted_sparse(
+            dipole, hilbert, chunk_size, f"dipole_{index}"
+        )
+        for index, dipole in enumerate(qubit_dipoles)
+    ]
+    return hamiltonian, dipoles
+
+
+def _build_qubit_sparse_problem_optimizer(
+    args,
+    elph_qubit_hamiltonian,
+    qubit_dipoles,
+    phonon_widths,
+    hilbert,
+):
+    from aurora_mkct.elph.elph_vmc import ElphModewisePhononWavefunction
     from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
 
-    states = load_active_space_states(args.data_name, path_root=args.molecule_root)
-    qubit_hamiltonian, qubit_dipoles = _load_qubit_operator_artifacts(
-        args.data_name, path_root=args.molecule_root
-    )
-    elph_qubit_hamiltonian, phonon_widths = build_elph_vmc_qubit_hamiltonian(
-        qubit_hamiltonian,
-        couplings,
-        frequencies,
-        phonon_cutoffs,
-        states.shape[1],
-        phonon_encoders=encoders,
-    )
-    hilbert = ElphQubitHilbert(states, sum(phonon_widths))
-    # The optimizer infrastructure is used only to materialize sparse Pauli
-    # matrices in the restricted qubit basis; no NQS training or sampling is run.
+    # Legacy path retained as an escape hatch. It may allocate a dense
+    # (basis_size, unique_YZ_strings) parity table on host RAM.
     wavefunction = ElphModewisePhononWavefunction(
         hilbert, phonon_widths, hidden_size=(1,), seed=0
     )
@@ -281,6 +453,41 @@ def build_qubit_sparse_problem(args, couplings, frequencies, phonon_cutoffs, enc
         )
         for index in range(len(qubit_dipoles))
     ]
+    return hamiltonian, dipoles
+
+
+def build_qubit_sparse_problem(args, couplings, frequencies, phonon_cutoffs, encoders):
+    from aurora_mkct.elph import load_active_space_states
+    from aurora_mkct.elph.elph_vmc import (
+        ElphQubitHilbert,
+        build_elph_vmc_qubit_hamiltonian,
+    )
+    from aurora_mkct.mkct.utils_mkct import _load_qubit_operator_artifacts
+
+    states = load_active_space_states(args.data_name, path_root=args.molecule_root)
+    qubit_hamiltonian, qubit_dipoles = _load_qubit_operator_artifacts(
+        args.data_name, path_root=args.molecule_root
+    )
+    elph_qubit_hamiltonian, phonon_widths = build_elph_vmc_qubit_hamiltonian(
+        qubit_hamiltonian,
+        couplings,
+        frequencies,
+        phonon_cutoffs,
+        states.shape[1],
+        phonon_encoders=encoders,
+    )
+    hilbert = ElphQubitHilbert(states, sum(phonon_widths))
+    materializer = getattr(args, "pauli_materializer", "direct")
+    if materializer == "direct":
+        hamiltonian, dipoles = _build_qubit_sparse_problem_direct(
+            args, elph_qubit_hamiltonian, qubit_dipoles, hilbert
+        )
+    elif materializer == "optimizer":
+        hamiltonian, dipoles = _build_qubit_sparse_problem_optimizer(
+            args, elph_qubit_hamiltonian, qubit_dipoles, phonon_widths, hilbert
+        )
+    else:
+        raise ValueError("pauli_materializer must be either 'direct' or 'optimizer'.")
     return hamiltonian, dipoles, tuple(int(width) for width in phonon_widths)
 
 
@@ -464,6 +671,10 @@ def run_case(args, output_root, case, couplings, frequencies, phonon_cutoffs, se
         "xlim": float(args.xlim),
         "n_points": int(args.n_points),
         "broadening_ev": float(args.broadening_ev),
+        "pauli_materializer": str(args.pauli_materializer),
+        "pauli_chunk_size": str(args.pauli_chunk_size),
+        "pauli_memory_fraction": float(args.pauli_memory_fraction),
+        "pauli_memory_limit_gb": float(args.pauli_memory_limit_gb),
         "build_elapsed_s": float(build_elapsed),
         "ground_elapsed_s": float(ground_elapsed),
         "spectrum_elapsed_s": float(spectrum_elapsed),

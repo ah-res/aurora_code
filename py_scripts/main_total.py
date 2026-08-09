@@ -124,6 +124,32 @@ def parse_args():
     parser.add_argument("--elph-eigsh-maxiter", type=int, default=1000)
     parser.add_argument("--elph-qubit-mkct-cutoff", type=int, default=70)
     parser.add_argument(
+        "--elph-qubit-pauli-materializer",
+        choices=("direct", "optimizer"),
+        default="direct",
+        help=(
+            "Sparse Pauli materializer for exact qubit ELPH MKCT. 'direct' "
+            "uses RAM-aware chunking; 'optimizer' keeps the legacy path."
+        ),
+    )
+    parser.add_argument(
+        "--elph-qubit-pauli-chunk-size",
+        default="auto",
+        help="Chunk size for direct exact-qubit Pauli materialization, or 'auto'.",
+    )
+    parser.add_argument(
+        "--elph-qubit-pauli-memory-fraction",
+        type=float,
+        default=0.10,
+        help="Fraction of available host RAM for auto direct materializer chunks.",
+    )
+    parser.add_argument(
+        "--elph-qubit-pauli-memory-limit-gb",
+        type=float,
+        default=8.0,
+        help="Hard RAM cap in GB for auto direct materializer chunks.",
+    )
+    parser.add_argument(
         "--elph-qubit-ground-backend",
         choices=("scipy", "cupy", "auto"),
         default="scipy",
@@ -634,6 +660,10 @@ def main():
     args.mkct_cutoff = int(args.elph_qubit_mkct_cutoff)
     args.broadening_ev = float(args.elph_qubit_broadening_ev)
     args.profile = args.elph_qubit_broadening_profile
+    args.pauli_materializer = args.elph_qubit_pauli_materializer
+    args.pauli_chunk_size = args.elph_qubit_pauli_chunk_size
+    args.pauli_memory_fraction = args.elph_qubit_pauli_memory_fraction
+    args.pauli_memory_limit_gb = args.elph_qubit_pauli_memory_limit_gb
     print("Electronic NQS training backend: VMC.")
     print(f"ELPH-NQS training backend: {args.elph_nqs_backend}.")
 
@@ -1195,6 +1225,10 @@ def main():
             "xlim": float(args.xlim),
             "n_points": int(args.n_points),
             "broadening_ev": float(args.elph_qubit_broadening_ev),
+            "pauli_materializer": str(args.elph_qubit_pauli_materializer),
+            "pauli_chunk_size": str(args.elph_qubit_pauli_chunk_size),
+            "pauli_memory_fraction": float(args.elph_qubit_pauli_memory_fraction),
+            "pauli_memory_limit_gb": float(args.elph_qubit_pauli_memory_limit_gb),
             "build_elapsed_s": float(build_elapsed),
             "ground_elapsed_s": float(ground_elapsed),
             "spectrum_elapsed_s": float(0.0),
