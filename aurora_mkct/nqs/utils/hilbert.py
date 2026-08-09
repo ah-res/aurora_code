@@ -78,7 +78,7 @@ class _HilbertBase(ABC):
         if isinstance(state, np.ndarray):
             return state.astype(self._state_np_dtype)
         elif torch.is_tensor(state):
-            return state.numpy().astype(self._state_np_dtype)
+            return state.detach().cpu().numpy().astype(self._state_np_dtype)
         else:
             return np.array(state, dtype=self._state_np_dtype)
 
@@ -624,7 +624,7 @@ class _HilbertRestricted(_HilbertBase):
 
     def __full2restricted_idx_dic_lut(self, idx):
         if torch.is_tensor(idx):
-            idx = idx.numpy()
+            idx = idx.detach().cpu().numpy()
             np_out = False
         else:
             np_out = True
@@ -884,7 +884,7 @@ class _HilbertPartiallyRestricted(_HilbertBase):
 
     def __full2restricted_idx_dic_lut(self, idx):
         if torch.is_tensor(idx):
-            idx = idx.numpy()
+            idx = idx.detach().cpu().numpy()
             np_out = False
         else:
             np_out = True
