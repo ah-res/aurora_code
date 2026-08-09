@@ -50,10 +50,13 @@ def resolve_sampling_defaults(
     # unique-sample window inside the molecular sector dimension.
     derived_n_unq_samps_min = min(
         derived_n_unq_samps_max,
-        max(1, sector_dimension // 2),
+        max(1, min(sector_dimension // 2, int(np.ceil(np.sqrt(sector_dimension))))),
     )
-    derived_n_samps = max(1000, 50 * sector_dimension)
-    derived_n_samps_max = max(derived_n_samps * 10, 500 * sector_dimension)
+    # Keep automatic probe batches below the unique-state cap passed to the
+    # autoregressive sampler. Large active spaces can otherwise request billions
+    # of samples and repeatedly trip MaxBatchSizeExceededError before training.
+    derived_n_samps = max(1000, min(50 * sector_dimension, 5000))
+    derived_n_samps_max = max(derived_n_samps, min(10 * derived_n_samps, 50000))
     return {
         "n_samps": int(derived_n_samps if n_samps is None else n_samps),
         "n_samps_max": int(
