@@ -659,10 +659,14 @@ def _dimension_based_elph_vmc_sampling(coupled_dimension):
             max(4, math.ceil(math.sqrt(int(coupled_dimension)))),
         )
     )
-    n_samples = int(min(50 * unique_target, 20000))
+    # Keep default sample count within the default unique-state cap used as
+    # max_batch_size by the autoregressive sampler.
+    n_samples = int(max(1000, min(50 * unique_target, 5000)))
     return {
         "n_samples": n_samples,
-        "n_samples_max": int(min(10 * n_samples, 20 * physical_unique_limit, 200000)),
+        "n_samples_max": int(
+            max(n_samples, min(10 * n_samples, 20 * physical_unique_limit, 50000))
+        ),
         "n_unq_samples_min": unique_target,
         "n_unq_samples_max": int(
             min(
