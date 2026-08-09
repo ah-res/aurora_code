@@ -1,0 +1,30 @@
+[2026-08-09T15:37:41+08:00] molecule=C6H6, active=30e/30o, coupling=diagonal, elph_nqs_backend=vmc
+Results root: result/main_total_elph_suite
+Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u py_scripts/main_total.py --mol-name C6H6 --basis sto-3g --active-electrons 30 --active-orbitals 30 --backend pyscf --result-root result/main_total_elph_suite --run-label mkct_elph_suite_diagonal_vmc_C6H6_30e_30o --xlim 50 --n-points 1000 --spectral-convergence 0.001 --run-mkct --run-mkct-nqs --run-mkct-elph-qubit --run-mkct-elph-qubit-encoded --no-run-mkct-nqs-elph --run-mkct-nqs-elph-encoded --nqs-device cuda --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --elph-coupling-model diagonal --elph-mode-hr-cutoff 0.01 --phonon-cutoffs 7 --elph-nqs-backend vmc --elph-nqs-qubit-phonons --elph-nqs-train-epochs 500 --elph-vmc-train-epochs 500 --elph-nqs-init-epochs 0 --elph-vmc-exact-init-epochs 1000 --elph-vmc-optimizer adam --elph-vmc-sr-damping 1e-3 --elph-vmc-sr-max-update-norm 10.0 --elph-vmc-phonon-parameterization modewise --elph-vmc-max-export-dim 200000 --encoded-full-phonon-levels 8 --encoded-phonon-levels 4 --elph-encoder-strategy svd --elph-encoder-backend cupy --elph-encoder-macroiterations 50 --elph-qubit-ground-backend auto --elph-qubit-mkct-cutoff 70 --elph-qubit-pauli-materializer direct --elph-qubit-pauli-chunk-size auto --elph-qubit-pauli-memory-fraction 0.10 --elph-qubit-pauli-memory-limit-gb 8.0
+main_total workflow order:
+  a. MKCT
+  b. MKCT-NQS
+  c. exact qubit MKCT-ELPH with phonon encoding
+  d. exact qubit MKCT-ELPH
+  e. MKCT-NQS-ELPH from the trained electronic NQS with phonon encoding
+Electronic NQS training backend: VMC.
+ELPH-NQS training backend: vmc.
+Warning: C6H6 is not one of the built-in reference molecules. Provide a geometry to avoid using a fallback structure.
+Traceback (most recent call last):
+  File "/home/ubuntu/aurora/py_scripts/main_total.py", line 1521, in <module>
+    main()
+  File "/home/ubuntu/aurora/py_scripts/main_total.py", line 671, in main
+    data_name = generate_mol_data(
+                ^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/aurora/aurora_mkct/chem/utils_geometry.py", line 979, in generate_mol_data
+    qubit_hamiltonian = jordan_wigner(fermion_hamiltonian)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/aurora/aurora_mkct/transforms/jordan_wigner.py", line 43, in jordan_wigner
+    return _jordan_wigner_fermion_operator(operator)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/aurora/aurora_mkct/transforms/jordan_wigner.py", line 79, in _jordan_wigner_fermion_operator
+    transformed_term *= lookup_ladder_terms[ladder_operator]
+  File "/home/ubuntu/aurora/aurora_mkct/ops/symbolic_operator.py", line 391, in __imul__
+    result_terms[new_term] = new_coefficient
+    ~~~~~~~~~~~~^^^^^^^^^^
+KeyboardInterrupt

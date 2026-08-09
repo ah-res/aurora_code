@@ -67,7 +67,6 @@ export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:T
 mkdir -p "${RESULT_ROOT}" "${LOG_ROOT}" "${MPLCONFIGDIR}"
 
 MOLECULES=(
-  "C2H4O 18 16"
   "H2O 8 6"
   "H2S 8 6"
   "C6H6 30 30"
