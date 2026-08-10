@@ -81,6 +81,13 @@ def main(argv=None):
         default="auto",
         help="Torch device for ELPH VMC training; auto uses CUDA when available.",
     )
+    parser.add_argument(
+        "--torch-compile",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Compile the ELPH VMC Torch model with torch.compile.",
+    )
+    parser.add_argument("--torch-compile-mode", default="default")
     args = parser.parse_args(argv)
 
     summary = export_mkct_elph_nqs_artifacts(
@@ -108,6 +115,8 @@ def main(argv=None):
         vmc_sr_damping=args.sr_damping,
         vmc_sr_max_update_norm=args.sr_max_update_norm,
         vmc_training_device=args.training_device,
+        vmc_torch_compile=args.torch_compile,
+        vmc_torch_compile_mode=args.torch_compile_mode,
     )
     print(
         "Exported VMC ELPH-NQS artifacts: "

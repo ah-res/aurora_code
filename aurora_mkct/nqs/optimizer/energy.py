@@ -1072,9 +1072,10 @@ class PartialSamplingOptimizer(OptimizerBase):
                 self.best_local_energy = float(local_energy)
                 self.best_local_energy_step = int(self.n_steps)
                 # Store detached CPU tensors so VMC export can restore the best observed trajectory point.
+                state_model = getattr(self.wavefunction.model, "_orig_mod", self.wavefunction.model)
                 self.best_local_energy_state_dict = {
                     key: value.detach().cpu().clone()
-                    for key, value in self.wavefunction.model.state_dict().items()
+                    for key, value in state_model.state_dict().items()
                 }
             if track_best_exact_energy:
                 exact_snapshot_energy = self.calculate_energy(normalise_psi=True)
@@ -1082,9 +1083,10 @@ class PartialSamplingOptimizer(OptimizerBase):
                     self.best_exact_energy = float(exact_snapshot_energy)
                     self.best_exact_energy_step = int(self.n_steps)
                     # Exact enumeration is cheap for small VMC exports and avoids trusting noisy sampled dips.
+                    state_model = getattr(self.wavefunction.model, "_orig_mod", self.wavefunction.model)
                     self.best_exact_energy_state_dict = {
                         key: value.detach().cpu().clone()
-                        for key, value in self.wavefunction.model.state_dict().items()
+                        for key, value in state_model.state_dict().items()
                     }
 
             self.n_epochs += 1

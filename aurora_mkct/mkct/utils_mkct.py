@@ -390,6 +390,8 @@ def export_mkct_elph_nqs_artifacts(
     vmc_sampler_n_walkers: int = 1024,
     vmc_sampler_transition_rule: str = "psi-ratio",
     vmc_sampler_sanitize_probabilities: bool = True,
+    vmc_torch_compile: bool = False,
+    vmc_torch_compile_mode: str = "default",
     vmc_training_device: str = "auto",
 ):
     """Build molecular MKCT-ELPH operators and export ELPH-NQS caches.
@@ -498,6 +500,10 @@ def export_mkct_elph_nqs_artifacts(
             variant_parts.append(_artifact_label_tag(vmc_sampler_transition_rule))
             if not bool(vmc_sampler_sanitize_probabilities):
                 variant_parts.append(_artifact_label_tag("unsafeprobs"))
+        if bool(vmc_torch_compile):
+            variant_parts.append(
+                _artifact_label_tag(f"torchcompile_{vmc_torch_compile_mode}")
+            )
         label_tag = _artifact_label_tag(vmc_artifact_label)
         if label_tag is not None:
             variant_parts.append(label_tag)
@@ -543,6 +549,8 @@ def export_mkct_elph_nqs_artifacts(
             vmc_sampler_n_walkers=vmc_sampler_n_walkers,
             vmc_sampler_transition_rule=vmc_sampler_transition_rule,
             vmc_sampler_sanitize_probabilities=vmc_sampler_sanitize_probabilities,
+            torch_compile=vmc_torch_compile,
+            torch_compile_mode=vmc_torch_compile_mode,
             training_device=vmc_training_device,
         )
         return {
@@ -1103,6 +1111,8 @@ def MKCT_NQS_ELPH_AS(
     elph_vmc_sampler_n_walkers: int = 1024,
     elph_vmc_sampler_transition_rule: str = "psi-ratio",
     elph_vmc_sampler_sanitize_probabilities: bool = True,
+    elph_vmc_torch_compile: bool = False,
+    elph_vmc_torch_compile_mode: str = "default",
     elph_vmc_training_device: str = "auto",
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
@@ -1202,6 +1212,10 @@ def MKCT_NQS_ELPH_AS(
             variant_parts.append(_artifact_label_tag(elph_vmc_sampler_transition_rule))
             if not bool(elph_vmc_sampler_sanitize_probabilities):
                 variant_parts.append(_artifact_label_tag("unsafeprobs"))
+        if bool(elph_vmc_torch_compile):
+            variant_parts.append(
+                _artifact_label_tag(f"torchcompile_{elph_vmc_torch_compile_mode}")
+            )
         label_tag = _artifact_label_tag(elph_vmc_artifact_label)
         if label_tag is not None:
             variant_parts.append(label_tag)
@@ -1254,6 +1268,8 @@ def MKCT_NQS_ELPH_AS(
             vmc_sampler_sanitize_probabilities=(
                 elph_vmc_sampler_sanitize_probabilities
             ),
+            vmc_torch_compile=elph_vmc_torch_compile,
+            vmc_torch_compile_mode=elph_vmc_torch_compile_mode,
             vmc_training_device=elph_vmc_training_device,
         )
         export_elapsed_s = time.perf_counter() - started

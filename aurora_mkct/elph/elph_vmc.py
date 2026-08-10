@@ -59,6 +59,28 @@ def _resolve_torch_training_device(device="auto"):
     raise ValueError("training_device must be 'auto', 'cuda', 'cpu', or 'torch_cpu'.")
 
 
+def _torch_compile_model(model, enabled=False, mode="default"):
+    """Optionally wrap an ELPH VMC module with torch.compile."""
+    if not bool(enabled):
+        return model
+    if not hasattr(torch, "compile"):
+        raise RuntimeError("torch.compile is not available in this PyTorch build.")
+    compile_kwargs = {}
+    if mode not in (None, "", "default"):
+        compile_kwargs["mode"] = str(mode)
+    print(
+        "Compiling ELPH VMC Torch model with torch.compile"
+        f"(mode={str(mode or 'default')}).",
+        flush=True,
+    )
+    return torch.compile(model, **compile_kwargs)
+
+
+def _state_dict_model(model):
+    """Return the original module when torch.compile wraps it as _orig_mod."""
+    return getattr(model, "_orig_mod", model)
+
+
 @dataclass(frozen=True)
 class ElphVMCTrainingResult:
     """Container for a trained VMC ELPH-NQS state and exported artifacts."""
@@ -279,14 +301,14 @@ class ElphQubitWavefunction:
             os.makedirs(directory, exist_ok=True)
         if os.path.splitext(fname)[-1] != ".pth":
             fname += ".pth"
-        torch.save({"model:state_dict": self.model.state_dict()}, fname)
+        torch.save({"model:state_dict": _state_dict_model(self.model).state_dict()}, fname)
         if not quiet:
             print(f"Saved ELPH VMC wavefunction model to {fname}.")
         return fname
 
     def load(self, fname):
         checkpoint = torch.load(fname, map_location=self.device, weights_only=False)
-        self.model.load_state_dict(checkpoint["model:state_dict"])
+        _state_dict_model(self.model).load_state_dict(checkpoint["model:state_dict"])
 
     def _labels(self, states):
         states = torch.as_tensor(states, dtype=torch.long, device=self.device)
@@ -1782,6 +1804,8 @@ def export_elph_vmc_nqs_artifacts(
     vmc_sampler_n_walkers=1024,
     vmc_sampler_transition_rule="psi-ratio",
     vmc_sampler_sanitize_probabilities=True,
+    torch_compile=False,
+    torch_compile_mode="default",
     training_device="auto",
 ):
     """Train ELPH-NQS with VMC sampling and export MKCT-compatible artifacts."""
@@ -1865,6 +1889,8 @@ def export_elph_vmc_nqs_artifacts(
                 "vmc_sampler_sanitize_probabilities": bool(
                     vmc_sampler_sanitize_probabilities
                 ),
+                "torch_compile": bool(torch_compile),
+                "torch_compile_mode": str(torch_compile_mode),
                 "training_device": str(resolved_training_device),
             },
             export_skipped=True,
@@ -1898,6 +1924,11 @@ def export_elph_vmc_nqs_artifacts(
             "phonon_nqs_parameterization must be one of: "
             f"{', '.join(sorted(valid_parameterizations))}."
         )
+    wavefunction.model = _torch_compile_model(
+        wavefunction.model,
+        enabled=torch_compile,
+        mode=torch_compile_mode,
+    )
     if init_loss_mode not in {"log_phase", "normalized_state"}:
         raise ValueError("init_loss_mode must be either 'log_phase' or 'normalized_state'.")
     print(f"ELPH VMC Torch training device: {resolved_training_device}.", flush=True)
@@ -2065,6 +2096,8 @@ def export_elph_vmc_nqs_artifacts(
     resolved_sampling["vmc_sampler_sanitize_probabilities"] = bool(
         vmc_sampler_sanitize_probabilities
     )
+    resolved_sampling["torch_compile"] = bool(torch_compile)
+    resolved_sampling["torch_compile_mode"] = str(torch_compile_mode)
     resolved_sampling["training_device"] = str(resolved_training_device)
     opt.n_samples = int(resolved_sampling["n_samples"])
     opt.n_samples_max = int(resolved_sampling["n_samples_max"])
@@ -2120,9 +2153,10 @@ def export_elph_vmc_nqs_artifacts(
             f"{training_paths['training_curve_pdf']}"
         )
 
+    state_model = _state_dict_model(wavefunction.model)
     final_state_dict = {
         key: value.detach().cpu().clone()
-        for key, value in wavefunction.model.state_dict().items()
+        for key, value in state_model.state_dict().items()
     }
     final_psi0 = wavefunction.normalized_psi(states)
     final_energy = _state_energy(final_psi0, ham_sp)
@@ -2132,7 +2166,7 @@ def export_elph_vmc_nqs_artifacts(
     if best_exact_state_dict is not None:
         best_exact_energy = getattr(opt, "best_exact_energy", np.nan)
         best_exact_step = getattr(opt, "best_exact_energy_step", None)
-        wavefunction.model.load_state_dict(best_exact_state_dict)
+        state_model.load_state_dict(best_exact_state_dict)
         psi0 = wavefunction.normalized_psi(states)
         energy = _state_energy(psi0, ham_sp)
         print(
@@ -2143,7 +2177,7 @@ def export_elph_vmc_nqs_artifacts(
         )
     best_state_dict = getattr(opt, "best_local_energy_state_dict", None)
     if best_exact_state_dict is None and best_state_dict is not None:
-        wavefunction.model.load_state_dict(best_state_dict)
+        state_model.load_state_dict(best_state_dict)
         best_psi0 = wavefunction.normalized_psi(states)
         best_energy = _state_energy(best_psi0, ham_sp)
         best_local_energy = getattr(opt, "best_local_energy", np.nan)
@@ -2159,7 +2193,7 @@ def export_elph_vmc_nqs_artifacts(
                 f"exact_E={best_energy:.12f}."
             )
         else:
-            wavefunction.model.load_state_dict(final_state_dict)
+            state_model.load_state_dict(final_state_dict)
             print(
                 "ELPH VMC export kept final trajectory snapshot: "
                 f"final_exact_E={final_energy:.12f}, "
