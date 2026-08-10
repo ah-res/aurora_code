@@ -242,6 +242,13 @@ def parse_args():
         help="Torch device for ELPH VMC training; auto uses CUDA when available.",
     )
     parser.add_argument(
+        "--elph-vmc-torch-compile",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Compile ELPH VMC Torch models with torch.compile.",
+    )
+    parser.add_argument("--elph-vmc-torch-compile-mode", default="default")
+    parser.add_argument(
         "--elph-vmc-phonon-parameterization",
         choices=("qubit", "modewise"),
         default="qubit",
@@ -1390,6 +1397,8 @@ def main():
             elph_vmc_sr_damping=args.elph_vmc_sr_damping,
             elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
             elph_vmc_training_device=args.resolved_elph_vmc_training_device,
+            elph_vmc_torch_compile=args.elph_vmc_torch_compile,
+            elph_vmc_torch_compile_mode=args.elph_vmc_torch_compile_mode,
             N_cutoff=None,
             cutoff_tolerance=args.spectral_convergence,
             return_info=True,
@@ -1439,6 +1448,8 @@ def main():
             elph_vmc_sr_damping=args.elph_vmc_sr_damping,
             elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
             elph_vmc_training_device=args.resolved_elph_vmc_training_device,
+            elph_vmc_torch_compile=args.elph_vmc_torch_compile,
+            elph_vmc_torch_compile_mode=args.elph_vmc_torch_compile_mode,
             N_cutoff=None,
             cutoff_tolerance=args.spectral_convergence,
             return_info=True,
@@ -1500,6 +1511,8 @@ def main():
             elph_vmc_sr_damping=args.elph_vmc_sr_damping,
             elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
             elph_vmc_training_device=args.resolved_elph_vmc_training_device,
+            elph_vmc_torch_compile=args.elph_vmc_torch_compile,
+            elph_vmc_torch_compile_mode=args.elph_vmc_torch_compile_mode,
             N_cutoff=None,
             cutoff_tolerance=args.spectral_convergence,
             return_info=True,

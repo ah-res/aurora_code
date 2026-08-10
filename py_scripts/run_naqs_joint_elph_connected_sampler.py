@@ -82,6 +82,13 @@ def main(argv=None):
         help="Torch device for ELPH VMC training; auto uses CUDA when available.",
     )
     parser.add_argument(
+        "--torch-compile",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Compile the ELPH VMC Torch model with torch.compile.",
+    )
+    parser.add_argument("--torch-compile-mode", default="default")
+    parser.add_argument(
         "--sampler-mode",
         choices=("connected", "procedural-connected"),
         default="procedural-connected",
@@ -97,8 +104,10 @@ def main(argv=None):
     )
     parser.add_argument(
         "--sampler-sanitize-probabilities",
+        "--sampler-probability-sanitization",
         action=argparse.BooleanOptionalAction,
         default=True,
+        dest="sampler_sanitize_probabilities",
         help=(
             "Sanitize procedural-sampler transition probabilities before "
             "torch.multinomial. Disable for faster CUDA timing after stability "
@@ -175,6 +184,8 @@ def main(argv=None):
         elph_vmc_sampler_transition_rule=args.sampler_transition_rule,
         elph_vmc_sampler_sanitize_probabilities=args.sampler_sanitize_probabilities,
         elph_vmc_training_device=args.training_device,
+        elph_vmc_torch_compile=args.torch_compile,
+        elph_vmc_torch_compile_mode=args.torch_compile_mode,
         elph_vmc_sr_damping=args.sr_damping,
         elph_vmc_sr_max_update_norm=args.sr_max_update_norm,
     )
@@ -211,6 +222,8 @@ def main(argv=None):
             vmc_sampler_transition_rule=args.sampler_transition_rule,
             vmc_sampler_sanitize_probabilities=args.sampler_sanitize_probabilities,
             vmc_training_device=args.training_device,
+            vmc_torch_compile=args.torch_compile,
+            vmc_torch_compile_mode=args.torch_compile_mode,
         )
         print(
             "Connected-sampler ELPH VMC export: "
