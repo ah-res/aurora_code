@@ -62,7 +62,7 @@ def main(argv=None):
     parser.add_argument(
         "--optimizer",
         choices=("adam", "amsgrad", "sampled-sr"),
-        default="amsgrad",
+        default="sampled-sr",
     )
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--seed", type=int, default=0)
