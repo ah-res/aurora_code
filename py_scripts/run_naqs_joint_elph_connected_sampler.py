@@ -73,6 +73,12 @@ def main(argv=None):
     parser.add_argument("--unique-max", type=int, default=None)
     parser.add_argument("--output-freq", type=int, default=50)
     parser.add_argument("--max-export-dim", type=int, default=200000)
+    parser.add_argument(
+        "--training-device",
+        choices=("auto", "cuda", "cpu", "torch_cpu"),
+        default="auto",
+        help="Torch device for ELPH VMC training; auto uses CUDA when available.",
+    )
     parser.add_argument("--sampler-burn-in", type=int, default=100)
     parser.add_argument("--sampler-thin", type=int, default=1)
     parser.add_argument(
@@ -147,6 +153,7 @@ def main(argv=None):
         elph_vmc_sampler_burn_in=args.sampler_burn_in,
         elph_vmc_sampler_thin=args.sampler_thin,
         elph_vmc_sampler_transition_rule=args.sampler_transition_rule,
+        elph_vmc_training_device=args.training_device,
     )
 
     if not args.no_export:
@@ -176,6 +183,7 @@ def main(argv=None):
             vmc_sampler_burn_in=args.sampler_burn_in,
             vmc_sampler_thin=args.sampler_thin,
             vmc_sampler_transition_rule=args.sampler_transition_rule,
+            vmc_training_device=args.training_device,
         )
         print(
             "Connected-sampler ELPH VMC export: "
