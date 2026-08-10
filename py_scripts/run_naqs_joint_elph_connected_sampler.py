@@ -65,6 +65,8 @@ def main(argv=None):
         default="amsgrad",
     )
     parser.add_argument("--lr", type=float, default=0.001)
+    parser.add_argument("--sr-damping", type=float, default=1e-3)
+    parser.add_argument("--sr-max-update-norm", type=float, default=10.0)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--hidden-size", default="16")
     parser.add_argument("--samples", type=int, default=None)
@@ -162,6 +164,8 @@ def main(argv=None):
         elph_vmc_sampler_thin=args.sampler_thin,
         elph_vmc_sampler_transition_rule=args.sampler_transition_rule,
         elph_vmc_training_device=args.training_device,
+        elph_vmc_sr_damping=args.sr_damping,
+        elph_vmc_sr_max_update_norm=args.sr_max_update_norm,
     )
 
     if not args.no_export:
@@ -187,6 +191,8 @@ def main(argv=None):
             vmc_exact_init_epochs=args.exact_init_epochs,
             vmc_artifact_label=artifact_label,
             vmc_optimizer=args.optimizer,
+            vmc_sr_damping=args.sr_damping,
+            vmc_sr_max_update_norm=args.sr_max_update_norm,
             vmc_sampler=args.sampler_mode,
             vmc_sampler_n_walkers=args.sampler_walkers,
             vmc_sampler_burn_in=args.sampler_burn_in,
