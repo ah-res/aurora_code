@@ -184,6 +184,12 @@ def main(argv=None):
     parser.add_argument("--unique-max", type=int, default=None)
     parser.add_argument("--output-freq", type=int, default=50)
     parser.add_argument("--max-export-dim", type=int, default=200000)
+    parser.add_argument(
+        "--training-device",
+        choices=("auto", "cuda", "cpu", "torch_cpu"),
+        default="auto",
+        help="Torch device for ELPH VMC training; auto uses CUDA when available.",
+    )
     parser.add_argument("--n-cutoff", type=int, default=4)
     parser.add_argument("--xlim", type=float, default=50.0)
     parser.add_argument("--n-points", type=int, default=1000)
@@ -259,6 +265,7 @@ def main(argv=None):
             vmc_phonon_parameterization="naqs-joint-correction",
             vmc_exact_init_epochs=args.exact_init_epochs,
             vmc_artifact_label=artifact_label,
+            vmc_training_device=args.training_device,
         )
         print(
             "Exported NAQS joint-correction ELPH VMC artifacts: "
@@ -282,6 +289,7 @@ def main(argv=None):
         elph_vmc_phonon_parameterization="naqs-joint-correction",
         elph_vmc_exact_init_epochs=args.exact_init_epochs,
         elph_vmc_artifact_label=artifact_label,
+        elph_vmc_training_device=args.training_device,
         return_info=True,
     )
     result_dir = Path(args.result_root) / args.data_name

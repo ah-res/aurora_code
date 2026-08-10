@@ -41,6 +41,23 @@ _PAULI_MATRICES = {
 }
 
 
+def _resolve_torch_training_device(device="auto"):
+    requested = "auto" if device is None else str(device).lower()
+    if requested in {"auto", "cuda"}:
+        if torch.cuda.is_available():
+            return torch.device("cuda")
+        if requested == "cuda":
+            print(
+                "WARNING: CUDA requested for ELPH VMC training but is not "
+                "available; falling back to CPU.",
+                flush=True,
+            )
+        return torch.device("cpu")
+    if requested in {"cpu", "torch_cpu"}:
+        return torch.device("cpu")
+    raise ValueError("training_device must be 'auto', 'cuda', 'cpu', or 'torch_cpu'.")
+
+
 @dataclass(frozen=True)
 class ElphVMCTrainingResult:
     """Container for a trained VMC ELPH-NQS state and exported artifacts."""
@@ -223,16 +240,22 @@ class ElphQubitHilbert:
 class ElphQubitWavefunction:
     """Binary autoregressive wavefunction adapter for PartialSamplingOptimizer."""
 
-    def __init__(self, hilbert, hidden_size=(16,), seed=0):
+    def __init__(self, hilbert, hidden_size=(16,), seed=0, device="auto"):
         self.hilbert = hilbert
+        self.device = _resolve_torch_training_device(device)
         variables = [
             MixedRadixVariable("qubit", 2, f"q{index}")
             for index in range(hilbert.N)
         ]
         self.model = MixedRadixAutoregressiveNQS(
             variables, hidden_size=hidden_size, seed=seed
-        ).double()
+        ).double().to(self.device)
         self.connected_walker_sampler = None
+
+    def to(self, device):
+        self.device = _resolve_torch_training_device(device)
+        self.model.to(self.device)
+        return self
 
     def train_model(self):
         self.model.train()
@@ -261,11 +284,11 @@ class ElphQubitWavefunction:
         return fname
 
     def load(self, fname):
-        checkpoint = torch.load(fname, map_location="cpu", weights_only=False)
+        checkpoint = torch.load(fname, map_location=self.device, weights_only=False)
         self.model.load_state_dict(checkpoint["model:state_dict"])
 
     def _labels(self, states):
-        states = torch.as_tensor(states, dtype=torch.long)
+        states = torch.as_tensor(states, dtype=torch.long, device=self.device)
         if self.hilbert.encoding == Encoding.SIGNED:
             states = (states > 0).long()
         return states
@@ -273,7 +296,10 @@ class ElphQubitWavefunction:
     def log_psi(self, states, ret_complex=False):
         log_amplitude, phase = self.model.log_psi(self._labels(states))
         if ret_complex:
-            values = (log_amplitude.detach().numpy() + 1j * phase.detach().numpy())
+            values = (
+                log_amplitude.detach().cpu().numpy()
+                + 1j * phase.detach().cpu().numpy()
+            )
             return values.astype(np.complex64)
         return torch.stack([log_amplitude, phase], dim=-1)
 
@@ -302,7 +328,7 @@ class ElphQubitWavefunction:
         del max_batch_size
         if self.connected_walker_sampler is not None:
             return self.connected_walker_sampler.sample(self, n_samps)
-        basis = self.hilbert.basis_states
+        basis = self.hilbert.basis_states.to(self.device)
         with torch.no_grad():
             log_psi = self.log_psi(basis)
             log_prob = 2.0 * (log_psi[:, 0] - torch.max(log_psi[:, 0]))
@@ -355,7 +381,9 @@ class ConnectedWalkerSampler:
                 draws.append(self.current_index)
         unique, counts = np.unique(np.asarray(draws, dtype=np.int64), return_counts=True)
         states = self.hilbert.idx2state(unique, use_restricted_idxs=True)
-        counts_tensor = torch.as_tensor(counts, dtype=torch.float32)
+        counts_tensor = torch.as_tensor(
+            counts, dtype=torch.float32, device=wavefunction.device
+        )
         probs = counts_tensor / counts_tensor.sum()
         return states, counts_tensor, probs, wavefunction.log_psi(states)
 
@@ -394,8 +422,9 @@ class ConnectedWalkerSampler:
 class ElphModewisePhononWavefunction(ElphQubitWavefunction):
     """Autoregressive adapter that treats each phonon mode as one category."""
 
-    def __init__(self, hilbert, phonon_widths, hidden_size=(16,), seed=0):
+    def __init__(self, hilbert, phonon_widths, hidden_size=(16,), seed=0, device="auto"):
         self.hilbert = hilbert
+        self.device = _resolve_torch_training_device(device)
         self.phonon_widths = tuple(int(width) for width in phonon_widths)
         self.connected_walker_sampler = None
         if sum(self.phonon_widths) != hilbert.n_phonon_qubits:
@@ -410,10 +439,10 @@ class ElphModewisePhononWavefunction(ElphQubitWavefunction):
         )
         self.model = MixedRadixAutoregressiveNQS(
             variables, hidden_size=hidden_size, seed=seed
-        ).double()
+        ).double().to(self.device)
 
     def _labels(self, states):
-        bits = torch.as_tensor(states, dtype=torch.long)
+        bits = torch.as_tensor(states, dtype=torch.long, device=self.device)
         if self.hilbert.encoding == Encoding.SIGNED:
             bits = (bits > 0).long()
         electronic = bits[:, : self.hilbert.n_electronic_qubits]
@@ -538,8 +567,9 @@ class _NAQSJointCorrectionModel(torch.nn.Module):
 class ElphNAQSJointCorrectionWavefunction(ElphModewisePhononWavefunction):
     """NAQS-style electronic factor with a joint electron-phonon MLP correction."""
 
-    def __init__(self, hilbert, phonon_widths, hidden_size=(16,), seed=0):
+    def __init__(self, hilbert, phonon_widths, hidden_size=(16,), seed=0, device="auto"):
         self.hilbert = hilbert
+        self.device = _resolve_torch_training_device(device)
         self.phonon_widths = tuple(int(width) for width in phonon_widths)
         self.connected_walker_sampler = None
         if sum(self.phonon_widths) != hilbert.n_phonon_qubits:
@@ -549,7 +579,7 @@ class ElphNAQSJointCorrectionWavefunction(ElphModewisePhononWavefunction):
             self.phonon_widths,
             hidden_size=hidden_size,
             seed=seed,
-        ).double()
+        ).double().to(self.device)
 
 
 def _pretrain_vmc_to_state(
@@ -572,27 +602,38 @@ def _pretrain_vmc_to_state(
 
     if loss_mode not in {"log_phase", "normalized_state"}:
         raise ValueError("loss_mode must be either 'log_phase' or 'normalized_state'.")
+    device = wavefunction.device
     floor = 1e-12
     if loss_mode == "log_phase":
         target_log_amp = torch.as_tensor(
-            np.log(np.maximum(np.abs(target), floor)), dtype=torch.float64
+            np.log(np.maximum(np.abs(target), floor)),
+            dtype=torch.float64,
+            device=device,
         )
-        target_phase = torch.as_tensor(np.angle(target), dtype=torch.float64)
-        phase_mask = torch.as_tensor(np.abs(target) > floor, dtype=torch.bool)
+        target_phase = torch.as_tensor(
+            np.angle(target), dtype=torch.float64, device=device
+        )
+        phase_mask = torch.as_tensor(
+            np.abs(target) > floor, dtype=torch.bool, device=device
+        )
         target_complex = None
     else:
         target_log_amp = None
         target_phase = None
         phase_mask = None
-        target_complex = torch.as_tensor(target, dtype=torch.complex128)
+        target_complex = torch.as_tensor(
+            target, dtype=torch.complex128, device=device
+        )
     optimizer = torch.optim.Adam(wavefunction.parameters(), lr=float(lr))
-    states = torch.as_tensor(states, dtype=wavefunction.hilbert._state_torch_dtype)
+    states = torch.as_tensor(
+        states, dtype=wavefunction.hilbert._state_torch_dtype, device=device
+    )
     if loss_mode == "log_phase":
-        batches = torch.arange(states.shape[0]).chunk(
+        batches = torch.arange(states.shape[0], device=device).chunk(
             max(1, (states.shape[0] - 1) // 50000 + 1)
         )
     else:
-        batches = (torch.arange(states.shape[0]),)
+        batches = (torch.arange(states.shape[0], device=device),)
     print(
         f"Warm-starting ELPH VMC from {description} for {int(n_epochs)} epochs "
         f"using {loss_mode} loss."
@@ -1438,6 +1479,7 @@ def export_elph_vmc_nqs_artifacts(
     vmc_sampler_burn_in=100,
     vmc_sampler_thin=1,
     vmc_sampler_transition_rule="psi-ratio",
+    training_device="auto",
 ):
     """Train ELPH-NQS with VMC sampling and export MKCT-compatible artifacts."""
     if vmc_optimizer not in {"adam", "amsgrad", "sampled-sr"}:
@@ -1446,6 +1488,7 @@ def export_elph_vmc_nqs_artifacts(
         )
     if vmc_sampler not in {"direct", "connected"}:
         raise ValueError("vmc_sampler must be either 'direct' or 'connected'.")
+    resolved_training_device = _resolve_torch_training_device(training_device)
     valid_parameterizations = {"qubit", "modewise", "naqs-joint-correction"}
     if phonon_nqs_parameterization not in valid_parameterizations:
         raise ValueError(
@@ -1512,13 +1555,17 @@ def export_elph_vmc_nqs_artifacts(
                 "vmc_sampler_burn_in": int(vmc_sampler_burn_in),
                 "vmc_sampler_thin": int(vmc_sampler_thin),
                 "vmc_sampler_transition_rule": str(vmc_sampler_transition_rule),
+                "training_device": str(resolved_training_device),
             },
             export_skipped=True,
             skip_reason=reason,
         )
     if phonon_nqs_parameterization == "qubit":
         wavefunction = ElphQubitWavefunction(
-            hilbert, hidden_size=hidden_size, seed=seed
+            hilbert,
+            hidden_size=hidden_size,
+            seed=seed,
+            device=resolved_training_device,
         )
     elif phonon_nqs_parameterization == "modewise":
         wavefunction = ElphModewisePhononWavefunction(
@@ -1526,6 +1573,7 @@ def export_elph_vmc_nqs_artifacts(
             phonon_widths,
             hidden_size=hidden_size,
             seed=seed,
+            device=resolved_training_device,
         )
     elif phonon_nqs_parameterization == "naqs-joint-correction":
         wavefunction = ElphNAQSJointCorrectionWavefunction(
@@ -1533,6 +1581,7 @@ def export_elph_vmc_nqs_artifacts(
             phonon_widths,
             hidden_size=hidden_size,
             seed=seed,
+            device=resolved_training_device,
         )
     else:
         raise ValueError(
@@ -1541,6 +1590,7 @@ def export_elph_vmc_nqs_artifacts(
         )
     if init_loss_mode not in {"log_phase", "normalized_state"}:
         raise ValueError("init_loss_mode must be either 'log_phase' or 'normalized_state'.")
+    print(f"ELPH VMC Torch training device: {resolved_training_device}.", flush=True)
     initial_sampling = _resolve_elph_vmc_sampling_after_warm_start(
         wavefunction,
         hilbert.size,
@@ -1698,6 +1748,7 @@ def export_elph_vmc_nqs_artifacts(
     resolved_sampling["vmc_sampler_burn_in"] = int(vmc_sampler_burn_in)
     resolved_sampling["vmc_sampler_thin"] = int(vmc_sampler_thin)
     resolved_sampling["vmc_sampler_transition_rule"] = str(vmc_sampler_transition_rule)
+    resolved_sampling["training_device"] = str(resolved_training_device)
     opt.n_samples = int(resolved_sampling["n_samples"])
     opt.n_samples_max = int(resolved_sampling["n_samples_max"])
     opt.n_unq_samples_min = int(resolved_sampling["n_unq_samples_min"])

@@ -243,12 +243,14 @@ class OptimizerBase(ABC):
         # shape (n, 1), while one-state samples can collapse to a scalar.
         states_idx = np.ravel(self.hilbert.to_idx_array(states_idx))
 
+        output_device = None
         if psi is None:
             psi = self.wavefunction.psi(self.hilbert.idx2state(states_idx, use_restricted_idxs=False), ret_complex=True)
         else:
+            output_device = psi.device if torch.is_tensor(psi) else None
             psi = psi.detach()
             if cplx.is_complex(psi):
-                psi = cplx.torch_to_numpy(psi)
+                psi = cplx.torch_to_numpy(psi.detach().cpu())
 
         self.pauli_hamiltonian.update_H(states_idx, check_unseen=True, assume_unique=True)
 
@@ -267,6 +269,8 @@ class OptimizerBase(ABC):
 
         if not ret_complex:
             local_energy = cplx.np_to_torch(local_energy)
+            if output_device is not None:
+                local_energy = local_energy.to(output_device)
 
         return local_energy
 
@@ -1049,6 +1053,7 @@ class PartialSamplingOptimizer(OptimizerBase):
             else:
                 weights = counts.float() / counts.sum().float()
                 # weights = counts.float() / self.n_samples
+            weights = weights.to(log_psi.device)
 
             local_energy, local_energy_variance = self._SGD_step(states, self.hilbert.state2idx(states, use_restricted_idxs=False),
                                                                  log_psi,

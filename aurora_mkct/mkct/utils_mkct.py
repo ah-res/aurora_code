@@ -388,6 +388,7 @@ def export_mkct_elph_nqs_artifacts(
     vmc_sampler_burn_in: int = 100,
     vmc_sampler_thin: int = 1,
     vmc_sampler_transition_rule: str = "psi-ratio",
+    vmc_training_device: str = "auto",
 ):
     """Build molecular MKCT-ELPH operators and export ELPH-NQS caches.
 
@@ -531,6 +532,7 @@ def export_mkct_elph_nqs_artifacts(
             vmc_sampler_burn_in=vmc_sampler_burn_in,
             vmc_sampler_thin=vmc_sampler_thin,
             vmc_sampler_transition_rule=vmc_sampler_transition_rule,
+            training_device=vmc_training_device,
         )
         return {
             "data_name": str(data_name),
@@ -1088,6 +1090,7 @@ def MKCT_NQS_ELPH_AS(
     elph_vmc_sampler_burn_in: int = 100,
     elph_vmc_sampler_thin: int = 1,
     elph_vmc_sampler_transition_rule: str = "psi-ratio",
+    elph_vmc_training_device: str = "auto",
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
@@ -1227,6 +1230,7 @@ def MKCT_NQS_ELPH_AS(
             vmc_sampler_burn_in=elph_vmc_sampler_burn_in,
             vmc_sampler_thin=elph_vmc_sampler_thin,
             vmc_sampler_transition_rule=elph_vmc_sampler_transition_rule,
+            vmc_training_device=elph_vmc_training_device,
         )
         export_elapsed_s = time.perf_counter() - started
     if export_summary is not None and export_summary.get("export_skipped", False):

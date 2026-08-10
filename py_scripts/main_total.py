@@ -29,6 +29,28 @@ if str(ROOT) not in sys.path:
 os.chdir(ROOT)
 
 
+def resolve_torch_training_device(requested):
+    requested = "auto" if requested is None else str(requested)
+    if requested == "auto":
+        try:
+            import torch
+
+            return "cuda" if torch.cuda.is_available() else "cpu"
+        except Exception:
+            return "cpu"
+    if requested == "cuda":
+        try:
+            import torch
+
+            if torch.cuda.is_available():
+                return "cuda"
+        except Exception:
+            pass
+        print("WARNING: CUDA requested but unavailable; falling back to CPU.")
+        return "cpu"
+    return requested
+
+
 def parse_args():
     parser = argparse.ArgumentParser(
         description="Run FCI(optional), MKCT, MKCT-NQS, and two MKCT-NQS-ELPH spectra."
@@ -91,7 +113,12 @@ def parse_args():
         default=True,
         help="Retrain the electronic NQS before MKCT-NQS; use --no-retrain-nqs to reuse caches.",
     )
-    parser.add_argument("--nqs-device", choices=("cpu", "torch_cpu", "cuda"), default="cuda")
+    parser.add_argument(
+        "--nqs-device",
+        choices=("auto", "cpu", "torch_cpu", "cuda"),
+        default="auto",
+        help="Torch device for electronic NQS training; auto uses CUDA when available.",
+    )
     parser.add_argument("--nqs-train-epochs", type=int, default=3000)
     parser.add_argument("--nqs-seed", type=int, default=111)
     parser.add_argument("--nqs-lr", type=float, default=0.001)
@@ -208,6 +235,12 @@ def parse_args():
     parser.add_argument("--elph-vmc-n-unq-samples-max", type=int, default=None)
     parser.add_argument("--elph-vmc-output-freq", type=int, default=50)
     parser.add_argument("--elph-vmc-max-export-dim", type=int, default=200000)
+    parser.add_argument(
+        "--elph-vmc-training-device",
+        choices=("auto", "cuda", "cpu", "torch_cpu"),
+        default="auto",
+        help="Torch device for ELPH VMC training; auto uses CUDA when available.",
+    )
     parser.add_argument(
         "--elph-vmc-phonon-parameterization",
         choices=("qubit", "modewise"),
@@ -685,6 +718,15 @@ def main():
     if args.elph_nqs_backend == "vmc" and not args.elph_nqs_qubit_phonons:
         print("ELPH-NQS VMC backend selected; enabling qubit phonon labels.")
         args.elph_nqs_qubit_phonons = True
+    args.resolved_nqs_device = resolve_torch_training_device(args.nqs_device)
+    args.resolved_elph_vmc_training_device = resolve_torch_training_device(
+        args.elph_vmc_training_device
+    )
+    print(
+        "Resolved Torch training devices: "
+        f"electronic_nqs={args.resolved_nqs_device}, "
+        f"elph_vmc={args.resolved_elph_vmc_training_device}."
+    )
     args.molecule_root = "molecules"
     args.output_root = str(Path(args.result_root) / run_label_tag(args.run_label))
     args.mkct_cutoff = int(args.elph_qubit_mkct_cutoff)
@@ -764,7 +806,7 @@ def main():
         "-m",
         "aurora_mkct.nqs.run",
         "-device",
-        args.nqs_device,
+        args.resolved_nqs_device,
         "-o",
         str(nqs_root),
         "-m",
@@ -811,7 +853,7 @@ def main():
         "-NOM",
         "0",
         "-device",
-        args.nqs_device,
+        args.resolved_nqs_device,
         "-o",
         str(nqs_root),
         "-m",
@@ -1347,6 +1389,7 @@ def main():
             elph_vmc_optimizer=args.elph_vmc_optimizer,
             elph_vmc_sr_damping=args.elph_vmc_sr_damping,
             elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
+            elph_vmc_training_device=args.resolved_elph_vmc_training_device,
             N_cutoff=None,
             cutoff_tolerance=args.spectral_convergence,
             return_info=True,
@@ -1395,6 +1438,7 @@ def main():
             elph_vmc_optimizer=args.elph_vmc_optimizer,
             elph_vmc_sr_damping=args.elph_vmc_sr_damping,
             elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
+            elph_vmc_training_device=args.resolved_elph_vmc_training_device,
             N_cutoff=None,
             cutoff_tolerance=args.spectral_convergence,
             return_info=True,
@@ -1455,6 +1499,7 @@ def main():
             elph_vmc_optimizer=args.elph_vmc_optimizer,
             elph_vmc_sr_damping=args.elph_vmc_sr_damping,
             elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
+            elph_vmc_training_device=args.resolved_elph_vmc_training_device,
             N_cutoff=None,
             cutoff_tolerance=args.spectral_convergence,
             return_info=True,

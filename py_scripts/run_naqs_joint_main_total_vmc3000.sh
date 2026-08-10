@@ -17,7 +17,8 @@ RESULT_ROOT="${RESULT_ROOT:-result/naqs_joint_main_total_vmc3000}"
 LOG_ROOT="${LOG_ROOT:-result/logs/naqs_joint_main_total_vmc3000}"
 RUN_LABEL_PREFIX="${RUN_LABEL_PREFIX:-naqs_joint_vmc3000}"
 
-NQS_DEVICE="${NQS_DEVICE:-cuda}"
+NQS_DEVICE="${NQS_DEVICE:-auto}"
+ELPH_VMC_TRAINING_DEVICE="${ELPH_VMC_TRAINING_DEVICE:-auto}"
 PHONON_CUTOFFS="${PHONON_CUTOFFS:-7}"
 ELPH_COUPLING_MODEL="${ELPH_COUPLING_MODEL:-diagonal}"
 ELPH_MODE_HR_CUTOFF="${ELPH_MODE_HR_CUTOFF:-0.01}"
@@ -75,6 +76,7 @@ for entry in "${MOLECULES[@]}"; do
     --no-run-mkct-nqs-elph-encoded
     --run-naqs-joint-elph
     --nqs-device "${NQS_DEVICE}"
+    --elph-vmc-training-device "${ELPH_VMC_TRAINING_DEVICE}"
     --phonon-cutoffs "${PHONON_CUTOFFS}"
     --elph-coupling-model "${ELPH_COUPLING_MODEL}"
     --elph-mode-hr-cutoff "${ELPH_MODE_HR_CUTOFF}"

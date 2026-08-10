@@ -75,6 +75,12 @@ def main(argv=None):
     )
     parser.add_argument("--sr-damping", type=float, default=1e-3)
     parser.add_argument("--sr-max-update-norm", type=float, default=10.0)
+    parser.add_argument(
+        "--training-device",
+        choices=("auto", "cuda", "cpu", "torch_cpu"),
+        default="auto",
+        help="Torch device for ELPH VMC training; auto uses CUDA when available.",
+    )
     args = parser.parse_args(argv)
 
     summary = export_mkct_elph_nqs_artifacts(
@@ -101,6 +107,7 @@ def main(argv=None):
         vmc_optimizer=args.optimizer,
         vmc_sr_damping=args.sr_damping,
         vmc_sr_max_update_norm=args.sr_max_update_norm,
+        vmc_training_device=args.training_device,
     )
     print(
         "Exported VMC ELPH-NQS artifacts: "
