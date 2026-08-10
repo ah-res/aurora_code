@@ -362,12 +362,26 @@ class ConnectedWalkerSampler:
         self.burn_in = max(0, int(burn_in))
         self.thin = max(1, int(thin))
         self.rng = np.random.default_rng(int(seed))
+        self.torch_generators = {}
+        self.seed = int(seed)
         self.transition_rule = str(transition_rule)
         if self.transition_rule not in {"psi-ratio", "h-psi-ratio"}:
             raise ValueError(
                 "transition_rule must be either 'psi-ratio' or 'h-psi-ratio'."
             )
         self.current_index = int(self.rng.integers(max(1, self.hilbert.size)))
+
+    def _torch_generator(self, device):
+        device = torch.device(device)
+        key = str(device)
+        if key not in self.torch_generators:
+            try:
+                generator = torch.Generator(device=device)
+            except RuntimeError:
+                generator = torch.Generator()
+            generator.manual_seed(self.seed)
+            self.torch_generators[key] = generator
+        return self.torch_generators[key]
 
     def sample(self, wavefunction, n_samps):
         n_samps = int(n_samps)
@@ -380,7 +394,9 @@ class ConnectedWalkerSampler:
             if step >= self.burn_in and (step - self.burn_in) % self.thin == 0:
                 draws.append(self.current_index)
         unique, counts = np.unique(np.asarray(draws, dtype=np.int64), return_counts=True)
-        states = self.hilbert.idx2state(unique, use_restricted_idxs=True)
+        states = self.hilbert.idx2state(unique, use_restricted_idxs=True).to(
+            wavefunction.device
+        )
         counts_tensor = torch.as_tensor(
             counts, dtype=torch.float32, device=wavefunction.device
         )
@@ -398,25 +414,221 @@ class ConnectedWalkerSampler:
         if neighbors.size == 0:
             return current_index
 
+        device = wavefunction.device
         current_state = self.hilbert.idx2state(
             np.asarray([current_index], dtype=np.int64),
             use_restricted_idxs=True,
+        ).to(device)
+        neighbor_states = self.hilbert.idx2state(neighbors, use_restricted_idxs=True).to(
+            device
         )
-        neighbor_states = self.hilbert.idx2state(neighbors, use_restricted_idxs=True)
         with torch.no_grad():
-            current_psi = wavefunction.psi(current_state, ret_complex=True)[0]
-            neighbor_psi = wavefunction.psi(neighbor_states, ret_complex=True)
-        denominator = max(abs(current_psi), 1e-300)
-        weights = np.abs(neighbor_psi) / denominator
-        if self.transition_rule == "h-psi-ratio":
-            weights = weights * np.abs(matrix_elements)
-        finite = np.isfinite(weights) & (weights > 0.0)
-        if not np.any(finite):
-            return current_index
-        valid_neighbors = neighbors[finite]
-        weights = weights[finite].astype(np.float64, copy=False)
-        weights = weights / weights.sum()
-        return int(self.rng.choice(valid_neighbors, p=weights))
+            current_components = wavefunction.psi(current_state)
+            neighbor_components = wavefunction.psi(neighbor_states)
+            denominator = torch.linalg.vector_norm(current_components[0]).clamp_min(
+                1e-300
+            )
+            weights = torch.linalg.vector_norm(neighbor_components, dim=1) / denominator
+            if self.transition_rule == "h-psi-ratio":
+                matrix_weights = torch.as_tensor(
+                    np.abs(matrix_elements),
+                    dtype=weights.dtype,
+                    device=device,
+                )
+                weights = weights * matrix_weights
+            finite = torch.isfinite(weights) & (weights > 0.0)
+            if not bool(torch.any(finite).detach().cpu()):
+                return current_index
+            valid_positions = torch.nonzero(finite, as_tuple=False).reshape(-1)
+            weights = weights[valid_positions]
+            weights = weights / weights.sum()
+            draw = torch.multinomial(
+                weights,
+                1,
+                replacement=True,
+                generator=self._torch_generator(device),
+            )
+            selected_position = int(valid_positions[draw].detach().cpu().item())
+        return int(neighbors[selected_position])
+
+
+class ProceduralConnectedWalkerSampler:
+    """Batched GPU-oriented connected sampler from Pauli flip masks."""
+
+    def __init__(
+        self,
+        hilbert,
+        qubit_hamiltonian,
+        n_walkers=1024,
+        burn_in=50,
+        thin=1,
+        seed=0,
+        transition_rule="psi-ratio",
+    ):
+        self.hilbert = hilbert
+        self.n_walkers = max(1, int(n_walkers))
+        self.burn_in = max(0, int(burn_in))
+        self.thin = max(1, int(thin))
+        self.seed = int(seed)
+        self.transition_rule = str(transition_rule)
+        if self.transition_rule not in {"psi-ratio", "h-psi-ratio"}:
+            raise ValueError(
+                "transition_rule must be either 'psi-ratio' or 'h-psi-ratio'."
+            )
+        self.xy_masks_np, self.xy_weights_np = self._compile_pauli_flip_masks(
+            qubit_hamiltonian
+        )
+        if self.xy_masks_np.size == 0:
+            raise ValueError("procedural connected sampler found no off-diagonal moves.")
+        self.initial_full_indices_np = np.asarray(
+            hilbert.restricted2full_basis_idxs, dtype=np.int64
+        )
+        self.allowed_electronic_np = np.sort(
+            np.unique(
+                np.asarray(hilbert.electronic_states_binary, dtype=np.int64)
+                @ (2 ** np.arange(hilbert.n_electronic_qubits, dtype=np.int64))
+            )
+        ).astype(np.int64)
+        self.current_full = None
+        self.torch_generators = {}
+
+    @staticmethod
+    def _compile_pauli_flip_masks(qubit_hamiltonian):
+        weights_by_mask = {}
+        for term, coefficient in qubit_hamiltonian.terms.items():
+            mask = 0
+            for index, label in term:
+                if label in {"X", "Y"}:
+                    mask |= 1 << int(index)
+            if mask == 0:
+                continue
+            weights_by_mask[mask] = weights_by_mask.get(mask, 0.0) + abs(
+                complex(coefficient)
+            )
+        masks = np.asarray(sorted(weights_by_mask), dtype=np.int64)
+        weights = np.asarray([weights_by_mask[int(mask)] for mask in masks], dtype=float)
+        weights = np.maximum(weights, np.finfo(float).tiny)
+        return masks, weights
+
+    def _torch_generator(self, device):
+        device = torch.device(device)
+        key = str(device)
+        if key not in self.torch_generators:
+            try:
+                generator = torch.Generator(device=device)
+            except RuntimeError:
+                generator = torch.Generator()
+            generator.manual_seed(self.seed)
+            self.torch_generators[key] = generator
+        return self.torch_generators[key]
+
+    def _ensure_device_tensors(self, device):
+        if getattr(self, "_tensor_device", None) == str(device):
+            return
+        self._tensor_device = str(device)
+        self.xy_masks = torch.as_tensor(
+            self.xy_masks_np, dtype=torch.long, device=device
+        )
+        self.xy_weights = torch.as_tensor(
+            self.xy_weights_np, dtype=torch.float64, device=device
+        )
+        self.initial_full_indices = torch.as_tensor(
+            self.initial_full_indices_np, dtype=torch.long, device=device
+        )
+        self.allowed_electronic = torch.as_tensor(
+            self.allowed_electronic_np, dtype=torch.long, device=device
+        )
+        self.electronic_mask = int((1 << self.hilbert.n_electronic_qubits) - 1)
+        self.bit_weights = (2 ** torch.arange(self.hilbert.N, device=device)).long()
+
+    def _initialize_walkers(self, wavefunction):
+        device = wavefunction.device
+        self._ensure_device_tensors(device)
+        if self.current_full is not None and self.current_full.device == device:
+            return
+        generator = self._torch_generator(device)
+        draw = torch.randint(
+            self.initial_full_indices.numel(),
+            (self.n_walkers,),
+            device=device,
+            generator=generator,
+        )
+        self.current_full = self.initial_full_indices[draw].clone()
+
+    def _states_from_full_indices(self, full_indices):
+        bits = ((full_indices[:, None] & self.bit_weights[None, :]) > 0).to(torch.int8)
+        if self.hilbert.encoding == Encoding.SIGNED:
+            bits = 2 * bits - 1
+        return bits
+
+    def sample(self, wavefunction, n_samps):
+        n_samps = int(n_samps)
+        if n_samps <= 0:
+            raise ValueError("n_samps must be positive.")
+        self._initialize_walkers(wavefunction)
+        device = wavefunction.device
+        generator = self._torch_generator(device)
+        collected = []
+        collection_rounds = int(math.ceil(n_samps / self.n_walkers))
+        total_steps = self.burn_in + collection_rounds * self.thin
+        for step in range(total_steps):
+            self._step(wavefunction, generator)
+            if step >= self.burn_in and (step - self.burn_in) % self.thin == 0:
+                collected.append(self.current_full.clone())
+        draws = torch.cat(collected)[:n_samps]
+        unique, counts = torch.unique(draws, sorted=True, return_counts=True)
+        states = self._states_from_full_indices(unique)
+        counts = counts.to(dtype=torch.float32)
+        probs = counts / counts.sum()
+        return states, counts, probs, wavefunction.log_psi(states)
+
+    def _step(self, wavefunction, generator):
+        current = self.current_full
+        candidates = torch.bitwise_xor(current[:, None], self.xy_masks[None, :])
+        electronic = torch.bitwise_and(candidates, self.electronic_mask)
+        positions = torch.searchsorted(self.allowed_electronic, electronic.reshape(-1))
+        in_range = positions < self.allowed_electronic.numel()
+        matched = torch.zeros_like(in_range, dtype=torch.bool)
+        matched[in_range] = (
+            self.allowed_electronic[positions[in_range]]
+            == electronic.reshape(-1)[in_range]
+        )
+        valid = matched.reshape_as(candidates)
+        if not bool(torch.any(valid).detach().cpu()):
+            return
+
+        candidate_states = self._states_from_full_indices(candidates.reshape(-1))
+        current_states = self._states_from_full_indices(current)
+        with torch.no_grad():
+            candidate_components = wavefunction.psi(candidate_states).reshape(
+                self.n_walkers, self.xy_masks.numel(), 2
+            )
+            current_components = wavefunction.psi(current_states)
+            candidate_norm = torch.linalg.vector_norm(candidate_components, dim=2)
+            current_norm = torch.linalg.vector_norm(current_components, dim=1).clamp_min(
+                1e-300
+            )
+            weights = candidate_norm / current_norm[:, None]
+            if self.transition_rule == "h-psi-ratio":
+                weights = weights * self.xy_weights[None, :]
+            weights = torch.where(valid, weights, torch.zeros_like(weights))
+            row_sums = weights.sum(dim=1)
+            active = row_sums > 0.0
+            if not bool(torch.any(active).detach().cpu()):
+                return
+            probabilities = torch.where(
+                active[:, None],
+                weights / row_sums.clamp_min(torch.finfo(weights.dtype).tiny)[:, None],
+                torch.zeros_like(weights),
+            )
+            draws = torch.multinomial(
+                probabilities[active],
+                1,
+                replacement=True,
+                generator=generator,
+            ).reshape(-1)
+        active_indices = torch.nonzero(active, as_tuple=False).reshape(-1)
+        self.current_full[active_indices] = candidates[active_indices, draws]
 
 
 class ElphModewisePhononWavefunction(ElphQubitWavefunction):
@@ -1138,9 +1350,11 @@ def _configure_elph_vmc_sampler(
     wavefunction,
     hilbert,
     hamiltonian,
+    qubit_hamiltonian,
     sampler,
     burn_in,
     thin,
+    n_walkers,
     seed,
     transition_rule,
 ):
@@ -1162,8 +1376,27 @@ def _configure_elph_vmc_sampler(
             f"transition_rule={transition_rule}).",
             flush=True,
         )
+    elif sampler == "procedural-connected":
+        wavefunction.connected_walker_sampler = ProceduralConnectedWalkerSampler(
+            hilbert,
+            qubit_hamiltonian,
+            n_walkers=n_walkers,
+            burn_in=burn_in,
+            thin=thin,
+            seed=seed,
+            transition_rule=transition_rule,
+        )
+        print(
+            "ELPH VMC sampler: procedural connected walker "
+            f"(n_walkers={int(n_walkers)}, burn_in={int(burn_in)}, "
+            f"thin={int(thin)}, transition_rule={transition_rule}).",
+            flush=True,
+        )
     else:
-        raise ValueError("vmc_sampler must be either 'direct' or 'connected'.")
+        raise ValueError(
+            "vmc_sampler must be one of 'direct', 'connected', or "
+            "'procedural-connected'."
+        )
 
 
 def _pauli_string_matrix(labels):
@@ -1478,6 +1711,7 @@ def export_elph_vmc_nqs_artifacts(
     vmc_sampler="direct",
     vmc_sampler_burn_in=100,
     vmc_sampler_thin=1,
+    vmc_sampler_n_walkers=1024,
     vmc_sampler_transition_rule="psi-ratio",
     training_device="auto",
 ):
@@ -1486,8 +1720,11 @@ def export_elph_vmc_nqs_artifacts(
         raise ValueError(
             "vmc_optimizer must be one of 'adam', 'amsgrad', or 'sampled-sr'."
         )
-    if vmc_sampler not in {"direct", "connected"}:
-        raise ValueError("vmc_sampler must be either 'direct' or 'connected'.")
+    if vmc_sampler not in {"direct", "connected", "procedural-connected"}:
+        raise ValueError(
+            "vmc_sampler must be one of 'direct', 'connected', or "
+            "'procedural-connected'."
+        )
     resolved_training_device = _resolve_torch_training_device(training_device)
     valid_parameterizations = {"qubit", "modewise", "naqs-joint-correction"}
     if phonon_nqs_parameterization not in valid_parameterizations:
@@ -1554,6 +1791,7 @@ def export_elph_vmc_nqs_artifacts(
                 "vmc_sampler": str(vmc_sampler),
                 "vmc_sampler_burn_in": int(vmc_sampler_burn_in),
                 "vmc_sampler_thin": int(vmc_sampler_thin),
+                "vmc_sampler_n_walkers": int(vmc_sampler_n_walkers),
                 "vmc_sampler_transition_rule": str(vmc_sampler_transition_rule),
                 "training_device": str(resolved_training_device),
             },
@@ -1631,9 +1869,11 @@ def export_elph_vmc_nqs_artifacts(
         wavefunction,
         hilbert,
         ham_sp,
+        elph_qubit_hamiltonian,
         vmc_sampler,
         vmc_sampler_burn_in,
         vmc_sampler_thin,
+        vmc_sampler_n_walkers,
         seed,
         vmc_sampler_transition_rule,
     )
@@ -1747,6 +1987,7 @@ def export_elph_vmc_nqs_artifacts(
     resolved_sampling["vmc_sampler"] = str(vmc_sampler)
     resolved_sampling["vmc_sampler_burn_in"] = int(vmc_sampler_burn_in)
     resolved_sampling["vmc_sampler_thin"] = int(vmc_sampler_thin)
+    resolved_sampling["vmc_sampler_n_walkers"] = int(vmc_sampler_n_walkers)
     resolved_sampling["vmc_sampler_transition_rule"] = str(vmc_sampler_transition_rule)
     resolved_sampling["training_device"] = str(resolved_training_device)
     opt.n_samples = int(resolved_sampling["n_samples"])
