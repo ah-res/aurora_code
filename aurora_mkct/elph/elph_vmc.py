@@ -26,6 +26,7 @@ from aurora_mkct.elph.elph_nqs import (
     phonon_displacement,
     phonon_number,
 )
+from aurora_mkct.elph.local_metropolis_sampler import LocalMetropolisElphSampler
 from aurora_mkct.filenames import elph_nqs_artifact_name
 from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
 from aurora_mkct.nqs.optimizer.utils import LogKey
@@ -1445,6 +1446,7 @@ def _configure_elph_vmc_sampler(
     seed,
     transition_rule,
     sanitize_probabilities,
+    phonon_widths,
 ):
     sampler = str(sampler)
     if sampler == "direct":
@@ -1482,10 +1484,25 @@ def _configure_elph_vmc_sampler(
             f"sanitize_probabilities={bool(sanitize_probabilities)}).",
             flush=True,
         )
+    elif sampler == "local-metropolis":
+        wavefunction.connected_walker_sampler = LocalMetropolisElphSampler(
+            hilbert,
+            phonon_widths,
+            n_walkers=n_walkers,
+            burn_in=burn_in,
+            thin=thin,
+            seed=seed,
+        )
+        print(
+            "ELPH VMC sampler: local Metropolis "
+            f"(n_walkers={int(n_walkers)}, burn_in={int(burn_in)}, "
+            f"thin={int(thin)}).",
+            flush=True,
+        )
     else:
         raise ValueError(
-            "vmc_sampler must be one of 'direct', 'connected', or "
-            "'procedural-connected'."
+            "vmc_sampler must be one of 'direct', 'connected', "
+            "'procedural-connected', or 'local-metropolis'."
         )
 
 
@@ -1813,10 +1830,15 @@ def export_elph_vmc_nqs_artifacts(
         raise ValueError(
             "vmc_optimizer must be one of 'adam', 'amsgrad', or 'sampled-sr'."
         )
-    if vmc_sampler not in {"direct", "connected", "procedural-connected"}:
+    if vmc_sampler not in {
+        "direct",
+        "connected",
+        "procedural-connected",
+        "local-metropolis",
+    }:
         raise ValueError(
-            "vmc_sampler must be one of 'direct', 'connected', or "
-            "'procedural-connected'."
+            "vmc_sampler must be one of 'direct', 'connected', "
+            "'procedural-connected', or 'local-metropolis'."
         )
     resolved_training_device = _resolve_torch_training_device(training_device)
     valid_parameterizations = {"qubit", "modewise", "naqs-joint-correction"}
@@ -1824,14 +1846,6 @@ def export_elph_vmc_nqs_artifacts(
         raise ValueError(
             "phonon_nqs_parameterization must be one of: "
             f"{', '.join(sorted(valid_parameterizations))}."
-        )
-    if (
-        phonon_nqs_parameterization == "naqs-joint-correction"
-        and phonon_encoders is not None
-    ):
-        raise ValueError(
-            "naqs-joint-correction currently supports only unencoded physical "
-            "phonon occupations."
         )
     dataset_dir = os.path.join(path_root, str(data_name))
     dataset_dir_abs = os.path.abspath(dataset_dir)
@@ -1980,6 +1994,7 @@ def export_elph_vmc_nqs_artifacts(
         seed,
         vmc_sampler_transition_rule,
         vmc_sampler_sanitize_probabilities,
+        phonon_widths,
     )
     exact_pretrain_state = None
     exact_pretrain_energy = None
