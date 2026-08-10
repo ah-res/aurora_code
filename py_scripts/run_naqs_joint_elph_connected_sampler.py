@@ -97,8 +97,10 @@ def main(argv=None):
     )
     parser.add_argument(
         "--sampler-sanitize-probabilities",
+        "--sampler-probability-sanitization",
         action=argparse.BooleanOptionalAction,
         default=True,
+        dest="sampler_sanitize_probabilities",
         help=(
             "Sanitize procedural-sampler transition probabilities before "
             "torch.multinomial. Disable for faster CUDA timing after stability "

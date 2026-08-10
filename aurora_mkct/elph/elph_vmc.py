@@ -575,8 +575,13 @@ class ProceduralConnectedWalkerSampler:
         collected = []
         collection_rounds = int(math.ceil(n_samps / self.n_walkers))
         total_steps = self.burn_in + collection_rounds * self.thin
+        step_fn = (
+            self._step_sanitized
+            if self.sanitize_probabilities
+            else self._step_unsanitized
+        )
         for step in range(total_steps):
-            self._step(wavefunction, generator)
+            step_fn(wavefunction, generator)
             if step >= self.burn_in and (step - self.burn_in) % self.thin == 0:
                 collected.append(self.current_full.clone())
         draws = torch.cat(collected)[:n_samps]
@@ -586,7 +591,7 @@ class ProceduralConnectedWalkerSampler:
         probs = counts / counts.sum()
         return states, counts, probs, wavefunction.log_psi(states)
 
-    def _step(self, wavefunction, generator):
+    def _step_common_weights(self, wavefunction):
         current = self.current_full
         candidates = torch.bitwise_xor(current[:, None], self.xy_masks[None, :])
         electronic = torch.bitwise_and(candidates, self.electronic_mask)
@@ -599,7 +604,7 @@ class ProceduralConnectedWalkerSampler:
         )
         valid = matched.reshape_as(candidates)
         if not bool(torch.any(valid).detach().cpu()):
-            return
+            return current, candidates, None
 
         candidate_states = self._states_from_full_indices(candidates.reshape(-1))
         current_states = self._states_from_full_indices(current)
@@ -616,48 +621,72 @@ class ProceduralConnectedWalkerSampler:
             if self.transition_rule == "h-psi-ratio":
                 weights = weights * self.xy_weights[None, :]
             weights = torch.where(valid, weights, torch.zeros_like(weights))
-            if self.sanitize_probabilities:
-                finite_weights = torch.isfinite(weights)
-                if not bool(torch.all(finite_weights).detach().cpu()):
-                    # Avoid CUDA device-side asserts in torch.multinomial when an
-                    # unstable VMC update produces NaN/Inf amplitudes.
-                    if not self._invalid_probability_warning_emitted:
-                        warnings.warn(
-                            "Procedural ELPH connected sampler encountered non-finite "
-                            "transition weights; invalid moves are being skipped. "
-                            "Consider reducing the VMC learning rate or increasing SR "
-                            "damping if this warning appears.",
-                            RuntimeWarning,
-                            stacklevel=2,
-                        )
-                        self._invalid_probability_warning_emitted = True
-                    weights = torch.where(
-                        finite_weights, weights, torch.zeros_like(weights)
-                    )
-                weights = torch.clamp(weights, min=0.0)
+        return current, candidates, weights
+
+    def _step_unsanitized(self, wavefunction, generator):
+        current, candidates, weights = self._step_common_weights(wavefunction)
+        if weights is None:
+            return
+        with torch.no_grad():
             row_sums = weights.sum(dim=1)
             active = row_sums > 0.0
-            if self.sanitize_probabilities:
-                active = torch.isfinite(row_sums) & active
+            if not bool(torch.any(active).detach().cpu()):
+                return
+            probabilities = torch.where(
+                active[:, None],
+                weights / row_sums.clamp_min(torch.finfo(weights.dtype).tiny)[:, None],
+                torch.zeros_like(weights),
+            )
+            draws = torch.multinomial(
+                probabilities[active],
+                1,
+                replacement=True,
+                generator=generator,
+            ).reshape(-1)
+            active_indices = torch.nonzero(active, as_tuple=False).reshape(-1)
+        self.current_full[active_indices] = candidates[active_indices, draws]
+
+    def _step_sanitized(self, wavefunction, generator):
+        current, candidates, weights = self._step_common_weights(wavefunction)
+        if weights is None:
+            return
+        with torch.no_grad():
+            finite_weights = torch.isfinite(weights)
+            if not bool(torch.all(finite_weights).detach().cpu()):
+                # Avoid CUDA device-side asserts in torch.multinomial when an
+                # unstable VMC update produces NaN/Inf amplitudes.
+                if not self._invalid_probability_warning_emitted:
+                    warnings.warn(
+                        "Procedural ELPH connected sampler encountered non-finite "
+                        "transition weights; invalid moves are being skipped. "
+                        "Consider reducing the VMC learning rate or increasing SR "
+                        "damping if this warning appears.",
+                        RuntimeWarning,
+                        stacklevel=2,
+                    )
+                    self._invalid_probability_warning_emitted = True
+                weights = torch.where(finite_weights, weights, torch.zeros_like(weights))
+            weights = torch.clamp(weights, min=0.0)
+            row_sums = weights.sum(dim=1)
+            active = torch.isfinite(row_sums) & (row_sums > 0.0)
             if not bool(torch.any(active).detach().cpu()):
                 return
             probabilities = weights[active] / row_sums[active, None]
+            probabilities = torch.where(
+                torch.isfinite(probabilities),
+                probabilities,
+                torch.zeros_like(probabilities),
+            )
+            probabilities = torch.clamp(probabilities, min=0.0)
+            probability_sums = probabilities.sum(dim=1)
+            drawable = torch.isfinite(probability_sums) & (probability_sums > 0.0)
+            if not bool(torch.any(drawable).detach().cpu()):
+                return
             active_indices = torch.nonzero(active, as_tuple=False).reshape(-1)
-            if self.sanitize_probabilities:
-                probabilities = torch.where(
-                    torch.isfinite(probabilities),
-                    probabilities,
-                    torch.zeros_like(probabilities),
-                )
-                probabilities = torch.clamp(probabilities, min=0.0)
-                probability_sums = probabilities.sum(dim=1)
-                drawable = torch.isfinite(probability_sums) & (probability_sums > 0.0)
-                if not bool(torch.any(drawable).detach().cpu()):
-                    return
-                active_indices = active_indices[drawable]
-                probabilities = probabilities[drawable] / probability_sums[
-                    drawable, None
-                ].clamp_min(torch.finfo(probabilities.dtype).tiny)
+            active_indices = active_indices[drawable]
+            probabilities = probabilities[drawable] / probability_sums[
+                drawable, None
+            ].clamp_min(torch.finfo(probabilities.dtype).tiny)
             draws = torch.multinomial(
                 probabilities,
                 1,
