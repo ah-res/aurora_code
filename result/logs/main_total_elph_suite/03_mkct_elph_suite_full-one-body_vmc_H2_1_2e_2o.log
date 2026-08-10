@@ -1,4 +1,4 @@
-[2026-08-08T23:39:37+08:00] molecule=H2_1, active=2e/2o, coupling=full-one-body, elph_nqs_backend=vmc
+[2026-08-09T00:19:57+08:00] molecule=H2_1, active=2e/2o, coupling=full-one-body, elph_nqs_backend=vmc
 Results root: result/main_total_elph_suite
 Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u py_scripts/main_total.py --mol-name H2_1 --basis sto-3g --active-electrons 2 --active-orbitals 2 --backend pyscf --result-root result/main_total_elph_suite --run-label mkct_elph_suite_full-one-body_vmc_H2_1_2e_2o --xlim 50 --n-points 1000 --spectral-convergence 0.001 --no-run-mkct --no-run-mkct-nqs --run-mkct-elph-qubit --run-mkct-elph-qubit-encoded --no-run-mkct-nqs-elph --run-mkct-nqs-elph-encoded --nqs-device cuda --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --elph-coupling-model full-one-body --elph-mode-hr-cutoff 0.01 --phonon-cutoffs 7 --elph-nqs-backend vmc --elph-nqs-qubit-phonons --elph-nqs-train-epochs 500 --elph-vmc-train-epochs 500 --elph-nqs-init-epochs 0 --elph-vmc-exact-init-epochs 1000 --elph-vmc-optimizer adam --elph-vmc-sr-damping 1e-3 --elph-vmc-sr-max-update-norm 10.0 --elph-vmc-phonon-parameterization modewise --elph-vmc-max-export-dim 200000 --encoded-full-phonon-levels 8 --encoded-phonon-levels 4 --elph-encoder-strategy svd --elph-encoder-backend cupy --elph-encoder-macroiterations 50 --elph-qubit-ground-backend auto --elph-qubit-mkct-cutoff 70
 main_total workflow order:
@@ -201,9 +201,9 @@ directory already exists:  data/H2_1_sto3g_2_2_pyscf/data/H2_1_sto3g_2_2_pyscf
 Saved NAQSComplex wavefunction model to data/H2_1_sto3g_2_2_pyscf/data/H2_1_sto3g_2_2_pyscf/opt_0steps_NQS_naqs.pth.
 done.
 Epoch 1 (1 SGD steps with 259.0 samples (4 unq.) : <E>=N/A, <E_loc>=-0.52835 +/- 0.00000, var(<E_loc>)=0.14077, epoch time=0.00s, total time=0.6s			
-Epoch 1000 (999 SGD steps with 811.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.08570 +/- 0.07092, var(<E_loc>)=0.00000, epoch time=0.01s, total time=9.2s			
-Epoch 2000 (1000 SGD steps with 883.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.10115 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.01s, total time=17.6s			
-Epoch 3000 (1000 SGD steps with 882.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.10115 +/- 0.00003, var(<E_loc>)=0.00000, epoch time=0.01s, total time=26.1s			
+Epoch 1000 (999 SGD steps with 811.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.08570 +/- 0.07092, var(<E_loc>)=0.00000, epoch time=0.01s, total time=8.8s			
+Epoch 2000 (1000 SGD steps with 883.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.10115 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.01s, total time=17.3s			
+Epoch 3000 (1000 SGD steps with 882.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.10115 +/- 0.00003, var(<E_loc>)=0.00000, epoch time=0.01s, total time=25.6s			
 Saving checkpoint data/H2_1_sto3g_2_2_pyscf/energy_optimizer_sto3g_2_2_NQS.pth....directory already exists:  data/H2_1_sto3g_2_2_pyscf
 directory already exists:  data/H2_1_sto3g_2_2_pyscf
 Saved NAQSComplex wavefunction model to data/H2_1_sto3g_2_2_pyscf/energy_optimizer_sto3g_2_2_NQS_naqs.pth.
@@ -472,64 +472,64 @@ Resetting optimizer...subnetwork None...done.
 ELPH VMC lifted electronic warm-start target: E=0.079780756638, phonon_vacuum_strategy=physical, physical_phonon_vacuum_weight=1.00000000.
 ELPH VMC exact encoded pretraining target: E=-1.280612830693.
 Warm-starting ELPH VMC from the exact encoded electron-phonon ground state for 1000 epochs using normalized_state loss.
-	ELPH VMC warm-start epoch 1: loss=1.00500e-01, elapsed=0.022 s
-	ELPH VMC warm-start epoch 50: loss=4.45864e-02, elapsed=0.218 s
-	ELPH VMC warm-start epoch 100: loss=1.24279e-02, elapsed=0.219 s
-	ELPH VMC warm-start epoch 150: loss=4.19902e-03, elapsed=0.219 s
-	ELPH VMC warm-start epoch 200: loss=1.99661e-03, elapsed=0.219 s
-	ELPH VMC warm-start epoch 250: loss=1.15992e-03, elapsed=0.219 s
-	ELPH VMC warm-start epoch 300: loss=7.25515e-04, elapsed=0.219 s
-	ELPH VMC warm-start epoch 350: loss=4.76789e-04, elapsed=0.219 s
-	ELPH VMC warm-start epoch 400: loss=3.28036e-04, elapsed=0.220 s
-	ELPH VMC warm-start epoch 450: loss=2.35002e-04, elapsed=0.219 s
-	ELPH VMC warm-start epoch 500: loss=1.74246e-04, elapsed=0.219 s
-	ELPH VMC warm-start epoch 550: loss=1.33014e-04, elapsed=0.219 s
-	ELPH VMC warm-start epoch 600: loss=1.04098e-04, elapsed=0.219 s
-	ELPH VMC warm-start epoch 650: loss=8.32637e-05, elapsed=0.219 s
-	ELPH VMC warm-start epoch 700: loss=6.78914e-05, elapsed=0.235 s
-	ELPH VMC warm-start epoch 750: loss=5.63046e-05, elapsed=0.234 s
-	ELPH VMC warm-start epoch 800: loss=4.74060e-05, elapsed=0.219 s
-	ELPH VMC warm-start epoch 850: loss=4.04528e-05, elapsed=0.223 s
-	ELPH VMC warm-start epoch 900: loss=3.49318e-05, elapsed=0.220 s
-	ELPH VMC warm-start epoch 950: loss=3.04787e-05, elapsed=0.219 s
-	ELPH VMC warm-start epoch 1000: loss=2.68344e-05, elapsed=0.219 s
+	ELPH VMC warm-start epoch 1: loss=1.00500e-01, elapsed=0.023 s
+	ELPH VMC warm-start epoch 50: loss=4.45864e-02, elapsed=0.222 s
+	ELPH VMC warm-start epoch 100: loss=1.24279e-02, elapsed=0.225 s
+	ELPH VMC warm-start epoch 150: loss=4.19902e-03, elapsed=0.227 s
+	ELPH VMC warm-start epoch 200: loss=1.99661e-03, elapsed=0.226 s
+	ELPH VMC warm-start epoch 250: loss=1.15992e-03, elapsed=0.225 s
+	ELPH VMC warm-start epoch 300: loss=7.25515e-04, elapsed=0.224 s
+	ELPH VMC warm-start epoch 350: loss=4.76789e-04, elapsed=0.225 s
+	ELPH VMC warm-start epoch 400: loss=3.28036e-04, elapsed=0.226 s
+	ELPH VMC warm-start epoch 450: loss=2.35002e-04, elapsed=0.238 s
+	ELPH VMC warm-start epoch 500: loss=1.74246e-04, elapsed=0.226 s
+	ELPH VMC warm-start epoch 550: loss=1.33014e-04, elapsed=0.228 s
+	ELPH VMC warm-start epoch 600: loss=1.04098e-04, elapsed=0.225 s
+	ELPH VMC warm-start epoch 650: loss=8.32637e-05, elapsed=0.224 s
+	ELPH VMC warm-start epoch 700: loss=6.78914e-05, elapsed=0.224 s
+	ELPH VMC warm-start epoch 750: loss=5.63046e-05, elapsed=0.224 s
+	ELPH VMC warm-start epoch 800: loss=4.74060e-05, elapsed=0.224 s
+	ELPH VMC warm-start epoch 850: loss=4.04528e-05, elapsed=0.225 s
+	ELPH VMC warm-start epoch 900: loss=3.49318e-05, elapsed=0.226 s
+	ELPH VMC warm-start epoch 950: loss=3.04787e-05, elapsed=0.240 s
+	ELPH VMC warm-start epoch 1000: loss=2.68344e-05, elapsed=0.225 s
 ELPH VMC state before energy optimization: E=-1.280315303315, target=exact_encoded_ground, target_fidelity=0.99957175, physical_phonon_vacuum_weight=0.06070750.
 Resolved ELPH VMC sampling: D=16, U_dim=4, U_probe=None, n_samples=200, n_samples_max=320, n_unq_samples_min=4, n_unq_samples_max=8.
 Training NAQS energy.  Samples will be weighted by their frequency.
 Saving checkpoint /home/ubuntu/aurora/molecules/H2_1_sto3g_2_2_pyscf/opt_0steps_NQS.pth....directory already exists:  /home/ubuntu/aurora/molecules/H2_1_sto3g_2_2_pyscf
 Saved ELPH VMC wavefunction model to /home/ubuntu/aurora/molecules/H2_1_sto3g_2_2_pyscf/opt_0steps_NQS_naqs.pth.
 done.
-Epoch 1 (1 SGD steps with 200.0 samples (5 unq.) : <E>=N/A, <E_loc>=-1.27823 +/- 0.00000, var(<E_loc>)=0.00020, epoch time=0.00s, total time=0.0s			
-Epoch 50 (49 SGD steps with 200.0 samples (6 unq.) : <E>=N/A, <E_loc>=-1.27474 +/- 0.00454, var(<E_loc>)=0.00006, epoch time=0.01s, total time=0.3s			
-	...3 unique samples generated --> increasing batch size to 0.0M at epoch 61.
-Epoch 100 (50 SGD steps with 320.0 samples (4 unq.) : <E>=N/A, <E_loc>=-1.27491 +/- 0.00594, var(<E_loc>)=0.00009, epoch time=0.01s, total time=0.7s			
-Epoch 150 (50 SGD steps with 320.0 samples (5 unq.) : <E>=N/A, <E_loc>=-1.27731 +/- 0.00330, var(<E_loc>)=0.00023, epoch time=0.01s, total time=1.0s			
-Epoch 200 (50 SGD steps with 320.0 samples (5 unq.) : <E>=N/A, <E_loc>=-1.27727 +/- 0.00408, var(<E_loc>)=0.00632, epoch time=0.01s, total time=1.3s			
-Epoch 250 (50 SGD steps with 320.0 samples (5 unq.) : <E>=N/A, <E_loc>=-1.27810 +/- 0.00284, var(<E_loc>)=0.00002, epoch time=0.01s, total time=1.6s			
-Epoch 300 (50 SGD steps with 320.0 samples (6 unq.) : <E>=N/A, <E_loc>=-1.27592 +/- 0.00524, var(<E_loc>)=0.00004, epoch time=0.01s, total time=2.0s			
-Epoch 350 (50 SGD steps with 320.0 samples (6 unq.) : <E>=N/A, <E_loc>=-1.27725 +/- 0.00359, var(<E_loc>)=0.00001, epoch time=0.01s, total time=2.3s			
-Epoch 400 (50 SGD steps with 320.0 samples (5 unq.) : <E>=N/A, <E_loc>=-1.27628 +/- 0.00575, var(<E_loc>)=0.00002, epoch time=0.01s, total time=2.6s			
-Epoch 450 (50 SGD steps with 320.0 samples (5 unq.) : <E>=N/A, <E_loc>=-1.27774 +/- 0.00291, var(<E_loc>)=0.00002, epoch time=0.01s, total time=2.9s			
-Epoch 500 (50 SGD steps with 320.0 samples (5 unq.) : <E>=N/A, <E_loc>=-1.27618 +/- 0.00528, var(<E_loc>)=0.00006, epoch time=0.01s, total time=3.3s			
+Epoch 1 (1 SGD steps with 200.0 samples (5 unq.) : <E>=N/A, <E_loc>=-1.27715 +/- 0.00000, var(<E_loc>)=0.00029, epoch time=0.00s, total time=0.0s			
+	...3 unique samples generated --> increasing batch size to 0.0M at epoch 49.
+Epoch 50 (49 SGD steps with 320.0 samples (7 unq.) : <E>=N/A, <E_loc>=-1.27343 +/- 0.00657, var(<E_loc>)=0.00014, epoch time=0.01s, total time=0.3s			
+Epoch 100 (50 SGD steps with 320.0 samples (6 unq.) : <E>=N/A, <E_loc>=-1.27563 +/- 0.00510, var(<E_loc>)=0.00004, epoch time=0.01s, total time=0.7s			
+Epoch 150 (50 SGD steps with 320.0 samples (5 unq.) : <E>=N/A, <E_loc>=-1.27736 +/- 0.00462, var(<E_loc>)=0.00002, epoch time=0.01s, total time=1.0s			
+Epoch 200 (50 SGD steps with 320.0 samples (5 unq.) : <E>=N/A, <E_loc>=-1.27616 +/- 0.00524, var(<E_loc>)=0.00002, epoch time=0.01s, total time=1.3s			
+Epoch 250 (50 SGD steps with 320.0 samples (6 unq.) : <E>=N/A, <E_loc>=-1.27619 +/- 0.00500, var(<E_loc>)=0.00007, epoch time=0.01s, total time=1.7s			
+Epoch 300 (50 SGD steps with 320.0 samples (6 unq.) : <E>=N/A, <E_loc>=-1.27602 +/- 0.00501, var(<E_loc>)=0.00004, epoch time=0.01s, total time=2.0s			
+Epoch 350 (50 SGD steps with 320.0 samples (6 unq.) : <E>=N/A, <E_loc>=-1.27692 +/- 0.00377, var(<E_loc>)=0.00002, epoch time=0.01s, total time=2.3s			
+Epoch 400 (50 SGD steps with 320.0 samples (6 unq.) : <E>=N/A, <E_loc>=-1.27683 +/- 0.00473, var(<E_loc>)=0.00013, epoch time=0.01s, total time=2.7s			
+Epoch 450 (50 SGD steps with 320.0 samples (5 unq.) : <E>=N/A, <E_loc>=-1.27692 +/- 0.00370, var(<E_loc>)=0.00002, epoch time=0.01s, total time=3.0s			
+Epoch 500 (50 SGD steps with 320.0 samples (6 unq.) : <E>=N/A, <E_loc>=-1.27684 +/- 0.00390, var(<E_loc>)=0.00004, epoch time=0.01s, total time=3.3s			
 Saved ELPH VMC training history: ./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hb34ac0aa61ca_initloss_normalized_state_exactinit_1000_training_history.csv; curves: ./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hb34ac0aa61ca_initloss_normalized_state_exactinit_1000_training_curve.png, ./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hb34ac0aa61ca_initloss_normalized_state_exactinit_1000_training_curve.pdf
-ELPH VMC export selected best enumerated trajectory snapshot: step=13, tracked_exact_E=-1.280247688293, export_exact_E=-1.280247536323.
+ELPH VMC export selected best enumerated trajectory snapshot: step=16, tracked_exact_E=-1.280262708664, export_exact_E=-1.280262608378.
 ELPH VMC export sampling probe: samples=320, unique=6.
-ELPH VMC exact-state diagnostics: delta_E=3.653e-04, variance=2.742e-04, fidelity=0.99910542, response_state_error_max=2.942e-02.
+ELPH VMC exact-state diagnostics: delta_E=3.502e-04, variance=2.311e-04, fidelity=0.99885416, response_state_error_max=3.359e-02.
 CF-MKCT selected N_cutoff = 16
 MKCT-ELPH-QUBIT-ENC N_cutoff/moments used: 16
 MKCT-ELPH-QUBIT-ENC exact qubit dimension=16, E0=-1.280612692690 Eh, residual=7.282e-16
 MKCT-ELPH-QUBIT N_cutoff/moments used: 32
 MKCT-ELPH-QUBIT exact qubit dimension=32, E0=-1.280612692690 Eh, residual=9.058e-16
 MKCT-NQS-ELPH-ENC N_cutoff/moments used: 16
-MKCT-NQS-ELPH-ENC export/training time: 8.768 s
+MKCT-NQS-ELPH-ENC export/training time: 8.943 s
 main_total timings:
-  molecular data                  : 7.522 s
-  NQS training                    : 33.038 s
-  NQS moment export               : 6.758 s
-  ELPH encoder optimization       : 6.300 s
-  MKCT-ELPH-QUBIT-ENC total       : 1.150 s
-  MKCT-ELPH-QUBIT total           : 0.234 s
-  MKCT-NQS-ELPH encoded total     : 8.770 s
+  molecular data                  : 7.401 s
+  NQS training                    : 32.540 s
+  NQS moment export               : 6.776 s
+  ELPH encoder optimization       : 6.368 s
+  MKCT-ELPH-QUBIT-ENC total       : 1.158 s
+  MKCT-ELPH-QUBIT total           : 0.237 s
+  MKCT-NQS-ELPH encoded total     : 8.946 s
 Run result directory: result/main_total_elph_suite/H2_1_sto3g_2_2_pyscf/mkct_elph_suite_full-one-body_vmc_H2_1_2e_2o
 Copied NQS training PDF to result/main_total_elph_suite/H2_1_sto3g_2_2_pyscf/mkct_elph_suite_full-one-body_vmc_H2_1_2e_2o/H2_1_sto3g_2_2_pyscf_training_electronic_NQS.pdf
 Copied NQS training PDF to result/main_total_elph_suite/H2_1_sto3g_2_2_pyscf/mkct_elph_suite_full-one-body_vmc_H2_1_2e_2o/H2_1_sto3g_2_2_pyscf_training_MKCT_NQS_ELPH_ENC.pdf

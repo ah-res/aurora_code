@@ -1,0 +1,234 @@
+{
+  "data_name": "H2S_sto3g_8_6_pyscf",
+  "structure_name": "H2S",
+  "basis": "sto-3g",
+  "active_electrons": 8,
+  "active_orbitals": 6,
+  "sector_dimension": 225,
+  "elph_info": {
+    "MKCT-ELPH-QUBIT-ENC": {
+      "data_name": "H2S_sto3g_8_6_pyscf",
+      "workflow": "MKCT-ELPH-QUBIT-ENC",
+      "encoding": true,
+      "encoding_strategy": "svd",
+      "encoder_file": "",
+      "selected_modes": "",
+      "phonon_cutoffs": "7,7,7",
+      "phonon_widths": "2,2,2",
+      "dimension": 14400,
+      "nnz": 1704704,
+      "ground_energy": -394.726595076589,
+      "ground_residual": 5.628241674676378e-11,
+      "N_cutoff": 70,
+      "xlim": 50.0,
+      "n_points": 1000,
+      "broadening_ev": 0.0,
+      "pauli_materializer": "direct",
+      "pauli_chunk_size": "auto",
+      "pauli_memory_fraction": 0.1,
+      "pauli_memory_limit_gb": 8.0,
+      "build_elapsed_s": 6.301382938007009,
+      "ground_elapsed_s": 22.952149145989097,
+      "spectrum_elapsed_s": 0.0,
+      "C0s": "1.9228963247068718e+00,2.6248342497991399e+00,1.9397050962123701e+00"
+    },
+    "MKCT-ELPH-QUBIT": {
+      "data_name": "H2S_sto3g_8_6_pyscf",
+      "workflow": "MKCT-ELPH-QUBIT",
+      "encoding": false,
+      "encoding_strategy": "",
+      "encoder_file": "",
+      "selected_modes": "",
+      "phonon_cutoffs": "7,7,7",
+      "phonon_widths": "3,3,3",
+      "dimension": 115200,
+      "nnz": 10206592,
+      "ground_energy": -394.7265951277808,
+      "ground_residual": 8.17344784342671e-11,
+      "N_cutoff": 70,
+      "xlim": 50.0,
+      "n_points": 1000,
+      "broadening_ev": 0.0,
+      "pauli_materializer": "direct",
+      "pauli_chunk_size": "auto",
+      "pauli_memory_fraction": 0.1,
+      "pauli_memory_limit_gb": 8.0,
+      "build_elapsed_s": 81.58574220200535,
+      "ground_elapsed_s": 131.24392379898927,
+      "spectrum_elapsed_s": 0.0,
+      "C0s": "1.9115025961483316e+00,2.6242133824064666e+00,1.9523908329948669e+00"
+    },
+    "MKCT-NQS-ELPH-ENC": {
+      "N_cutoff": 610,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.008897089838065838
+        ],
+        [
+          50,
+          0.010940692545843874
+        ],
+        [
+          70,
+          0.011599750494811375
+        ],
+        [
+          90,
+          0.013017535592651525
+        ],
+        [
+          110,
+          0.012336380353866284
+        ],
+        [
+          130,
+          0.012773433743392541
+        ],
+        [
+          150,
+          0.01052090078175514
+        ],
+        [
+          170,
+          0.00676024681299395
+        ],
+        [
+          190,
+          0.006385389171508193
+        ],
+        [
+          210,
+          0.005697801419227561
+        ],
+        [
+          230,
+          0.007102976495044102
+        ],
+        [
+          250,
+          0.003407603949565295
+        ],
+        [
+          270,
+          0.004845373586729076
+        ],
+        [
+          290,
+          0.004689119856047522
+        ],
+        [
+          310,
+          0.003989979903379969
+        ],
+        [
+          330,
+          0.0025576555391376393
+        ],
+        [
+          350,
+          0.004104621731078944
+        ],
+        [
+          370,
+          0.003794024716976134
+        ],
+        [
+          390,
+          0.002965827626918502
+        ],
+        [
+          410,
+          0.0037445928283862742
+        ],
+        [
+          430,
+          0.0032993473897001894
+        ],
+        [
+          450,
+          0.003302082674736891
+        ],
+        [
+          470,
+          0.003019980173321346
+        ],
+        [
+          490,
+          0.0028769321611552784
+        ],
+        [
+          510,
+          0.0014517962833786612
+        ],
+        [
+          530,
+          0.0017855843678809653
+        ],
+        [
+          550,
+          0.0013425405935517311
+        ],
+        [
+          570,
+          0.0016522872051869884
+        ],
+        [
+          590,
+          0.0014655414583245473
+        ],
+        [
+          610,
+          0.0009310004943926966
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "mphonon_vmc_enc_f8_r4_h50fedcee1575_initloss_normalized_state_exactinit_1000",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "mphonon_vmc_enc_f8_r4_h50fedcee1575_initloss_normalized_state_exactinit_1000",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 132.3785240520083,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 51.475437681001495,
+      "elph_nqs_training_history": "./molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h50fedcee1575_initloss_normalized_state_exactinit_1000_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h50fedcee1575_initloss_normalized_state_exactinit_1000_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h50fedcee1575_initloss_normalized_state_exactinit_1000_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 5000,
+        "n_samples_max": 50000,
+        "n_unq_samples_min": 120,
+        "n_unq_samples_max": 240,
+        "probe_n_samples": 5000,
+        "probe_unique": null,
+        "used_warm_start_probe": false,
+        "physical_unique_limit": 14400,
+        "dimension_unique_floor": 120,
+        "debug_sample_cap": false,
+        "phonon_nqs_parameterization": "modewise",
+        "exact_init_epochs": 1000,
+        "phonon_vacuum_strategy": "physical",
+        "init_loss_mode": "normalized_state",
+        "vmc_optimizer": "adam",
+        "sr_damping": 0.001,
+        "sr_max_update_norm": 10.0,
+        "export_probe_n_samples": 5000,
+        "export_probe_unique": 277
+      }
+    }
+  }
+}

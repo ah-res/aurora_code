@@ -1,0 +1,1051 @@
+[2026-08-09T14:16:17+08:00] molecule=H2S, active=8e/6o, coupling=full-one-body, elph_nqs_backend=vmc
+Results root: result/main_total_elph_suite
+Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u py_scripts/main_total.py --mol-name H2S --basis sto-3g --active-electrons 8 --active-orbitals 6 --backend pyscf --result-root result/main_total_elph_suite --run-label mkct_elph_suite_full-one-body_vmc_H2S_8e_6o --xlim 50 --n-points 1000 --spectral-convergence 0.001 --no-run-mkct --no-run-mkct-nqs --run-mkct-elph-qubit --run-mkct-elph-qubit-encoded --no-run-mkct-nqs-elph --run-mkct-nqs-elph-encoded --nqs-device cuda --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --elph-coupling-model full-one-body --elph-mode-hr-cutoff 0.01 --phonon-cutoffs 7 --elph-nqs-backend vmc --elph-nqs-qubit-phonons --elph-nqs-train-epochs 500 --elph-vmc-train-epochs 500 --elph-nqs-init-epochs 0 --elph-vmc-exact-init-epochs 1000 --elph-vmc-optimizer adam --elph-vmc-sr-damping 1e-3 --elph-vmc-sr-max-update-norm 10.0 --elph-vmc-phonon-parameterization modewise --elph-vmc-max-export-dim 200000 --encoded-full-phonon-levels 8 --encoded-phonon-levels 4 --elph-encoder-strategy svd --elph-encoder-backend cupy --elph-encoder-macroiterations 50 --elph-qubit-ground-backend auto --elph-qubit-mkct-cutoff 70 --elph-qubit-pauli-materializer direct --elph-qubit-pauli-chunk-size auto --elph-qubit-pauli-memory-fraction 0.10 --elph-qubit-pauli-memory-limit-gb 8.0
+main_total workflow order:
+  c. exact qubit MKCT-ELPH with phonon encoding
+  d. exact qubit MKCT-ELPH
+  e. MKCT-NQS-ELPH from the trained electronic NQS with phonon encoding
+Electronic NQS training backend: VMC.
+ELPH-NQS training backend: vmc.
+Using cached molecular data from ./molecules/H2S_sto3g_8_6_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Electronic NQS molecule-aware hyperparameters: enabled=True, n_samps=5000, n_samps_max=50000, n_unq_samps_min=15, n_unq_samps_max=225, output_freq=1000, lr_lut=0.001
+Running electronic NQS training.
+/home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run -device cuda -o data/H2S_sto3g_8_6_pyscf -m molecules/H2S_sto3g_8_6_pyscf -single_phase -n 1 -output_freq 1000 -save_freq -1 -n_samps 5000 -n_samps_max 50000 -n_unq_samps_min 15 -n_unq_samps_max 225 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 3000
+Running experimental script: /home/ubuntu/aurora/aurora_mkct/nqs/_base.py
+Results will be saved to: data/H2S_sto3g_8_6_pyscf/
+
+script options:
+	molecule_fname : molecules/H2S_sto3g_8_6_pyscf
+	hamiltonian_fname : None
+	exp_name : data/H2S_sto3g_8_6_pyscf
+	num_experiments : 1
+	load (pre_trained model) : None
+	continue_experiment : False
+	qubit_ordering : -1
+	lr : 0.001
+	lr_lut : 0.001
+	n_samps : 5000
+	n_samps_max : 50000
+	n_unq_samps_max : 225
+	n_unq_samps_min : 15
+	weight_by_psi : False
+	no_mask_psi : False
+	full_mask_psi : False
+	n_train : 3000
+	training_stages : None
+	reset_optimizer_between_stages : False
+	n_pretrain : 0
+	n_lut : 0
+	n_hid : 64
+	n_layer : 1
+	n_hid_phase : 128
+	n_layer_phase : 1
+	output_freq : 1000
+	save_freq : -1
+	comb_amp_phase : False
+	no_amp_sym : False
+	phase_sym : False
+	single_phase : True
+	loadH : False
+	overwriteH : False
+	presolveH : False
+	n_excitations_max : -1
+	no_restrictedH : False
+	reset_optimizer : False
+	device : cuda
+	post_training_summary : True
+	verbose : False
+	seed : 111
+
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf.hdf5...done.
+Loading molecule from molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_qubit_hamiltonian.pkl...done.
+molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf.hdf5 has:
+	Hartree-Fock energy of -394.3113797496121 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -394.3540322544621 Hartree.
+	CCSD(T) energy of -394.3540691092585 Hartree.
+	FCI energy of -394.3540876452733 Hartree.
+
+Hamiltonian for molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf.hdf5 has:
+	12 qubits (orbitals), with 8 electrons (4/4 alpha/beta).
+Loading molecule from molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_qubit_dipole_series.pkl...done.
+
+Running experiment 1/1
+
+--- Initialising Hilbert ---
+
+Initialised Hilbert space with N=12, and 225 physically valid configurations.
+
+--- Initialising NAQSComplex ---
+
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 8 total electrons ([4]/[4] spin up/down).
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = False
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([5, 4, 3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([5, 4, 3, 2, 1, 0])
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+
+---Preparing Optimizer---
+
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1043 terms:
+		--> there are 150 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 336 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+
+---System summary---
+
+Size of restricted subspace : 225.
+Qubit ordering in model : tensor([10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+
+ComplexAutoregressiveMachine1D_OrbitalNade(
+  (amp_layers): ModuleList(
+    (0): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=1, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (1): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=2, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (2): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=4, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (3): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=6, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (4): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=8, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (5): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=10, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+  )
+  (phase_layers): ModuleList(
+    (0): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=10, out_features=128, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=128, out_features=4, bias=True)
+        )
+      )
+    )
+  )
+  (amplitude_activation): SoftmaxLogProbAmps()
+)
+
+---modules : parameters---
+
+amp_layers.0.layers.0.0.weight : 64
+amp_layers.0.layers.0.0.bias : 64
+amp_layers.0.layers.1.0.weight : 320
+amp_layers.0.layers.1.0.bias : 5
+amp_layers.1.layers.0.0.weight : 128
+amp_layers.1.layers.0.0.bias : 64
+amp_layers.1.layers.1.0.weight : 320
+amp_layers.1.layers.1.0.bias : 5
+amp_layers.2.layers.0.0.weight : 256
+amp_layers.2.layers.0.0.bias : 64
+amp_layers.2.layers.1.0.weight : 320
+amp_layers.2.layers.1.0.bias : 5
+amp_layers.3.layers.0.0.weight : 384
+amp_layers.3.layers.0.0.bias : 64
+amp_layers.3.layers.1.0.weight : 320
+amp_layers.3.layers.1.0.bias : 5
+amp_layers.4.layers.0.0.weight : 512
+amp_layers.4.layers.0.0.bias : 64
+amp_layers.4.layers.1.0.weight : 320
+amp_layers.4.layers.1.0.bias : 5
+amp_layers.5.layers.0.0.weight : 640
+amp_layers.5.layers.0.0.bias : 64
+amp_layers.5.layers.1.0.weight : 320
+amp_layers.5.layers.1.0.bias : 5
+phase_layers.0.layers.0.0.weight : 1280
+phase_layers.0.layers.0.0.bias : 128
+phase_layers.0.layers.1.0.weight : 512
+phase_layers.0.layers.1.0.bias : 4
+
+--> Total trainable params: 6242
+
+
+----------Pre-training NAQS.----------
+
+Pre-flattening NAQS amplitudes...using 1 batch(es) of size of at most 550000.
+done.
+Saving checkpoint data/H2S_sto3g_8_6_pyscf/energy_optimizer_sto3g_8_6_NQS.pth....directory already exists:  data/H2S_sto3g_8_6_pyscf
+directory already exists:  data/H2S_sto3g_8_6_pyscf
+Saved NAQSComplex wavefunction model to data/H2S_sto3g_8_6_pyscf/energy_optimizer_sto3g_8_6_NQS_naqs.pth.
+done.
+
+----------Training NAQS----------
+
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint data/H2S_sto3g_8_6_pyscf/data/H2S_sto3g_8_6_pyscf/opt_0steps_NQS.pth....directory already exists:  data/H2S_sto3g_8_6_pyscf/data/H2S_sto3g_8_6_pyscf
+directory already exists:  data/H2S_sto3g_8_6_pyscf/data/H2S_sto3g_8_6_pyscf
+Saved NAQSComplex wavefunction model to data/H2S_sto3g_8_6_pyscf/data/H2S_sto3g_8_6_pyscf/opt_0steps_NQS_naqs.pth.
+done.
+Epoch 1 (1 SGD steps with 1.4k samples (182 unq.) : <E>=N/A, <E_loc>=-393.03555 +/- 0.00000, var(<E_loc>)=0.54231, epoch time=0.00s, total time=0.5s			
+	...14 unique samples generated --> increasing batch size to 0.1M at epoch 98.
+Epoch 1000 (999 SGD steps with 14.0k samples (18 unq.) : <E>=N/A, <E_loc>=-394.30201 +/- 0.14856, var(<E_loc>)=0.00149, epoch time=0.02s, total time=22.8s			
+Epoch 2000 (1000 SGD steps with 28.0k samples (23 unq.) : <E>=N/A, <E_loc>=-394.34361 +/- 0.00014, var(<E_loc>)=0.00001, epoch time=0.02s, total time=44.8s			
+Epoch 3000 (1000 SGD steps with 36.7k samples (22 unq.) : <E>=N/A, <E_loc>=-394.34371 +/- 0.00008, var(<E_loc>)=0.00006, epoch time=0.02s, total time=67.0s			
+Saving checkpoint data/H2S_sto3g_8_6_pyscf/energy_optimizer_sto3g_8_6_NQS.pth....directory already exists:  data/H2S_sto3g_8_6_pyscf
+directory already exists:  data/H2S_sto3g_8_6_pyscf
+Saved NAQSComplex wavefunction model to data/H2S_sto3g_8_6_pyscf/energy_optimizer_sto3g_8_6_NQS_naqs.pth.
+done.
+Diagonalising sampled Hilbert subspace of size: 18x18...done.
+
+----------Summary----------
+
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+Lowest energy obtained in single step:
+	Minimum VMC energy : 0.00000 Hartree
+	Minimum local energy : -394.34445 Hartree
+
+Using sliding ave. of 25 steps:
+	Minimum VMC energy : 0.00000 Hartree
+	Minimum local energy : -394.34376 Hartree
+225/225 (100.00%) of basis elements sampled at least once.
+
+FCI subspace (18 samps) : -394.34366 Hartree
+
+VMC-----
+	Below Hartree-Fock (-394.31138 Hartree) : True
+	Below CCSD (-394.35403 Hartree) : False
+	Below FCI (-394.35409 Hartree) : False
+	Not reaching chemical accuracy...
+		NAQS energy : -394.34376 >= -394.35249
+
+VMC+FCI-----
+	Below Hartree-Fock (-394.31138 Hartree) : True
+	Below CCSD (-394.35403 Hartree) : False
+	Below FCI (-394.35409 Hartree) : False
+	Not reaching chemical accuracy...
+		NAQS energy : -394.34366 >= -394.35249
+
+---------------------------
+
+Running electronic NQS moment/artifact export.
+/home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run_moments -c --export-only -NOM 0 -device cuda -o data/H2S_sto3g_8_6_pyscf -m molecules/H2S_sto3g_8_6_pyscf -single_phase -n 1 -output_freq 1000 -save_freq -1 -n_samps 5000 -n_samps_max 50000 -n_unq_samps_min 15 -n_unq_samps_max 225 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 3000
+Running experimental script: /home/ubuntu/aurora/aurora_mkct/nqs/_base_moments.py
+Results will be saved to: data/H2S_sto3g_8_6_pyscf/
+
+script options:
+	molecule_fname : molecules/H2S_sto3g_8_6_pyscf
+	hamiltonian_fname : None
+	exp_name : data/H2S_sto3g_8_6_pyscf
+	H_SCALE : None
+	H_CENTER : None
+	N_moments : 0
+	num_experiments : 1
+	load (pre_trained model) : None
+	continue_experiment : True
+	qubit_ordering : -1
+	lr : 0.001
+	lr_lut : 0.001
+	n_samps : 5000
+	n_samps_max : 50000
+	n_unq_samps_max : 225
+	n_unq_samps_min : 15
+	weight_by_psi : False
+	no_mask_psi : False
+	full_mask_psi : False
+	n_train : 3000
+	n_pretrain : 0
+	n_lut : 0
+	n_hid : 64
+	n_layer : 1
+	n_hid_phase : 128
+	n_layer_phase : 1
+	output_freq : 1000
+	save_freq : -1
+	comb_amp_phase : False
+	no_amp_sym : False
+	phase_sym : False
+	single_phase : True
+	loadH : False
+	overwriteH : False
+	presolveH : False
+	n_excitations_max : -1
+	no_restrictedH : False
+	reset_optimizer : False
+	export_only : True
+	device : cuda
+	verbose : False
+	seed : 111
+
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf.hdf5...done.
+Loading molecule from molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_qubit_hamiltonian.pkl...done.
+molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf.hdf5 has:
+	Hartree-Fock energy of -394.3113797496121 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -394.3540322544621 Hartree.
+	CCSD(T) energy of -394.3540691092585 Hartree.
+	FCI energy of -394.3540876452733 Hartree.
+
+Hamiltonian for molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf.hdf5 has:
+	12 qubits (orbitals), with 8 electrons (4/4 alpha/beta).
+Loading molecule from molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_qubit_dipole_series.pkl...done.
+
+Running experiment 1/1
+
+--- Initialising Hilbert ---
+
+Initialised Hilbert space with N=12, and 225 physically valid configurations.
+
+--- Initialising NQSComplex ---
+
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 8 total electrons ([4]/[4] spin up/down).
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = False
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([5, 4, 3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([5, 4, 3, 2, 1, 0])
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+
+---Preparing Optimizer---
+
+qubit_hamiltonian_shape: 1043
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1043 terms:
+		--> there are 150 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 336 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+pauli_hamiltonian_shape: (225, 225)
+pauli_dipole_0_1_shape: (225, 225)
+pauli_dipole_0_1: []
+
+---System summary---
+
+Size of restricted subspace : 225.
+Qubit ordering in model : tensor([10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+
+ComplexAutoregressiveMachine1D_OrbitalNade(
+  (amp_layers): ModuleList(
+    (0): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=1, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (1): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=2, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (2): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=4, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (3): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=6, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (4): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=8, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (5): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=10, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+  )
+  (phase_layers): ModuleList(
+    (0): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=10, out_features=128, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=128, out_features=4, bias=True)
+        )
+      )
+    )
+  )
+  (amplitude_activation): SoftmaxLogProbAmps()
+)
+
+---modules : parameters---
+
+amp_layers.0.layers.0.0.weight : 64
+amp_layers.0.layers.0.0.bias : 64
+amp_layers.0.layers.1.0.weight : 320
+amp_layers.0.layers.1.0.bias : 5
+amp_layers.1.layers.0.0.weight : 128
+amp_layers.1.layers.0.0.bias : 64
+amp_layers.1.layers.1.0.weight : 320
+amp_layers.1.layers.1.0.bias : 5
+amp_layers.2.layers.0.0.weight : 256
+amp_layers.2.layers.0.0.bias : 64
+amp_layers.2.layers.1.0.weight : 320
+amp_layers.2.layers.1.0.bias : 5
+amp_layers.3.layers.0.0.weight : 384
+amp_layers.3.layers.0.0.bias : 64
+amp_layers.3.layers.1.0.weight : 320
+amp_layers.3.layers.1.0.bias : 5
+amp_layers.4.layers.0.0.weight : 512
+amp_layers.4.layers.0.0.bias : 64
+amp_layers.4.layers.1.0.weight : 320
+amp_layers.4.layers.1.0.bias : 5
+amp_layers.5.layers.0.0.weight : 640
+amp_layers.5.layers.0.0.bias : 64
+amp_layers.5.layers.1.0.weight : 320
+amp_layers.5.layers.1.0.bias : 5
+phase_layers.0.layers.0.0.weight : 1280
+phase_layers.0.layers.0.0.bias : 128
+phase_layers.0.layers.1.0.weight : 512
+phase_layers.0.layers.1.0.bias : 4
+
+--> Total trainable params: 6242
+
+
+----------Loading previous optimizer----------
+
+Loading checkpoint data/H2S_sto3g_8_6_pyscf/energy_optimizer_sto3g_8_6_NQS.pth....Loaded NAQSComplex wavefunction from data/H2S_sto3g_8_6_pyscf/energy_optimizer_sto3g_8_6_NQS_naqs.pth.
+done.
+CF-MKCT NQS export energy: (-394.3438655294767+2.842170943040401e-14j)
+Removed elastic dipole expectations: [-2.32916735+0.00000000e+00j -1.68118095-4.44089210e-16j
+  1.22412646-3.33066907e-16j]
+Skipping KPM correlation moments; exporting CF-MKCT operator and state artifacts only.
+Loaded electronic NQS initial state for ELPH warm-start: molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_NQS_psi0.npy
+Huang-Rhys mode selection (cutoff=0.01, total_S=4.01091257e+04, target=3.97080345e+04)
+mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
+5, 280.00103004, 8.780559532180e-03, 1.856472351528e+04, 1.856472351528e+04, KEPT
+4, 311.45992272, 8.496395413651e-03, 1.262949270163e+04, 3.119421621691e+04, KEPT
+3, 335.59189791, 7.976097839840e-03, 8.897531468591e+03, 4.009174768550e+04, KEPT
+2, 1609.80881469, 2.209479842097e-03, 6.185576369112e+00, 4.009793326187e+04, DISCARDED
+1, 3184.77867973, 6.015033582534e-03, 5.920540144170e+00, 4.010385380202e+04, DISCARDED
+0, 3235.78394854, 5.812898117691e-03, 5.271932760361e+00, 4.010912573478e+04, DISCARDED
+MKCT-NQS-ELPH Huang-Rhys mode filter: selected 3/6 modes.
+  mode 0: omega=1.47433165e-02 Eh, g_rms=5.81289812e-03 Eh, S=5.27193276e+00, drop
+  mode 1: omega=1.45109194e-02 Eh, g_rms=6.01503358e-03 Eh, S=5.92054014e+00, drop
+  mode 2: omega=7.33482865e-03 Eh, g_rms=2.20947984e-03 Eh, S=6.18557637e+00, drop
+  mode 3: omega=1.52906920e-03 Eh, g_rms=7.97609784e-03 Eh, S=8.89753147e+03, keep
+  mode 4: omega=1.41911583e-03 Eh, g_rms=8.49639541e-03 Eh, S=1.26294927e+04, keep
+  mode 5: omega=1.27577856e-03 Eh, g_rms=8.78055953e-03 Eh, S=1.85647235e+04, keep
+Selected phonon cutoffs/dimensions: mode 0: cutoff=7, levels=8, mode 1: cutoff=7, levels=8, mode 2: cutoff=7, levels=8
+Constructing molecular ELPH phonon encoders for stage d: strategy=svd, full=8, encoded=4, macroiterations=50, backend=cupy.
+Running molecular ELPH encoder optimization in an isolated subprocess so CUDA context memory is released before Torch NQS training.
+Molecular ELPH SVD encoder macroiteration 0: E=-394.726594942936, dE=inf, dP=2.534e+00, dC=2.326e+00, discarded_weight=7.468e-09
+Molecular ELPH SVD encoder macroiteration 1: E=-394.726595082894, dE=1.400e-07, dP=4.072e-01, dC=2.911e-01, discarded_weight=8.992e-09
+Molecular ELPH SVD encoder macroiteration 2: E=-394.726595082669, dE=2.257e-10, dP=1.520e-02, dC=1.075e-02, discarded_weight=8.861e-09
+Molecular ELPH SVD encoder macroiteration 3: E=-394.726595075377, dE=7.291e-09, dP=7.920e-03, dC=5.600e-03, discarded_weight=8.948e-09
+Molecular ELPH SVD encoder macroiteration 4: E=-394.726595082397, dE=7.020e-09, dP=8.334e-03, dC=5.893e-03, discarded_weight=8.983e-09
+Molecular ELPH SVD encoder macroiteration 5: E=-394.726595064404, dE=1.799e-08, dP=1.003e-01, dC=7.093e-02, discarded_weight=8.993e-09
+Molecular ELPH SVD encoder macroiteration 6: E=-394.726595083491, dE=1.909e-08, dP=1.003e-01, dC=7.097e-02, discarded_weight=8.991e-09
+Molecular ELPH SVD encoder macroiteration 7: E=-394.726595083409, dE=8.112e-11, dP=8.798e-04, dC=6.221e-04, discarded_weight=8.993e-09
+Molecular ELPH SVD encoder macroiteration 8: E=-394.726595083499, dE=8.936e-11, dP=8.427e-04, dC=5.959e-04, discarded_weight=8.993e-09
+Molecular ELPH SVD encoder macroiteration 9: E=-394.726595083497, dE=1.762e-12, dP=9.567e-04, dC=6.765e-04, discarded_weight=8.991e-09
+Saved optimized molecular ELPH encoders: result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o/H2S_sto3g_8_6_pyscf_optimized_elph_encoders_svd_f8_r4.npz; history: result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o/H2S_sto3g_8_6_pyscf_optimized_elph_encoders_svd_f8_r4.csv; plot: result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o/H2S_sto3g_8_6_pyscf_optimized_elph_encoders_svd_f8_r4.png; strategy=svd; backend=cupy; E_encoded=-394.726595083484; converged=True; macroiterations=10/50.
+Molecular ELPH encoder subprocess exited; CUDA context memory should be released before Torch NQS training.
+Saved optimized molecular ELPH encoders: result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o/H2S_sto3g_8_6_pyscf_optimized_elph_encoders_svd_f8_r4.npz; history: result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o/H2S_sto3g_8_6_pyscf_optimized_elph_encoders_svd_f8_r4.csv; plot: result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o/H2S_sto3g_8_6_pyscf_optimized_elph_encoders_svd_f8_r4.png; strategy=svd; backend=cupy; converged=True; macroiterations=10/50.
+Encoded phonon basis for stage d: mode 0: full=8, encoded=4, mode 1: full=8, encoded=4, mode 2: full=8, encoded=4; source=optimized:result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o/H2S_sto3g_8_6_pyscf_optimized_elph_encoders_svd_f8_r4.npz
+Direct Pauli materializer auto chunking: available_ram=114.232 GiB, budget=8.000 GiB, chunk_size=14400.
+Direct Pauli materializer for Hamiltonian: dim=14400, terms=1732, chunk_size=14400.
+  Hamiltonian: processed Pauli term 1/1732, emitted_entries=14400.
+  Hamiltonian: processed Pauli term 250/1732, emitted_entries=1590656.
+  Hamiltonian: processed Pauli term 500/1732, emitted_entries=3045568.
+  Hamiltonian: processed Pauli term 750/1732, emitted_entries=4638528.
+  Hamiltonian: processed Pauli term 1000/1732, emitted_entries=6335552.
+  Hamiltonian: processed Pauli term 1250/1732, emitted_entries=8478656.
+  Hamiltonian: processed Pauli term 1500/1732, emitted_entries=10620416.
+  Hamiltonian: processed Pauli term 1732/1732, emitted_entries=12724736.
+Direct Pauli materializer for Hamiltonian finished: nnz=1704704.
+Direct Pauli materializer for dipole_0: dim=14400, terms=71, chunk_size=14400.
+  dipole_0: processed Pauli term 1/71, emitted_entries=14400.
+  dipole_0: processed Pauli term 71/71, emitted_entries=619200.
+Direct Pauli materializer for dipole_0 finished: nnz=244800.
+Direct Pauli materializer for dipole_1: dim=14400, terms=71, chunk_size=14400.
+  dipole_1: processed Pauli term 1/71, emitted_entries=14400.
+  dipole_1: processed Pauli term 71/71, emitted_entries=619200.
+Direct Pauli materializer for dipole_1 finished: nnz=244800.
+Direct Pauli materializer for dipole_2: dim=14400, terms=71, chunk_size=14400.
+  dipole_2: processed Pauli term 1/71, emitted_entries=14400.
+  dipole_2: processed Pauli term 71/71, emitted_entries=619200.
+Direct Pauli materializer for dipole_2 finished: nnz=244800.
+Built MKCT-ELPH-QUBIT-ENC exact qubit ELPH Hamiltonian: dim=14400, nnz=1704704, phonon_widths=(2, 2, 2)
+MKCT-ELPH-QUBIT-ENC exact qubit ELPH ground state: E0=-394.726595076589 Eh; residual=5.628e-11; solve_time=22.952 s
+Direct Pauli materializer auto chunking: available_ram=113.600 GiB, budget=8.000 GiB, chunk_size=115200.
+Direct Pauli materializer for Hamiltonian: dim=115200, terms=2145, chunk_size=115200.
+  Hamiltonian: processed Pauli term 1/2145, emitted_entries=115200.
+  Hamiltonian: processed Pauli term 250/2145, emitted_entries=12725248.
+  Hamiltonian: processed Pauli term 500/2145, emitted_entries=24364544.
+  Hamiltonian: processed Pauli term 750/2145, emitted_entries=37108224.
+  Hamiltonian: processed Pauli term 1000/2145, emitted_entries=50684416.
+  Hamiltonian: processed Pauli term 1250/2145, emitted_entries=66700288.
+  Hamiltonian: processed Pauli term 1500/2145, emitted_entries=83673088.
+  Hamiltonian: processed Pauli term 1750/2145, emitted_entries=101344768.
+  Hamiltonian: processed Pauli term 2000/2145, emitted_entries=120683008.
+  Hamiltonian: processed Pauli term 2145/2145, emitted_entries=129591808.
+Direct Pauli materializer for Hamiltonian finished: nnz=10206592.
+Direct Pauli materializer for dipole_0: dim=115200, terms=71, chunk_size=115200.
+  dipole_0: processed Pauli term 1/71, emitted_entries=115200.
+  dipole_0: processed Pauli term 71/71, emitted_entries=4953600.
+Direct Pauli materializer for dipole_0 finished: nnz=1958400.
+Direct Pauli materializer for dipole_1: dim=115200, terms=71, chunk_size=115200.
+  dipole_1: processed Pauli term 1/71, emitted_entries=115200.
+  dipole_1: processed Pauli term 71/71, emitted_entries=4953600.
+Direct Pauli materializer for dipole_1 finished: nnz=1958400.
+Direct Pauli materializer for dipole_2: dim=115200, terms=71, chunk_size=115200.
+  dipole_2: processed Pauli term 1/71, emitted_entries=115200.
+  dipole_2: processed Pauli term 71/71, emitted_entries=4953600.
+Direct Pauli materializer for dipole_2 finished: nnz=1958400.
+Built MKCT-ELPH-QUBIT exact qubit ELPH Hamiltonian: dim=115200, nnz=10206592, phonon_widths=(3, 3, 3)
+MKCT-ELPH-QUBIT exact qubit ELPH ground state: E0=-394.726595127781 Eh; residual=8.173e-11; solve_time=131.244 s
+Encoded ELPH VMC requested hyperparameters: dimension=14400, train_epochs=500, exact_init_epochs=1000, optimizer=adam, n_samples=auto, n_samples_max=auto, n_unq_samples_min=auto, n_unq_samples_max=auto, max_export_dim=200000
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1732 terms:
+		--> there are 273 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 541 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+ELPH VMC lifted electronic warm-start target: E=-391.146485283141, phonon_vacuum_strategy=physical, physical_phonon_vacuum_weight=1.00000000.
+ELPH VMC exact encoded pretraining target: E=-394.726507653209.
+Warm-starting ELPH VMC from the exact encoded electron-phonon ground state for 1000 epochs using normalized_state loss.
+	ELPH VMC warm-start epoch 1: loss=1.38963e-04, elapsed=0.231 s
+	ELPH VMC warm-start epoch 50: loss=1.03170e-04, elapsed=3.634 s
+	ELPH VMC warm-start epoch 100: loss=4.25866e-05, elapsed=3.701 s
+	ELPH VMC warm-start epoch 150: loss=3.24876e-05, elapsed=3.756 s
+	ELPH VMC warm-start epoch 200: loss=2.57026e-05, elapsed=3.748 s
+	ELPH VMC warm-start epoch 250: loss=2.05324e-05, elapsed=3.720 s
+	ELPH VMC warm-start epoch 300: loss=1.60514e-05, elapsed=3.734 s
+	ELPH VMC warm-start epoch 350: loss=1.27099e-05, elapsed=3.705 s
+	ELPH VMC warm-start epoch 400: loss=1.02162e-05, elapsed=3.798 s
+	ELPH VMC warm-start epoch 450: loss=7.93873e-06, elapsed=3.741 s
+	ELPH VMC warm-start epoch 500: loss=6.22836e-06, elapsed=3.729 s
+	ELPH VMC warm-start epoch 550: loss=5.01936e-06, elapsed=3.757 s
+	ELPH VMC warm-start epoch 600: loss=4.24623e-06, elapsed=3.732 s
+	ELPH VMC warm-start epoch 650: loss=3.71320e-06, elapsed=3.792 s
+	ELPH VMC warm-start epoch 700: loss=3.32949e-06, elapsed=3.768 s
+	ELPH VMC warm-start epoch 750: loss=3.03405e-06, elapsed=3.771 s
+	ELPH VMC warm-start epoch 800: loss=2.80386e-06, elapsed=3.873 s
+	ELPH VMC warm-start epoch 850: loss=2.61590e-06, elapsed=3.760 s
+	ELPH VMC warm-start epoch 900: loss=2.46207e-06, elapsed=3.732 s
+	ELPH VMC warm-start epoch 950: loss=2.33559e-06, elapsed=3.706 s
+	ELPH VMC warm-start epoch 1000: loss=2.24836e-06, elapsed=3.662 s
+ELPH VMC state before energy optimization: E=-394.687197489648, target=exact_encoded_ground, target_fidelity=0.96818214, physical_phonon_vacuum_weight=0.00001515.
+Resolved ELPH VMC sampling: D=14400, U_dim=120, U_probe=None, n_samples=5000, n_samples_max=50000, n_unq_samples_min=120, n_unq_samples_max=240.
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint /home/ubuntu/aurora/molecules/H2S_sto3g_8_6_pyscf/opt_0steps_NQS.pth....directory already exists:  /home/ubuntu/aurora/molecules/H2S_sto3g_8_6_pyscf
+Saved ELPH VMC wavefunction model to /home/ubuntu/aurora/molecules/H2S_sto3g_8_6_pyscf/opt_0steps_NQS_naqs.pth.
+done.
+	...577 unique samples generated --> decreasing batch size to 0.0M at epoch 0.
+Epoch 1 (1 SGD steps with 500.0 samples (192 unq.) : <E>=N/A, <E_loc>=-394.46255 +/- 0.00000, var(<E_loc>)=0.05952, epoch time=0.01s, total time=0.3s			
+	...117 unique samples generated --> increasing batch size to 0.0M at epoch 39.
+	...367 unique samples generated --> decreasing batch size to 0.0M at epoch 40.
+	...114 unique samples generated --> increasing batch size to 0.0M at epoch 45.
+	...353 unique samples generated --> decreasing batch size to 0.0M at epoch 46.
+	...109 unique samples generated --> increasing batch size to 0.0M at epoch 48.
+	...370 unique samples generated --> decreasing batch size to 0.0M at epoch 49.
+Epoch 50 (49 SGD steps with 500.0 samples (125 unq.) : <E>=N/A, <E_loc>=-394.51855 +/- 0.03096, var(<E_loc>)=0.02501, epoch time=0.07s, total time=3.8s			
+	...111 unique samples generated --> increasing batch size to 0.0M at epoch 51.
+	...355 unique samples generated --> decreasing batch size to 0.0M at epoch 52.
+	...114 unique samples generated --> increasing batch size to 0.0M at epoch 53.
+	...342 unique samples generated --> decreasing batch size to 0.0M at epoch 54.
+	...119 unique samples generated --> increasing batch size to 0.0M at epoch 57.
+	...361 unique samples generated --> decreasing batch size to 0.0M at epoch 58.
+	...114 unique samples generated --> increasing batch size to 0.0M at epoch 59.
+	...357 unique samples generated --> decreasing batch size to 0.0M at epoch 60.
+	...113 unique samples generated --> increasing batch size to 0.0M at epoch 61.
+	...353 unique samples generated --> decreasing batch size to 0.0M at epoch 62.
+	...117 unique samples generated --> increasing batch size to 0.0M at epoch 63.
+	...343 unique samples generated --> decreasing batch size to 0.0M at epoch 64.
+	...113 unique samples generated --> increasing batch size to 0.0M at epoch 65.
+	...340 unique samples generated --> decreasing batch size to 0.0M at epoch 66.
+	...105 unique samples generated --> increasing batch size to 0.0M at epoch 68.
+	...348 unique samples generated --> decreasing batch size to 0.0M at epoch 69.
+	...119 unique samples generated --> increasing batch size to 0.0M at epoch 70.
+	...340 unique samples generated --> decreasing batch size to 0.0M at epoch 71.
+	...102 unique samples generated --> increasing batch size to 0.0M at epoch 72.
+	...341 unique samples generated --> decreasing batch size to 0.0M at epoch 73.
+	...107 unique samples generated --> increasing batch size to 0.0M at epoch 74.
+	...334 unique samples generated --> decreasing batch size to 0.0M at epoch 75.
+	...116 unique samples generated --> increasing batch size to 0.0M at epoch 76.
+	...335 unique samples generated --> decreasing batch size to 0.0M at epoch 77.
+	...117 unique samples generated --> increasing batch size to 0.0M at epoch 78.
+	...324 unique samples generated --> decreasing batch size to 0.0M at epoch 79.
+	...108 unique samples generated --> increasing batch size to 0.0M at epoch 80.
+	...327 unique samples generated --> decreasing batch size to 0.0M at epoch 81.
+	...99 unique samples generated --> increasing batch size to 0.0M at epoch 82.
+	...325 unique samples generated --> decreasing batch size to 0.0M at epoch 83.
+	...109 unique samples generated --> increasing batch size to 0.0M at epoch 84.
+	...335 unique samples generated --> decreasing batch size to 0.0M at epoch 85.
+	...99 unique samples generated --> increasing batch size to 0.0M at epoch 86.
+	...336 unique samples generated --> decreasing batch size to 0.0M at epoch 87.
+	...106 unique samples generated --> increasing batch size to 0.0M at epoch 88.
+	...318 unique samples generated --> decreasing batch size to 0.0M at epoch 89.
+	...114 unique samples generated --> increasing batch size to 0.0M at epoch 90.
+	...312 unique samples generated --> decreasing batch size to 0.0M at epoch 91.
+	...111 unique samples generated --> increasing batch size to 0.0M at epoch 92.
+	...330 unique samples generated --> decreasing batch size to 0.0M at epoch 93.
+	...110 unique samples generated --> increasing batch size to 0.0M at epoch 94.
+	...326 unique samples generated --> decreasing batch size to 0.0M at epoch 95.
+	...103 unique samples generated --> increasing batch size to 0.0M at epoch 96.
+	...312 unique samples generated --> decreasing batch size to 0.0M at epoch 97.
+	...104 unique samples generated --> increasing batch size to 0.0M at epoch 98.
+	...343 unique samples generated --> decreasing batch size to 0.0M at epoch 99.
+Epoch 100 (50 SGD steps with 500.0 samples (111 unq.) : <E>=N/A, <E_loc>=-394.56994 +/- 0.05940, var(<E_loc>)=0.02271, epoch time=0.12s, total time=9.7s			
+	...103 unique samples generated --> increasing batch size to 0.0M at epoch 100.
+	...324 unique samples generated --> decreasing batch size to 0.0M at epoch 101.
+	...102 unique samples generated --> increasing batch size to 0.0M at epoch 102.
+	...322 unique samples generated --> decreasing batch size to 0.0M at epoch 103.
+	...105 unique samples generated --> increasing batch size to 0.0M at epoch 104.
+	...336 unique samples generated --> decreasing batch size to 0.0M at epoch 105.
+	...114 unique samples generated --> increasing batch size to 0.0M at epoch 106.
+	...303 unique samples generated --> decreasing batch size to 0.0M at epoch 107.
+	...106 unique samples generated --> increasing batch size to 0.0M at epoch 108.
+	...308 unique samples generated --> decreasing batch size to 0.0M at epoch 109.
+	...107 unique samples generated --> increasing batch size to 0.0M at epoch 110.
+	...312 unique samples generated --> decreasing batch size to 0.0M at epoch 111.
+	...102 unique samples generated --> increasing batch size to 0.0M at epoch 112.
+	...302 unique samples generated --> decreasing batch size to 0.0M at epoch 113.
+	...100 unique samples generated --> increasing batch size to 0.0M at epoch 114.
+	...327 unique samples generated --> decreasing batch size to 0.0M at epoch 115.
+	...101 unique samples generated --> increasing batch size to 0.0M at epoch 116.
+	...302 unique samples generated --> decreasing batch size to 0.0M at epoch 117.
+	...111 unique samples generated --> increasing batch size to 0.0M at epoch 118.
+	...286 unique samples generated --> decreasing batch size to 0.0M at epoch 119.
+	...109 unique samples generated --> increasing batch size to 0.0M at epoch 120.
+	...295 unique samples generated --> decreasing batch size to 0.0M at epoch 121.
+	...91 unique samples generated --> increasing batch size to 0.0M at epoch 122.
+	...296 unique samples generated --> decreasing batch size to 0.0M at epoch 123.
+	...98 unique samples generated --> increasing batch size to 0.0M at epoch 124.
+	...296 unique samples generated --> decreasing batch size to 0.0M at epoch 125.
+	...92 unique samples generated --> increasing batch size to 0.0M at epoch 126.
+	...283 unique samples generated --> decreasing batch size to 0.0M at epoch 127.
+	...99 unique samples generated --> increasing batch size to 0.0M at epoch 128.
+	...292 unique samples generated --> decreasing batch size to 0.0M at epoch 129.
+	...90 unique samples generated --> increasing batch size to 0.0M at epoch 130.
+	...292 unique samples generated --> decreasing batch size to 0.0M at epoch 131.
+	...103 unique samples generated --> increasing batch size to 0.0M at epoch 132.
+	...306 unique samples generated --> decreasing batch size to 0.0M at epoch 133.
+	...99 unique samples generated --> increasing batch size to 0.0M at epoch 134.
+	...305 unique samples generated --> decreasing batch size to 0.0M at epoch 135.
+	...111 unique samples generated --> increasing batch size to 0.0M at epoch 136.
+	...311 unique samples generated --> decreasing batch size to 0.0M at epoch 137.
+	...100 unique samples generated --> increasing batch size to 0.0M at epoch 138.
+	...310 unique samples generated --> decreasing batch size to 0.0M at epoch 139.
+	...102 unique samples generated --> increasing batch size to 0.0M at epoch 140.
+	...312 unique samples generated --> decreasing batch size to 0.0M at epoch 141.
+	...97 unique samples generated --> increasing batch size to 0.0M at epoch 142.
+	...301 unique samples generated --> decreasing batch size to 0.0M at epoch 143.
+	...89 unique samples generated --> increasing batch size to 0.0M at epoch 144.
+	...296 unique samples generated --> decreasing batch size to 0.0M at epoch 145.
+	...88 unique samples generated --> increasing batch size to 0.0M at epoch 146.
+	...271 unique samples generated --> decreasing batch size to 0.0M at epoch 147.
+	...98 unique samples generated --> increasing batch size to 0.0M at epoch 148.
+	...280 unique samples generated --> decreasing batch size to 0.0M at epoch 149.
+Epoch 150 (50 SGD steps with 500.0 samples (100 unq.) : <E>=N/A, <E_loc>=-394.58091 +/- 0.03957, var(<E_loc>)=0.00838, epoch time=0.12s, total time=15.9s			
+	...110 unique samples generated --> increasing batch size to 0.0M at epoch 150.
+	...291 unique samples generated --> decreasing batch size to 0.0M at epoch 151.
+	...94 unique samples generated --> increasing batch size to 0.0M at epoch 152.
+	...308 unique samples generated --> decreasing batch size to 0.0M at epoch 153.
+	...95 unique samples generated --> increasing batch size to 0.0M at epoch 154.
+	...287 unique samples generated --> decreasing batch size to 0.0M at epoch 155.
+	...93 unique samples generated --> increasing batch size to 0.0M at epoch 156.
+	...280 unique samples generated --> decreasing batch size to 0.0M at epoch 157.
+	...105 unique samples generated --> increasing batch size to 0.0M at epoch 158.
+	...313 unique samples generated --> decreasing batch size to 0.0M at epoch 159.
+	...99 unique samples generated --> increasing batch size to 0.0M at epoch 160.
+	...295 unique samples generated --> decreasing batch size to 0.0M at epoch 161.
+	...98 unique samples generated --> increasing batch size to 0.0M at epoch 162.
+	...287 unique samples generated --> decreasing batch size to 0.0M at epoch 163.
+	...99 unique samples generated --> increasing batch size to 0.0M at epoch 164.
+	...280 unique samples generated --> decreasing batch size to 0.0M at epoch 165.
+	...100 unique samples generated --> increasing batch size to 0.0M at epoch 166.
+	...301 unique samples generated --> decreasing batch size to 0.0M at epoch 167.
+	...98 unique samples generated --> increasing batch size to 0.0M at epoch 168.
+	...274 unique samples generated --> decreasing batch size to 0.0M at epoch 169.
+	...91 unique samples generated --> increasing batch size to 0.0M at epoch 170.
+	...295 unique samples generated --> decreasing batch size to 0.0M at epoch 171.
+	...92 unique samples generated --> increasing batch size to 0.0M at epoch 172.
+	...280 unique samples generated --> decreasing batch size to 0.0M at epoch 173.
+	...92 unique samples generated --> increasing batch size to 0.0M at epoch 174.
+	...277 unique samples generated --> decreasing batch size to 0.0M at epoch 175.
+	...92 unique samples generated --> increasing batch size to 0.0M at epoch 176.
+	...281 unique samples generated --> decreasing batch size to 0.0M at epoch 177.
+	...89 unique samples generated --> increasing batch size to 0.0M at epoch 178.
+	...278 unique samples generated --> decreasing batch size to 0.0M at epoch 179.
+	...100 unique samples generated --> increasing batch size to 0.0M at epoch 180.
+	...283 unique samples generated --> decreasing batch size to 0.0M at epoch 181.
+	...86 unique samples generated --> increasing batch size to 0.0M at epoch 182.
+	...279 unique samples generated --> decreasing batch size to 0.0M at epoch 183.
+	...82 unique samples generated --> increasing batch size to 0.0M at epoch 184.
+	...274 unique samples generated --> decreasing batch size to 0.0M at epoch 185.
+	...96 unique samples generated --> increasing batch size to 0.0M at epoch 186.
+	...275 unique samples generated --> decreasing batch size to 0.0M at epoch 187.
+	...90 unique samples generated --> increasing batch size to 0.0M at epoch 188.
+	...273 unique samples generated --> decreasing batch size to 0.0M at epoch 189.
+	...102 unique samples generated --> increasing batch size to 0.0M at epoch 190.
+	...261 unique samples generated --> decreasing batch size to 0.0M at epoch 191.
+	...91 unique samples generated --> increasing batch size to 0.0M at epoch 192.
+	...277 unique samples generated --> decreasing batch size to 0.0M at epoch 193.
+	...90 unique samples generated --> increasing batch size to 0.0M at epoch 194.
+	...268 unique samples generated --> decreasing batch size to 0.0M at epoch 195.
+	...86 unique samples generated --> increasing batch size to 0.0M at epoch 196.
+	...291 unique samples generated --> decreasing batch size to 0.0M at epoch 197.
+	...87 unique samples generated --> increasing batch size to 0.0M at epoch 198.
+	...260 unique samples generated --> decreasing batch size to 0.0M at epoch 199.
+Epoch 200 (50 SGD steps with 500.0 samples (93 unq.) : <E>=N/A, <E_loc>=-394.58457 +/- 0.03542, var(<E_loc>)=0.02514, epoch time=0.12s, total time=22.0s			
+	...89 unique samples generated --> increasing batch size to 0.0M at epoch 200.
+	...272 unique samples generated --> decreasing batch size to 0.0M at epoch 201.
+	...82 unique samples generated --> increasing batch size to 0.0M at epoch 202.
+	...261 unique samples generated --> decreasing batch size to 0.0M at epoch 203.
+	...86 unique samples generated --> increasing batch size to 0.0M at epoch 204.
+	...252 unique samples generated --> decreasing batch size to 0.0M at epoch 205.
+	...86 unique samples generated --> increasing batch size to 0.0M at epoch 206.
+	...249 unique samples generated --> decreasing batch size to 0.0M at epoch 208.
+	...84 unique samples generated --> increasing batch size to 0.0M at epoch 209.
+	...250 unique samples generated --> decreasing batch size to 0.0M at epoch 210.
+	...93 unique samples generated --> increasing batch size to 0.0M at epoch 211.
+	...263 unique samples generated --> decreasing batch size to 0.0M at epoch 212.
+	...87 unique samples generated --> increasing batch size to 0.0M at epoch 213.
+	...249 unique samples generated --> decreasing batch size to 0.0M at epoch 214.
+	...83 unique samples generated --> increasing batch size to 0.0M at epoch 215.
+	...255 unique samples generated --> decreasing batch size to 0.0M at epoch 216.
+	...89 unique samples generated --> increasing batch size to 0.0M at epoch 217.
+	...268 unique samples generated --> decreasing batch size to 0.0M at epoch 218.
+	...95 unique samples generated --> increasing batch size to 0.0M at epoch 219.
+	...252 unique samples generated --> decreasing batch size to 0.0M at epoch 220.
+	...81 unique samples generated --> increasing batch size to 0.0M at epoch 221.
+	...262 unique samples generated --> decreasing batch size to 0.0M at epoch 222.
+	...83 unique samples generated --> increasing batch size to 0.0M at epoch 223.
+	...250 unique samples generated --> decreasing batch size to 0.0M at epoch 225.
+	...84 unique samples generated --> increasing batch size to 0.0M at epoch 226.
+	...248 unique samples generated --> decreasing batch size to 0.0M at epoch 227.
+	...84 unique samples generated --> increasing batch size to 0.0M at epoch 228.
+	...259 unique samples generated --> decreasing batch size to 0.0M at epoch 229.
+	...81 unique samples generated --> increasing batch size to 0.0M at epoch 230.
+	...257 unique samples generated --> decreasing batch size to 0.0M at epoch 231.
+	...86 unique samples generated --> increasing batch size to 0.0M at epoch 232.
+	...244 unique samples generated --> decreasing batch size to 0.0M at epoch 233.
+	...92 unique samples generated --> increasing batch size to 0.0M at epoch 234.
+	...242 unique samples generated --> decreasing batch size to 0.0M at epoch 235.
+	...81 unique samples generated --> increasing batch size to 0.0M at epoch 236.
+	...252 unique samples generated --> decreasing batch size to 0.0M at epoch 237.
+	...94 unique samples generated --> increasing batch size to 0.0M at epoch 238.
+	...257 unique samples generated --> decreasing batch size to 0.0M at epoch 239.
+	...82 unique samples generated --> increasing batch size to 0.0M at epoch 240.
+	...257 unique samples generated --> decreasing batch size to 0.0M at epoch 241.
+	...76 unique samples generated --> increasing batch size to 0.0M at epoch 242.
+	...244 unique samples generated --> decreasing batch size to 0.0M at epoch 243.
+	...91 unique samples generated --> increasing batch size to 0.0M at epoch 244.
+	...253 unique samples generated --> decreasing batch size to 0.0M at epoch 245.
+	...87 unique samples generated --> increasing batch size to 0.0M at epoch 246.
+	...252 unique samples generated --> decreasing batch size to 0.0M at epoch 247.
+	...86 unique samples generated --> increasing batch size to 0.0M at epoch 248.
+	...242 unique samples generated --> decreasing batch size to 0.0M at epoch 249.
+Epoch 250 (50 SGD steps with 500.0 samples (96 unq.) : <E>=N/A, <E_loc>=-394.58405 +/- 0.03404, var(<E_loc>)=0.01128, epoch time=0.12s, total time=28.0s			
+	...91 unique samples generated --> increasing batch size to 0.0M at epoch 250.
+	...245 unique samples generated --> decreasing batch size to 0.0M at epoch 251.
+	...74 unique samples generated --> increasing batch size to 0.0M at epoch 252.
+	...259 unique samples generated --> decreasing batch size to 0.0M at epoch 253.
+	...94 unique samples generated --> increasing batch size to 0.0M at epoch 254.
+	...257 unique samples generated --> decreasing batch size to 0.0M at epoch 255.
+	...90 unique samples generated --> increasing batch size to 0.0M at epoch 256.
+	...255 unique samples generated --> decreasing batch size to 0.0M at epoch 257.
+	...88 unique samples generated --> increasing batch size to 0.0M at epoch 258.
+	...259 unique samples generated --> decreasing batch size to 0.0M at epoch 260.
+	...90 unique samples generated --> increasing batch size to 0.0M at epoch 261.
+	...255 unique samples generated --> decreasing batch size to 0.0M at epoch 263.
+	...86 unique samples generated --> increasing batch size to 0.0M at epoch 264.
+	...252 unique samples generated --> decreasing batch size to 0.0M at epoch 265.
+	...85 unique samples generated --> increasing batch size to 0.0M at epoch 266.
+	...260 unique samples generated --> decreasing batch size to 0.0M at epoch 267.
+	...92 unique samples generated --> increasing batch size to 0.0M at epoch 268.
+	...242 unique samples generated --> decreasing batch size to 0.0M at epoch 269.
+	...84 unique samples generated --> increasing batch size to 0.0M at epoch 270.
+	...243 unique samples generated --> decreasing batch size to 0.0M at epoch 271.
+	...91 unique samples generated --> increasing batch size to 0.0M at epoch 272.
+	...257 unique samples generated --> decreasing batch size to 0.0M at epoch 273.
+	...82 unique samples generated --> increasing batch size to 0.0M at epoch 274.
+	...254 unique samples generated --> decreasing batch size to 0.0M at epoch 275.
+	...87 unique samples generated --> increasing batch size to 0.0M at epoch 276.
+	...260 unique samples generated --> decreasing batch size to 0.0M at epoch 277.
+	...76 unique samples generated --> increasing batch size to 0.0M at epoch 278.
+	...242 unique samples generated --> decreasing batch size to 0.0M at epoch 279.
+	...90 unique samples generated --> increasing batch size to 0.0M at epoch 280.
+	...247 unique samples generated --> decreasing batch size to 0.0M at epoch 281.
+	...80 unique samples generated --> increasing batch size to 0.0M at epoch 282.
+	...251 unique samples generated --> decreasing batch size to 0.0M at epoch 284.
+	...88 unique samples generated --> increasing batch size to 0.0M at epoch 285.
+	...259 unique samples generated --> decreasing batch size to 0.0M at epoch 286.
+	...87 unique samples generated --> increasing batch size to 0.0M at epoch 287.
+	...257 unique samples generated --> decreasing batch size to 0.0M at epoch 289.
+	...88 unique samples generated --> increasing batch size to 0.0M at epoch 290.
+	...245 unique samples generated --> decreasing batch size to 0.0M at epoch 293.
+	...84 unique samples generated --> increasing batch size to 0.0M at epoch 294.
+	...253 unique samples generated --> decreasing batch size to 0.0M at epoch 295.
+	...84 unique samples generated --> increasing batch size to 0.0M at epoch 296.
+	...245 unique samples generated --> decreasing batch size to 0.0M at epoch 298.
+	...81 unique samples generated --> increasing batch size to 0.0M at epoch 299.
+Epoch 300 (50 SGD steps with 5.0k samples (231 unq.) : <E>=N/A, <E_loc>=-394.58908 +/- 0.03402, var(<E_loc>)=0.01229, epoch time=0.11s, total time=33.6s			
+	...244 unique samples generated --> decreasing batch size to 0.0M at epoch 300.
+	...89 unique samples generated --> increasing batch size to 0.0M at epoch 301.
+	...242 unique samples generated --> decreasing batch size to 0.0M at epoch 303.
+	...84 unique samples generated --> increasing batch size to 0.0M at epoch 304.
+	...258 unique samples generated --> decreasing batch size to 0.0M at epoch 307.
+	...83 unique samples generated --> increasing batch size to 0.0M at epoch 308.
+	...247 unique samples generated --> decreasing batch size to 0.0M at epoch 311.
+	...77 unique samples generated --> increasing batch size to 0.0M at epoch 312.
+	...247 unique samples generated --> decreasing batch size to 0.0M at epoch 315.
+	...86 unique samples generated --> increasing batch size to 0.0M at epoch 316.
+	...257 unique samples generated --> decreasing batch size to 0.0M at epoch 317.
+	...81 unique samples generated --> increasing batch size to 0.0M at epoch 318.
+	...243 unique samples generated --> decreasing batch size to 0.0M at epoch 320.
+	...72 unique samples generated --> increasing batch size to 0.0M at epoch 321.
+	...246 unique samples generated --> decreasing batch size to 0.0M at epoch 322.
+	...80 unique samples generated --> increasing batch size to 0.0M at epoch 323.
+	...244 unique samples generated --> decreasing batch size to 0.0M at epoch 327.
+	...88 unique samples generated --> increasing batch size to 0.0M at epoch 328.
+	...246 unique samples generated --> decreasing batch size to 0.0M at epoch 334.
+	...76 unique samples generated --> increasing batch size to 0.0M at epoch 335.
+	...241 unique samples generated --> decreasing batch size to 0.0M at epoch 336.
+	...85 unique samples generated --> increasing batch size to 0.0M at epoch 337.
+	...261 unique samples generated --> decreasing batch size to 0.0M at epoch 341.
+	...81 unique samples generated --> increasing batch size to 0.0M at epoch 342.
+	...249 unique samples generated --> decreasing batch size to 0.0M at epoch 346.
+	...78 unique samples generated --> increasing batch size to 0.0M at epoch 347.
+	...244 unique samples generated --> decreasing batch size to 0.0M at epoch 348.
+	...82 unique samples generated --> increasing batch size to 0.0M at epoch 349.
+Epoch 350 (50 SGD steps with 5.0k samples (236 unq.) : <E>=N/A, <E_loc>=-394.59993 +/- 0.03103, var(<E_loc>)=0.01415, epoch time=0.10s, total time=38.5s			
+	...257 unique samples generated --> decreasing batch size to 0.0M at epoch 350.
+	...80 unique samples generated --> increasing batch size to 0.0M at epoch 351.
+	...256 unique samples generated --> decreasing batch size to 0.0M at epoch 352.
+	...80 unique samples generated --> increasing batch size to 0.0M at epoch 353.
+	...249 unique samples generated --> decreasing batch size to 0.0M at epoch 360.
+	...78 unique samples generated --> increasing batch size to 0.0M at epoch 361.
+	...252 unique samples generated --> decreasing batch size to 0.0M at epoch 364.
+	...91 unique samples generated --> increasing batch size to 0.0M at epoch 365.
+	...241 unique samples generated --> decreasing batch size to 0.0M at epoch 366.
+	...93 unique samples generated --> increasing batch size to 0.0M at epoch 367.
+	...245 unique samples generated --> decreasing batch size to 0.0M at epoch 371.
+	...83 unique samples generated --> increasing batch size to 0.0M at epoch 372.
+	...251 unique samples generated --> decreasing batch size to 0.0M at epoch 379.
+	...88 unique samples generated --> increasing batch size to 0.0M at epoch 380.
+	...243 unique samples generated --> decreasing batch size to 0.0M at epoch 382.
+	...70 unique samples generated --> increasing batch size to 0.0M at epoch 383.
+	...242 unique samples generated --> decreasing batch size to 0.0M at epoch 385.
+	...88 unique samples generated --> increasing batch size to 0.0M at epoch 386.
+	...241 unique samples generated --> decreasing batch size to 0.0M at epoch 388.
+	...81 unique samples generated --> increasing batch size to 0.0M at epoch 389.
+	...241 unique samples generated --> decreasing batch size to 0.0M at epoch 392.
+	...79 unique samples generated --> increasing batch size to 0.0M at epoch 393.
+	...241 unique samples generated --> decreasing batch size to 0.0M at epoch 397.
+	...77 unique samples generated --> increasing batch size to 0.0M at epoch 398.
+	...250 unique samples generated --> decreasing batch size to 0.0M at epoch 399.
+Epoch 400 (50 SGD steps with 500.0 samples (84 unq.) : <E>=N/A, <E_loc>=-394.60247 +/- 0.02854, var(<E_loc>)=0.01737, epoch time=0.09s, total time=43.1s			
+	...75 unique samples generated --> increasing batch size to 0.0M at epoch 400.
+	...244 unique samples generated --> decreasing batch size to 0.0M at epoch 406.
+	...90 unique samples generated --> increasing batch size to 0.0M at epoch 407.
+	...244 unique samples generated --> decreasing batch size to 0.0M at epoch 409.
+	...74 unique samples generated --> increasing batch size to 0.0M at epoch 410.
+	...250 unique samples generated --> decreasing batch size to 0.0M at epoch 417.
+	...88 unique samples generated --> increasing batch size to 0.0M at epoch 418.
+	...244 unique samples generated --> decreasing batch size to 0.0M at epoch 422.
+	...78 unique samples generated --> increasing batch size to 0.0M at epoch 423.
+	...252 unique samples generated --> decreasing batch size to 0.0M at epoch 425.
+	...78 unique samples generated --> increasing batch size to 0.0M at epoch 426.
+	...242 unique samples generated --> decreasing batch size to 0.0M at epoch 433.
+	...79 unique samples generated --> increasing batch size to 0.0M at epoch 434.
+	...247 unique samples generated --> decreasing batch size to 0.0M at epoch 435.
+	...96 unique samples generated --> increasing batch size to 0.0M at epoch 436.
+	...243 unique samples generated --> decreasing batch size to 0.0M at epoch 442.
+	...75 unique samples generated --> increasing batch size to 0.0M at epoch 443.
+	...243 unique samples generated --> decreasing batch size to 0.0M at epoch 449.
+Epoch 450 (50 SGD steps with 500.0 samples (88 unq.) : <E>=N/A, <E_loc>=-394.60942 +/- 0.02409, var(<E_loc>)=0.03521, epoch time=0.09s, total time=47.6s			
+	...86 unique samples generated --> increasing batch size to 0.0M at epoch 450.
+	...242 unique samples generated --> decreasing batch size to 0.0M at epoch 451.
+	...82 unique samples generated --> increasing batch size to 0.0M at epoch 452.
+	...243 unique samples generated --> decreasing batch size to 0.0M at epoch 454.
+	...82 unique samples generated --> increasing batch size to 0.0M at epoch 455.
+	...248 unique samples generated --> decreasing batch size to 0.0M at epoch 463.
+	...73 unique samples generated --> increasing batch size to 0.0M at epoch 464.
+	...247 unique samples generated --> decreasing batch size to 0.0M at epoch 469.
+	...77 unique samples generated --> increasing batch size to 0.0M at epoch 470.
+	...251 unique samples generated --> decreasing batch size to 0.0M at epoch 488.
+	...79 unique samples generated --> increasing batch size to 0.0M at epoch 489.
+Epoch 500 (50 SGD steps with 5.0k samples (239 unq.) : <E>=N/A, <E_loc>=-394.61556 +/- 0.01897, var(<E_loc>)=0.01980, epoch time=0.08s, total time=51.4s			
+Saved ELPH VMC training history: ./molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h50fedcee1575_initloss_normalized_state_exactinit_1000_training_history.csv; curves: ./molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h50fedcee1575_initloss_normalized_state_exactinit_1000_training_curve.png, ./molecules/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h50fedcee1575_initloss_normalized_state_exactinit_1000_training_curve.pdf
+ELPH VMC export selected best sampled trajectory snapshot: step=161, sampled_E_loc=-394.628143310547, exact_E=-394.652699925887.
+ELPH VMC export sampling probe: samples=5000, unique=277.
+ELPH VMC exact-state diagnostics: delta_E=7.381e-02, variance=5.754e-02, fidelity=0.57693641, response_state_error_max=7.092e-01.
+CF-MKCT selected N_cutoff = 610
+MKCT-ELPH-QUBIT-ENC N_cutoff/moments used: 70
+MKCT-ELPH-QUBIT-ENC exact qubit dimension=14400, E0=-394.726595076589 Eh, residual=5.628e-11
+MKCT-ELPH-QUBIT N_cutoff/moments used: 70
+MKCT-ELPH-QUBIT exact qubit dimension=115200, E0=-394.726595127781 Eh, residual=8.173e-11
+MKCT-NQS-ELPH-ENC N_cutoff/moments used: 610
+MKCT-NQS-ELPH-ENC export/training time: 132.379 s
+main_total timings:
+  molecular data                  : 0.002 s
+  NQS training                    : 74.032 s
+  NQS moment export               : 6.840 s
+  ELPH encoder optimization       : 1639.360 s
+  MKCT-ELPH-QUBIT-ENC total       : 30.344 s
+  MKCT-ELPH-QUBIT total           : 220.422 s
+  MKCT-NQS-ELPH encoded total     : 370.280 s
+Run result directory: result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o
+Copied NQS training PDF to result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o/H2S_sto3g_8_6_pyscf_training_electronic_NQS.pdf
+Copied NQS training PDF to result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o/H2S_sto3g_8_6_pyscf_training_MKCT_NQS_ELPH_ENC.pdf
+main_total spectra saved in result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o/H2S_sto3g_8_6_pyscf_spectra_MKCT_ELPH_QUBIT_ENC_MKCT_ELPH_QUBIT_MKCT_NQS_ELPH_ENC_0.001.png
+main_total subplot spectra saved in result/main_total_elph_suite/H2S_sto3g_8_6_pyscf/mkct_elph_suite_full-one-body_vmc_H2S_8e_6o/H2S_sto3g_8_6_pyscf_spectra_subplots_MKCT_ELPH_QUBIT_ENC_MKCT_ELPH_QUBIT_MKCT_NQS_ELPH_ENC_0.001.png

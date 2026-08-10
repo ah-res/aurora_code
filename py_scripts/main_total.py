@@ -161,7 +161,7 @@ def parse_args():
     parser.add_argument(
         "--elph-qubit-ground-backend",
         choices=("scipy", "cupy", "auto"),
-        default="scipy",
+        default="auto",
     )
     parser.add_argument("--elph-qubit-broadening-ev", type=float, default=0.0)
     parser.add_argument(
@@ -701,7 +701,7 @@ def main():
     data_name = generate_mol_data(
         args.mol_name,
         basis=args.basis,
-        use_cache=False, #args.use_cache,
+        use_cache=True, #args.use_cache,
         active_electrons=args.active_electrons,
         active_orbitals=args.active_orbitals,
         backend=args.backend,

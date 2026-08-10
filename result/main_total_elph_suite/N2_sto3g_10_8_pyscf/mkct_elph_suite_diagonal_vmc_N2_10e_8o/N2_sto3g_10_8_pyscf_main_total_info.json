@@ -1,0 +1,118 @@
+{
+  "data_name": "N2_sto3g_10_8_pyscf",
+  "structure_name": "N2",
+  "basis": "sto-3g",
+  "active_electrons": 10,
+  "active_orbitals": 8,
+  "sector_dimension": 3136,
+  "elph_info": {
+    "MKCT-ELPH-QUBIT-ENC": {
+      "data_name": "N2_sto3g_10_8_pyscf",
+      "workflow": "MKCT-ELPH-QUBIT-ENC",
+      "encoding": true,
+      "encoding_strategy": "svd",
+      "encoder_file": "",
+      "selected_modes": "",
+      "phonon_cutoffs": "7",
+      "phonon_widths": "2",
+      "dimension": 12544,
+      "nnz": 902272,
+      "ground_energy": -107.81731031273371,
+      "ground_residual": 9.561182016514151e-14,
+      "N_cutoff": 70,
+      "xlim": 50.0,
+      "n_points": 1000,
+      "broadening_ev": 0.0,
+      "build_elapsed_s": 1.1136742529997719,
+      "ground_elapsed_s": 0.45702301600249484,
+      "spectrum_elapsed_s": 0.0,
+      "C0s": "3.4568660136173950e+00,7.8791664508495030e-01,7.8791664508494941e-01"
+    },
+    "MKCT-ELPH-QUBIT": {
+      "data_name": "N2_sto3g_10_8_pyscf",
+      "workflow": "MKCT-ELPH-QUBIT",
+      "encoding": false,
+      "encoding_strategy": "",
+      "encoder_file": "",
+      "selected_modes": "",
+      "phonon_cutoffs": "7",
+      "phonon_widths": "3",
+      "dimension": 25088,
+      "nnz": 1773184,
+      "ground_energy": -107.81731031273391,
+      "ground_residual": 2.2056017497918639e-13,
+      "N_cutoff": 70,
+      "xlim": 50.0,
+      "n_points": 1000,
+      "broadening_ev": 0.0,
+      "build_elapsed_s": 0.46495838400005596,
+      "ground_elapsed_s": 0.047066049999557436,
+      "spectrum_elapsed_s": 0.0,
+      "C0s": "3.4568660136160028e+00,7.8791664508387793e-01,7.8791664508387682e-01"
+    },
+    "MKCT-NQS-ELPH-ENC": {
+      "N_cutoff": 70,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.0032088160756184
+        ],
+        [
+          50,
+          0.0024906894200494726
+        ],
+        [
+          70,
+          6.986975850411654e-05
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "mphonon_vmc_enc_f8_r4_h01bc835b5140_initloss_normalized_state_exactinit_1000",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "mphonon_vmc_enc_f8_r4_h01bc835b5140_initloss_normalized_state_exactinit_1000",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 120.79734021900367,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 36.846720049004944,
+      "elph_nqs_training_history": "./molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h01bc835b5140_initloss_normalized_state_exactinit_1000_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h01bc835b5140_initloss_normalized_state_exactinit_1000_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h01bc835b5140_initloss_normalized_state_exactinit_1000_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 5600,
+        "n_samples_max": 56000,
+        "n_unq_samples_min": 112,
+        "n_unq_samples_max": 224,
+        "probe_n_samples": 5600,
+        "probe_unique": null,
+        "used_warm_start_probe": false,
+        "physical_unique_limit": 12544,
+        "dimension_unique_floor": 112,
+        "debug_sample_cap": false,
+        "phonon_nqs_parameterization": "modewise",
+        "exact_init_epochs": 1000,
+        "phonon_vacuum_strategy": "physical",
+        "init_loss_mode": "normalized_state",
+        "vmc_optimizer": "adam",
+        "sr_damping": 0.001,
+        "sr_max_update_norm": 10.0,
+        "export_probe_n_samples": 56000,
+        "export_probe_unique": 70
+      }
+    }
+  }
+}

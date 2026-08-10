@@ -23,8 +23,8 @@
       "xlim": 50.0,
       "n_points": 1000,
       "broadening_ev": 0.0,
-      "build_elapsed_s": 0.8297237369988579,
-      "ground_elapsed_s": 0.08168239500082564,
+      "build_elapsed_s": 0.8104739019981935,
+      "ground_elapsed_s": 0.08137123100459576,
       "spectrum_elapsed_s": 0.0,
       "C0s": "1.7915248703684208e+00"
     },
@@ -45,8 +45,8 @@
       "xlim": 50.0,
       "n_points": 1000,
       "broadening_ev": 0.0,
-      "build_elapsed_s": 0.014199354998709168,
-      "ground_elapsed_s": 0.0015118709998205304,
+      "build_elapsed_s": 0.014291808001871686,
+      "ground_elapsed_s": 0.001527015003375709,
       "spectrum_elapsed_s": 0.0,
       "C0s": "1.7915248703684212e+00"
     },
@@ -60,7 +60,7 @@
         ],
         [
           16,
-          0.0005053733718873097
+          0.0005123030998350632
         ]
       ],
       "use_nqs": true,
@@ -78,9 +78,9 @@
       "elph_nqs_result_variant": "mphonon_vmc_enc_f8_r4_hb34ac0aa61ca_initloss_normalized_state_exactinit_1000",
       "elph_nqs_exported": true,
       "elph_nqs_backend": "vmc",
-      "elph_nqs_export_elapsed_s": 8.685094194996054,
+      "elph_nqs_export_elapsed_s": 9.178477057997952,
       "elph_nqs_encoding_elapsed_s": 0.0,
-      "elph_nqs_training_elapsed_s": 3.966983487000107,
+      "elph_nqs_training_elapsed_s": 4.286755430999619,
       "elph_nqs_training_history": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hb34ac0aa61ca_initloss_normalized_state_exactinit_1000_training_history.csv",
       "elph_nqs_training_curve_png": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hb34ac0aa61ca_initloss_normalized_state_exactinit_1000_training_curve.png",
       "elph_nqs_training_curve_pdf": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hb34ac0aa61ca_initloss_normalized_state_exactinit_1000_training_curve.pdf",
@@ -103,7 +103,7 @@
         "sr_damping": 0.001,
         "sr_max_update_norm": 10.0,
         "export_probe_n_samples": 320,
-        "export_probe_unique": 6
+        "export_probe_unique": 5
       }
     }
   }

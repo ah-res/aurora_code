@@ -1,4 +1,4 @@
-[2026-08-08T23:40:47+08:00] molecule=H2_1, active=2e/2o, coupling=full-one-body, elph_nqs_backend=enumerated
+[2026-08-09T00:21:08+08:00] molecule=H2_1, active=2e/2o, coupling=full-one-body, elph_nqs_backend=enumerated
 Results root: result/main_total_elph_suite
 Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u py_scripts/main_total.py --mol-name H2_1 --basis sto-3g --active-electrons 2 --active-orbitals 2 --backend pyscf --result-root result/main_total_elph_suite --run-label mkct_elph_suite_full-one-body_enumerated_H2_1_2e_2o --xlim 50 --n-points 1000 --spectral-convergence 0.001 --no-run-mkct --no-run-mkct-nqs --no-run-mkct-elph-qubit --no-run-mkct-elph-qubit-encoded --no-run-mkct-nqs-elph --run-mkct-nqs-elph-encoded --nqs-device cuda --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --elph-coupling-model full-one-body --elph-mode-hr-cutoff 0.01 --phonon-cutoffs 7 --elph-nqs-backend enumerated --elph-nqs-qubit-phonons --elph-nqs-train-epochs 500 --elph-vmc-train-epochs 500 --elph-nqs-init-epochs 0 --elph-vmc-exact-init-epochs 1000 --elph-vmc-optimizer adam --elph-vmc-sr-damping 1e-3 --elph-vmc-sr-max-update-norm 10.0 --elph-vmc-phonon-parameterization modewise --elph-vmc-max-export-dim 200000 --encoded-full-phonon-levels 8 --encoded-phonon-levels 4 --elph-encoder-strategy svd --elph-encoder-backend cupy --elph-encoder-macroiterations 50 --elph-qubit-ground-backend auto --elph-qubit-mkct-cutoff 70
 main_total workflow order:
@@ -199,8 +199,8 @@ directory already exists:  data/H2_1_sto3g_2_2_pyscf/data/H2_1_sto3g_2_2_pyscf
 Saved NAQSComplex wavefunction model to data/H2_1_sto3g_2_2_pyscf/data/H2_1_sto3g_2_2_pyscf/opt_0steps_NQS_naqs.pth.
 done.
 Epoch 1 (1 SGD steps with 259.0 samples (4 unq.) : <E>=N/A, <E_loc>=-0.52835 +/- 0.00000, var(<E_loc>)=0.14077, epoch time=0.00s, total time=0.5s			
-Epoch 1000 (999 SGD steps with 811.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.08570 +/- 0.07092, var(<E_loc>)=0.00000, epoch time=0.01s, total time=8.9s			
-Epoch 2000 (1000 SGD steps with 883.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.10115 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.01s, total time=17.3s			
+Epoch 1000 (999 SGD steps with 811.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.08570 +/- 0.07092, var(<E_loc>)=0.00000, epoch time=0.01s, total time=9.0s			
+Epoch 2000 (1000 SGD steps with 883.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.10115 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.01s, total time=17.4s			
 Epoch 3000 (1000 SGD steps with 882.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.10115 +/- 0.00003, var(<E_loc>)=0.00000, epoch time=0.01s, total time=25.8s			
 Saving checkpoint data/H2_1_sto3g_2_2_pyscf/energy_optimizer_sto3g_2_2_NQS.pth....directory already exists:  data/H2_1_sto3g_2_2_pyscf
 directory already exists:  data/H2_1_sto3g_2_2_pyscf
@@ -434,20 +434,20 @@ Saved optimized molecular ELPH encoders: result/main_total_elph_suite/H2_1_sto3g
 Encoded phonon basis for stage d: mode 0: full=8, encoded=4; source=optimized:result/main_total_elph_suite/H2_1_sto3g_2_2_pyscf/mkct_elph_suite_full-one-body_enumerated_H2_1_2e_2o/H2_1_sto3g_2_2_pyscf_optimized_elph_encoders_svd_f8_r4.npz
 Encoded ELPH VMC requested hyperparameters: dimension=16, train_epochs=500, exact_init_epochs=1000, optimizer=adam, n_samples=auto, n_samples_max=auto, n_unq_samples_min=auto, n_unq_samples_max=auto, max_export_dim=200000
 MKCT-NQS-ELPH encoding stage started (mode 0: full=8, result=4).
-MKCT-NQS-ELPH encoding stage finished in 0.007 s; H dimension = 16.
+MKCT-NQS-ELPH encoding stage finished in 0.005 s; H dimension = 16.
 ELPH-NQS exact supervised initialization target: backend=enumerated, epochs=1000.
 ELPH-NQS exact supervised initialization target built: E=-1.280612692690.
 ELPH-NQS training started: qubit-phonon labels, epochs=500, H dimension=16.
-ELPH-NQS training finished: qubit-phonon labels in 8.506 s; E0=-1.280595872798.
+ELPH-NQS training finished: qubit-phonon labels in 8.392 s; E0=-1.280595872798.
 CF-MKCT selected N_cutoff = 16
 MKCT-NQS-ELPH-ENC N_cutoff/moments used: 16
-MKCT-NQS-ELPH-ENC export/training time: 8.780 s
+MKCT-NQS-ELPH-ENC export/training time: 8.663 s
 main_total timings:
-  molecular data                  : 7.591 s
-  NQS training                    : 32.703 s
-  NQS moment export               : 6.693 s
-  ELPH encoder optimization       : 6.342 s
-  MKCT-NQS-ELPH encoded total     : 8.782 s
+  molecular data                  : 7.420 s
+  NQS training                    : 32.761 s
+  NQS moment export               : 6.752 s
+  ELPH encoder optimization       : 6.447 s
+  MKCT-NQS-ELPH encoded total     : 8.665 s
 Run result directory: result/main_total_elph_suite/H2_1_sto3g_2_2_pyscf/mkct_elph_suite_full-one-body_enumerated_H2_1_2e_2o
 Copied NQS training PDF to result/main_total_elph_suite/H2_1_sto3g_2_2_pyscf/mkct_elph_suite_full-one-body_enumerated_H2_1_2e_2o/H2_1_sto3g_2_2_pyscf_training_electronic_NQS.pdf
 Copied NQS training PDF to result/main_total_elph_suite/H2_1_sto3g_2_2_pyscf/mkct_elph_suite_full-one-body_enumerated_H2_1_2e_2o/H2_1_sto3g_2_2_pyscf_training_MKCT_NQS_ELPH_ENC.pdf
