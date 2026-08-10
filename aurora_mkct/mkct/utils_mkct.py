@@ -459,10 +459,15 @@ def export_mkct_elph_nqs_artifacts(
             raise ValueError(
                 "vmc_optimizer must be one of 'adam', 'amsgrad', or 'sampled-sr'."
             )
-        if vmc_sampler not in {"direct", "connected", "procedural-connected"}:
+        if vmc_sampler not in {
+            "direct",
+            "connected",
+            "procedural-connected",
+            "local-metropolis",
+        }:
             raise ValueError(
-                "vmc_sampler must be one of 'direct', 'connected', or "
-                "'procedural-connected'."
+                "vmc_sampler must be one of 'direct', 'connected', "
+                "'procedural-connected', or 'local-metropolis'."
             )
         variant_parts = [
             {
@@ -493,7 +498,7 @@ def export_mkct_elph_nqs_artifacts(
             variant_parts.append(_artifact_label_tag(f"srmax_{vmc_sr_max_update_norm:g}"))
         if vmc_sampler != "direct":
             variant_parts.append(_artifact_label_tag(f"sampler_{vmc_sampler}"))
-            if vmc_sampler == "procedural-connected":
+            if vmc_sampler in {"procedural-connected", "local-metropolis"}:
                 variant_parts.append(_artifact_label_tag(f"walkers_{vmc_sampler_n_walkers}"))
             variant_parts.append(_artifact_label_tag(f"burn_{vmc_sampler_burn_in}"))
             variant_parts.append(_artifact_label_tag(f"thin_{vmc_sampler_thin}"))
@@ -1162,10 +1167,15 @@ def MKCT_NQS_ELPH_AS(
                 "elph_vmc_optimizer must be one of 'adam', 'amsgrad', or "
                 "'sampled-sr'."
             )
-        if elph_vmc_sampler not in {"direct", "connected", "procedural-connected"}:
+        if elph_vmc_sampler not in {
+            "direct",
+            "connected",
+            "procedural-connected",
+            "local-metropolis",
+        }:
             raise ValueError(
-                "elph_vmc_sampler must be one of 'direct', 'connected', or "
-                "'procedural-connected'."
+                "elph_vmc_sampler must be one of 'direct', 'connected', "
+                "'procedural-connected', or 'local-metropolis'."
             )
         variant_parts = [
             {
@@ -1203,7 +1213,7 @@ def MKCT_NQS_ELPH_AS(
             )
         if elph_vmc_sampler != "direct":
             variant_parts.append(_artifact_label_tag(f"sampler_{elph_vmc_sampler}"))
-            if elph_vmc_sampler == "procedural-connected":
+            if elph_vmc_sampler in {"procedural-connected", "local-metropolis"}:
                 variant_parts.append(
                     _artifact_label_tag(f"walkers_{elph_vmc_sampler_n_walkers}")
                 )

@@ -6,6 +6,8 @@ import argparse
 from pathlib import Path
 import sys
 
+import numpy as np
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -28,6 +30,118 @@ from py_scripts.run_naqs_joint_elph_vmc_spectrum import (
     _resolve_elph_couplings,
     _write_spectrum_csv,
 )
+
+
+def _mode_count(couplings):
+    couplings = np.asarray(couplings)
+    if couplings.ndim == 1:
+        return 1
+    if couplings.ndim == 2:
+        return int(couplings.shape[1])
+    if couplings.ndim == 3:
+        return int(couplings.shape[2])
+    raise ValueError("electron-phonon couplings must be a 1D, 2D, or 3D array.")
+
+
+def _load_elph_phonon_encoders(path, n_modes):
+    with np.load(path) as archive:
+        if "encoders" in archive:
+            encoders = np.asarray(archive["encoders"], dtype=np.complex128).copy()
+            if encoders.ndim != 3 or encoders.shape[0] != int(n_modes):
+                raise ValueError("'encoders' must have shape (n_modes, full, encoded).")
+            return tuple(encoders[index] for index in range(int(n_modes)))
+        encoders = []
+        for index in range(int(n_modes)):
+            key = f"encoder_{index}"
+            if key not in archive:
+                raise ValueError(
+                    "Encoder file must contain 'encoders' or keys "
+                    f"encoder_0 through encoder_{int(n_modes) - 1}."
+                )
+            encoders.append(np.asarray(archive[key], dtype=np.complex128).copy())
+    return tuple(encoders)
+
+
+def _prepare_phonon_encoders(args, couplings, frequencies, result_dir):
+    if args.encoding_strategy == "none":
+        return None
+
+    from aurora_mkct.elph import (
+        identity_phonon_encoders,
+        load_active_space_states,
+        load_electronic_hamiltonian,
+        parse_phonon_cutoffs,
+        save_molecular_phonon_encoder_result,
+        svd_molecular_phonon_encoders,
+    )
+
+    n_modes = _mode_count(couplings)
+    default_encoder_path = result_dir / (
+        f"{args.data_name}_svd_f{args.full_levels or 'auto'}_"
+        f"r{int(args.encoded_levels)}_{args.encoder_backend}.npz"
+    )
+    encoder_path = (
+        Path(args.encoder_output)
+        if args.encoder_output is not None
+        else default_encoder_path
+    )
+    if args.encoding_strategy == "load":
+        if args.encoder_file is None:
+            raise ValueError("--encoder-file is required with --encoding-strategy load.")
+        encoders = _load_elph_phonon_encoders(args.encoder_file, n_modes)
+        print(f"Loaded phonon encoders: {args.encoder_file}", flush=True)
+        return encoders
+
+    cutoffs = parse_phonon_cutoffs(args.phonon_cutoffs, n_modes=n_modes)
+    full_levels = (
+        int(args.full_levels)
+        if args.full_levels is not None
+        else int(max(cutoffs) + 1)
+    )
+    if any(int(cutoff) + 1 != full_levels for cutoff in cutoffs):
+        raise ValueError(
+            "Identity/SVD encoding expects uniform full local levels. "
+            "Pass uniform --phonon-cutoffs, --full-levels, or --encoding-strategy load."
+        )
+
+    if args.encoding_strategy == "identity":
+        return identity_phonon_encoders(n_modes, full_levels, args.encoded_levels)
+
+    if encoder_path.is_file() and not args.regenerate_encoders:
+        encoders = _load_elph_phonon_encoders(encoder_path, n_modes)
+        print(
+            "Reusing saved SVD phonon encoders: "
+            f"{encoder_path}. Use --regenerate-encoders to recompute.",
+            flush=True,
+        )
+        return encoders
+
+    electronic_hamiltonian = load_electronic_hamiltonian(
+        args.data_name,
+        path_root=args.path_root,
+    )
+    states = load_active_space_states(args.data_name, path_root=args.path_root)
+    result = svd_molecular_phonon_encoders(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        frequencies,
+        full_levels,
+        args.encoded_levels,
+        macroiterations=args.encoder_macroiterations,
+        backend=args.encoder_backend,
+        verbose=True,
+    )
+    encoder_path, history_path, plot_path = save_molecular_phonon_encoder_result(
+        encoder_path,
+        result,
+    )
+    print(
+        "Saved SVD encoders: "
+        f"{encoder_path}; history: {history_path}; plot: {plot_path}",
+        flush=True,
+    )
+    return tuple(result["encoders"])
 
 
 def main(argv=None):
@@ -56,7 +170,27 @@ def main(argv=None):
         choices=("diagonal", "full-one-body"),
         default="diagonal",
     )
-    parser.add_argument("--phonon-cutoffs", default="7")
+    parser.add_argument("--phonon-cutoffs", default="3")
+    parser.add_argument(
+        "--encoding-strategy",
+        choices=("none", "load", "identity", "svd"),
+        default="none",
+    )
+    parser.add_argument("--encoder-file", default=None)
+    parser.add_argument("--encoder-output", default=None)
+    parser.add_argument(
+        "--regenerate-encoders",
+        action="store_true",
+        help="Force SVD encoder recomputation even if the saved encoder file exists.",
+    )
+    parser.add_argument("--full-levels", type=int, default=None)
+    parser.add_argument("--encoded-levels", type=int, default=4)
+    parser.add_argument("--encoder-macroiterations", type=int, default=50)
+    parser.add_argument(
+        "--encoder-backend",
+        choices=("scipy", "cupy"),
+        default="scipy",
+    )
     parser.add_argument("--train-epochs", type=int, default=3000)
     parser.add_argument("--exact-init-epochs", type=int, default=0)
     parser.add_argument(
@@ -90,9 +224,9 @@ def main(argv=None):
     parser.add_argument("--torch-compile-mode", default="default")
     parser.add_argument(
         "--sampler-mode",
-        choices=("connected", "procedural-connected"),
+        choices=("connected", "procedural-connected", "local-metropolis"),
         default="procedural-connected",
-        help="Connected-walker implementation; procedural-connected batches walkers on the Torch device.",
+        help="ELPH VMC sampler; local-metropolis uses batched Torch proposals.",
     )
     parser.add_argument("--sampler-walkers", type=int, default=1024)
     parser.add_argument("--sampler-burn-in", type=int, default=100)
@@ -166,11 +300,26 @@ def main(argv=None):
         args.path_root,
         args.elph_coupling_model,
     )
+    result_dir = Path(args.result_root)
+    result_dir.mkdir(parents=True, exist_ok=True)
+    phonon_encoders = _prepare_phonon_encoders(
+        args,
+        couplings,
+        frequencies,
+        result_dir,
+    )
+    if phonon_encoders is not None:
+        shapes = ", ".join(
+            f"mode {index}: {np.asarray(encoder).shape[0]}->{np.asarray(encoder).shape[1]}"
+            for index, encoder in enumerate(phonon_encoders)
+        )
+        print(f"Using encoded phonon basis ({shapes}).", flush=True)
 
     common_kwargs = dict(
         electron_phonon_couplings=couplings,
         electron_phonon_frequencies=frequencies,
         phonon_cutoffs=args.phonon_cutoffs,
+        elph_phonon_encoders=phonon_encoders,
         elph_nqs_backend="vmc",
         elph_nqs_qubit_phonons=True,
         elph_vmc_phonon_parameterization="naqs-joint-correction",
@@ -209,6 +358,7 @@ def main(argv=None):
             vmc_n_unq_samples_max=args.unique_max,
             vmc_output_freq=args.output_freq,
             vmc_max_export_dimension=args.max_export_dim,
+            phonon_encoders=phonon_encoders,
             vmc_phonon_parameterization="naqs-joint-correction",
             vmc_exact_init_epochs=args.exact_init_epochs,
             vmc_artifact_label=artifact_label,
@@ -254,12 +404,12 @@ def main(argv=None):
         N_cutoff=args.n_cutoff,
         **common_kwargs,
     )
-    result_dir = Path(args.result_root)
-    result_dir.mkdir(parents=True, exist_ok=True)
     stem = (
         f"{args.data_name}_naqsjoint_connected_{args.optimizer}_"
         f"vmc{int(args.train_epochs)}"
     )
+    if phonon_encoders is not None:
+        stem = f"{stem}_{args.encoding_strategy}_enc{int(args.encoded_levels)}"
     csv_path = result_dir / f"{stem}_spectrum.csv"
     png_path = result_dir / f"{stem}_spectrum.png"
     _write_spectrum_csv(csv_path, energy, intensity)
@@ -274,7 +424,13 @@ def main(argv=None):
     if not args.no_plot:
         print(f"Saved connected-sampler spectrum PNG: {png_path}")
 
-    if not args.skip_exact_reference:
+    if phonon_encoders is not None and not args.skip_exact_reference:
+        print(
+            "Skipping exact-reference overlay for encoded standalone run; "
+            "the exact-reference helper in this script is unencoded.",
+            flush=True,
+        )
+    if phonon_encoders is None and not args.skip_exact_reference:
         ham_exact, dipoles_exact, psi_exact, e_exact = load_mkct_elph_data(
             args.data_name,
             path_root=args.path_root,
