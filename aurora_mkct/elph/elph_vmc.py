@@ -9,6 +9,7 @@ import math
 import os
 import pickle
 import time
+import warnings
 
 import numpy as np
 import scipy.sparse as sp
@@ -491,6 +492,7 @@ class ProceduralConnectedWalkerSampler:
         ).astype(np.int64)
         self.current_full = None
         self.torch_generators = {}
+        self._invalid_probability_warning_emitted = False
 
     @staticmethod
     def _compile_pauli_flip_masks(qubit_hamiltonian):
@@ -612,22 +614,48 @@ class ProceduralConnectedWalkerSampler:
             if self.transition_rule == "h-psi-ratio":
                 weights = weights * self.xy_weights[None, :]
             weights = torch.where(valid, weights, torch.zeros_like(weights))
+            finite_weights = torch.isfinite(weights)
+            if not bool(torch.all(finite_weights).detach().cpu()):
+                # Avoid CUDA device-side asserts in torch.multinomial when an
+                # unstable VMC update produces NaN/Inf amplitudes.
+                if not self._invalid_probability_warning_emitted:
+                    warnings.warn(
+                        "Procedural ELPH connected sampler encountered non-finite "
+                        "transition weights; invalid moves are being skipped. "
+                        "Consider reducing the VMC learning rate or increasing SR "
+                        "damping if this warning appears.",
+                        RuntimeWarning,
+                        stacklevel=2,
+                    )
+                    self._invalid_probability_warning_emitted = True
+                weights = torch.where(finite_weights, weights, torch.zeros_like(weights))
+            weights = torch.clamp(weights, min=0.0)
             row_sums = weights.sum(dim=1)
-            active = row_sums > 0.0
+            active = torch.isfinite(row_sums) & (row_sums > 0.0)
             if not bool(torch.any(active).detach().cpu()):
                 return
+            probabilities = weights[active] / row_sums[active, None]
             probabilities = torch.where(
-                active[:, None],
-                weights / row_sums.clamp_min(torch.finfo(weights.dtype).tiny)[:, None],
-                torch.zeros_like(weights),
+                torch.isfinite(probabilities),
+                probabilities,
+                torch.zeros_like(probabilities),
             )
+            probabilities = torch.clamp(probabilities, min=0.0)
+            probability_sums = probabilities.sum(dim=1)
+            drawable = torch.isfinite(probability_sums) & (probability_sums > 0.0)
+            if not bool(torch.any(drawable).detach().cpu()):
+                return
+            active_indices = torch.nonzero(active, as_tuple=False).reshape(-1)
+            active_indices = active_indices[drawable]
+            probabilities = probabilities[drawable] / probability_sums[
+                drawable, None
+            ].clamp_min(torch.finfo(probabilities.dtype).tiny)
             draws = torch.multinomial(
-                probabilities[active],
+                probabilities,
                 1,
                 replacement=True,
                 generator=generator,
             ).reshape(-1)
-        active_indices = torch.nonzero(active, as_tuple=False).reshape(-1)
         self.current_full[active_indices] = candidates[active_indices, draws]
 
 
