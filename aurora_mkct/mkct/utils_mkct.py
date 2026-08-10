@@ -387,6 +387,7 @@ def export_mkct_elph_nqs_artifacts(
     vmc_sampler: str = "direct",
     vmc_sampler_burn_in: int = 100,
     vmc_sampler_thin: int = 1,
+    vmc_sampler_n_walkers: int = 1024,
     vmc_sampler_transition_rule: str = "psi-ratio",
     vmc_training_device: str = "auto",
 ):
@@ -455,8 +456,11 @@ def export_mkct_elph_nqs_artifacts(
             raise ValueError(
                 "vmc_optimizer must be one of 'adam', 'amsgrad', or 'sampled-sr'."
             )
-        if vmc_sampler not in {"direct", "connected"}:
-            raise ValueError("vmc_sampler must be either 'direct' or 'connected'.")
+        if vmc_sampler not in {"direct", "connected", "procedural-connected"}:
+            raise ValueError(
+                "vmc_sampler must be one of 'direct', 'connected', or "
+                "'procedural-connected'."
+            )
         variant_parts = [
             {
                 "qubit": "qphonon",
@@ -486,6 +490,8 @@ def export_mkct_elph_nqs_artifacts(
             variant_parts.append(_artifact_label_tag(f"srmax_{vmc_sr_max_update_norm:g}"))
         if vmc_sampler != "direct":
             variant_parts.append(_artifact_label_tag(f"sampler_{vmc_sampler}"))
+            if vmc_sampler == "procedural-connected":
+                variant_parts.append(_artifact_label_tag(f"walkers_{vmc_sampler_n_walkers}"))
             variant_parts.append(_artifact_label_tag(f"burn_{vmc_sampler_burn_in}"))
             variant_parts.append(_artifact_label_tag(f"thin_{vmc_sampler_thin}"))
             variant_parts.append(_artifact_label_tag(vmc_sampler_transition_rule))
@@ -531,6 +537,7 @@ def export_mkct_elph_nqs_artifacts(
             vmc_sampler=vmc_sampler,
             vmc_sampler_burn_in=vmc_sampler_burn_in,
             vmc_sampler_thin=vmc_sampler_thin,
+            vmc_sampler_n_walkers=vmc_sampler_n_walkers,
             vmc_sampler_transition_rule=vmc_sampler_transition_rule,
             training_device=vmc_training_device,
         )
@@ -1089,6 +1096,7 @@ def MKCT_NQS_ELPH_AS(
     elph_vmc_sampler: str = "direct",
     elph_vmc_sampler_burn_in: int = 100,
     elph_vmc_sampler_thin: int = 1,
+    elph_vmc_sampler_n_walkers: int = 1024,
     elph_vmc_sampler_transition_rule: str = "psi-ratio",
     elph_vmc_training_device: str = "auto",
     moment_alpha: bool = False,
@@ -1139,9 +1147,10 @@ def MKCT_NQS_ELPH_AS(
                 "elph_vmc_optimizer must be one of 'adam', 'amsgrad', or "
                 "'sampled-sr'."
             )
-        if elph_vmc_sampler not in {"direct", "connected"}:
+        if elph_vmc_sampler not in {"direct", "connected", "procedural-connected"}:
             raise ValueError(
-                "elph_vmc_sampler must be either 'direct' or 'connected'."
+                "elph_vmc_sampler must be one of 'direct', 'connected', or "
+                "'procedural-connected'."
             )
         variant_parts = [
             {
@@ -1179,6 +1188,10 @@ def MKCT_NQS_ELPH_AS(
             )
         if elph_vmc_sampler != "direct":
             variant_parts.append(_artifact_label_tag(f"sampler_{elph_vmc_sampler}"))
+            if elph_vmc_sampler == "procedural-connected":
+                variant_parts.append(
+                    _artifact_label_tag(f"walkers_{elph_vmc_sampler_n_walkers}")
+                )
             variant_parts.append(_artifact_label_tag(f"burn_{elph_vmc_sampler_burn_in}"))
             variant_parts.append(_artifact_label_tag(f"thin_{elph_vmc_sampler_thin}"))
             variant_parts.append(_artifact_label_tag(elph_vmc_sampler_transition_rule))
@@ -1229,6 +1242,7 @@ def MKCT_NQS_ELPH_AS(
             vmc_sampler=elph_vmc_sampler,
             vmc_sampler_burn_in=elph_vmc_sampler_burn_in,
             vmc_sampler_thin=elph_vmc_sampler_thin,
+            vmc_sampler_n_walkers=elph_vmc_sampler_n_walkers,
             vmc_sampler_transition_rule=elph_vmc_sampler_transition_rule,
             vmc_training_device=elph_vmc_training_device,
         )

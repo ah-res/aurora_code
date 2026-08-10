@@ -79,6 +79,13 @@ def main(argv=None):
         default="auto",
         help="Torch device for ELPH VMC training; auto uses CUDA when available.",
     )
+    parser.add_argument(
+        "--sampler-mode",
+        choices=("connected", "procedural-connected"),
+        default="procedural-connected",
+        help="Connected-walker implementation; procedural-connected batches walkers on the Torch device.",
+    )
+    parser.add_argument("--sampler-walkers", type=int, default=1024)
     parser.add_argument("--sampler-burn-in", type=int, default=100)
     parser.add_argument("--sampler-thin", type=int, default=1)
     parser.add_argument(
@@ -149,7 +156,8 @@ def main(argv=None):
         elph_vmc_exact_init_epochs=args.exact_init_epochs,
         elph_vmc_artifact_label=artifact_label,
         elph_vmc_optimizer=args.optimizer,
-        elph_vmc_sampler="connected",
+        elph_vmc_sampler=args.sampler_mode,
+        elph_vmc_sampler_n_walkers=args.sampler_walkers,
         elph_vmc_sampler_burn_in=args.sampler_burn_in,
         elph_vmc_sampler_thin=args.sampler_thin,
         elph_vmc_sampler_transition_rule=args.sampler_transition_rule,
@@ -179,7 +187,8 @@ def main(argv=None):
             vmc_exact_init_epochs=args.exact_init_epochs,
             vmc_artifact_label=artifact_label,
             vmc_optimizer=args.optimizer,
-            vmc_sampler="connected",
+            vmc_sampler=args.sampler_mode,
+            vmc_sampler_n_walkers=args.sampler_walkers,
             vmc_sampler_burn_in=args.sampler_burn_in,
             vmc_sampler_thin=args.sampler_thin,
             vmc_sampler_transition_rule=args.sampler_transition_rule,
