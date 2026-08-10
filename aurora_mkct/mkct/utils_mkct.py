@@ -389,6 +389,7 @@ def export_mkct_elph_nqs_artifacts(
     vmc_sampler_thin: int = 1,
     vmc_sampler_n_walkers: int = 1024,
     vmc_sampler_transition_rule: str = "psi-ratio",
+    vmc_sampler_sanitize_probabilities: bool = True,
     vmc_training_device: str = "auto",
 ):
     """Build molecular MKCT-ELPH operators and export ELPH-NQS caches.
@@ -495,6 +496,8 @@ def export_mkct_elph_nqs_artifacts(
             variant_parts.append(_artifact_label_tag(f"burn_{vmc_sampler_burn_in}"))
             variant_parts.append(_artifact_label_tag(f"thin_{vmc_sampler_thin}"))
             variant_parts.append(_artifact_label_tag(vmc_sampler_transition_rule))
+            if not bool(vmc_sampler_sanitize_probabilities):
+                variant_parts.append(_artifact_label_tag("unsafeprobs"))
         label_tag = _artifact_label_tag(vmc_artifact_label)
         if label_tag is not None:
             variant_parts.append(label_tag)
@@ -539,6 +542,7 @@ def export_mkct_elph_nqs_artifacts(
             vmc_sampler_thin=vmc_sampler_thin,
             vmc_sampler_n_walkers=vmc_sampler_n_walkers,
             vmc_sampler_transition_rule=vmc_sampler_transition_rule,
+            vmc_sampler_sanitize_probabilities=vmc_sampler_sanitize_probabilities,
             training_device=vmc_training_device,
         )
         return {
@@ -1098,6 +1102,7 @@ def MKCT_NQS_ELPH_AS(
     elph_vmc_sampler_thin: int = 1,
     elph_vmc_sampler_n_walkers: int = 1024,
     elph_vmc_sampler_transition_rule: str = "psi-ratio",
+    elph_vmc_sampler_sanitize_probabilities: bool = True,
     elph_vmc_training_device: str = "auto",
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
@@ -1195,6 +1200,8 @@ def MKCT_NQS_ELPH_AS(
             variant_parts.append(_artifact_label_tag(f"burn_{elph_vmc_sampler_burn_in}"))
             variant_parts.append(_artifact_label_tag(f"thin_{elph_vmc_sampler_thin}"))
             variant_parts.append(_artifact_label_tag(elph_vmc_sampler_transition_rule))
+            if not bool(elph_vmc_sampler_sanitize_probabilities):
+                variant_parts.append(_artifact_label_tag("unsafeprobs"))
         label_tag = _artifact_label_tag(elph_vmc_artifact_label)
         if label_tag is not None:
             variant_parts.append(label_tag)
@@ -1244,6 +1251,9 @@ def MKCT_NQS_ELPH_AS(
             vmc_sampler_thin=elph_vmc_sampler_thin,
             vmc_sampler_n_walkers=elph_vmc_sampler_n_walkers,
             vmc_sampler_transition_rule=elph_vmc_sampler_transition_rule,
+            vmc_sampler_sanitize_probabilities=(
+                elph_vmc_sampler_sanitize_probabilities
+            ),
             vmc_training_device=elph_vmc_training_device,
         )
         export_elapsed_s = time.perf_counter() - started
