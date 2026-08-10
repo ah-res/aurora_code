@@ -465,6 +465,7 @@ class ProceduralConnectedWalkerSampler:
         thin=1,
         seed=0,
         transition_rule="psi-ratio",
+        sanitize_probabilities=True,
     ):
         self.hilbert = hilbert
         self.n_walkers = max(1, int(n_walkers))
@@ -472,6 +473,7 @@ class ProceduralConnectedWalkerSampler:
         self.thin = max(1, int(thin))
         self.seed = int(seed)
         self.transition_rule = str(transition_rule)
+        self.sanitize_probabilities = bool(sanitize_probabilities)
         if self.transition_rule not in {"psi-ratio", "h-psi-ratio"}:
             raise ValueError(
                 "transition_rule must be either 'psi-ratio' or 'h-psi-ratio'."
@@ -614,42 +616,48 @@ class ProceduralConnectedWalkerSampler:
             if self.transition_rule == "h-psi-ratio":
                 weights = weights * self.xy_weights[None, :]
             weights = torch.where(valid, weights, torch.zeros_like(weights))
-            finite_weights = torch.isfinite(weights)
-            if not bool(torch.all(finite_weights).detach().cpu()):
-                # Avoid CUDA device-side asserts in torch.multinomial when an
-                # unstable VMC update produces NaN/Inf amplitudes.
-                if not self._invalid_probability_warning_emitted:
-                    warnings.warn(
-                        "Procedural ELPH connected sampler encountered non-finite "
-                        "transition weights; invalid moves are being skipped. "
-                        "Consider reducing the VMC learning rate or increasing SR "
-                        "damping if this warning appears.",
-                        RuntimeWarning,
-                        stacklevel=2,
+            if self.sanitize_probabilities:
+                finite_weights = torch.isfinite(weights)
+                if not bool(torch.all(finite_weights).detach().cpu()):
+                    # Avoid CUDA device-side asserts in torch.multinomial when an
+                    # unstable VMC update produces NaN/Inf amplitudes.
+                    if not self._invalid_probability_warning_emitted:
+                        warnings.warn(
+                            "Procedural ELPH connected sampler encountered non-finite "
+                            "transition weights; invalid moves are being skipped. "
+                            "Consider reducing the VMC learning rate or increasing SR "
+                            "damping if this warning appears.",
+                            RuntimeWarning,
+                            stacklevel=2,
+                        )
+                        self._invalid_probability_warning_emitted = True
+                    weights = torch.where(
+                        finite_weights, weights, torch.zeros_like(weights)
                     )
-                    self._invalid_probability_warning_emitted = True
-                weights = torch.where(finite_weights, weights, torch.zeros_like(weights))
-            weights = torch.clamp(weights, min=0.0)
+                weights = torch.clamp(weights, min=0.0)
             row_sums = weights.sum(dim=1)
-            active = torch.isfinite(row_sums) & (row_sums > 0.0)
+            active = row_sums > 0.0
+            if self.sanitize_probabilities:
+                active = torch.isfinite(row_sums) & active
             if not bool(torch.any(active).detach().cpu()):
                 return
             probabilities = weights[active] / row_sums[active, None]
-            probabilities = torch.where(
-                torch.isfinite(probabilities),
-                probabilities,
-                torch.zeros_like(probabilities),
-            )
-            probabilities = torch.clamp(probabilities, min=0.0)
-            probability_sums = probabilities.sum(dim=1)
-            drawable = torch.isfinite(probability_sums) & (probability_sums > 0.0)
-            if not bool(torch.any(drawable).detach().cpu()):
-                return
             active_indices = torch.nonzero(active, as_tuple=False).reshape(-1)
-            active_indices = active_indices[drawable]
-            probabilities = probabilities[drawable] / probability_sums[
-                drawable, None
-            ].clamp_min(torch.finfo(probabilities.dtype).tiny)
+            if self.sanitize_probabilities:
+                probabilities = torch.where(
+                    torch.isfinite(probabilities),
+                    probabilities,
+                    torch.zeros_like(probabilities),
+                )
+                probabilities = torch.clamp(probabilities, min=0.0)
+                probability_sums = probabilities.sum(dim=1)
+                drawable = torch.isfinite(probability_sums) & (probability_sums > 0.0)
+                if not bool(torch.any(drawable).detach().cpu()):
+                    return
+                active_indices = active_indices[drawable]
+                probabilities = probabilities[drawable] / probability_sums[
+                    drawable, None
+                ].clamp_min(torch.finfo(probabilities.dtype).tiny)
             draws = torch.multinomial(
                 probabilities,
                 1,
@@ -1385,6 +1393,7 @@ def _configure_elph_vmc_sampler(
     n_walkers,
     seed,
     transition_rule,
+    sanitize_probabilities,
 ):
     sampler = str(sampler)
     if sampler == "direct":
@@ -1413,11 +1422,13 @@ def _configure_elph_vmc_sampler(
             thin=thin,
             seed=seed,
             transition_rule=transition_rule,
+            sanitize_probabilities=sanitize_probabilities,
         )
         print(
             "ELPH VMC sampler: procedural connected walker "
             f"(n_walkers={int(n_walkers)}, burn_in={int(burn_in)}, "
-            f"thin={int(thin)}, transition_rule={transition_rule}).",
+            f"thin={int(thin)}, transition_rule={transition_rule}, "
+            f"sanitize_probabilities={bool(sanitize_probabilities)}).",
             flush=True,
         )
     else:
@@ -1741,6 +1752,7 @@ def export_elph_vmc_nqs_artifacts(
     vmc_sampler_thin=1,
     vmc_sampler_n_walkers=1024,
     vmc_sampler_transition_rule="psi-ratio",
+    vmc_sampler_sanitize_probabilities=True,
     training_device="auto",
 ):
     """Train ELPH-NQS with VMC sampling and export MKCT-compatible artifacts."""
@@ -1821,6 +1833,9 @@ def export_elph_vmc_nqs_artifacts(
                 "vmc_sampler_thin": int(vmc_sampler_thin),
                 "vmc_sampler_n_walkers": int(vmc_sampler_n_walkers),
                 "vmc_sampler_transition_rule": str(vmc_sampler_transition_rule),
+                "vmc_sampler_sanitize_probabilities": bool(
+                    vmc_sampler_sanitize_probabilities
+                ),
                 "training_device": str(resolved_training_device),
             },
             export_skipped=True,
@@ -1904,6 +1919,7 @@ def export_elph_vmc_nqs_artifacts(
         vmc_sampler_n_walkers,
         seed,
         vmc_sampler_transition_rule,
+        vmc_sampler_sanitize_probabilities,
     )
     exact_pretrain_state = None
     exact_pretrain_energy = None
@@ -2017,6 +2033,9 @@ def export_elph_vmc_nqs_artifacts(
     resolved_sampling["vmc_sampler_thin"] = int(vmc_sampler_thin)
     resolved_sampling["vmc_sampler_n_walkers"] = int(vmc_sampler_n_walkers)
     resolved_sampling["vmc_sampler_transition_rule"] = str(vmc_sampler_transition_rule)
+    resolved_sampling["vmc_sampler_sanitize_probabilities"] = bool(
+        vmc_sampler_sanitize_probabilities
+    )
     resolved_sampling["training_device"] = str(resolved_training_device)
     opt.n_samples = int(resolved_sampling["n_samples"])
     opt.n_samples_max = int(resolved_sampling["n_samples_max"])

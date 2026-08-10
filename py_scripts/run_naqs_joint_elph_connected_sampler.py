@@ -95,6 +95,16 @@ def main(argv=None):
         choices=("psi-ratio", "h-psi-ratio"),
         default="psi-ratio",
     )
+    parser.add_argument(
+        "--sampler-sanitize-probabilities",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help=(
+            "Sanitize procedural-sampler transition probabilities before "
+            "torch.multinomial. Disable for faster CUDA timing after stability "
+            "has been checked."
+        ),
+    )
     parser.add_argument("--n-cutoff", type=int, default=4)
     parser.add_argument("--xlim", type=float, default=50.0)
     parser.add_argument("--n-points", type=int, default=1000)
@@ -163,6 +173,7 @@ def main(argv=None):
         elph_vmc_sampler_burn_in=args.sampler_burn_in,
         elph_vmc_sampler_thin=args.sampler_thin,
         elph_vmc_sampler_transition_rule=args.sampler_transition_rule,
+        elph_vmc_sampler_sanitize_probabilities=args.sampler_sanitize_probabilities,
         elph_vmc_training_device=args.training_device,
         elph_vmc_sr_damping=args.sr_damping,
         elph_vmc_sr_max_update_norm=args.sr_max_update_norm,
@@ -198,6 +209,7 @@ def main(argv=None):
             vmc_sampler_burn_in=args.sampler_burn_in,
             vmc_sampler_thin=args.sampler_thin,
             vmc_sampler_transition_rule=args.sampler_transition_rule,
+            vmc_sampler_sanitize_probabilities=args.sampler_sanitize_probabilities,
             vmc_training_device=args.training_device,
         )
         print(
