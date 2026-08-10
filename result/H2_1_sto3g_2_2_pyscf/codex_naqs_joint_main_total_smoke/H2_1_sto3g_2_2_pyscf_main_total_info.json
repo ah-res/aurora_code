@@ -1,0 +1,62 @@
+{
+  "data_name": "H2_1_sto3g_2_2_pyscf",
+  "structure_name": "H2_1",
+  "basis": "sto-3g",
+  "active_electrons": 2,
+  "active_orbitals": 2,
+  "sector_dimension": 4,
+  "elph_info": {
+    "MKCT-NQS-ELPH-NAQS-JOINT": {
+      "N_cutoff": 8,
+      "cutoff_tolerance": 0.01,
+      "history": [
+        [
+          8,
+          Infinity
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "naqsjoint_vmc_initloss_normalized_state",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "naqsjoint_vmc_initloss_normalized_state",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 2.6250581312924623,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 0.025767408311367035,
+      "elph_nqs_training_history": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_naqsjoint_vmc_initloss_normalized_state_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_naqsjoint_vmc_initloss_normalized_state_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_naqsjoint_vmc_initloss_normalized_state_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 160,
+        "n_samples_max": 160,
+        "n_unq_samples_min": 4,
+        "n_unq_samples_max": 8,
+        "probe_n_samples": 1000,
+        "probe_unique": null,
+        "used_warm_start_probe": false,
+        "physical_unique_limit": 8,
+        "dimension_unique_floor": 4,
+        "debug_sample_cap": true,
+        "phonon_nqs_parameterization": "naqs-joint-correction",
+        "exact_init_epochs": 0,
+        "phonon_vacuum_strategy": "physical",
+        "init_loss_mode": "normalized_state",
+        "vmc_optimizer": "adam",
+        "sr_damping": 0.001,
+        "sr_max_update_norm": 10.0,
+        "export_probe_n_samples": 160,
+        "export_probe_unique": 8
+      }
+    }
+  }
+}

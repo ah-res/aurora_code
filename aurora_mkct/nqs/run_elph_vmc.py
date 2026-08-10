@@ -37,9 +37,12 @@ def main(argv=None):
     parser.add_argument("--max-export-dim", type=int, default=200000)
     parser.add_argument(
         "--phonon-parameterization",
-        choices=("qubit", "modewise"),
+        choices=("qubit", "modewise", "naqs-joint-correction"),
         default="qubit",
-        help="NQS phonon variable grouping; Hamiltonian remains qubit encoded.",
+        help=(
+            "NQS phonon variable grouping; naqs-joint-correction is an "
+            "experimental unencoded occupation-frame ansatz."
+        ),
     )
     parser.add_argument(
         "--exact-init-epochs",
@@ -66,7 +69,7 @@ def main(argv=None):
     )
     parser.add_argument(
         "--optimizer",
-        choices=("adam", "sampled-sr"),
+        choices=("adam", "amsgrad", "sampled-sr"),
         default="adam",
         help="VMC energy optimizer after optional supervised initialization.",
     )

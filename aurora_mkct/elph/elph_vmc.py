@@ -232,6 +232,7 @@ class ElphQubitWavefunction:
         self.model = MixedRadixAutoregressiveNQS(
             variables, hidden_size=hidden_size, seed=seed
         ).double()
+        self.connected_walker_sampler = None
 
     def train_model(self):
         self.model.train()
@@ -299,6 +300,8 @@ class ElphQubitWavefunction:
 
     def sample(self, n_samps, max_batch_size=None):
         del max_batch_size
+        if self.connected_walker_sampler is not None:
+            return self.connected_walker_sampler.sample(self, n_samps)
         basis = self.hilbert.basis_states
         with torch.no_grad():
             log_psi = self.log_psi(basis)
@@ -316,12 +319,85 @@ class ElphQubitWavefunction:
         return states, counts.float(), probs, self.log_psi(states)
 
 
+class ConnectedWalkerSampler:
+    """Experimental finite-basis analogue of the literature connected walker."""
+
+    def __init__(
+        self,
+        hilbert,
+        hamiltonian,
+        burn_in=100,
+        thin=1,
+        seed=0,
+        transition_rule="psi-ratio",
+    ):
+        self.hilbert = hilbert
+        self.hamiltonian = hamiltonian.tocsr()
+        self.burn_in = max(0, int(burn_in))
+        self.thin = max(1, int(thin))
+        self.rng = np.random.default_rng(int(seed))
+        self.transition_rule = str(transition_rule)
+        if self.transition_rule not in {"psi-ratio", "h-psi-ratio"}:
+            raise ValueError(
+                "transition_rule must be either 'psi-ratio' or 'h-psi-ratio'."
+            )
+        self.current_index = int(self.rng.integers(max(1, self.hilbert.size)))
+
+    def sample(self, wavefunction, n_samps):
+        n_samps = int(n_samps)
+        if n_samps <= 0:
+            raise ValueError("n_samps must be positive.")
+        total_steps = self.burn_in + n_samps * self.thin
+        draws = []
+        for step in range(total_steps):
+            self.current_index = self._next_index(wavefunction, self.current_index)
+            if step >= self.burn_in and (step - self.burn_in) % self.thin == 0:
+                draws.append(self.current_index)
+        unique, counts = np.unique(np.asarray(draws, dtype=np.int64), return_counts=True)
+        states = self.hilbert.idx2state(unique, use_restricted_idxs=True)
+        counts_tensor = torch.as_tensor(counts, dtype=torch.float32)
+        probs = counts_tensor / counts_tensor.sum()
+        return states, counts_tensor, probs, wavefunction.log_psi(states)
+
+    def _next_index(self, wavefunction, current_index):
+        start = self.hamiltonian.indptr[current_index]
+        stop = self.hamiltonian.indptr[current_index + 1]
+        neighbors = self.hamiltonian.indices[start:stop]
+        matrix_elements = self.hamiltonian.data[start:stop]
+        mask = neighbors != current_index
+        neighbors = neighbors[mask]
+        matrix_elements = matrix_elements[mask]
+        if neighbors.size == 0:
+            return current_index
+
+        current_state = self.hilbert.idx2state(
+            np.asarray([current_index], dtype=np.int64),
+            use_restricted_idxs=True,
+        )
+        neighbor_states = self.hilbert.idx2state(neighbors, use_restricted_idxs=True)
+        with torch.no_grad():
+            current_psi = wavefunction.psi(current_state, ret_complex=True)[0]
+            neighbor_psi = wavefunction.psi(neighbor_states, ret_complex=True)
+        denominator = max(abs(current_psi), 1e-300)
+        weights = np.abs(neighbor_psi) / denominator
+        if self.transition_rule == "h-psi-ratio":
+            weights = weights * np.abs(matrix_elements)
+        finite = np.isfinite(weights) & (weights > 0.0)
+        if not np.any(finite):
+            return current_index
+        valid_neighbors = neighbors[finite]
+        weights = weights[finite].astype(np.float64, copy=False)
+        weights = weights / weights.sum()
+        return int(self.rng.choice(valid_neighbors, p=weights))
+
+
 class ElphModewisePhononWavefunction(ElphQubitWavefunction):
     """Autoregressive adapter that treats each phonon mode as one category."""
 
     def __init__(self, hilbert, phonon_widths, hidden_size=(16,), seed=0):
         self.hilbert = hilbert
         self.phonon_widths = tuple(int(width) for width in phonon_widths)
+        self.connected_walker_sampler = None
         if sum(self.phonon_widths) != hilbert.n_phonon_qubits:
             raise ValueError("phonon_widths do not match the Hilbert phonon width.")
         variables = [
@@ -356,6 +432,124 @@ class ElphModewisePhononWavefunction(ElphQubitWavefunction):
         if phonon_labels:
             return torch.cat([electronic, *phonon_labels], dim=1)
         return electronic
+
+
+class _NAQSJointCorrectionModel(torch.nn.Module):
+    """Electronic autoregressive factor times a joint ELPH MLP correction."""
+
+    def __init__(self, n_electronic_qubits, phonon_widths, hidden_size=(16,), seed=0):
+        super().__init__()
+        self.n_electronic_qubits = int(n_electronic_qubits)
+        self.phonon_widths = tuple(int(width) for width in phonon_widths)
+        generator = torch.Generator().manual_seed(int(seed))
+        self.electronic_model = MixedRadixAutoregressiveNQS(
+            [
+                MixedRadixVariable("electron_site", 2, f"e{index}")
+                for index in range(self.n_electronic_qubits)
+            ],
+            hidden_size=hidden_size,
+            seed=seed,
+        )
+        input_size = self.n_electronic_qubits + len(self.phonon_widths)
+        self.correction_amp = self._make_scalar_mlp(
+            input_size, hidden_size, generator
+        )
+        self.correction_phase = self._make_scalar_mlp(
+            input_size, hidden_size, generator
+        )
+
+    @staticmethod
+    def _make_scalar_mlp(input_size, hidden_size, generator):
+        layers = []
+        previous = int(input_size)
+        for width in tuple(int(value) for value in np.atleast_1d(hidden_size)):
+            layer = torch.nn.Linear(previous, int(width))
+            torch.nn.init.xavier_uniform_(layer.weight, generator=generator)
+            torch.nn.init.zeros_(layer.bias)
+            layers.extend([layer, torch.nn.ReLU()])
+            previous = int(width)
+        layer = torch.nn.Linear(previous, 1)
+        torch.nn.init.xavier_uniform_(layer.weight, generator=generator)
+        torch.nn.init.zeros_(layer.bias)
+        layers.append(layer)
+        return torch.nn.Sequential(*layers)
+
+    def log_psi(self, labels):
+        labels = torch.as_tensor(
+            labels, dtype=torch.long, device=next(self.parameters()).device
+        )
+        if labels.ndim != 2:
+            raise ValueError("labels must have shape (batch, n_variables).")
+        expected = self.n_electronic_qubits + len(self.phonon_widths)
+        if labels.shape[1] != expected:
+            raise ValueError(
+                "NAQS joint-correction labels must contain electronic bits "
+                "followed by one phonon occupation label per mode."
+            )
+        electronic = labels[:, : self.n_electronic_qubits]
+        phonons = labels[:, self.n_electronic_qubits :]
+        electronic_log_amp, electronic_phase = self.electronic_model.log_psi(
+            electronic
+        )
+        features = self._features(electronic, phonons)
+        correction_log_amp = self.correction_amp(features).squeeze(1)
+        correction_phase = self.correction_phase(features).squeeze(1)
+        # Literature-inspired coherent-state stabilizer for physical phonon occupations.
+        phonon_factorial = -0.5 * torch.lgamma(phonons.to(torch.float64) + 1.0).sum(
+            dim=1
+        )
+        log_amplitude = (
+            electronic_log_amp + correction_log_amp + phonon_factorial
+        )
+        phase = electronic_phase + correction_phase
+        return log_amplitude, phase
+
+    def _features(self, electronic, phonons):
+        electronic_features = electronic.to(torch.float64)
+        if phonons.shape[1] == 0:
+            return electronic_features
+        scales = torch.as_tensor(
+            [max(1, 2**width - 1) for width in self.phonon_widths],
+            dtype=torch.float64,
+            device=phonons.device,
+        )
+        phonon_features = phonons.to(torch.float64) / scales
+        return torch.cat([electronic_features, phonon_features], dim=1)
+
+    def clear_cache(self):
+        """Compatibility hook for the shared VMC optimizer interface."""
+        self.electronic_model.clear_cache()
+        return None
+
+    def psi(self, labels, normalize=False):
+        log_amplitude, phase = self.log_psi(labels)
+        amplitudes = torch.exp(log_amplitude)
+        values = torch.complex(
+            amplitudes * torch.cos(phase), amplitudes * torch.sin(phase)
+        )
+        if normalize:
+            norm = torch.linalg.vector_norm(values)
+            if float(norm.detach().cpu()) == 0.0:
+                raise ValueError("NAQS joint-correction model produced a zero vector.")
+            values = values / norm
+        return values
+
+
+class ElphNAQSJointCorrectionWavefunction(ElphModewisePhononWavefunction):
+    """NAQS-style electronic factor with a joint electron-phonon MLP correction."""
+
+    def __init__(self, hilbert, phonon_widths, hidden_size=(16,), seed=0):
+        self.hilbert = hilbert
+        self.phonon_widths = tuple(int(width) for width in phonon_widths)
+        self.connected_walker_sampler = None
+        if sum(self.phonon_widths) != hilbert.n_phonon_qubits:
+            raise ValueError("phonon_widths do not match the Hilbert phonon width.")
+        self.model = _NAQSJointCorrectionModel(
+            hilbert.n_electronic_qubits,
+            self.phonon_widths,
+            hidden_size=hidden_size,
+            seed=seed,
+        ).double()
 
 
 def _pretrain_vmc_to_state(
@@ -899,6 +1093,38 @@ def _run_sampled_sr(
             started = time.perf_counter()
 
 
+def _configure_elph_vmc_sampler(
+    wavefunction,
+    hilbert,
+    hamiltonian,
+    sampler,
+    burn_in,
+    thin,
+    seed,
+    transition_rule,
+):
+    sampler = str(sampler)
+    if sampler == "direct":
+        wavefunction.connected_walker_sampler = None
+    elif sampler == "connected":
+        wavefunction.connected_walker_sampler = ConnectedWalkerSampler(
+            hilbert,
+            hamiltonian,
+            burn_in=burn_in,
+            thin=thin,
+            seed=seed,
+            transition_rule=transition_rule,
+        )
+        print(
+            "ELPH VMC sampler: connected walker "
+            f"(burn_in={int(burn_in)}, thin={int(thin)}, "
+            f"transition_rule={transition_rule}).",
+            flush=True,
+        )
+    else:
+        raise ValueError("vmc_sampler must be either 'direct' or 'connected'.")
+
+
 def _pauli_string_matrix(labels):
     matrix = np.array([[1.0]], dtype=np.complex128)
     for label in labels:
@@ -1208,10 +1434,32 @@ def export_elph_vmc_nqs_artifacts(
     vmc_optimizer="adam",
     sr_damping=1e-3,
     sr_max_update_norm=10.0,
+    vmc_sampler="direct",
+    vmc_sampler_burn_in=100,
+    vmc_sampler_thin=1,
+    vmc_sampler_transition_rule="psi-ratio",
 ):
     """Train ELPH-NQS with VMC sampling and export MKCT-compatible artifacts."""
-    if vmc_optimizer not in {"adam", "sampled-sr"}:
-        raise ValueError("vmc_optimizer must be either 'adam' or 'sampled-sr'.")
+    if vmc_optimizer not in {"adam", "amsgrad", "sampled-sr"}:
+        raise ValueError(
+            "vmc_optimizer must be one of 'adam', 'amsgrad', or 'sampled-sr'."
+        )
+    if vmc_sampler not in {"direct", "connected"}:
+        raise ValueError("vmc_sampler must be either 'direct' or 'connected'.")
+    valid_parameterizations = {"qubit", "modewise", "naqs-joint-correction"}
+    if phonon_nqs_parameterization not in valid_parameterizations:
+        raise ValueError(
+            "phonon_nqs_parameterization must be one of: "
+            f"{', '.join(sorted(valid_parameterizations))}."
+        )
+    if (
+        phonon_nqs_parameterization == "naqs-joint-correction"
+        and phonon_encoders is not None
+    ):
+        raise ValueError(
+            "naqs-joint-correction currently supports only unencoded physical "
+            "phonon occupations."
+        )
     dataset_dir = os.path.join(path_root, str(data_name))
     dataset_dir_abs = os.path.abspath(dataset_dir)
     os.makedirs(dataset_dir_abs, exist_ok=True)
@@ -1260,6 +1508,10 @@ def export_elph_vmc_nqs_artifacts(
                 "phonon_nqs_parameterization": str(phonon_nqs_parameterization),
                 "phonon_vacuum_strategy": str(phonon_vacuum_strategy),
                 "vmc_optimizer": str(vmc_optimizer),
+                "vmc_sampler": str(vmc_sampler),
+                "vmc_sampler_burn_in": int(vmc_sampler_burn_in),
+                "vmc_sampler_thin": int(vmc_sampler_thin),
+                "vmc_sampler_transition_rule": str(vmc_sampler_transition_rule),
             },
             export_skipped=True,
             skip_reason=reason,
@@ -1275,9 +1527,17 @@ def export_elph_vmc_nqs_artifacts(
             hidden_size=hidden_size,
             seed=seed,
         )
+    elif phonon_nqs_parameterization == "naqs-joint-correction":
+        wavefunction = ElphNAQSJointCorrectionWavefunction(
+            hilbert,
+            phonon_widths,
+            hidden_size=hidden_size,
+            seed=seed,
+        )
     else:
         raise ValueError(
-            "phonon_nqs_parameterization must be either 'qubit' or 'modewise'."
+            "phonon_nqs_parameterization must be one of: "
+            f"{', '.join(sorted(valid_parameterizations))}."
         )
     if init_loss_mode not in {"log_phase", "normalized_state"}:
         raise ValueError("init_loss_mode must be either 'log_phase' or 'normalized_state'.")
@@ -1302,7 +1562,8 @@ def export_elph_vmc_nqs_artifacts(
         n_excitations_max=None,
         normalise_psi=True,
         optimizer=torch.optim.Adam,
-        optimizer_args={"lr": float(lr)},
+        # AMSGrad is the Adam variant used in the literature VMC update.
+        optimizer_args={"lr": float(lr), "amsgrad": vmc_optimizer == "amsgrad"},
         save_loc=dataset_dir_abs,
         n_samples=int(initial_sampling["n_samples"]),
         n_samples_max=int(initial_sampling["n_samples_max"]),
@@ -1316,6 +1577,16 @@ def export_elph_vmc_nqs_artifacts(
     opt.pauli_hamiltonian.update_H(full_idxs, check_unseen=True, assume_unique=True)
     opt.pauli_hamiltonian.freeze_H()
     ham_sp = opt.pauli_hamiltonian.get_restricted_H().tocsr()
+    _configure_elph_vmc_sampler(
+        wavefunction,
+        hilbert,
+        ham_sp,
+        vmc_sampler,
+        vmc_sampler_burn_in,
+        vmc_sampler_thin,
+        seed,
+        vmc_sampler_transition_rule,
+    )
     exact_pretrain_state = None
     exact_pretrain_energy = None
     if int(exact_init_epochs) > 0:
@@ -1423,6 +1694,10 @@ def export_elph_vmc_nqs_artifacts(
     resolved_sampling["vmc_optimizer"] = str(vmc_optimizer)
     resolved_sampling["sr_damping"] = float(sr_damping)
     resolved_sampling["sr_max_update_norm"] = float(sr_max_update_norm)
+    resolved_sampling["vmc_sampler"] = str(vmc_sampler)
+    resolved_sampling["vmc_sampler_burn_in"] = int(vmc_sampler_burn_in)
+    resolved_sampling["vmc_sampler_thin"] = int(vmc_sampler_thin)
+    resolved_sampling["vmc_sampler_transition_rule"] = str(vmc_sampler_transition_rule)
     opt.n_samples = int(resolved_sampling["n_samples"])
     opt.n_samples_max = int(resolved_sampling["n_samples_max"])
     opt.n_unq_samples_min = int(resolved_sampling["n_unq_samples_min"])
@@ -1446,7 +1721,7 @@ def export_elph_vmc_nqs_artifacts(
         )
     started = time.perf_counter()
     if int(train_epochs) > 0:
-        if vmc_optimizer == "adam":
+        if vmc_optimizer in {"adam", "amsgrad"}:
             opt.run(
                 int(train_epochs),
                 save_freq=None,

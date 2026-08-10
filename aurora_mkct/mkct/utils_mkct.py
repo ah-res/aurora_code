@@ -384,6 +384,10 @@ def export_mkct_elph_nqs_artifacts(
     vmc_optimizer: str = "adam",
     vmc_sr_damping: float = 1e-3,
     vmc_sr_max_update_norm: float = 10.0,
+    vmc_sampler: str = "direct",
+    vmc_sampler_burn_in: int = 100,
+    vmc_sampler_thin: int = 1,
+    vmc_sampler_transition_rule: str = "psi-ratio",
 ):
     """Build molecular MKCT-ELPH operators and export ELPH-NQS caches.
 
@@ -436,14 +440,28 @@ def export_mkct_elph_nqs_artifacts(
     if nqs_backend == "vmc":
         if not use_qubit_phonon_nqs:
             raise ValueError("ELPH VMC backend requires use_qubit_phonon_nqs=True.")
-        if vmc_phonon_parameterization not in {"qubit", "modewise"}:
+        valid_vmc_parameterizations = {
+            "qubit",
+            "modewise",
+            "naqs-joint-correction",
+        }
+        if vmc_phonon_parameterization not in valid_vmc_parameterizations:
             raise ValueError(
-                "vmc_phonon_parameterization must be either 'qubit' or 'modewise'."
+                "vmc_phonon_parameterization must be one of: "
+                f"{', '.join(sorted(valid_vmc_parameterizations))}."
             )
-        if vmc_optimizer not in {"adam", "sampled-sr"}:
-            raise ValueError("vmc_optimizer must be either 'adam' or 'sampled-sr'.")
+        if vmc_optimizer not in {"adam", "amsgrad", "sampled-sr"}:
+            raise ValueError(
+                "vmc_optimizer must be one of 'adam', 'amsgrad', or 'sampled-sr'."
+            )
+        if vmc_sampler not in {"direct", "connected"}:
+            raise ValueError("vmc_sampler must be either 'direct' or 'connected'.")
         variant_parts = [
-            "mphonon" if vmc_phonon_parameterization == "modewise" else "qphonon",
+            {
+                "qubit": "qphonon",
+                "modewise": "mphonon",
+                "naqs-joint-correction": "naqsjoint",
+            }[vmc_phonon_parameterization],
             "vmc",
         ]
         encoded_tag = _elph_nqs_encoder_variant_tag(
@@ -465,6 +483,11 @@ def export_mkct_elph_nqs_artifacts(
             variant_parts.append(_artifact_label_tag(f"opt_{vmc_optimizer}"))
             variant_parts.append(_artifact_label_tag(f"srdamp_{vmc_sr_damping:g}"))
             variant_parts.append(_artifact_label_tag(f"srmax_{vmc_sr_max_update_norm:g}"))
+        if vmc_sampler != "direct":
+            variant_parts.append(_artifact_label_tag(f"sampler_{vmc_sampler}"))
+            variant_parts.append(_artifact_label_tag(f"burn_{vmc_sampler_burn_in}"))
+            variant_parts.append(_artifact_label_tag(f"thin_{vmc_sampler_thin}"))
+            variant_parts.append(_artifact_label_tag(vmc_sampler_transition_rule))
         label_tag = _artifact_label_tag(vmc_artifact_label)
         if label_tag is not None:
             variant_parts.append(label_tag)
@@ -504,6 +527,10 @@ def export_mkct_elph_nqs_artifacts(
             vmc_optimizer=vmc_optimizer,
             sr_damping=vmc_sr_damping,
             sr_max_update_norm=vmc_sr_max_update_norm,
+            vmc_sampler=vmc_sampler,
+            vmc_sampler_burn_in=vmc_sampler_burn_in,
+            vmc_sampler_thin=vmc_sampler_thin,
+            vmc_sampler_transition_rule=vmc_sampler_transition_rule,
         )
         return {
             "data_name": str(data_name),
@@ -1057,6 +1084,10 @@ def MKCT_NQS_ELPH_AS(
     elph_vmc_optimizer: str = "adam",
     elph_vmc_sr_damping: float = 1e-3,
     elph_vmc_sr_max_update_norm: float = 10.0,
+    elph_vmc_sampler: str = "direct",
+    elph_vmc_sampler_burn_in: int = 100,
+    elph_vmc_sampler_thin: int = 1,
+    elph_vmc_sampler_transition_rule: str = "psi-ratio",
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
@@ -1090,19 +1121,31 @@ def MKCT_NQS_ELPH_AS(
             if part is not None
         )
     if elph_nqs_backend == "vmc":
-        if elph_vmc_phonon_parameterization not in {"qubit", "modewise"}:
+        valid_vmc_parameterizations = {
+            "qubit",
+            "modewise",
+            "naqs-joint-correction",
+        }
+        if elph_vmc_phonon_parameterization not in valid_vmc_parameterizations:
             raise ValueError(
-                "elph_vmc_phonon_parameterization must be either "
-                "'qubit' or 'modewise'."
+                "elph_vmc_phonon_parameterization must be one of: "
+                f"{', '.join(sorted(valid_vmc_parameterizations))}."
             )
-        if elph_vmc_optimizer not in {"adam", "sampled-sr"}:
+        if elph_vmc_optimizer not in {"adam", "amsgrad", "sampled-sr"}:
             raise ValueError(
-                "elph_vmc_optimizer must be either 'adam' or 'sampled-sr'."
+                "elph_vmc_optimizer must be one of 'adam', 'amsgrad', or "
+                "'sampled-sr'."
+            )
+        if elph_vmc_sampler not in {"direct", "connected"}:
+            raise ValueError(
+                "elph_vmc_sampler must be either 'direct' or 'connected'."
             )
         variant_parts = [
-            "mphonon"
-            if elph_vmc_phonon_parameterization == "modewise"
-            else "qphonon",
+            {
+                "qubit": "qphonon",
+                "modewise": "mphonon",
+                "naqs-joint-correction": "naqsjoint",
+            }[elph_vmc_phonon_parameterization],
             "vmc",
         ]
         encoded_tag = _elph_nqs_encoder_variant_tag(
@@ -1131,6 +1174,11 @@ def MKCT_NQS_ELPH_AS(
             variant_parts.append(
                 _artifact_label_tag(f"srmax_{elph_vmc_sr_max_update_norm:g}")
             )
+        if elph_vmc_sampler != "direct":
+            variant_parts.append(_artifact_label_tag(f"sampler_{elph_vmc_sampler}"))
+            variant_parts.append(_artifact_label_tag(f"burn_{elph_vmc_sampler_burn_in}"))
+            variant_parts.append(_artifact_label_tag(f"thin_{elph_vmc_sampler_thin}"))
+            variant_parts.append(_artifact_label_tag(elph_vmc_sampler_transition_rule))
         label_tag = _artifact_label_tag(elph_vmc_artifact_label)
         if label_tag is not None:
             variant_parts.append(label_tag)
@@ -1175,6 +1223,10 @@ def MKCT_NQS_ELPH_AS(
             vmc_optimizer=elph_vmc_optimizer,
             vmc_sr_damping=elph_vmc_sr_damping,
             vmc_sr_max_update_norm=elph_vmc_sr_max_update_norm,
+            vmc_sampler=elph_vmc_sampler,
+            vmc_sampler_burn_in=elph_vmc_sampler_burn_in,
+            vmc_sampler_thin=elph_vmc_sampler_thin,
+            vmc_sampler_transition_rule=elph_vmc_sampler_transition_rule,
         )
         export_elapsed_s = time.perf_counter() - started
     if export_summary is not None and export_summary.get("export_skipped", False):
