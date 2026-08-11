@@ -170,7 +170,7 @@ def main(argv=None):
         choices=("diagonal", "full-one-body"),
         default="diagonal",
     )
-    parser.add_argument("--phonon-cutoffs", default="7")
+    parser.add_argument("--phonon-cutoffs", default="3")
     parser.add_argument(
         "--encoding-strategy",
         choices=("none", "load", "identity", "svd"),
@@ -196,7 +196,7 @@ def main(argv=None):
     parser.add_argument(
         "--optimizer",
         choices=("adam", "amsgrad", "sampled-sr"),
-        default="amsgrad",
+        default="sampled-sr",
     )
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--sr-damping", type=float, default=1e-3)
