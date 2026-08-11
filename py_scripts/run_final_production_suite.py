@@ -35,15 +35,15 @@ class MoleculeSpec:
 
 
 REQUESTED_MOLECULES = (
-    MoleculeSpec("N2", 10, 8, 0.01),
-    MoleculeSpec("O2", 12, 8, 0.01),
-    MoleculeSpec("C2", 8, 8, 0.01),
-    MoleculeSpec("NH3", 8, 7, 0.10),
     MoleculeSpec("H2O", 8, 6, 0.01),
     MoleculeSpec("H2S", 8, 6, 0.01),
-    MoleculeSpec("C2H4O", 18, 16, 0.10),
+    MoleculeSpec("C2", 8, 8, 0.01),
+    MoleculeSpec("N2", 10, 8, 0.01),
+    MoleculeSpec("O2", 12, 8, 0.01),
     # C6H6 is intentionally not the frozen-core 30e/30o setting.
     MoleculeSpec("C6H6", 6, 6, 0.10),
+    MoleculeSpec("NH3", 8, 7, 0.10),
+    MoleculeSpec("C2H4O", 18, 16, 0.10),
 )
 
 H2_CHAIN = tuple(
@@ -61,7 +61,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Run the final production MKCT/MKCT-NQS/MKCT-ELPH/ELPH-NQS suite "
-            "for H2_n plus N2/O2/C2/NH3/H2O/H2S/C2H4O/C6H6."
+            "for H2_n plus H2O/H2S/C2/N2/O2/C6H6 and remaining molecules."
         )
     )
     parser.add_argument("--python-bin", default=os.environ.get("PYTHON_BIN", DEFAULT_PYTHON))
