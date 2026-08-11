@@ -13,6 +13,27 @@ CHEBYSHEV_CENTER_EV = 25.0
 CHEBYSHEV_SCALE_EV = 25.0
 
 
+def _cupy_sparse_modules():
+    """Import CuPy sparse support only when the MKCT CuPy backend is requested."""
+    try:
+        import cupy as cp
+        import cupyx.scipy.sparse as cupyx_sp
+        import cupyx.scipy.sparse.linalg as cupyx_spla
+    except ImportError as error:
+        raise RuntimeError(
+            "CuPy MKCT backend requested, but cupy/cupyx is not installed."
+        ) from error
+    try:
+        device_count = cp.cuda.runtime.getDeviceCount()
+    except Exception as error:
+        raise RuntimeError(
+            "CuPy is installed but CUDA runtime initialization failed."
+        ) from error
+    if device_count <= 0:
+        raise RuntimeError("CuPy is installed but no CUDA device is visible.")
+    return cp, cupyx_sp, cupyx_spla
+
+
 @dataclass
 class CFMKCT:
     """Zero-temperature CF-MKCT using a Hermitian Jacobi recurrence.
@@ -61,6 +82,7 @@ class CFMKCT:
     moment_alpha_basis: str = "raw"
     lanczos_scaling: bool = False
     scaling_safety: float = 1e-8
+    backend: str = "cupy"
     lanczos_center: float = field(init=False, default=0.0)
     lanczos_scale: float = field(init=False, default=1.0)
 
@@ -82,6 +104,39 @@ class CFMKCT:
         if not self.dip_sp_XYZ or any(mu.shape != self.H.shape
                                      for mu in self.dip_sp_XYZ):
             raise ValueError("Dipoles must be nonempty and match H.")
+        self.backend = str(self.backend).lower()
+        if self.backend not in {"scipy", "cupy", "auto"}:
+            raise ValueError("MKCT backend must be 'scipy', 'cupy', or 'auto'.")
+        self.actual_backend = "scipy"
+        self._cp = None
+        self._cupyx_spla = None
+        self._backend_h = self.H
+        self._backend_dipoles = self.dip_sp_XYZ
+        self._backend_psi0 = self.psi0
+        if self.backend in {"cupy", "auto"}:
+            try:
+                cp, cupyx_sp, cupyx_spla = _cupy_sparse_modules()
+                device_index = cp.cuda.runtime.getDevice()
+                props = cp.cuda.runtime.getDeviceProperties(device_index)
+                raw_name = props.get("name", "unknown") if hasattr(props, "get") else "unknown"
+                device_name = raw_name.decode() if isinstance(raw_name, bytes) else raw_name
+                self._cp = cp
+                self._cupyx_spla = cupyx_spla
+                self._backend_h = cupyx_sp.csr_matrix(self.H)
+                self._backend_dipoles = [
+                    cupyx_sp.csr_matrix(mu) for mu in self.dip_sp_XYZ
+                ]
+                self._backend_psi0 = cp.asarray(self.psi0)
+                self.actual_backend = "cupy"
+                print(
+                    "CF-MKCT backend: "
+                    f"CuPy CUDA device cuda:{device_index} ({device_name})."
+                )
+            except RuntimeError as error:
+                print(
+                    "CuPy requested for CF-MKCT but unavailable; "
+                    f"fallback to SciPy/NumPy: {error}"
+                )
         if self.UCMC and self.UCMC_low_cutoff is not None:
             if self.UCMC_low_cutoff < 1:
                 raise ValueError("UCMC_low_cutoff must be positive.")
@@ -101,17 +156,37 @@ class CFMKCT:
         if self.scaling_safety < 0:
             raise ValueError("scaling_safety must be nonnegative.")
 
+    def _array_module(self, array):
+        if self.actual_backend == "cupy" and isinstance(array, self._cp.ndarray):
+            return self._cp
+        return np
+
+    def _to_numpy(self, array):
+        if self.actual_backend == "cupy" and isinstance(array, self._cp.ndarray):
+            return self._cp.asnumpy(array)
+        return np.asarray(array)
+
+    def _to_float(self, value):
+        if self.actual_backend == "cupy" and isinstance(value, self._cp.ndarray):
+            value = value.get()
+        return float(np.real(value))
+
+    def _matvec(self, vector):
+        return self._backend_h @ vector
+
     def build_phi(self) -> list[np.ndarray]:
         """Build centered dipole-excited states, excluding the elastic line."""
         self.phis = []
         weights = []
-        for index, dipole in enumerate(self.dip_sp_XYZ):
-            mu_psi = dipole @ self.psi0
-            phi = np.asarray(
-                mu_psi - np.vdot(self.psi0, mu_psi) * self.psi0,
-                dtype=np.complex128,
+        psi0 = self._backend_psi0
+        xp = self._array_module(psi0)
+        for index, dipole in enumerate(self._backend_dipoles):
+            mu_psi = dipole @ psi0
+            phi = xp.asarray(
+                mu_psi - xp.vdot(psi0, mu_psi) * psi0,
+                dtype=xp.complex128,
             )
-            weight = float(np.real(np.vdot(phi, phi)))
+            weight = self._to_float(xp.vdot(phi, phi))
             if weight <= self.norm_tol:
                 raise ValueError(f"Centered dipole state {index} has near-zero norm.")
             self.phis.append(phi)
@@ -123,48 +198,53 @@ class CFMKCT:
 
     def _chebyshev_moments(self, krylov_state, count, E_c, L):
         """Calculate known moments q_n=<T_n((H-E0-E_c)/L)>."""
-        moments = np.empty(count, dtype=np.complex128)
+        xp = self._array_module(krylov_state)
+        moments = xp.empty(count, dtype=xp.complex128)
         moments[0] = 1.0
         if count == 1:
-            return moments
+            return np.real_if_close(self._to_numpy(moments), tol=1000)
 
         # Calculate first Chebyshev state and associated moment
         q1_state = (
-            self.H @ krylov_state - (self.E0 + E_c) * krylov_state
+            self._matvec(krylov_state) - (self.E0 + E_c) * krylov_state
         ) / L
-        moments[1] = np.vdot(krylov_state, q1_state)
+        moments[1] = xp.vdot(krylov_state, q1_state)
 
         # Chebyshev Reccurance
         previous, current = krylov_state, q1_state
         for index in range(2, count):
-            following = 2.0 * (self.H @ current - (self.E0 + E_c) * current) / L
+            following = 2.0 * (
+                self._matvec(current) - (self.E0 + E_c) * current
+            ) / L
             following -= previous
-            moments[index] = np.vdot(krylov_state, following)
+            moments[index] = xp.vdot(krylov_state, following)
             previous, current = current, following
-        return np.real_if_close(moments, tol=1000)
+        return np.real_if_close(self._to_numpy(moments), tol=1000)
 
     def _monomial_moments(self, krylov_state, count):
         """Calculate raw moments m_n=<q|(H-E0)^n|q>."""
-        moments = np.empty(count, dtype=np.complex128)
+        xp = self._array_module(krylov_state)
+        moments = xp.empty(count, dtype=xp.complex128)
         current = krylov_state.copy()
         for index in range(count):
-            moments[index] = np.vdot(krylov_state, current)
+            moments[index] = xp.vdot(krylov_state, current)
             if index != count - 1:
-                current = self.H @ current - self.E0 * current
-        return np.real_if_close(moments, tol=1000)
+                current = self._matvec(current) - self.E0 * current
+        return np.real_if_close(self._to_numpy(moments), tol=1000)
 
     def _scaled_monomial_moments(self, krylov_state, count, center, scale):
         """Calculate moments of x=(H-E0-center)/scale."""
-        moments = np.empty(count, dtype=np.complex128)
+        xp = self._array_module(krylov_state)
+        moments = xp.empty(count, dtype=xp.complex128)
         current = krylov_state.copy()
         for index in range(count):
-            moments[index] = np.vdot(krylov_state, current)
+            moments[index] = xp.vdot(krylov_state, current)
             if index != count - 1:
                 current = self._scaled_operator(current, center, scale)
-        return np.real_if_close(moments, tol=1000)
+        return np.real_if_close(self._to_numpy(moments), tol=1000)
 
     def _scaled_operator(self, vector, center, scale):
-        return (self.H @ vector - (self.E0 + center) * vector) / scale
+        return (self._matvec(vector) - (self.E0 + center) * vector) / scale
 
     def _resolve_lanczos_scaling(self):
         """Choose an affine scaling for G=H-E0 from sparse spectral bounds."""
@@ -172,6 +252,13 @@ class CFMKCT:
             eigenvalues = np.linalg.eigvalsh(self.H.toarray())
             low = float(eigenvalues[0] - self.E0)
             high = float(eigenvalues[-1] - self.E0)
+        elif self.actual_backend == "cupy":
+            low = float(self._cp.asnumpy(self._cupyx_spla.eigsh(
+                self._backend_h, k=1, which="SA", return_eigenvectors=False
+            ))[0] - self.E0)
+            high = float(self._cp.asnumpy(self._cupyx_spla.eigsh(
+                self._backend_h, k=1, which="LA", return_eigenvectors=False
+            ))[0] - self.E0)
         else:
             low = float(spla.eigsh(
                 self.H, k=1, which="SA", return_eigenvectors=False
@@ -448,10 +535,11 @@ class CFMKCT:
                 self.lanczos_center, self.lanczos_scale = 0.0, 1.0
 
             for phi, weight in zip(self.phis, self.C0s):
+                xp = self._array_module(phi)
                 q = phi / np.sqrt(weight)
-                q_previous = np.zeros_like(q)
+                q_previous = xp.zeros_like(q)
                 beta_previous = 0.0
-                basis = np.empty((self.N_cutoff, q.size), dtype=np.complex128)
+                basis = xp.empty((self.N_cutoff, q.size), dtype=xp.complex128)
                 moments = []
                 beta_values = []
                 raw_moments = None
@@ -479,7 +567,7 @@ class CFMKCT:
                         )
                         residual -= beta_previous * q_previous
                     else:
-                        residual = self.H @ q - self.E0 * q - beta_previous * q_previous
+                        residual = self._matvec(q) - self.E0 * q - beta_previous * q_previous
                     if self.moment_alpha:
                         if self.moment_alpha_basis == "chebyshev":
                             # Chebyshev moments stay bounded for the scaled
@@ -492,7 +580,7 @@ class CFMKCT:
                             # normalized Krylov polynomial q_n=sum_j c_j G^j q_0.
                             moment = self._alpha_from_moments(current_poly, raw_moments)
                     else:
-                        moment = float(np.real(np.vdot(q, residual)))  # n-th energy moment Ω_n = <q_n|H|q_n>
+                        moment = self._to_float(xp.vdot(q, residual))  # n-th energy moment Ω_n = <q_n|H|q_n>
                     residual -= moment * q
                     if (
                         self.reorthogonalize
@@ -504,7 +592,7 @@ class CFMKCT:
                         residual -= (
                             active_basis.conj() @ residual
                         ) @ active_basis
-                    beta = float(np.linalg.norm(residual))  # coupling strength β_n = ||r_n||
+                    beta = self._to_float(xp.linalg.norm(residual))  # coupling strength β_n = ||r_n||
                     moments.append(self.lanczos_center + self.lanczos_scale * moment)
                     if beta <= self.norm_tol or len(moments) == self.N_cutoff:
                         break

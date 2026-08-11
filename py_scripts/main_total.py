@@ -119,6 +119,16 @@ def parse_args():
         default="auto",
         help="Torch device for electronic NQS training; auto uses CUDA when available.",
     )
+    parser.add_argument(
+        "--nqs-moments-device",
+        choices=("auto", "cpu", "cupy", "torch_cpu", "cuda"),
+        default="cupy",
+        help=(
+            "Backend for electronic NQS KPM moment/artifact export. "
+            "Default cupy uses CUDA sparse matvecs when CuPy is available, "
+            "then falls back inside the moments backend if needed."
+        ),
+    )
     parser.add_argument("--nqs-train-epochs", type=int, default=3000)
     parser.add_argument("--nqs-seed", type=int, default=111)
     parser.add_argument("--nqs-lr", type=float, default=0.001)
@@ -146,6 +156,15 @@ def parse_args():
         help=(
             "Per-mode maximum phonon occupations after Huang-Rhys filtering. "
             "Default 3 gives four local levels, compatible with VMC qubit labels."
+        ),
+    )
+    parser.add_argument(
+        "--mkct-backend",
+        choices=("scipy", "cupy", "auto"),
+        default="cupy",
+        help=(
+            "Backend for exact MKCT sparse ground-state solves and Lanczos "
+            "matvecs. Default cupy keeps the MKCT hot loop on CUDA when available."
         ),
     )
     parser.add_argument("--electron-phonon-couplings", default=None)
@@ -726,6 +745,9 @@ def main():
         print("ELPH-NQS VMC backend selected; enabling qubit phonon labels.")
         args.elph_nqs_qubit_phonons = True
     args.resolved_nqs_device = resolve_torch_training_device(args.nqs_device)
+    args.resolved_nqs_moments_device = (
+        "cupy" if args.nqs_moments_device == "auto" else args.nqs_moments_device
+    )
     args.resolved_elph_vmc_training_device = resolve_torch_training_device(
         args.elph_vmc_training_device
     )
@@ -733,6 +755,10 @@ def main():
         "Resolved Torch training devices: "
         f"electronic_nqs={args.resolved_nqs_device}, "
         f"elph_vmc={args.resolved_elph_vmc_training_device}."
+    )
+    print(
+        "Resolved KPM moment backend: "
+        f"electronic_nqs_moments={args.resolved_nqs_moments_device}."
     )
     args.molecule_root = "molecules"
     args.output_root = str(Path(args.result_root) / run_label_tag(args.run_label))
@@ -860,7 +886,7 @@ def main():
         "-NOM",
         "0",
         "-device",
-        args.resolved_nqs_device,
+        args.resolved_nqs_moments_device,
         "-o",
         str(nqs_root),
         "-m",
@@ -1228,6 +1254,7 @@ def main():
             n_points=args.n_points,
             use_nqs=False,
             cutoff_tolerance=args.spectral_convergence,
+            mkct_backend=args.mkct_backend,
         )
         workflow_timings["MKCT spectrum"] = time.perf_counter() - start
 
@@ -1240,6 +1267,7 @@ def main():
             n_points=args.n_points,
             use_nqs=True,
             cutoff_tolerance=args.spectral_convergence,
+            mkct_backend=args.mkct_backend,
         )
         workflow_timings["MKCT-NQS spectrum"] = time.perf_counter() - start
 

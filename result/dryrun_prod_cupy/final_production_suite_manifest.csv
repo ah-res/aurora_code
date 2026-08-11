@@ -1,0 +1,13 @@
+index,molecule,active_electrons,active_orbitals,nqs_profile,hr_cutoff,run_exact_elph,status,returncode,seconds,run_label,log_file
+1,H2_1,2,2,adaptive,0.01,True,ok,0,0.000168,final_prod_H2_1_2e_2o_adaptive,result/logs/dryrun_prod_cupy/001_final_prod_H2_1_2e_2o_adaptive.log
+2,H2_2,4,4,adaptive,0.01,True,ok,0,0.000146,final_prod_H2_2_4e_4o_adaptive,result/logs/dryrun_prod_cupy/002_final_prod_H2_2_4e_4o_adaptive.log
+3,H2_3,6,6,adaptive,0.01,True,ok,0,0.000157,final_prod_H2_3_6e_6o_adaptive,result/logs/dryrun_prod_cupy/003_final_prod_H2_3_6e_6o_adaptive.log
+4,H2_4,8,8,adaptive,0.01,True,ok,0,0.000183,final_prod_H2_4_8e_8o_adaptive,result/logs/dryrun_prod_cupy/004_final_prod_H2_4_8e_8o_adaptive.log
+5,N2,10,8,old,0.01,True,ok,0,0.000152,final_prod_N2_10e_8o_old,result/logs/dryrun_prod_cupy/005_final_prod_N2_10e_8o_old.log
+6,O2,12,8,old,0.01,True,ok,0,0.000147,final_prod_O2_12e_8o_old,result/logs/dryrun_prod_cupy/006_final_prod_O2_12e_8o_old.log
+7,C2,8,8,old,0.01,True,ok,0,0.000143,final_prod_C2_8e_8o_old,result/logs/dryrun_prod_cupy/007_final_prod_C2_8e_8o_old.log
+8,NH3,8,7,old,0.1,True,ok,0,0.000141,final_prod_NH3_8e_7o_old,result/logs/dryrun_prod_cupy/008_final_prod_NH3_8e_7o_old.log
+9,H2O,8,6,old,0.01,True,ok,0,0.000139,final_prod_H2O_8e_6o_old,result/logs/dryrun_prod_cupy/009_final_prod_H2O_8e_6o_old.log
+10,H2S,8,6,old,0.01,True,ok,0,0.000142,final_prod_H2S_8e_6o_old,result/logs/dryrun_prod_cupy/010_final_prod_H2S_8e_6o_old.log
+11,C2H4O,18,16,old,0.1,True,ok,0,0.000140,final_prod_C2H4O_18e_16o_old,result/logs/dryrun_prod_cupy/011_final_prod_C2H4O_18e_16o_old.log
+12,C6H6,6,6,old,0.1,True,ok,0,0.000144,final_prod_C6H6_6e_6o_old,result/logs/dryrun_prod_cupy/012_final_prod_C6H6_6e_6o_old.log

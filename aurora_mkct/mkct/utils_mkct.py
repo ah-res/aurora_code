@@ -24,12 +24,64 @@ from aurora_mkct.elph import (
     phonon_basis,
 )
 from aurora_mkct.filenames import elph_nqs_artifact_name, nqs_artifact_name
-from aurora_mkct.mkct.mkctpy import CFMKCT
+from aurora_mkct.mkct.mkctpy import CFMKCT, _cupy_sparse_modules
 
 
 HARTREE_TO_EV = 27.211386245988
 CUTOFF_START = 10
 CUTOFF_STEP = 20
+
+
+def _solve_sparse_ground_state(
+    hamiltonian,
+    *,
+    backend: str = "cupy",
+    v0=None,
+    tol: float = 0.0,
+    maxiter: int | None = None,
+    label: str = "MKCT ground state",
+):
+    """Solve the lowest sparse eigenpair with CuPy when available."""
+    backend = str(backend).lower()
+    if backend not in {"scipy", "cupy", "auto"}:
+        raise ValueError("ground-state backend must be 'scipy', 'cupy', or 'auto'.")
+    hamiltonian = sp.csr_matrix(hamiltonian, dtype=np.complex128)
+    if backend in {"cupy", "auto"}:
+        try:
+            cp, cupyx_sp, cupyx_spla = _cupy_sparse_modules()
+            device_index = cp.cuda.runtime.getDevice()
+            print(f"Solving {label} with CuPy/cupyx on cuda:{device_index}.")
+            gpu_hamiltonian = cupyx_sp.csr_matrix(hamiltonian)
+            gpu_v0 = None if v0 is None else cp.asarray(v0, dtype=cp.complex128)
+            values, vectors = cupyx_spla.eigsh(
+                gpu_hamiltonian,
+                k=1,
+                which="SA",
+                v0=gpu_v0,
+                tol=tol,
+                maxiter=maxiter,
+            )
+            state = cp.asnumpy(vectors[:, 0])
+            energy = cp.asnumpy(values)[0].item()
+            cp.cuda.Stream.null.synchronize()
+            cp.get_default_memory_pool().free_all_blocks()
+            cp.get_default_pinned_memory_pool().free_all_blocks()
+            return state, energy, "cupy"
+        except RuntimeError as error:
+            print(
+                f"CuPy requested for {label} but unavailable; "
+                f"fallback to SciPy/ARPACK: {error}"
+            )
+    print(f"Solving {label} with SciPy/ARPACK.")
+    energies, states = spla.eigsh(
+        hamiltonian,
+        k=1,
+        which="SA",
+        v0=v0,
+        tol=tol,
+        maxiter=maxiter,
+    )
+    return states[:, 0], energies[0].item(), "scipy"
 
 
 def _encoder_digest(phonon_encoders):
@@ -221,6 +273,7 @@ def load_mkct_data(
     use_nqs: bool = False,
     elph_nqs: bool = False,
     elph_nqs_artifact_variant=None,
+    ground_backend: str = "cupy",
 ):
     """Load CF-MKCT operators and its selected exact or neural state.
 
@@ -279,22 +332,30 @@ def load_mkct_data(
         return hamiltonian, dipoles, ground_state, float(np.real(metadata[0]))
 
     # Solve the ground state inside the standalone zero-temperature CF-MKCT path.
-    energies, states = spla.eigsh(hamiltonian, k=1, which="SA")
-    return hamiltonian, dipoles, states[:, 0], energies[0].item()
+    ground_state, ground_energy, _ = _solve_sparse_ground_state(
+        hamiltonian,
+        backend=ground_backend,
+        label="electronic MKCT ground state",
+    )
+    return hamiltonian, dipoles, ground_state, ground_energy
 
 
-def _electron_phonon_ground_guess(electronic_hamiltonian, phonon_dimension):
+def _electron_phonon_ground_guess(
+    electronic_hamiltonian, phonon_dimension, ground_backend: str = "cupy"
+):
     """Build an electronic-ground-state times phonon-vacuum eigsh guess."""
-    electronic_energies, electronic_states = spla.eigsh(
-        electronic_hamiltonian, k=1, which="SA"
+    electronic_state, electronic_energy, _ = _solve_sparse_ground_state(
+        electronic_hamiltonian,
+        backend=ground_backend,
+        label="electronic ELPH initial-guess ground state",
     )
     phonon_vacuum = np.zeros(int(phonon_dimension), dtype=np.complex128)
     phonon_vacuum[0] = 1.0
-    guess = np.kron(electronic_states[:, 0], phonon_vacuum)
+    guess = np.kron(electronic_state, phonon_vacuum)
     norm = np.linalg.norm(guess)
     if norm == 0:
         raise ValueError("Electron-phonon ground-state initial guess is zero.")
-    return guess / norm, electronic_energies[0].item()
+    return guess / norm, electronic_energy
 
 
 def _encoded_product_vacuum_for_basis(basis, phonon_encoders):
@@ -691,6 +752,7 @@ def load_mkct_elph_data(
     elph_nqs_artifact_variant=None,
     eigsh_tol: float = 1e-6,
     eigsh_maxiter: int | None = 1000,
+    ground_backend: str = "cupy",
 ):
     """Load electronic data, build elph Hamiltonian, and extend dipoles."""
     if use_nqs:
@@ -727,28 +789,30 @@ def load_mkct_elph_data(
 
     # Warm-start ARPACK from |electronic ground state> ⊗ |phonon vacuum>.
     initial_state, _ = _electron_phonon_ground_guess(
-        electronic_hamiltonian, phonon_dimension
+        electronic_hamiltonian,
+        phonon_dimension,
+        ground_backend=ground_backend,
     )
     started = time.perf_counter()
     print(
         "Solving MKCT-ELPH ground state "
         f"(dim={hamiltonian.shape[0]}, tol={eigsh_tol}, "
-        f"maxiter={eigsh_maxiter})..."
+        f"maxiter={eigsh_maxiter}, backend={ground_backend})..."
     )
-    energies, states = spla.eigsh(
+    ground_state, ground_energy, actual_backend = _solve_sparse_ground_state(
         hamiltonian,
-        k=1,
-        which="SA",
+        backend=ground_backend,
         v0=initial_state,
         tol=eigsh_tol,
         maxiter=eigsh_maxiter,
+        label="MKCT-ELPH ground state",
     )
     print(
         "MKCT-ELPH ground state solved "
         f"in {time.perf_counter() - started:.3f} s; "
-        f"E0 = {energies[0].item():.12f}"
+        f"E0 = {ground_energy:.12f}; backend={actual_backend}"
     )
-    return hamiltonian, dipoles, states[:, 0], energies[0].item()
+    return hamiltonian, dipoles, ground_state, ground_energy
 
 
 def _normalized_spectrum(mkct, omega_grid, broadening, profile):
@@ -816,6 +880,7 @@ def cfmkct_autocutoff(
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
+    mkct_backend: str = "cupy",
 ):
     """Select ``N`` by the convergence procedure used in MKCT.pdf.
 
@@ -847,17 +912,21 @@ def cfmkct_autocutoff(
     selected_model = None
     selected_result = None
     selected_intensity = None
+    model = CFMKCT(
+        H=hamiltonian,
+        dip_sp_XYZ=dipoles,
+        N_cutoff=limit,
+        psi0=ground_state,
+        E0=ground_energy,
+        moment_alpha=moment_alpha,
+        moment_alpha_basis=moment_alpha_basis,
+        lanczos_scaling=lanczos_scaling,
+        backend=mkct_backend,
+    )
     for order in candidates:
-        model = CFMKCT(
-            H=hamiltonian,
-            dip_sp_XYZ=dipoles,
-            N_cutoff=order,
-            psi0=ground_state,
-            E0=ground_energy,
-            moment_alpha=moment_alpha,
-            moment_alpha_basis=moment_alpha_basis,
-            lanczos_scaling=lanczos_scaling,
-        )
+        model.N_cutoff = int(order)
+        model.moments_list = []
+        model.betas = []
         result, intensity = _normalized_spectrum(
             model, omega_grid, broadening, profile
         )
@@ -912,6 +981,7 @@ def MKCT_AS(
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
+    mkct_backend: str = "cupy",
 ):
     """Compute a normalized frequency-domain MKCT absorption spectrum.
 
@@ -948,6 +1018,8 @@ def MKCT_AS(
             basis for the optional moment-derived alpha calculation.
         lanczos_scaling: Run Lanczos internally on a scaled shifted Hamiltonian
             and map the Jacobi coefficients back to Hartree units.
+        mkct_backend: ``"cupy"``, ``"auto"``, or ``"scipy"`` backend for
+            sparse ground-state solves and CF-MKCT sparse matvec recurrences.
 
     Returns:
         The excitation-energy grid in eV and peak-normalized isotropic spectrum.
@@ -970,10 +1042,14 @@ def MKCT_AS(
             elph_nqs_artifact_variant=elph_nqs_artifact_variant,
             eigsh_tol=elph_eigsh_tol,
             eigsh_maxiter=elph_eigsh_maxiter,
+            ground_backend=mkct_backend,
         )
     else:
         ham_sp, dip_sp_XYZ, psi0, e_gs = load_mkct_data(
-            data_name, path_root=path_root, use_nqs=use_nqs
+            data_name,
+            path_root=path_root,
+            use_nqs=use_nqs,
+            ground_backend=mkct_backend,
         )
     # CF-MKCT operates in Hartree units; its public grid and broadening use eV.
     x_energy = np.linspace(0.0, float(XLIM), int(n_points))
@@ -993,6 +1069,7 @@ def MKCT_AS(
             moment_alpha=moment_alpha,
             moment_alpha_basis=moment_alpha_basis,
             lanczos_scaling=lanczos_scaling,
+            mkct_backend=mkct_backend,
         )
         print(f"CF-MKCT selected N_cutoff = {N_cutoff}")
     else:
@@ -1006,6 +1083,7 @@ def MKCT_AS(
             moment_alpha=moment_alpha,
             moment_alpha_basis=moment_alpha_basis,
             lanczos_scaling=lanczos_scaling,
+            backend=mkct_backend,
         )
         result, intensity = _normalized_spectrum(
             mkct, omega_grid, broadening, profile
@@ -1053,6 +1131,8 @@ def MKCT_AS(
             "lanczos_scaling": bool(lanczos_scaling),
             "lanczos_center": float(mkct.lanczos_center),
             "lanczos_scale": float(mkct.lanczos_scale),
+            "mkct_backend": mkct_backend,
+            "mkct_actual_backend": getattr(mkct, "actual_backend", "scipy"),
             "workflow": _mkct_workflow_tag(use_nqs, electron_phonon_coupling),
             "elph_nqs_artifact_variant": (
                 elph_nqs_artifact_variant if electron_phonon_coupling else None

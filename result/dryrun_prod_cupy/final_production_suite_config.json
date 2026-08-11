@@ -1,0 +1,146 @@
+{
+  "args": {
+    "backend": "pyscf",
+    "basis": "sto-3g",
+    "dry_run": true,
+    "elph_coupling_model": "diagonal",
+    "elph_encoder_backend": "cupy",
+    "elph_encoder_macroiterations": 50,
+    "elph_encoder_strategy": "svd",
+    "elph_nqs_backend": "vmc",
+    "elph_nqs_hidden_size": 16,
+    "elph_nqs_lr": 0.001,
+    "elph_nqs_max_enumerated_dim": 1000000000,
+    "elph_nqs_seed": 0,
+    "elph_nqs_train_epochs": 3000,
+    "elph_qubit_ground_backend": "cupy",
+    "elph_qubit_mkct_cutoff": 70,
+    "elph_qubit_pauli_chunk_size": "auto",
+    "elph_qubit_pauli_materializer": "direct",
+    "elph_qubit_pauli_memory_fraction": 0.1,
+    "elph_qubit_pauli_memory_limit_gb": 8.0,
+    "elph_vmc_exact_init_epochs": 1000,
+    "elph_vmc_max_export_dim": 1000000000,
+    "elph_vmc_optimizer": "adam",
+    "elph_vmc_output_freq": 50,
+    "elph_vmc_phonon_parameterization": "modewise",
+    "elph_vmc_train_epochs": 3000,
+    "elph_vmc_training_device": "cuda",
+    "encoded_full_phonon_levels": 8,
+    "encoded_phonon_levels": 4,
+    "extra_main_total_arg": [],
+    "include_h2_chain": true,
+    "log_root": "result/logs/dryrun_prod_cupy",
+    "n_hid": 64,
+    "n_hid_phase": 128,
+    "n_layer": 1,
+    "n_layer_phase": 1,
+    "n_points": 1000,
+    "nqs_device": "cuda",
+    "nqs_lr": 0.001,
+    "nqs_lr_lut": 0.001,
+    "nqs_moments_device": "cupy",
+    "nqs_profiles": "old",
+    "nqs_save_freq": -1,
+    "nqs_seed": 111,
+    "nqs_train_epochs": 3000,
+    "phonon_cutoffs": "7",
+    "python_bin": "/home/ah494165/miniforge3/envs/KPNQS/bin/python",
+    "result_root": "result/dryrun_prod_cupy",
+    "retrain_elph_nqs": true,
+    "retrain_nqs": true,
+    "run_label_prefix": "final_prod",
+    "run_naqs_joint_elph": false,
+    "spectral_convergence": 0.001,
+    "xlim": 50.0
+  },
+  "created_at": "2026-08-11T05:46:29+0100",
+  "jobs": 12,
+  "molecules": [
+    {
+      "active_electrons": 2,
+      "active_orbitals": 2,
+      "h2_chain": true,
+      "hr_cutoff": 0.01,
+      "name": "H2_1"
+    },
+    {
+      "active_electrons": 4,
+      "active_orbitals": 4,
+      "h2_chain": true,
+      "hr_cutoff": 0.01,
+      "name": "H2_2"
+    },
+    {
+      "active_electrons": 6,
+      "active_orbitals": 6,
+      "h2_chain": true,
+      "hr_cutoff": 0.01,
+      "name": "H2_3"
+    },
+    {
+      "active_electrons": 8,
+      "active_orbitals": 8,
+      "h2_chain": true,
+      "hr_cutoff": 0.01,
+      "name": "H2_4"
+    },
+    {
+      "active_electrons": 10,
+      "active_orbitals": 8,
+      "h2_chain": false,
+      "hr_cutoff": 0.01,
+      "name": "N2"
+    },
+    {
+      "active_electrons": 12,
+      "active_orbitals": 8,
+      "h2_chain": false,
+      "hr_cutoff": 0.01,
+      "name": "O2"
+    },
+    {
+      "active_electrons": 8,
+      "active_orbitals": 8,
+      "h2_chain": false,
+      "hr_cutoff": 0.01,
+      "name": "C2"
+    },
+    {
+      "active_electrons": 8,
+      "active_orbitals": 7,
+      "h2_chain": false,
+      "hr_cutoff": 0.1,
+      "name": "NH3"
+    },
+    {
+      "active_electrons": 8,
+      "active_orbitals": 6,
+      "h2_chain": false,
+      "hr_cutoff": 0.01,
+      "name": "H2O"
+    },
+    {
+      "active_electrons": 8,
+      "active_orbitals": 6,
+      "h2_chain": false,
+      "hr_cutoff": 0.01,
+      "name": "H2S"
+    },
+    {
+      "active_electrons": 18,
+      "active_orbitals": 16,
+      "h2_chain": false,
+      "hr_cutoff": 0.1,
+      "name": "C2H4O"
+    },
+    {
+      "active_electrons": 6,
+      "active_orbitals": 6,
+      "h2_chain": false,
+      "hr_cutoff": 0.1,
+      "name": "C6H6"
+    }
+  ],
+  "root": "/home/ah494165/KPNQS"
+}

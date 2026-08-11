@@ -84,7 +84,7 @@ def _run_moments(molecule_fname="molecules/H2",
          presolveH=False,
          overwrite_pauli_hamiltonian=True,
 
-         device="torch_cpu",
+         device="cupy",
          verbose=False,
          seed=-1):
 
@@ -474,7 +474,7 @@ def get_parser(molecule='molecules/H2',
 
                restrict_H=True,
                reset_opt=False,
-               device="torch_cpu",
+               device="cupy",
                verbose=False,
                seed=-1
                ):
@@ -607,7 +607,7 @@ def get_parser(molecule='molecules/H2',
                         help='Training seed.')
 
     parser.add_argument(
-        '-device', choices=['cpu', 'torch_cpu', 'cuda'], default=device,
+        '-device', choices=['cpu', 'cupy', 'torch_cpu', 'cuda'], default=device,
         help='Backend for the KPM correlation-moment recurrence.'
     )
 

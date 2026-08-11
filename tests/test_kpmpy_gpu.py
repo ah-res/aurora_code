@@ -108,6 +108,30 @@ def test_torch_cpu_correlation_moments_matches_reference(
     np.testing.assert_allclose(actual, expected, rtol=1e-12, atol=1e-12)
 
 
+@pytest.mark.parametrize("complex_values", [False, True])
+@pytest.mark.parametrize("center_dipoles", [False, True])
+def test_cupy_request_correlation_moments_matches_reference_or_falls_back(
+        complex_values, center_dipoles, capsys):
+    hamiltonian, dipoles, state = _problem(complex_values)
+    expected = _reference_moments(
+        hamiltonian, dipoles, state, 20, center_dipoles
+    )
+    actual = correlation_moments(
+        hamiltonian,
+        dipoles,
+        state,
+        20,
+        center_dipoles=center_dipoles,
+        device="cupy",
+    )
+    np.testing.assert_allclose(actual, expected, rtol=1e-10, atol=1e-10)
+    output = capsys.readouterr().out
+    assert (
+        "KPM correlation moments backend: CuPy CUDA device" in output
+        or "CuPy requested for KPM correlation moments but unavailable" in output
+    )
+
+
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is unavailable")
 @pytest.mark.parametrize("complex_values", [False, True])
 @pytest.mark.parametrize("center_dipoles", [False, True])

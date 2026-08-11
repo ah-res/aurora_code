@@ -44,6 +44,85 @@ def _correlation_moments_cpu(H_tilde, dips, psi0, n_moments,
     return moments
 
 
+def _cupy_modules():
+    """Import CuPy sparse modules only when the CuPy backend is requested."""
+    try:
+        import cupy as cp
+        import cupyx.scipy.sparse as cupyx_sp
+    except ImportError as error:
+        raise RuntimeError(
+            "CuPy correlation-moment backend requested, but cupy/cupyx is not "
+            "installed."
+        ) from error
+    try:
+        device_count = cp.cuda.runtime.getDeviceCount()
+    except Exception as error:
+        raise RuntimeError(
+            "CuPy is installed but CUDA runtime initialization failed."
+        ) from error
+    if device_count <= 0:
+        raise RuntimeError("CuPy is installed but no CUDA device is visible.")
+    return cp, cupyx_sp
+
+
+def _correlation_moments_cupy(H_tilde, dips, psi0, n_moments,
+                              center_dipoles=True):
+    """Compute correlation moments with CuPy sparse matvecs on CUDA."""
+    cp, cupyx_sp = _cupy_modules()
+    device_index = cp.cuda.runtime.getDevice()
+    props = cp.cuda.runtime.getDeviceProperties(device_index)
+    raw_name = props.get("name", "unknown") if hasattr(props, "get") else "unknown"
+    device_name = raw_name.decode() if isinstance(raw_name, bytes) else raw_name
+    print(
+        "KPM correlation moments backend: "
+        f"CuPy CUDA device cuda:{device_index} ({device_name})."
+    )
+
+    psi0 = np.asarray(psi0).reshape(-1)
+    dtype = np.result_type(
+        H_tilde.dtype,
+        psi0.dtype,
+        *(dip.dtype for dip in dips),
+    )
+    hamiltonian = cupyx_sp.csr_matrix(sp.csr_matrix(H_tilde, dtype=dtype))
+    psi = cp.asarray(psi0, dtype=dtype)
+    psi = psi / cp.linalg.norm(psi)
+
+    dipole_states = []
+    for dip in dips:
+        dipole = cupyx_sp.csr_matrix(sp.csr_matrix(dip, dtype=dtype))
+        dipole_states.append(dipole @ psi)
+        del dipole
+    a0 = cp.stack(dipole_states, axis=1)
+
+    if center_dipoles:
+        expectations = cp.conjugate(psi) @ a0
+        a0 = a0 - psi[:, None] * expectations[None, :]
+
+    a1 = hamiltonian @ a0
+    moments = cp.empty((len(dips), n_moments), dtype=dtype)
+    moments[:, 0] = cp.sum(cp.conjugate(a0) * a0, axis=0)
+    moments[:, 1] = cp.sum(cp.conjugate(a0) * a1, axis=0)
+
+    previous, current = a0, a1
+    for i in range(1, n_moments // 2):
+        following = 2. * (hamiltonian @ current) - previous
+        previous, current = current, following
+        moments[:, 2*i] = (
+            2. * cp.sum(cp.conjugate(previous) * previous, axis=0)
+            - moments[:, 0]
+        )
+        moments[:, 2*i+1] = (
+            2. * cp.sum(cp.conjugate(current) * previous, axis=0)
+            - moments[:, 1]
+        )
+    result = cp.asnumpy(moments)
+    cp.cuda.Stream.null.synchronize()
+    cp.get_default_memory_pool().free_all_blocks()
+    cp.get_default_pinned_memory_pool().free_all_blocks()
+    return result
+
+
 def _to_torch_csr(matrix, dtype, device):
     """Transfer a SciPy sparse matrix to a Torch CSR tensor."""
     matrix = sp.csr_matrix(matrix)
@@ -79,9 +158,20 @@ def _torch_device_label(device):
 
 
 def correlation_moments(H_tilde, dips, psi0, n_moments,
-                        center_dipoles=True, device="torch_cpu"):
-    """Compute moments with NumPy CPU, Torch CPU, or Torch CUDA operations."""
+                        center_dipoles=True, device="cupy"):
+    """Compute moments with NumPy, CuPy, Torch CPU, or Torch CUDA operations."""
     requested_device = device
+    if isinstance(device, str) and device.lower() == "cupy":
+        try:
+            return _correlation_moments_cupy(
+                H_tilde, dips, psi0, n_moments, center_dipoles
+            )
+        except RuntimeError as error:
+            print(
+                "CuPy requested for KPM correlation moments but unavailable; "
+                f"fallback to Torch CUDA/CPU path: {error}"
+            )
+            device = "cuda"
     use_torch_cpu = isinstance(device, str) and device.lower() == "torch_cpu"
     device = torch.device("cpu" if use_torch_cpu else device)
     if device.type == "cuda" and not torch.cuda.is_available():
@@ -98,7 +188,7 @@ def correlation_moments(H_tilde, dips, psi0, n_moments,
     if device.type != "cuda" and not use_torch_cpu:
         raise ValueError(
             f"Unsupported correlation-moment device {device}; use 'cpu', "
-            "'torch_cpu', or 'cuda'."
+            "'cupy', 'torch_cpu', or 'cuda'."
         )
     print(
         "KPM correlation moments backend: "
@@ -169,7 +259,7 @@ class KPM:
     info: bool=True
     seed: int=42
     lorentz_lambda: float=3. 
-    device: str='torch_cpu'
+    device: str='cupy'
 
     def __post_init__(self):
         assert self.N_moments%2 == 0, 'Error: N_moments must be even.'
