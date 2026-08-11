@@ -32,22 +32,30 @@ class MoleculeSpec:
     active_orbitals: int
     hr_cutoff: float
     h2_chain: bool = False
+    run_fci: bool = False
 
 
 REQUESTED_MOLECULES = (
-    MoleculeSpec("H2O", 8, 6, 0.01),
-    MoleculeSpec("H2S", 8, 6, 0.01),
-    MoleculeSpec("C2", 8, 8, 0.01),
-    MoleculeSpec("N2", 10, 8, 0.01),
-    MoleculeSpec("O2", 12, 8, 0.01),
+    MoleculeSpec("H2O", 8, 6, 0.01, run_fci=True),
+    MoleculeSpec("H2S", 8, 6, 0.01, run_fci=True),
+    MoleculeSpec("C2", 8, 8, 0.01, run_fci=True),
+    MoleculeSpec("N2", 10, 8, 0.01, run_fci=True),
+    MoleculeSpec("O2", 12, 8, 0.01, run_fci=True),
     # C6H6 is intentionally not the frozen-core 30e/30o setting.
     MoleculeSpec("C6H6", 6, 6, 0.10),
-    MoleculeSpec("NH3", 8, 7, 0.10),
+    MoleculeSpec("NH3", 8, 7, 0.10, run_fci=True),
     MoleculeSpec("C2H4O", 18, 16, 0.10),
 )
 
 H2_CHAIN = tuple(
-    MoleculeSpec(f"H2_{index}", 2 * index, 2 * index, 0.01, h2_chain=True)
+    MoleculeSpec(
+        f"H2_{index}",
+        2 * index,
+        2 * index,
+        0.01,
+        h2_chain=True,
+        run_fci=True,
+    )
     for index in range(1, 5)
 )
 
@@ -211,6 +219,7 @@ def build_command(
     spec: MoleculeSpec,
     profile: str,
     run_exact_elph: bool,
+    run_fci: bool,
 ) -> tuple[list[str], str]:
     run_label = (
         f"{args.run_label_prefix}_{safe_tag(spec.name)}_"
@@ -242,7 +251,6 @@ def build_command(
         str(args.n_points),
         "--spectral-convergence",
         str(args.spectral_convergence),
-        boolean_flag("run-fci", False),
         boolean_flag("run-mkct", run_exact_elph),
         boolean_flag("run-mkct-nqs", True),
         boolean_flag("run-mkct-elph-qubit", run_exact_elph),
@@ -335,6 +343,8 @@ def build_command(
         "--elph-vmc-phonon-parameterization",
         args.elph_vmc_phonon_parameterization,
     ]
+    if run_fci:
+        command.append("--run-fci")
     command.extend(args.extra_main_total_arg)
     return command, run_label
 
@@ -348,6 +358,7 @@ def write_manifest(path: Path, rows: list[dict]) -> None:
         "active_orbitals",
         "nqs_profile",
         "hr_cutoff",
+        "run_fci",
         "run_exact_elph",
         "status",
         "returncode",
@@ -384,7 +395,8 @@ def main() -> int:
     for spec in molecules:
         profiles = nqs_profiles_for(spec, args.nqs_profiles)
         for profile_index, profile in enumerate(profiles):
-            jobs.append((spec, profile, profile_index == 0))
+            first_profile = profile_index == 0
+            jobs.append((spec, profile, first_profile, spec.run_fci and first_profile))
 
     suite_config = {
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -399,14 +411,21 @@ def main() -> int:
 
     rows = []
     failures = []
-    for index, (spec, profile, run_exact_elph) in enumerate(jobs, start=1):
-        command, run_label = build_command(args, spec, profile, run_exact_elph)
+    for index, (spec, profile, run_exact_elph, run_fci) in enumerate(jobs, start=1):
+        command, run_label = build_command(
+            args,
+            spec,
+            profile,
+            run_exact_elph,
+            run_fci,
+        )
         log_file = log_root / f"{index:03d}_{run_label}.log"
         started = time.perf_counter()
         print(
             f"[{index:03d}/{len(jobs):03d}] {spec.name} "
             f"{spec.active_electrons}e/{spec.active_orbitals}o "
-            f"profile={profile} hr={spec.hr_cutoff} log={log_file}",
+            f"profile={profile} hr={spec.hr_cutoff} fci={run_fci} "
+            f"log={log_file}",
             flush=True,
         )
         quoted_command = " ".join(shlex.quote(part) for part in command)
@@ -446,6 +465,7 @@ def main() -> int:
                 "active_orbitals": spec.active_orbitals,
                 "nqs_profile": profile,
                 "hr_cutoff": spec.hr_cutoff,
+                "run_fci": run_fci,
                 "run_exact_elph": run_exact_elph,
                 "status": status,
                 "returncode": returncode,
