@@ -1,0 +1,12 @@
+stage,seconds
+molecular data,6.710394182
+NQS training,44.395159505
+NQS moment export,6.461068050
+FCI spectrum,0.006914413
+MKCT spectrum,6.644368914
+MKCT-NQS spectrum,0.019696119
+ELPH encoder optimization,10.136801261
+MKCT-ELPH-QUBIT-ENC total,0.393082456
+MKCT-ELPH-QUBIT total,0.450279421
+MKCT-NQS-ELPH encoded total,76.018414012
+MKCT-NQS-ELPH total,96.914678305

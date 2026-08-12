@@ -1,0 +1,2 @@
+C0s,N_cutoff,broadening_ev,build_elapsed_s,data_name,dimension,encoder_file,encoding,encoding_strategy,ground_elapsed_s,ground_energy,ground_residual,n_points,nnz,pauli_chunk_size,pauli_materializer,pauli_memory_fraction,pauli_memory_limit_gb,phonon_cutoffs,phonon_widths,selected_modes,spectrum_elapsed_s,workflow,xlim
+"3.4568660136158806e+00,7.8791664508387971e-01,7.8791664508388637e-01",70,0.0,5.7015339399995355,N2_sto3g_10_8_pyscf,25088,,False,,0.048940368000330636,-107.81731031273317,7.138050822376097e-14,1000,1773184,auto,direct,0.1,8.0,7,3,,0.0,MKCT-ELPH-QUBIT,50.0

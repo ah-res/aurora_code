@@ -1,14 +1,14 @@
 NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
 Lowest energy obtained in single step:
 	Minimum VMC energy : 0.00000 Hartree
-	Minimum local energy : -148.15645 Hartree
+	Minimum local energy : -148.20253 Hartree
 
 Using sliding ave. of 25 steps:
 	Minimum VMC energy : 0.00000 Hartree
-	Minimum local energy : -148.07131 Hartree
-50773/130873600 (0.04%) of basis elements sampled at least once.
+	Minimum local energy : -148.07482 Hartree
+49897/130873600 (0.04%) of basis elements sampled at least once.
 
-FCI subspace (9 samps) : -148.07111 Hartree
+FCI subspace (10 samps) : -148.07233 Hartree
 
 VMC-----
 	Below Hartree-Fock (-148.04558 Hartree) : True

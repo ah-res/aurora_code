@@ -1,0 +1,284 @@
+{
+  "data_name": "C6H6_sto3g_6_6_pyscf",
+  "structure_name": "C6H6",
+  "basis": "sto-3g",
+  "active_electrons": 6,
+  "active_orbitals": 6,
+  "sector_dimension": 400,
+  "elph_info": {
+    "MKCT-ELPH-QUBIT-ENC": {
+      "data_name": "C6H6_sto3g_6_6_pyscf",
+      "workflow": "MKCT-ELPH-QUBIT-ENC",
+      "encoding": true,
+      "encoding_strategy": "svd",
+      "encoder_file": "",
+      "selected_modes": "",
+      "phonon_cutoffs": "7,7,7",
+      "phonon_widths": "2,2,2",
+      "dimension": 25600,
+      "nnz": 1358848,
+      "ground_energy": -228.0181806181572,
+      "ground_residual": 1.4435805152545559e-13,
+      "N_cutoff": 70,
+      "xlim": 50.0,
+      "n_points": 1000,
+      "broadening_ev": 0.0,
+      "pauli_materializer": "direct",
+      "pauli_chunk_size": "auto",
+      "pauli_memory_fraction": 0.1,
+      "pauli_memory_limit_gb": 8.0,
+      "build_elapsed_s": 4.271381407000263,
+      "ground_elapsed_s": 0.10360442500041245,
+      "spectrum_elapsed_s": 0.0,
+      "C0s": "4.8378312244845283e+00,4.7770870798754750e+00,1.4202683026717783e-04"
+    },
+    "MKCT-ELPH-QUBIT": {
+      "data_name": "C6H6_sto3g_6_6_pyscf",
+      "workflow": "MKCT-ELPH-QUBIT",
+      "encoding": false,
+      "encoding_strategy": "",
+      "encoder_file": "",
+      "selected_modes": "",
+      "phonon_cutoffs": "7,7,7",
+      "phonon_widths": "3,3,3",
+      "dimension": 204800,
+      "nnz": 10102784,
+      "ground_energy": -228.01818061815746,
+      "ground_residual": 2.24524966062632e-13,
+      "N_cutoff": 70,
+      "xlim": 50.0,
+      "n_points": 1000,
+      "broadening_ev": 0.0,
+      "pauli_materializer": "direct",
+      "pauli_chunk_size": "auto",
+      "pauli_memory_fraction": 0.1,
+      "pauli_memory_limit_gb": 8.0,
+      "build_elapsed_s": 54.5874203580006,
+      "ground_elapsed_s": 0.31440636699971947,
+      "spectrum_elapsed_s": 0.0,
+      "C0s": "4.8378312245034856e+00,4.7770870798202285e+00,1.4202683026669346e-04"
+    },
+    "MKCT-NQS-ELPH-ENC": {
+      "N_cutoff": 130,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.004329911048580962
+        ],
+        [
+          50,
+          0.00311486404979976
+        ],
+        [
+          70,
+          0.0024707644213720595
+        ],
+        [
+          90,
+          0.0019824371051088896
+        ],
+        [
+          110,
+          0.0012410154806604254
+        ],
+        [
+          130,
+          0.0004432119276251609
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "mkct_backend": "cupy",
+      "mkct_actual_backend": "cupy",
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "mphonon_vmc_enc_f8_r4_hac8f65ba6dca_initloss_normalized_state_exactinit_1000",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "mphonon_vmc_enc_f8_r4_hac8f65ba6dca_initloss_normalized_state_exactinit_1000",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 402.83730467999976,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 82.04320713699963,
+      "elph_nqs_training_history": "./molecules/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hac8f65ba6dca_initloss_normalized_state_exactinit_1000_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hac8f65ba6dca_initloss_normalized_state_exactinit_1000_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_hac8f65ba6dca_initloss_normalized_state_exactinit_1000_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 5000,
+        "n_samples_max": 50000,
+        "n_unq_samples_min": 160,
+        "n_unq_samples_max": 320,
+        "probe_n_samples": 5000,
+        "probe_unique": null,
+        "used_warm_start_probe": false,
+        "physical_unique_limit": 25600,
+        "dimension_unique_floor": 160,
+        "debug_sample_cap": false,
+        "phonon_nqs_parameterization": "modewise",
+        "exact_init_epochs": 1000,
+        "phonon_vacuum_strategy": "physical",
+        "init_loss_mode": "normalized_state",
+        "vmc_optimizer": "adam",
+        "sr_damping": 0.001,
+        "sr_max_update_norm": 10.0,
+        "vmc_sampler": "direct",
+        "vmc_sampler_burn_in": 100,
+        "vmc_sampler_thin": 1,
+        "vmc_sampler_n_walkers": 1024,
+        "vmc_sampler_transition_rule": "psi-ratio",
+        "vmc_sampler_sanitize_probabilities": true,
+        "torch_compile": false,
+        "torch_compile_mode": "default",
+        "training_device": "cuda",
+        "export_probe_n_samples": 50000,
+        "export_probe_unique": 176
+      }
+    },
+    "MKCT-NQS-ELPH": {
+      "N_cutoff": 370,
+      "cutoff_tolerance": 0.001,
+      "history": [
+        [
+          10,
+          Infinity
+        ],
+        [
+          30,
+          0.004287712541823578
+        ],
+        [
+          50,
+          0.0025586949285430023
+        ],
+        [
+          70,
+          0.0010223905071494246
+        ],
+        [
+          90,
+          0.0012281035626257864
+        ],
+        [
+          110,
+          0.004865019228503138
+        ],
+        [
+          130,
+          0.0014407511042233553
+        ],
+        [
+          150,
+          0.003152065881972958
+        ],
+        [
+          170,
+          0.0037815447712475875
+        ],
+        [
+          190,
+          0.00469019868796065
+        ],
+        [
+          210,
+          0.0018304045778627267
+        ],
+        [
+          230,
+          0.00136766726061523
+        ],
+        [
+          250,
+          0.0019118599099012964
+        ],
+        [
+          270,
+          0.0016866063026967676
+        ],
+        [
+          290,
+          0.0036823963220882633
+        ],
+        [
+          310,
+          0.003293415505074102
+        ],
+        [
+          330,
+          0.001938878407469223
+        ],
+        [
+          350,
+          0.0011336026537658334
+        ],
+        [
+          370,
+          0.0008454565510114549
+        ]
+      ],
+      "use_nqs": true,
+      "electron_phonon_coupling": true,
+      "broadening_eV": null,
+      "moment_alpha": false,
+      "moment_alpha_basis": "raw",
+      "lanczos_scaling": false,
+      "lanczos_center": 0.0,
+      "lanczos_scale": 1.0,
+      "mkct_backend": "cupy",
+      "mkct_actual_backend": "cupy",
+      "workflow": "mkct_NQS_elph",
+      "elph_nqs_artifact_variant": "mphonon_vmc_initloss_normalized_state_exactinit_1000",
+      "elph_eigsh_tol": 1e-06,
+      "elph_eigsh_maxiter": 1000,
+      "elph_nqs_result_variant": "mphonon_vmc_initloss_normalized_state_exactinit_1000",
+      "elph_nqs_exported": true,
+      "elph_nqs_backend": "vmc",
+      "elph_nqs_export_elapsed_s": 2614.504717456999,
+      "elph_nqs_encoding_elapsed_s": 0.0,
+      "elph_nqs_training_elapsed_s": 122.85482194600081,
+      "elph_nqs_training_history": "./molecules/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_elph_NQS_mphonon_vmc_initloss_normalized_state_exactinit_1000_training_history.csv",
+      "elph_nqs_training_curve_png": "./molecules/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_elph_NQS_mphonon_vmc_initloss_normalized_state_exactinit_1000_training_curve.png",
+      "elph_nqs_training_curve_pdf": "./molecules/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_elph_NQS_mphonon_vmc_initloss_normalized_state_exactinit_1000_training_curve.pdf",
+      "elph_nqs_sampling": {
+        "n_samples": 5000,
+        "n_samples_max": 50000,
+        "n_unq_samples_min": 453,
+        "n_unq_samples_max": 906,
+        "probe_n_samples": 5000,
+        "probe_unique": null,
+        "used_warm_start_probe": false,
+        "physical_unique_limit": 204800,
+        "dimension_unique_floor": 453,
+        "debug_sample_cap": false,
+        "phonon_nqs_parameterization": "modewise",
+        "exact_init_epochs": 1000,
+        "phonon_vacuum_strategy": "physical",
+        "init_loss_mode": "normalized_state",
+        "vmc_optimizer": "adam",
+        "sr_damping": 0.001,
+        "sr_max_update_norm": 10.0,
+        "vmc_sampler": "direct",
+        "vmc_sampler_burn_in": 100,
+        "vmc_sampler_thin": 1,
+        "vmc_sampler_n_walkers": 1024,
+        "vmc_sampler_transition_rule": "psi-ratio",
+        "vmc_sampler_sanitize_probabilities": true,
+        "torch_compile": false,
+        "torch_compile_mode": "default",
+        "training_device": "cuda",
+        "export_probe_n_samples": 50000,
+        "export_probe_unique": 371
+      }
+    }
+  }
+}

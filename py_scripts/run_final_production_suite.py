@@ -56,7 +56,7 @@ H2_CHAIN = tuple(
         h2_chain=True,
         run_fci=True,
     )
-    for index in range(1, 5)
+    for index in range(1, 2)
 )
 
 
