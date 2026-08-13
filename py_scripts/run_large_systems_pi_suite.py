@@ -11,8 +11,15 @@ import json
 import os
 import shlex
 import subprocess
+import sys
 import time
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from aurora_mkct.filenames import molecule_basis_name, nqs_artifact_name
 
 import run_final_production_suite as production
 
@@ -32,12 +39,13 @@ def _set_no_restart_defaults() -> None:
     os.environ.setdefault("LOG_ROOT", "result/logs/large_systems")
     os.environ.setdefault("RUN_LABEL_PREFIX", "large_systems_pi_retrain")
     os.environ.setdefault("INCLUDE_H2_CHAIN", "0")
-    os.environ.setdefault("RETRAIN_NQS", "1")
+    os.environ.setdefault("RETRAIN_NQS", "0")
     os.environ.setdefault("RETRAIN_ELPH_NQS", "1")
     os.environ.setdefault("ELPH_VMC_EXACT_INIT_EPOCHS", "1000")
     os.environ.setdefault("PHONON_CUTOFFS", "7")
     os.environ.setdefault("ENCODED_FULL_PHONON_LEVELS", "8")
     os.environ.setdefault("ENCODED_PHONON_LEVELS", "4")
+    os.environ.setdefault("ELPH_ENCODER_STRATEGY", "svd")
     os.environ["RUN_NAQS_JOINT_ELPH"] = "0"
 
 
@@ -55,6 +63,23 @@ def _drop_option_with_value(command: list[str], option: str) -> list[str]:
 
 def _replace_flag(command: list[str], enabled_flag: str, disabled_flag: str) -> list[str]:
     return [disabled_flag if part == enabled_flag else part for part in command]
+
+
+def _missing_electronic_nqs_artifacts(args, spec: production.MoleculeSpec) -> list[Path]:
+    data_name = molecule_basis_name(
+        spec.name,
+        args.basis,
+        active_electrons=spec.active_electrons,
+        active_orbitals=spec.active_orbitals,
+        backend=args.backend,
+    )
+    dataset_dir = production.ROOT / "molecules" / data_name
+    required = ("e_gs_HSC_NOM.npy", "ham_sp.pkl", "dip_sp_XYZ.pkl", "psi0.npy")
+    return [
+        dataset_dir / nqs_artifact_name(data_name, suffix)
+        for suffix in required
+        if not (dataset_dir / nqs_artifact_name(data_name, suffix)).is_file()
+    ]
 
 
 def main() -> int:
@@ -123,6 +148,7 @@ def main() -> int:
         )
         log_file = log_root / f"{index:03d}_{run_label}.log"
         started = time.perf_counter()
+        missing_artifacts = [] if args.dry_run else _missing_electronic_nqs_artifacts(args, spec)
         print(
             f"[{index:03d}/{len(jobs):03d}] {spec.name} "
             f"{spec.active_electrons}e/{spec.active_orbitals}o "
@@ -137,7 +163,17 @@ def main() -> int:
             handle.write(f"Run label: {run_label}\n")
             handle.write(f"Command: {quoted_command}\n\n")
             handle.flush()
-            if args.dry_run:
+            if missing_artifacts:
+                returncode = 2
+                handle.write(
+                    "Large-system preflight failed: missing electronic NQS "
+                    "export artifacts required by main_total.py. The large "
+                    "suite reuses these artifacts instead of rewriting huge "
+                    "electronic ham_sp files.\n"
+                )
+                for path in missing_artifacts:
+                    handle.write(f"Missing: {path}\n")
+            elif args.dry_run:
                 returncode = 0
                 handle.write("Dry run: command not executed.\n")
             else:

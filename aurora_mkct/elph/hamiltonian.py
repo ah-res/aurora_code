@@ -59,6 +59,61 @@ def _reject_psi4_vibrational_metadata(data_name, path_root):
         )
 
 
+def _active_space_states_and_indices(metadata):
+    n_alpha = int(metadata["n_alpha"])
+    n_beta = int(metadata["n_beta"])
+    n_spin_orbitals = 2 * len(metadata["active_orbitals"])
+
+    # Match generate_mol_data(): netket Fock all_states, then alpha/beta mask.
+    import netket as nk
+
+    hilbert = nk.hilbert.Fock(n_max=1, N=n_spin_orbitals)
+    states = np.asarray(hilbert.all_states(), dtype=np.int8)
+    mask = (
+        (states[:, 0::2].sum(axis=1) == n_alpha)
+        & (states[:, 1::2].sum(axis=1) == n_beta)
+    )
+    sector_states = states[mask]
+    expected = int(metadata.get("sector_dimension", sector_states.shape[0]))
+    if sector_states.shape[0] != expected:
+        raise ValueError(
+            "Reconstructed active-space basis does not match metadata."
+        )
+    sector_indices = np.asarray(
+        hilbert.states_to_numbers(sector_states), dtype=np.intp
+    )
+    return hilbert, sector_states, sector_indices
+
+
+def _load_qubit_electronic_hamiltonian(data_name, dataset_dir):
+    path = dataset_dir / f"{data_name}_qubit_hamiltonian.pkl"
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing electronic Hamiltonian: {path}")
+    with path.open("rb") as handle:
+        return pickle.load(handle)
+
+
+def _electronic_hamiltonian_from_qubit(data_name, path_root, metadata):
+    dataset_dir = _dataset_dir(data_name, path_root)
+    qubit_hamiltonian = _load_qubit_electronic_hamiltonian(data_name, dataset_dir)
+    hilbert, _, sector_indices = _active_space_states_and_indices(metadata)
+
+    from aurora_mkct.ops import PauliStrings
+
+    print(
+        "Electronic sparse Hamiltonian file is missing; reconstructing "
+        f"{data_name} from the saved qubit Hamiltonian in memory.",
+        flush=True,
+    )
+    full_hamiltonian = PauliStrings.from_aurora_mkct(
+        hilbert, qubit_hamiltonian
+    ).to_sparse()
+    hamiltonian = full_hamiltonian[sector_indices][:, sector_indices].tocsr()
+    if np.max(np.abs((hamiltonian - hamiltonian.getH()).data), initial=0.0) > 1e-10:
+        raise ValueError("The reconstructed electronic Hamiltonian is not Hermitian.")
+    return hamiltonian
+
+
 def load_electronic_hamiltonian(data_name, path_root="./molecules", nqs=False):
     """Load the saved electronic sparse Hamiltonian for ``data_name``.
 
@@ -71,13 +126,16 @@ def load_electronic_hamiltonian(data_name, path_root="./molecules", nqs=False):
         The electronic Hamiltonian as a complex CSR matrix.
     """
     _reject_nqs(nqs)
-    _require_pyscf_dataset(data_name, path_root)
+    metadata = _require_pyscf_dataset(data_name, path_root)
     dataset_dir = _dataset_dir(data_name, path_root)
     path = dataset_dir / f"{data_name}_ham_sp.pkl"
     if not path.is_file():
-        raise FileNotFoundError(f"Missing electronic Hamiltonian: {path}")
-    with path.open("rb") as handle:
-        hamiltonian = sp.csr_matrix(pickle.load(handle), dtype=np.complex128)
+        hamiltonian = _electronic_hamiltonian_from_qubit(
+            data_name, path_root, metadata
+        )
+    else:
+        with path.open("rb") as handle:
+            hamiltonian = sp.csr_matrix(pickle.load(handle), dtype=np.complex128)
     if hamiltonian.shape[0] != hamiltonian.shape[1]:
         raise ValueError("Electronic Hamiltonian must be square.")
     return hamiltonian
@@ -118,25 +176,7 @@ def load_active_space_states(data_name, path_root="./molecules", nqs=False):
     """Reconstruct the fixed-particle active-space basis used by ``ham_sp.pkl``."""
     _reject_nqs(nqs)
     metadata = _require_pyscf_dataset(data_name, path_root)
-    n_alpha = int(metadata["n_alpha"])
-    n_beta = int(metadata["n_beta"])
-    n_spin_orbitals = 2 * len(metadata["active_orbitals"])
-
-    # Match generate_mol_data(): netket Fock all_states, then alpha/beta mask.
-    import netket as nk
-
-    hilbert = nk.hilbert.Fock(n_max=1, N=n_spin_orbitals)
-    states = np.asarray(hilbert.all_states(), dtype=np.int8)
-    mask = (
-        (states[:, 0::2].sum(axis=1) == n_alpha)
-        & (states[:, 1::2].sum(axis=1) == n_beta)
-    )
-    sector_states = states[mask]
-    expected = int(metadata.get("sector_dimension", sector_states.shape[0]))
-    if sector_states.shape[0] != expected:
-        raise ValueError(
-            "Reconstructed active-space basis does not match metadata."
-        )
+    _, sector_states, _ = _active_space_states_and_indices(metadata)
     return sector_states
 
 
