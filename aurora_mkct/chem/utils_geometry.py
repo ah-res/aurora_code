@@ -20,7 +20,13 @@ from aurora_mkct.transforms import get_fermion_operator, jordan_wigner
 from aurora_mkct.logo import success
 import numpy as np
 
-MOLECULE_LIST = np.array(["H2O", "NH3", "C2", "N2", "O2", "H2S", "C2H4O", "Li2CO3", "C6H8", "CNa2O3"])
+MOLECULE_LIST = np.array([
+    "H2O", "NH3", "C2", "N2", "O2", "H2S", "C2H4O", "Li2CO3", "C6H8",
+    "CNa2O3", "C10H8", "C14H10", "C14H10_2", "xanthone",
+])
+OPTIMIZED_XYZ_GEOMETRY_ROOT = os.path.join(
+    "pyscf_standard", "gpu4pyscf_opt_freq"
+)
 
 H2_CHAINS_LIST = np.array(["H2_1", "H2_2", "H2_3", "H2_4", "H2_5","H2_6", "H2_7", "H2_8", "H2_9", "H2_10", 
                   "H2_11", "H2_12", "H2_13", "H2_14", "H2_15"])
@@ -684,7 +690,52 @@ def _run_dft_geometry_and_vibrations(
     )
 
 
+def _read_xyz_geometry(path):
+    """Read a standard XYZ file and return MolecularData-style geometry."""
+    with open(path, "r", encoding="utf-8") as stream:
+        lines = stream.read().splitlines()
+    if len(lines) < 2:
+        raise ValueError(f"{path} is not a valid XYZ file.")
+    try:
+        natoms = int(lines[0].strip())
+    except ValueError as error:
+        raise ValueError(f"{path} first line must be the atom count.") from error
+    atom_lines = [line.split() for line in lines[2 : 2 + natoms] if line.strip()]
+    if len(atom_lines) != natoms:
+        raise ValueError(f"{path} contains {len(atom_lines)} atoms, expected {natoms}.")
+    geometry = []
+    for index, fields in enumerate(atom_lines, start=1):
+        if len(fields) != 4:
+            raise ValueError(f"{path} atom line {index} must have 4 fields.")
+        geometry.append(
+            (
+                fields[0],
+                [float(fields[1]), float(fields[2]), float(fields[3])],
+            )
+        )
+    return geometry
+
+
+def _optimized_xyz_geometry_path(molecule_name):
+    """Return a local GPU4PySCF optimized XYZ path for a named molecule."""
+    root = OPTIMIZED_XYZ_GEOMETRY_ROOT
+    candidates = [str(molecule_name)]
+    if not str(molecule_name).endswith("_init"):
+        candidates.append(f"{molecule_name}_init")
+    for candidate in candidates:
+        path = os.path.join(root, candidate, "optimized.xyz")
+        if os.path.isfile(path):
+            return path
+    return None
+
+
 def get_geometry(molecule_name, MOLECULE_LIST=MOLECULE_LIST, verbose=True):
+    optimized_xyz_path = _optimized_xyz_geometry_path(molecule_name)
+    if optimized_xyz_path is not None:
+        if verbose:
+            print(f"Using optimized geometry from {optimized_xyz_path}.")
+        return _read_xyz_geometry(optimized_xyz_path)
+
     if verbose and (molecule_name not in MOLECULE_LIST):
         print(
             f"Warning: {molecule_name} is not one of the built-in reference "

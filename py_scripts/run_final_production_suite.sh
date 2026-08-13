@@ -7,7 +7,8 @@ set -euo pipefail
 #   - H2_1..H2_4 use molecule-aware/adaptive MKCT-NQS only.
 #   - N2/O2/C2/NH3/H2O/H2S/C2H4O/C6H6 run both old and adaptive MKCT-NQS.
 #   - Exact MKCT-ELPH is produced with and without phonon encoding.
-#   - Supervised ELPH-NQS is produced with and without phonon encoding.
+#   - ELPH VMC is produced with and without phonon encoding, without supervised
+#     exact-init warm start unless ELPH_VMC_EXACT_INIT_EPOCHS is set.
 #   - CUDA is requested for Torch NQS/VMC, CuPy KPM moment export, CuPy exact
 #     MKCT sparse solves/Lanczos, CuPy exact ELPH solves, CuPy encoder
 #     optimization, and GPU4PySCF-enabled molecular PySCF stages when available.
@@ -16,6 +17,7 @@ set -euo pipefail
 #
 # Common overrides:
 #   NQS_TRAIN_EPOCHS=1000 ELPH_VMC_TRAIN_EPOCHS=1000 bash py_scripts/run_final_production_suite.sh
+#   ELPH_VMC_EXACT_INIT_EPOCHS=1000 bash py_scripts/run_final_production_suite.sh
 #   INCLUDE_H2_CHAIN=0 RESULT_ROOT=result/final_no_h2 bash py_scripts/run_final_production_suite.sh
 #   NQS_MOMENTS_DEVICE=torch_cpu bash py_scripts/run_final_production_suite.sh
 #   MKCT_BACKEND=scipy bash py_scripts/run_final_production_suite.sh

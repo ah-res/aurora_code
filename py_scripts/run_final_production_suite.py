@@ -166,7 +166,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--elph-vmc-exact-init-epochs",
         type=int,
-        default=int(os.environ.get("ELPH_VMC_EXACT_INIT_EPOCHS", "1000")),
+        default=int(os.environ.get("ELPH_VMC_EXACT_INIT_EPOCHS", "0")),
         help="Supervised ELPH NQS initialization epochs, used with and without encoding.",
     )
     parser.add_argument("--elph-nqs-lr", type=float, default=float(os.environ.get("ELPH_NQS_LR", "0.001")))

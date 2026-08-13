@@ -52,6 +52,78 @@ def test_count_basis_spatial_orbitals_falls_back_for_sulfur():
     assert count_basis_spatial_orbitals(symbols, "sto-3g") == expected
 
 
+def test_get_geometry_uses_optimized_xyz_datasource(monkeypatch, tmp_path):
+    opt_dir = tmp_path / "gpu4pyscf_opt_freq" / "C10H8_init"
+    opt_dir.mkdir(parents=True)
+    (opt_dir / "optimized.xyz").write_text(
+        "\n".join(
+            [
+                "3",
+                "HF/sto-3g E=-1.0 Eh",
+                "C 0.0 0.1 0.2",
+                "H 1.0 1.1 1.2",
+                "H 2.0 2.1 2.2",
+                "",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        utils_geometry,
+        "OPTIMIZED_XYZ_GEOMETRY_ROOT",
+        str(tmp_path / "gpu4pyscf_opt_freq"),
+    )
+
+    geometry = utils_geometry.get_geometry("C10H8", verbose=False)
+
+    assert geometry == [
+        ("C", [0.0, 0.1, 0.2]),
+        ("H", [1.0, 1.1, 1.2]),
+        ("H", [2.0, 2.1, 2.2]),
+    ]
+
+
+def test_generate_mol_data_resolves_optimized_xyz_active_space(
+    monkeypatch, tmp_path
+):
+    opt_dir = tmp_path / "gpu4pyscf_opt_freq" / "C10H8_init"
+    opt_dir.mkdir(parents=True)
+    (opt_dir / "optimized.xyz").write_text(
+        "\n".join(
+            [
+                "3",
+                "HF/sto-3g E=-1.0 Eh",
+                "C 0.0 0.0 0.0",
+                "H 0.0 0.0 1.0",
+                "H 0.0 1.0 0.0",
+                "",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        utils_geometry,
+        "OPTIMIZED_XYZ_GEOMETRY_ROOT",
+        str(tmp_path / "gpu4pyscf_opt_freq"),
+    )
+    monkeypatch.setattr(
+        utils_geometry,
+        "_compatible_molecule_cache",
+        lambda *args, **kwargs: True,
+    )
+
+    data_name = generate_mol_data(
+        "C10H8",
+        path_root=str(tmp_path / "molecules"),
+        basis="sto-3g",
+        active_electrons=6,
+        backend="pyscf",
+        use_cache=True,
+    )
+
+    assert data_name == "C10H8_sto3g_6_6_pyscf"
+
+
 def test_sto3g_equivalent_resolution_for_h2o_and_nh3():
     h2o = resolve_active_space_convention(
         "H2O", "sto-3g", active_electrons=8
