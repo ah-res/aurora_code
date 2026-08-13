@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -67,6 +68,11 @@ def parse_args() -> argparse.Namespace:
         default=True,
         help="Keep missing spectra as labeled empty panels instead of failing.",
     )
+    parser.add_argument(
+        "--list-files",
+        action="store_true",
+        help="Print the method-to-CSV mapping without writing figures.",
+    )
     return parser.parse_args()
 
 
@@ -90,7 +96,10 @@ def spectrum_path(
     if spectral_convergence is not None:
         path = run_dir / f"{data_name}_spectral_{filename_tag}_{spectral_convergence}.csv"
         return path if path.is_file() else None
-    matches = sorted(run_dir.glob(f"{data_name}_spectral_{filename_tag}_*.csv"))
+    pattern = re.compile(
+        rf"^{re.escape(data_name)}_spectral_{re.escape(filename_tag)}_[^_]+\.csv$"
+    )
+    matches = sorted(path for path in run_dir.glob("*.csv") if pattern.match(path.name))
     return matches[-1] if matches else None
 
 
@@ -182,6 +191,18 @@ def plot_run(
     return written
 
 
+def list_run_files(
+    data_name: str,
+    run_dir: Path,
+    *,
+    spectral_convergence: str | None,
+) -> None:
+    print(f"{data_name} / {run_dir.name}")
+    for method_name, filename_tag, _ in METHODS:
+        path = spectrum_path(run_dir, data_name, filename_tag, spectral_convergence)
+        print(f"  {method_name}: {path.name if path is not None else 'missing'}")
+
+
 def main() -> None:
     args = parse_args()
     formats = tuple(
@@ -199,6 +220,13 @@ def main() -> None:
     for data_name, run_dir in run_dirs:
         if not run_dir.is_dir():
             raise FileNotFoundError(f"Run directory does not exist: {run_dir}")
+        if args.list_files:
+            list_run_files(
+                data_name,
+                run_dir,
+                spectral_convergence=args.spectral_convergence,
+            )
+            continue
         written = plot_run(
             data_name,
             run_dir,
