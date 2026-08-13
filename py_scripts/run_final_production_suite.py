@@ -44,7 +44,7 @@ REQUESTED_MOLECULES = (
     # C6H6 is intentionally not the frozen-core 30e/30o setting.
     MoleculeSpec("C6H6", 6, 6, 0.10),
     MoleculeSpec("NH3", 8, 7, 0.10, run_fci=True),
-    MoleculeSpec("C2H4O", 18, 16, 0.10),
+    MoleculeSpec("C2H4O", 18, 16, 0.20),
 )
 
 H2_CHAIN = tuple(
