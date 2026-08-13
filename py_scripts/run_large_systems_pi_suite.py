@@ -35,6 +35,9 @@ def _set_no_restart_defaults() -> None:
     os.environ.setdefault("RETRAIN_NQS", "1")
     os.environ.setdefault("RETRAIN_ELPH_NQS", "1")
     os.environ.setdefault("ELPH_VMC_EXACT_INIT_EPOCHS", "1000")
+    os.environ.setdefault("PHONON_CUTOFFS", "7")
+    os.environ.setdefault("ENCODED_FULL_PHONON_LEVELS", "8")
+    os.environ.setdefault("ENCODED_PHONON_LEVELS", "4")
     os.environ["RUN_NAQS_JOINT_ELPH"] = "0"
 
 
@@ -48,6 +51,10 @@ def _drop_option_with_value(command: list[str], option: str) -> list[str]:
         filtered.append(command[index])
         index += 1
     return filtered
+
+
+def _replace_flag(command: list[str], enabled_flag: str, disabled_flag: str) -> list[str]:
+    return [disabled_flag if part == enabled_flag else part for part in command]
 
 
 def main() -> int:
@@ -72,9 +79,11 @@ def main() -> int:
     jobs = []
     for spec in PI_ACTIVE_MOLECULES:
         profiles = production.nqs_profiles_for(spec, args.nqs_profiles)
-        for profile_index, profile in enumerate(profiles):
-            first_profile = profile_index == 0
-            jobs.append((spec, profile, first_profile, False))
+        for profile in profiles:
+            # These large pi active spaces run the NQS/VMC spectra only; exact
+            # CF-MKCT/qubit ELPH stages require sparse inputs that are not
+            # guaranteed for the large-system datasets.
+            jobs.append((spec, profile, False, False))
 
     suite_config = {
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -101,6 +110,16 @@ def main() -> int:
         command = _drop_option_with_value(
             command,
             "--naqs-joint-elph-exact-init-epochs",
+        )
+        command = _replace_flag(
+            command,
+            "--run-mkct-nqs-elph",
+            "--no-run-mkct-nqs-elph",
+        )
+        command = _replace_flag(
+            command,
+            "--run-mkct-nqs",
+            "--no-run-mkct-nqs",
         )
         log_file = log_root / f"{index:03d}_{run_label}.log"
         started = time.perf_counter()
