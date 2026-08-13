@@ -1,0 +1,867 @@
+Started: 2026-08-13T16:35:50+0800
+Working directory: /data/aurora
+Run label: large_systems_pi_retrain_C10H8_10e_10o_adaptive
+Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u py_scripts/main_total.py --mol-name C10H8 --basis sto-3g --active-electrons 10 --active-orbitals 10 --backend pyscf --result-root result/large_systems --run-label large_systems_pi_retrain_C10H8_10e_10o_adaptive --xlim 50.0 --n-points 1000 --spectral-convergence 0.001 --no-run-mkct --run-mkct-nqs --no-run-mkct-elph-qubit --no-run-mkct-elph-qubit-encoded --run-mkct-nqs-elph --run-mkct-nqs-elph-encoded --no-run-naqs-joint-elph --molecule-aware-nqs --retrain-nqs --retrain-elph-nqs --nqs-device cuda --nqs-moments-device cupy --elph-vmc-training-device cuda --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --nqs-lr-lut 0.001 --nqs-save-freq -1 --n-layer 1 --n-hid 64 --n-layer-phase 1 --n-hid-phase 128 --phonon-cutoffs 7 --mkct-backend cupy --elph-mode-hr-cutoff 0.1 --elph-coupling-model diagonal --elph-qubit-mkct-cutoff 70 --elph-qubit-ground-backend cupy --elph-qubit-pauli-materializer direct --elph-qubit-pauli-chunk-size auto --elph-qubit-pauli-memory-fraction 0.1 --elph-qubit-pauli-memory-limit-gb 8.0 --encoded-full-phonon-levels 8 --encoded-phonon-levels 4 --elph-encoder-strategy svd --elph-encoder-backend cupy --elph-encoder-macroiterations 50 --elph-nqs-backend vmc --elph-nqs-qubit-phonons --elph-nqs-hidden-size 16 --elph-nqs-train-epochs 3000 --elph-vmc-train-epochs 3000 --elph-vmc-exact-init-epochs 1000 --elph-nqs-lr 0.001 --elph-nqs-seed 0 --elph-vmc-optimizer adam --elph-vmc-output-freq 50 --elph-vmc-max-export-dim 1000000000 --elph-nqs-max-enumerated-dim 1000000000 --elph-vmc-phonon-parameterization modewise
+
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 373, in initialize
+    c_api = xb.register_plugin(
+            ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 637, in register_plugin
+    c_api = xla_client.load_pjrt_plugin_dynamically(plugin_name, library_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jaxlib/xla_client.py", line 115, in load_pjrt_plugin_dynamically
+    return _xla.load_pjrt_plugin(plugin_name, library_path, c_api=None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: ALREADY_EXISTS: PJRT_Api already exists for device type cuda
+main_total workflow order:
+  b. MKCT-NQS
+  e. MKCT-NQS-ELPH from the trained electronic NQS with phonon encoding
+  f. MKCT-NQS-ELPH from the trained electronic NQS
+Resolved Torch training devices: electronic_nqs=cuda, elph_vmc=cuda.
+Resolved KPM moment backend: electronic_nqs_moments=cupy.
+Electronic NQS training backend: VMC.
+ELPH-NQS training backend: vmc.
+Using optimized geometry from pyscf_standard/gpu4pyscf_opt_freq/C10H8_init/optimized.xyz.
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Electronic NQS molecule-aware hyperparameters: enabled=True, n_samps=5000, n_samps_max=50000, n_unq_samps_min=252, n_unq_samps_max=5000, output_freq=1000, lr_lut=0.001
+Running electronic NQS training.
+/home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run -device cuda -o data/C10H8_sto3g_10_10_pyscf -m molecules/C10H8_sto3g_10_10_pyscf -single_phase -n 1 -output_freq 1000 -save_freq -1 -n_samps 5000 -n_samps_max 50000 -n_unq_samps_min 252 -n_unq_samps_max 5000 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 3000
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 373, in initialize
+    c_api = xb.register_plugin(
+            ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 637, in register_plugin
+    c_api = xla_client.load_pjrt_plugin_dynamically(plugin_name, library_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jaxlib/xla_client.py", line 115, in load_pjrt_plugin_dynamically
+    return _xla.load_pjrt_plugin(plugin_name, library_path, c_api=None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: ALREADY_EXISTS: PJRT_Api already exists for device type cuda
+Running experimental script: /data/aurora/aurora_mkct/nqs/_base.py
+Results will be saved to: data/C10H8_sto3g_10_10_pyscf/
+
+script options:
+	molecule_fname : molecules/C10H8_sto3g_10_10_pyscf
+	hamiltonian_fname : None
+	exp_name : data/C10H8_sto3g_10_10_pyscf
+	num_experiments : 1
+	load (pre_trained model) : None
+	continue_experiment : False
+	qubit_ordering : -1
+	lr : 0.001
+	lr_lut : 0.001
+	n_samps : 5000
+	n_samps_max : 50000
+	n_unq_samps_max : 5000
+	n_unq_samps_min : 252
+	weight_by_psi : False
+	no_mask_psi : False
+	full_mask_psi : False
+	n_train : 3000
+	training_stages : None
+	reset_optimizer_between_stages : False
+	n_pretrain : 0
+	n_lut : 0
+	n_hid : 64
+	n_layer : 1
+	n_hid_phase : 128
+	n_layer_phase : 1
+	output_freq : 1000
+	save_freq : -1
+	comb_amp_phase : False
+	no_amp_sym : False
+	phase_sym : False
+	single_phase : True
+	loadH : False
+	overwriteH : False
+	presolveH : False
+	n_excitations_max : -1
+	no_restrictedH : False
+	reset_optimizer : False
+	device : cuda
+	post_training_summary : True
+	verbose : False
+	seed : 111
+
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5...done.
+Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_qubit_hamiltonian.pkl...done.
+molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5 has:
+	Hartree-Fock energy of -378.68684962366495 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -378.8103871472129 Hartree.
+	CCSD(T) energy of -378.8125187696427 Hartree.
+	FCI energy of None Hartree.
+
+Hamiltonian for molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5 has:
+	18 qubits (orbitals), with 10 electrons (5/5 alpha/beta).
+Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_qubit_dipole_series.pkl...done.
+
+Running experiment 1/1
+
+--- Initialising Hilbert ---
+
+Initialised Hilbert space with N=20, and 63504 physically valid configurations.
+
+--- Initialising NAQSComplex ---
+
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 10 total electrons ([5]/[5] spin up/down).
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = False
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
+         0,  1])
+self.model2qubit_permutation (overwritten) : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
+         0,  1])
+self.state2model_permutation_shell : tensor([9, 8, 7, 6, 5, 4, 3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([9, 8, 7, 6, 5, 4, 3, 2, 1, 0])
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+
+---Preparing Optimizer---
+
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=6899 terms:
+		--> there are 1184 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 1952 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=165 terms:
+		--> there are 73 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 93 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=165 terms:
+		--> there are 73 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 93 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=36 terms:
+		--> there are 18 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+
+---System summary---
+
+Size of restricted subspace : 63504.
+Qubit ordering in model : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
+         0,  1])
+
+ComplexAutoregressiveMachine1D_OrbitalNade(
+  (amp_layers): ModuleList(
+    (0): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=1, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (1): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=2, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (2): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=4, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (3): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=6, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (4): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=8, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (5): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=10, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (6): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=12, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (7): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=14, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (8): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=16, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (9): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=18, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+  )
+  (phase_layers): ModuleList(
+    (0): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=18, out_features=128, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=128, out_features=4, bias=True)
+        )
+      )
+    )
+  )
+  (amplitude_activation): SoftmaxLogProbAmps()
+)
+
+---modules : parameters---
+
+amp_layers.0.layers.0.0.weight : 64
+amp_layers.0.layers.0.0.bias : 64
+amp_layers.0.layers.1.0.weight : 320
+amp_layers.0.layers.1.0.bias : 5
+amp_layers.1.layers.0.0.weight : 128
+amp_layers.1.layers.0.0.bias : 64
+amp_layers.1.layers.1.0.weight : 320
+amp_layers.1.layers.1.0.bias : 5
+amp_layers.2.layers.0.0.weight : 256
+amp_layers.2.layers.0.0.bias : 64
+amp_layers.2.layers.1.0.weight : 320
+amp_layers.2.layers.1.0.bias : 5
+amp_layers.3.layers.0.0.weight : 384
+amp_layers.3.layers.0.0.bias : 64
+amp_layers.3.layers.1.0.weight : 320
+amp_layers.3.layers.1.0.bias : 5
+amp_layers.4.layers.0.0.weight : 512
+amp_layers.4.layers.0.0.bias : 64
+amp_layers.4.layers.1.0.weight : 320
+amp_layers.4.layers.1.0.bias : 5
+amp_layers.5.layers.0.0.weight : 640
+amp_layers.5.layers.0.0.bias : 64
+amp_layers.5.layers.1.0.weight : 320
+amp_layers.5.layers.1.0.bias : 5
+amp_layers.6.layers.0.0.weight : 768
+amp_layers.6.layers.0.0.bias : 64
+amp_layers.6.layers.1.0.weight : 320
+amp_layers.6.layers.1.0.bias : 5
+amp_layers.7.layers.0.0.weight : 896
+amp_layers.7.layers.0.0.bias : 64
+amp_layers.7.layers.1.0.weight : 320
+amp_layers.7.layers.1.0.bias : 5
+amp_layers.8.layers.0.0.weight : 1024
+amp_layers.8.layers.0.0.bias : 64
+amp_layers.8.layers.1.0.weight : 320
+amp_layers.8.layers.1.0.bias : 5
+amp_layers.9.layers.0.0.weight : 1152
+amp_layers.9.layers.0.0.bias : 64
+amp_layers.9.layers.1.0.weight : 320
+amp_layers.9.layers.1.0.bias : 5
+phase_layers.0.layers.0.0.weight : 2304
+phase_layers.0.layers.0.0.bias : 128
+phase_layers.0.layers.1.0.weight : 512
+phase_layers.0.layers.1.0.bias : 4
+
+--> Total trainable params: 12662
+
+
+----------Pre-training NAQS.----------
+
+Pre-flattening NAQS amplitudes...using 1 batch(es) of size of at most 550000.
+done.
+Saving checkpoint data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS.pth....directory already exists:  data/C10H8_sto3g_10_10_pyscf
+directory already exists:  data/C10H8_sto3g_10_10_pyscf
+Saved NAQSComplex wavefunction model to data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS_naqs.pth.
+done.
+
+----------Training NAQS----------
+
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint data/C10H8_sto3g_10_10_pyscf/data/C10H8_sto3g_10_10_pyscf/opt_0steps_NQS.pth....directory already exists:  data/C10H8_sto3g_10_10_pyscf/data/C10H8_sto3g_10_10_pyscf
+directory already exists:  data/C10H8_sto3g_10_10_pyscf/data/C10H8_sto3g_10_10_pyscf
+Saved NAQSComplex wavefunction model to data/C10H8_sto3g_10_10_pyscf/data/C10H8_sto3g_10_10_pyscf/opt_0steps_NQS_naqs.pth.
+done.
+Epoch 1 (1 SGD steps with 1.2k samples (1116 unq.) : <E>=N/A, <E_loc>=-376.61755 +/- 0.00000, var(<E_loc>)=0.52004, epoch time=0.00s, total time=0.6s			
+	...237 unique samples generated --> increasing batch size to 0.1M at epoch 48.
+Epoch 1000 (999 SGD steps with 46.6k samples (59 unq.) : <E>=N/A, <E_loc>=-378.66522 +/- 0.23653, var(<E_loc>)=0.00007, epoch time=0.05s, total time=47.2s			
+Epoch 2000 (1000 SGD steps with 47.0k samples (52 unq.) : <E>=N/A, <E_loc>=-378.72664 +/- 0.00012, var(<E_loc>)=0.00001, epoch time=0.04s, total time=87.3s			
+Epoch 3000 (1000 SGD steps with 47.6k samples (52 unq.) : <E>=N/A, <E_loc>=-378.72667 +/- 0.00010, var(<E_loc>)=0.00001, epoch time=0.04s, total time=127.4s			
+Saving checkpoint data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS.pth....directory already exists:  data/C10H8_sto3g_10_10_pyscf
+directory already exists:  data/C10H8_sto3g_10_10_pyscf
+Saved NAQSComplex wavefunction model to data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS_naqs.pth.
+done.
+Diagonalising sampled Hilbert subspace of size: 59x59...done.
+
+----------Summary----------
+
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+Lowest energy obtained in single step:
+	Minimum VMC energy : 0.00000 Hartree
+	Minimum local energy : -378.72757 Hartree
+
+Using sliding ave. of 25 steps:
+	Minimum VMC energy : 0.00000 Hartree
+	Minimum local energy : -378.72672 Hartree
+13871/63504 (21.84%) of basis elements sampled at least once.
+
+FCI subspace (59 samps) : -378.72674 Hartree
+
+VMC-----
+	Below Hartree-Fock (-378.68685 Hartree) : True
+	Below CCSD (-378.81039 Hartree) : False
+
+VMC+FCI-----
+	Below Hartree-Fock (-378.68685 Hartree) : True
+	Below CCSD (-378.81039 Hartree) : False
+
+---------------------------
+
+Running electronic NQS moment/artifact export.
+/home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run_moments -c --export-only -NOM 0 -device cupy -o data/C10H8_sto3g_10_10_pyscf -m molecules/C10H8_sto3g_10_10_pyscf -single_phase -n 1 -output_freq 1000 -save_freq -1 -n_samps 5000 -n_samps_max 50000 -n_unq_samps_min 252 -n_unq_samps_max 5000 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 3000
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
+Traceback (most recent call last):
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 373, in initialize
+    c_api = xb.register_plugin(
+            ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 637, in register_plugin
+    c_api = xla_client.load_pjrt_plugin_dynamically(plugin_name, library_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jaxlib/xla_client.py", line 115, in load_pjrt_plugin_dynamically
+    return _xla.load_pjrt_plugin(plugin_name, library_path, c_api=None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: ALREADY_EXISTS: PJRT_Api already exists for device type cuda
+Running experimental script: /data/aurora/aurora_mkct/nqs/_base_moments.py
+Results will be saved to: data/C10H8_sto3g_10_10_pyscf/
+
+script options:
+	molecule_fname : molecules/C10H8_sto3g_10_10_pyscf
+	hamiltonian_fname : None
+	exp_name : data/C10H8_sto3g_10_10_pyscf
+	H_SCALE : None
+	H_CENTER : None
+	N_moments : 0
+	num_experiments : 1
+	load (pre_trained model) : None
+	continue_experiment : True
+	qubit_ordering : -1
+	lr : 0.001
+	lr_lut : 0.001
+	n_samps : 5000
+	n_samps_max : 50000
+	n_unq_samps_max : 5000
+	n_unq_samps_min : 252
+	weight_by_psi : False
+	no_mask_psi : False
+	full_mask_psi : False
+	n_train : 3000
+	n_pretrain : 0
+	n_lut : 0
+	n_hid : 64
+	n_layer : 1
+	n_hid_phase : 128
+	n_layer_phase : 1
+	output_freq : 1000
+	save_freq : -1
+	comb_amp_phase : False
+	no_amp_sym : False
+	phase_sym : False
+	single_phase : True
+	loadH : False
+	overwriteH : False
+	presolveH : False
+	n_excitations_max : -1
+	no_restrictedH : False
+	reset_optimizer : False
+	export_only : True
+	device : cupy
+	verbose : False
+	seed : 111
+
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5...done.
+Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_qubit_hamiltonian.pkl...done.
+molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5 has:
+	Hartree-Fock energy of -378.68684962366495 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -378.8103871472129 Hartree.
+	CCSD(T) energy of -378.8125187696427 Hartree.
+	FCI energy of None Hartree.
+
+Hamiltonian for molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5 has:
+	18 qubits (orbitals), with 10 electrons (5/5 alpha/beta).
+Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_qubit_dipole_series.pkl...done.
+
+Running experiment 1/1
+
+--- Initialising Hilbert ---
+
+Initialised Hilbert space with N=20, and 63504 physically valid configurations.
+
+--- Initialising NQSComplex ---
+
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 10 total electrons ([5]/[5] spin up/down).
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = False
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
+         0,  1])
+self.model2qubit_permutation (overwritten) : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
+         0,  1])
+self.state2model_permutation_shell : tensor([9, 8, 7, 6, 5, 4, 3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([9, 8, 7, 6, 5, 4, 3, 2, 1, 0])
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+
+---Preparing Optimizer---
+
+qubit_hamiltonian_shape: 6899
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=6899 terms:
+		--> there are 1184 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 1952 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=165 terms:
+		--> there are 73 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 93 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=165 terms:
+		--> there are 73 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 93 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=36 terms:
+		--> there are 18 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+pauli_hamiltonian_shape: (63504, 63504)
+pauli_dipole_0_1_shape: (63504, 63504)
+pauli_dipole_0_1: []
+
+---System summary---
+
+Size of restricted subspace : 63504.
+Qubit ordering in model : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
+         0,  1])
+
+ComplexAutoregressiveMachine1D_OrbitalNade(
+  (amp_layers): ModuleList(
+    (0): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=1, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (1): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=2, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (2): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=4, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (3): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=6, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (4): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=8, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (5): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=10, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (6): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=12, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (7): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=14, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (8): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=16, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (9): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=18, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+  )
+  (phase_layers): ModuleList(
+    (0): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=18, out_features=128, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=128, out_features=4, bias=True)
+        )
+      )
+    )
+  )
+  (amplitude_activation): SoftmaxLogProbAmps()
+)
+
+---modules : parameters---
+
+amp_layers.0.layers.0.0.weight : 64
+amp_layers.0.layers.0.0.bias : 64
+amp_layers.0.layers.1.0.weight : 320
+amp_layers.0.layers.1.0.bias : 5
+amp_layers.1.layers.0.0.weight : 128
+amp_layers.1.layers.0.0.bias : 64
+amp_layers.1.layers.1.0.weight : 320
+amp_layers.1.layers.1.0.bias : 5
+amp_layers.2.layers.0.0.weight : 256
+amp_layers.2.layers.0.0.bias : 64
+amp_layers.2.layers.1.0.weight : 320
+amp_layers.2.layers.1.0.bias : 5
+amp_layers.3.layers.0.0.weight : 384
+amp_layers.3.layers.0.0.bias : 64
+amp_layers.3.layers.1.0.weight : 320
+amp_layers.3.layers.1.0.bias : 5
+amp_layers.4.layers.0.0.weight : 512
+amp_layers.4.layers.0.0.bias : 64
+amp_layers.4.layers.1.0.weight : 320
+amp_layers.4.layers.1.0.bias : 5
+amp_layers.5.layers.0.0.weight : 640
+amp_layers.5.layers.0.0.bias : 64
+amp_layers.5.layers.1.0.weight : 320
+amp_layers.5.layers.1.0.bias : 5
+amp_layers.6.layers.0.0.weight : 768
+amp_layers.6.layers.0.0.bias : 64
+amp_layers.6.layers.1.0.weight : 320
+amp_layers.6.layers.1.0.bias : 5
+amp_layers.7.layers.0.0.weight : 896
+amp_layers.7.layers.0.0.bias : 64
+amp_layers.7.layers.1.0.weight : 320
+amp_layers.7.layers.1.0.bias : 5
+amp_layers.8.layers.0.0.weight : 1024
+amp_layers.8.layers.0.0.bias : 64
+amp_layers.8.layers.1.0.weight : 320
+amp_layers.8.layers.1.0.bias : 5
+amp_layers.9.layers.0.0.weight : 1152
+amp_layers.9.layers.0.0.bias : 64
+amp_layers.9.layers.1.0.weight : 320
+amp_layers.9.layers.1.0.bias : 5
+phase_layers.0.layers.0.0.weight : 2304
+phase_layers.0.layers.0.0.bias : 128
+phase_layers.0.layers.1.0.weight : 512
+phase_layers.0.layers.1.0.bias : 4
+
+--> Total trainable params: 12662
+
+
+----------Loading previous optimizer----------
+
+Loading checkpoint data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS.pth....Loaded NAQSComplex wavefunction from data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS_naqs.pth.
+done.
+CF-MKCT NQS export energy: (-378.72728435482827+3.511642587758846e-14j)
+Removed elastic dipole expectations: [ 4.27858993e+02+6.15252133e-13j -5.40095120e+01+2.00614428e-14j
+ -1.30685454e-07-1.09891267e-21j]
+Skipping KPM correlation moments; exporting CF-MKCT operator and state artifacts only.
+Loaded electronic NQS initial state for ELPH warm-start: molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_NQS_psi0.npy
+Huang-Rhys mode selection (cutoff=0.1, total_S=8.43129397e+01, target=7.58816458e+01)
+mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
+41, 572.90481747, 1.232470370722e-03, 4.270006551344e+01, 4.270006551344e+01, KEPT
+36, 883.32842917, 1.241790464027e-03, 1.182641203633e+01, 5.452647754976e+01, KEPT
+16, 1543.92225154, 2.838015548314e-03, 1.156847868267e+01, 6.609495623243e+01, KEPT
+10, 1914.95044932, 3.309758667573e-03, 8.245994164164e+00, 7.434095039660e+01, KEPT
+27, 1184.80368036, 1.464275388586e-03, 6.814426805814e+00, 8.115537720241e+01, KEPT
+13, 1730.12396831, 1.258092133253e-03, 1.615534416988e+00, 8.277091161940e+01, DISCARDED
+20, 1358.53808781, 7.749367237757e-04, 1.266018399559e+00, 8.403693001896e+01, DISCARDED
+1, 3741.92787973, 1.236537508403e-03, 1.542592940877e-01, 8.419118931305e+01, DISCARDED
+5, 3719.15073223, 1.085576937566e-03, 1.210912788084e-01, 8.431228059185e+01, DISCARDED
+15, 1561.05216259, 1.738173400687e-05, 4.198140243251e-04, 8.431270040588e+01, DISCARDED
+0, 3742.15998063, 3.647036389001e-05, 1.341640414680e-04, 8.431283456992e+01, DISCARDED
+4, 3719.86526299, 2.518785788470e-05, 6.515141145042e-05, 8.431289972133e+01, DISCARDED
+21, 1357.07498036, 2.292060951966e-06, 1.111127209762e-05, 8.431291083260e+01, DISCARDED
+29, 1096.64604246, 1.603043330038e-06, 1.029945121603e-05, 8.431292113206e+01, DISCARDED
+11, 1796.62044705, 2.479051695511e-06, 5.601768297870e-06, 8.431292673382e+01, DISCARDED
+19, 1379.75737227, 1.465714156364e-06, 4.323280203232e-06, 8.431293105710e+01, DISCARDED
+23, 1250.27509534, 1.210029144420e-06, 3.960024833065e-06, 8.431293501713e+01, DISCARDED
+39, 703.91364017, 4.193208086675e-07, 2.664757393213e-06, 8.431293768189e+01, DISCARDED
+8, 1974.40394597, 1.082232412436e-06, 8.043703092489e-07, 8.431293848626e+01, DISCARDED
+12, 1736.13345969, 8.264972536684e-07, 6.900117676450e-07, 8.431293917627e+01, DISCARDED
+40, 579.18426298, 1.260746518642e-07, 4.324424158732e-07, 8.431293960871e+01, DISCARDED
+30, 1072.54044093, 1.602169389744e-07, 1.099762278789e-07, 8.431293971869e+01, DISCARDED
+18, 1458.05051884, 6.404724096225e-08, 6.995296475615e-09, 8.431293972568e+01, DISCARDED
+6, 3710.41280766, 1.944894455826e-07, 3.914248326111e-09, 8.431293972960e+01, DISCARDED
+2, 3733.82644261, 1.575951374373e-07, 2.522006692342e-09, 8.431293973212e+01, DISCARDED
+45, 404.01802468, 5.038585005043e-09, 2.034875982889e-09, 8.431293973415e+01, DISCARDED
+35, 904.87738515, 8.658918267884e-09, 5.349104305981e-10, 8.431293973469e+01, DISCARDED
+9, 1952.08057359, 2.372027373476e-08, 3.998242797494e-10, 8.431293973509e+01, DISCARDED
+17, 1460.02696989, 1.245551540186e-08, 2.634897713549e-10, 8.431293973535e+01, DISCARDED
+22, 1317.95482069, 1.056879232721e-08, 2.579123560306e-10, 8.431293973561e+01, DISCARDED
+14, 1634.64729055, 6.520919281910e-09, 5.145984349197e-11, 8.431293973566e+01, DISCARDED
+3, 3733.54029005, 1.324765538305e-08, 1.782536807450e-11, 8.431293973568e+01, DISCARDED
+7, 3705.90266889, 1.067791290888e-08, 1.184169063937e-11, 8.431293973569e+01, DISCARDED
+47, 192.67057871, 7.228545373297e-17, 3.861700660201e-24, 8.431293973569e+01, DISCARDED
+46, 216.66317413, 2.901858154311e-17, 4.376430589676e-25, 8.431293973569e+01, DISCARDED
+44, 445.44164627, 4.840354143589e-17, 1.401215100238e-25, 8.431293973569e+01, DISCARDED
+28, 1177.31204256, 1.315616368521e-16, 5.606692869166e-26, 8.431293973569e+01, DISCARDED
+43, 540.34054025, 2.452470808812e-17, 2.015245799759e-26, 8.431293973569e+01, DISCARDED
+42, 559.44412225, 2.233386392016e-17, 1.505846051207e-26, 8.431293973569e+01, DISCARDED
+34, 918.06225533, 4.089670349034e-17, 1.142571001294e-26, 8.431293973569e+01, DISCARDED
+31, 1057.13559497, 4.084149766869e-17, 7.463357052920e-27, 8.431293973569e+01, DISCARDED
+37, 864.58139302, 2.601486392073e-17, 5.535392896625e-27, 8.431293973569e+01, DISCARDED
+38, 732.08468039, 1.907203396646e-17, 4.900417199115e-27, 8.431293973569e+01, DISCARDED
+24, 1204.62886230, 2.864466872641e-17, 2.481137335090e-27, 8.431293973569e+01, DISCARDED
+32, 1022.61302556, 2.177303672242e-17, 2.343295391570e-27, 8.431293973569e+01, DISCARDED
+33, 945.59315999, 1.910622624096e-17, 2.282232339025e-27, 8.431293973569e+01, DISCARDED
+25, 1202.26829024, 2.100010986950e-17, 1.341411250944e-27, 8.431293973569e+01, DISCARDED
+26, 1189.58442394, 1.495521794040e-17, 7.023000101120e-28, 8.431293973569e+01, DISCARDED
+MKCT-NQS-ELPH Huang-Rhys mode filter: selected 5/48 modes.
+  mode 0: omega=1.70505354e-02 Eh, g_rms=3.64703639e-05 Eh, S=1.34164041e-04, drop
+  mode 1: omega=1.70494779e-02 Eh, g_rms=1.23653751e-03 Eh, S=1.54259294e-01, drop
+  mode 2: omega=1.70125650e-02 Eh, g_rms=1.57595137e-07 Eh, S=2.52200669e-09, drop
+  mode 3: omega=1.70112612e-02 Eh, g_rms=1.32476554e-08 Eh, S=1.78253681e-11, drop
+  mode 4: omega=1.69489532e-02 Eh, g_rms=2.51878579e-05 Eh, S=6.51514115e-05, drop
+  mode 5: omega=1.69456976e-02 Eh, g_rms=1.08557694e-03 Eh, S=1.21091279e-01, drop
+  mode 6: omega=1.69058847e-02 Eh, g_rms=1.94489446e-07 Eh, S=3.91424833e-09, drop
+  mode 7: omega=1.68853350e-02 Eh, g_rms=1.06779129e-08 Eh, S=1.18416906e-11, drop
+  mode 8: omega=8.99604630e-03 Eh, g_rms=1.08223241e-06 Eh, S=8.04370309e-07, drop
+  mode 9: omega=8.89433353e-03 Eh, g_rms=2.37202737e-08 Eh, S=3.99824280e-10, drop
+  mode 10: omega=8.72515624e-03 Eh, g_rms=3.30975867e-03 Eh, S=8.24599416e+00, keep
+  mode 11: omega=8.18600508e-03 Eh, g_rms=2.47905170e-06 Eh, S=5.60176830e-06, drop
+  mode 12: omega=7.91040609e-03 Eh, g_rms=8.26497254e-07 Eh, S=6.90011768e-07, drop
+  mode 13: omega=7.88302483e-03 Eh, g_rms=1.25809213e-03 Eh, S=1.61553442e+00, drop
+  mode 14: omega=7.44800108e-03 Eh, g_rms=6.52091928e-09 Eh, S=5.14598435e-11, drop
+  mode 15: omega=7.11267700e-03 Eh, g_rms=1.73817340e-05 Eh, S=4.19814024e-04, drop
+  mode 16: omega=7.03462738e-03 Eh, g_rms=2.83801555e-03 Eh, S=1.15684787e+01, keep
+  mode 17: omega=6.65237235e-03 Eh, g_rms=1.24555154e-08 Eh, S=2.63489771e-10, drop
+  mode 18: omega=6.64336698e-03 Eh, g_rms=6.40472410e-08 Eh, S=6.99529648e-09, drop
+  mode 19: omega=6.28663716e-03 Eh, g_rms=1.46571416e-06 Eh, S=4.32328020e-06, drop
+  mode 20: omega=6.18995498e-03 Eh, g_rms=7.74936724e-04 Eh, S=1.26601840e+00, drop
+  mode 21: omega=6.18328857e-03 Eh, g_rms=2.29206095e-06 Eh, S=1.11112721e-05, drop
+  mode 22: omega=6.00504401e-03 Eh, g_rms=1.05687923e-08 Eh, S=2.57912356e-10, drop
+  mode 23: omega=5.69667249e-03 Eh, g_rms=1.21002914e-06 Eh, S=3.96002483e-06, drop
+  mode 24: omega=5.48869295e-03 Eh, g_rms=2.86446687e-17 Eh, S=2.48113734e-27, drop
+  mode 25: omega=5.47793739e-03 Eh, g_rms=2.10001099e-17 Eh, S=1.34141125e-27, drop
+  mode 26: omega=5.42014545e-03 Eh, g_rms=1.49552179e-17 Eh, S=7.02300010e-28, drop
+  mode 27: omega=5.39836278e-03 Eh, g_rms=1.46427539e-03 Eh, S=6.81442681e+00, keep
+  mode 28: omega=5.36422836e-03 Eh, g_rms=1.31561637e-16 Eh, S=5.60669287e-26, drop
+  mode 29: omega=4.99668702e-03 Eh, g_rms=1.60304333e-06 Eh, S=1.02994512e-05, drop
+  mode 30: omega=4.88685382e-03 Eh, g_rms=1.60216939e-07 Eh, S=1.09976228e-07, drop
+  mode 31: omega=4.81666418e-03 Eh, g_rms=4.08414977e-17 Eh, S=7.46335705e-27, drop
+  mode 32: omega=4.65936778e-03 Eh, g_rms=2.17730367e-17 Eh, S=2.34329539e-27, drop
+  mode 33: omega=4.30843945e-03 Eh, g_rms=1.91062262e-17 Eh, S=2.28223234e-27, drop
+  mode 34: omega=4.18299942e-03 Eh, g_rms=4.08967035e-17 Eh, S=1.14257100e-26, drop
+  mode 35: omega=4.12292473e-03 Eh, g_rms=8.65891827e-09 Eh, S=5.34910431e-10, drop
+  mode 36: omega=4.02474046e-03 Eh, g_rms=1.24179046e-03 Eh, S=1.18264120e+01, keep
+  mode 37: omega=3.93932268e-03 Eh, g_rms=2.60148639e-17 Eh, S=5.53539290e-27, drop
+  mode 38: omega=3.33562324e-03 Eh, g_rms=1.90720340e-17 Eh, S=4.90041720e-27, drop
+  mode 39: omega=3.20726653e-03 Eh, g_rms=4.19320809e-07 Eh, S=2.66475739e-06, drop
+  mode 40: omega=2.63895768e-03 Eh, g_rms=1.26074652e-07 Eh, S=4.32442416e-07, drop
+  mode 41: omega=2.61034642e-03 Eh, g_rms=1.23247037e-03 Eh, S=4.27000655e+01, keep
+  mode 42: omega=2.54901498e-03 Eh, g_rms=2.23338639e-17 Eh, S=1.50584605e-26, drop
+  mode 43: omega=2.46197265e-03 Eh, g_rms=2.45247081e-17 Eh, S=2.01524580e-26, drop
+  mode 44: omega=2.02958148e-03 Eh, g_rms=4.84035414e-17 Eh, S=1.40121510e-25, drop
+  mode 45: omega=1.84084157e-03 Eh, g_rms=5.03858501e-09 Eh, S=2.03487598e-09, drop
+  mode 46: omega=9.87190058e-04 Eh, g_rms=2.90185815e-17 Eh, S=4.37643059e-25, drop
+  mode 47: omega=8.77871750e-04 Eh, g_rms=7.22854537e-17 Eh, S=3.86170066e-24, drop
+Selected phonon cutoffs/dimensions: mode 0: cutoff=7, levels=8, mode 1: cutoff=7, levels=8, mode 2: cutoff=7, levels=8, mode 3: cutoff=7, levels=8, mode 4: cutoff=7, levels=8
+Unencoded ELPH VMC requested hyperparameters: dimension=2080899072, train_epochs=3000, exact_init_epochs=1000, optimizer=adam, n_samples=auto, n_samples_max=auto, n_unq_samples_min=auto, n_unq_samples_max=auto, max_export_dim=1000000000
+CF-MKCT backend: CuPy CUDA device cuda:0 (NVIDIA GeForce RTX 5090).
+CF-MKCT selected N_cutoff = 230
+Constructing molecular ELPH phonon encoders for stage d: strategy=svd, full=8, encoded=4, macroiterations=50, backend=cupy.
+Running molecular ELPH encoder optimization in an isolated subprocess so CUDA context memory is released before Torch NQS training.
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13.initialize()
+Traceback (most recent call last):
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 373, in initialize
+    c_api = xb.register_plugin(
+            ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 637, in register_plugin
+    c_api = xla_client.load_pjrt_plugin_dynamically(plugin_name, library_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jaxlib/xla_client.py", line 115, in load_pjrt_plugin_dynamically
+    return _xla.load_pjrt_plugin(plugin_name, library_path, c_api=None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: ALREADY_EXISTS: PJRT_Api already exists for device type cuda
+Traceback (most recent call last):
+  File "/data/aurora/py_scripts/optimize_elph_encoders.py", line 190, in <module>
+    main()
+  File "/data/aurora/py_scripts/optimize_elph_encoders.py", line 114, in main
+    electronic_hamiltonian = load_electronic_hamiltonian(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/aurora_mkct/elph/hamiltonian.py", line 78, in load_electronic_hamiltonian
+    raise FileNotFoundError(f"Missing electronic Hamiltonian: {path}")
+FileNotFoundError: Missing electronic Hamiltonian: molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_ham_sp.pkl
+Traceback (most recent call last):
+  File "/data/aurora/py_scripts/main_total.py", line 1708, in <module>
+    main()
+  File "/data/aurora/py_scripts/main_total.py", line 1278, in main
+    encoded_phonon_encoders, encoded_dimensions = prepare_encoded_elph_stage()
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/py_scripts/main_total.py", line 1087, in prepare_encoded_elph_stage
+    optimize_elph_encoders_subprocess(
+  File "/data/aurora/py_scripts/main_total.py", line 685, in optimize_elph_encoders_subprocess
+    subprocess.run(command, check=True)
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/ubuntu/miniconda3/envs/mkct/bin/python', '-u', '/data/aurora/py_scripts/optimize_elph_encoders.py', '--data-name', 'C10H8_sto3g_10_10_pyscf', '--couplings-file', 'result/large_systems/C10H8_sto3g_10_10_pyscf/large_systems_pi_retrain_C10H8_10e_10o_adaptive/C10H8_sto3g_10_10_pyscf_optimized_elph_encoders_svd_f8_r4_couplings.npy', '--frequencies-file', 'result/large_systems/C10H8_sto3g_10_10_pyscf/large_systems_pi_retrain_C10H8_10e_10o_adaptive/C10H8_sto3g_10_10_pyscf_optimized_elph_encoders_svd_f8_r4_frequencies.npy', '--full-levels', '8', '--encoded-levels', '4', '--output', 'result/large_systems/C10H8_sto3g_10_10_pyscf/large_systems_pi_retrain_C10H8_10e_10o_adaptive/C10H8_sto3g_10_10_pyscf_optimized_elph_encoders_svd_f8_r4.npz', '--macroiterations', '50', '--energy-tol', '1e-10', '--c-tol', '1e-08', '--svd-energy-tol', '1e-08', '--svd-projector-tol', '0.0001', '--svd-projector-stability-tol', '0.25', '--svd-discarded-weight-tol', '1e-06', '--svd-cutoff-gap-tol', '1e-10', '--svd-stability-window', '3', '--dfsane-maxfev', '100', '--seed', '0', '--backend', 'cupy', '--strategy', 'svd', '--molecule-root', 'molecules']' returned non-zero exit status 1.
+
+Finished: 2026-08-13T16:40:20+0800
+Return code: 1

@@ -1,0 +1,76 @@
+Started: 2026-08-13T16:40:20+0800
+Working directory: /data/aurora
+Run label: large_systems_pi_retrain_C14H10_14e_14o_old
+Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u py_scripts/main_total.py --mol-name C14H10 --basis sto-3g --active-electrons 14 --active-orbitals 14 --backend pyscf --result-root result/large_systems --run-label large_systems_pi_retrain_C14H10_14e_14o_old --xlim 50.0 --n-points 1000 --spectral-convergence 0.001 --run-mkct --run-mkct-nqs --run-mkct-elph-qubit --run-mkct-elph-qubit-encoded --run-mkct-nqs-elph --run-mkct-nqs-elph-encoded --no-run-naqs-joint-elph --no-molecule-aware-nqs --retrain-nqs --retrain-elph-nqs --nqs-device cuda --nqs-moments-device cupy --elph-vmc-training-device cuda --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --nqs-lr-lut 0.001 --nqs-save-freq -1 --n-layer 1 --n-hid 64 --n-layer-phase 1 --n-hid-phase 128 --phonon-cutoffs 7 --mkct-backend cupy --elph-mode-hr-cutoff 0.1 --elph-coupling-model diagonal --elph-qubit-mkct-cutoff 70 --elph-qubit-ground-backend cupy --elph-qubit-pauli-materializer direct --elph-qubit-pauli-chunk-size auto --elph-qubit-pauli-memory-fraction 0.1 --elph-qubit-pauli-memory-limit-gb 8.0 --encoded-full-phonon-levels 8 --encoded-phonon-levels 4 --elph-encoder-strategy svd --elph-encoder-backend cupy --elph-encoder-macroiterations 50 --elph-nqs-backend vmc --elph-nqs-qubit-phonons --elph-nqs-hidden-size 16 --elph-nqs-train-epochs 3000 --elph-vmc-train-epochs 3000 --elph-vmc-exact-init-epochs 1000 --elph-nqs-lr 0.001 --elph-nqs-seed 0 --elph-vmc-optimizer adam --elph-vmc-output-freq 50 --elph-vmc-max-export-dim 1000000000 --elph-nqs-max-enumerated-dim 1000000000 --elph-vmc-phonon-parameterization modewise
+
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13.initialize()
+Traceback (most recent call last):
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 373, in initialize
+    c_api = xb.register_plugin(
+            ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 637, in register_plugin
+    c_api = xla_client.load_pjrt_plugin_dynamically(plugin_name, library_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jaxlib/xla_client.py", line 115, in load_pjrt_plugin_dynamically
+    return _xla.load_pjrt_plugin(plugin_name, library_path, c_api=None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: ALREADY_EXISTS: PJRT_Api already exists for device type cuda
+Traceback (most recent call last):
+  File "/data/aurora/py_scripts/main_total.py", line 1708, in <module>
+    main()
+  File "/data/aurora/py_scripts/main_total.py", line 699, in main
+    from aurora_mkct import (
+  File "/data/aurora/aurora_mkct/__init__.py", line 99, in <module>
+    from aurora_mkct.chem import (
+  File "/data/aurora/aurora_mkct/chem/__init__.py", line 23, in <module>
+    from ._run_pyscf import run_pyscf, run_pyscf_pbc
+  File "/data/aurora/aurora_mkct/chem/_run_pyscf.py", line 23, in <module>
+    from aurora_mkct.chem.get_molecular_data import MolecularData
+  File "/data/aurora/aurora_mkct/chem/get_molecular_data.py", line 22, in <module>
+    import aurora_mkct.ops as ops
+  File "/data/aurora/aurora_mkct/ops/__init__.py", line 46, in <module>
+    from .base import PauliStringsBase
+  File "/data/aurora/aurora_mkct/ops/base.py", line 4, in <module>
+    from netket.utils.types import DType, Array
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/netket/__init__.py", line 40, in <module>
+    from .utils import config
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/netket/utils/__init__.py", line 25, in <module>
+    from netket.utils import _dependencies_check
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/netket/utils/_dependencies_check.py", line 74, in <module>
+    if not module_version("plum") >= (2, 4, 0):  # pragma: no cover
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/netket/utils/version_check.py", line 27, in module_version
+    module = importlib.import_module(module)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/plum/__init__.py", line 65, in <module>
+    from beartype.door import TypeHint as _TypeHint
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/beartype/__init__.py", line 158, in <module>
+    from beartype._decor.decormain import (
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/beartype/_decor/decormain.py", line 127, in <module>
+    from beartype._decor.decorcache import beartype as beartype
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/beartype/_decor/decorcache.py", line 38, in <module>
+    from beartype._decor.decorcore import beartype_object
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/beartype/_decor/decorcore.py", line 26, in <module>
+    from beartype._decor._nontype.decornontype import beartype_nontype
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/beartype/_decor/_nontype/decornontype.py", line 35, in <module>
+    from beartype._decor._nontype._wrap.wrapmain import generate_code
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/beartype/_decor/_nontype/_wrap/wrapmain.py", line 32, in <module>
+    from beartype._decor._nontype._wrap._wrapargs import (
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/beartype/_decor/_nontype/_wrap/_wrapargs.py", line 29, in <module>
+    from beartype._check.checkmake import make_code_raiser_func_pith_check
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/beartype/_check/checkmake.py", line 32, in <module>
+    from beartype._check.code.codemain import make_check_expr
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1322, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 1262, in _find_spec
+  File "<frozen importlib._bootstrap_external>", line 1532, in find_spec
+  File "<frozen importlib._bootstrap_external>", line 1506, in _get_spec
+  File "<frozen importlib._bootstrap_external>", line 1625, in find_spec
+  File "<frozen importlib._bootstrap_external>", line 1594, in _get_spec
+  File "<frozen importlib._bootstrap_external>", line 830, in spec_from_file_location
+KeyboardInterrupt
