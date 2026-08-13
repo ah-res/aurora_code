@@ -284,6 +284,8 @@ def main():
     if not args.xyz_dir.is_dir():
         parser.error(f"{args.xyz_dir} is not a directory.")
     xyz_files = sorted(args.xyz_dir.glob("*.xyz"))
+    print(xyz_files)
+    return 0
     if not xyz_files:
         parser.error(f"No .xyz files found in {args.xyz_dir}.")
 

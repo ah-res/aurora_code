@@ -1,0 +1,5 @@
+input_xyz,energy_hartree,zero_point_energy_hartree,n_imaginary_modes,optimization_gpu_accelerated,frequency_gpu_accelerated,elapsed_seconds
+C10H8_init.xyz,-378.68797109605026,0.17079477779878552,0,True,True,26.736343145370483
+C14H10_2_init.xyz,-529.4890100454704,0.22494055253315276,0,True,True,30.54176664352417
+C14H10_init.xyz,-529.4740468704153,0.22461493192763946,0,True,True,22.467670917510986
+xanthone_init.xyz,-638.6040639433279,0.20022466856122417,0,True,True,34.184343576431274
