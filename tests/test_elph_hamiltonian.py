@@ -18,13 +18,26 @@ from aurora_mkct.elph import (
     select_huang_rhys_modes_for_couplings,
     select_modes_huang_rhys,
 )
+from aurora_mkct.ops import QubitOperator
 
 
-def _write_dataset(tmp_path, data_name, hamiltonian, vibrational_data):
+def _write_dataset(
+    tmp_path,
+    data_name,
+    hamiltonian,
+    vibrational_data,
+    *,
+    write_sparse_hamiltonian=True,
+    qubit_hamiltonian=None,
+):
     dataset_dir = tmp_path / data_name
     dataset_dir.mkdir()
-    with (dataset_dir / f"{data_name}_ham_sp.pkl").open("wb") as handle:
-        pickle.dump(hamiltonian, handle)
+    if write_sparse_hamiltonian:
+        with (dataset_dir / f"{data_name}_ham_sp.pkl").open("wb") as handle:
+            pickle.dump(hamiltonian, handle)
+    if qubit_hamiltonian is not None:
+        with (dataset_dir / f"{data_name}_qubit_hamiltonian.pkl").open("wb") as handle:
+            pickle.dump(qubit_hamiltonian, handle)
     with h5py.File(dataset_dir / f"{data_name}.hdf5", "w") as handle:
         geometry = handle.create_group("geometry")
         geometry.create_dataset(
@@ -73,6 +86,30 @@ def test_load_electronic_hamiltonian_and_vibrational_modes(tmp_path):
 
     np.testing.assert_allclose(loaded_hamiltonian.toarray(), hamiltonian.toarray())
     assert loaded_modes == vibrational_data
+
+
+def test_load_electronic_hamiltonian_reconstructs_from_qubit_without_saving(tmp_path):
+    data_name = "toy"
+    hamiltonian = sp.identity(4, format="csr", dtype=np.complex128)
+    vibrational_data = {
+        "frequencies_cm1": [1000.0],
+        "normal_modes": [[[1.0, 0.0, 0.0]]],
+    }
+    dataset_dir = _write_dataset(
+        tmp_path,
+        data_name,
+        hamiltonian,
+        vibrational_data,
+        write_sparse_hamiltonian=False,
+        qubit_hamiltonian=QubitOperator((), 2.5),
+    )
+
+    loaded_hamiltonian = load_electronic_hamiltonian(
+        data_name, path_root=tmp_path
+    )
+
+    np.testing.assert_allclose(loaded_hamiltonian.toarray(), 2.5 * np.eye(4))
+    assert not (dataset_dir / f"{data_name}_ham_sp.pkl").exists()
 
 
 def test_build_conventional_electron_phonon_hamiltonian_matches_dense_reference():
