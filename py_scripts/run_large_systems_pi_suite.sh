@@ -7,7 +7,12 @@ set -euo pipefail
 #   - Molecules: C10H8, C14H10, C14H10_2, xanthone.
 #   - Active spaces keep only pi electrons and pi orbitals.
 #   - Electronic NQS and ELPH-NQS/VMC artifacts are forcibly retrained.
-#   - VMC stages use 1000 supervised exact-init warmstart epochs by default.
+#   - Encoded VMC ELPH uses 1000 supervised exact-init warmstart epochs by default.
+#   - Encoded phonons default to 4 levels after an 8-level source space.
+#   - Unencoded VMC ELPH is skipped because the large unencoded spaces are too large.
+#   - Electronic MKCT-NQS spectrum output is skipped; electronic NQS is still
+#     trained/exported as needed for the encoded VMC ELPH warm start.
+#   - Exact MKCT and exact qubit ELPH stages are skipped for these large spaces.
 #   - NAQS joint-correction ELPH is always disabled.
 #
 # Common overrides:
@@ -26,6 +31,9 @@ LOG_ROOT="${LOG_ROOT:-result/logs/large_systems}"
 export RETRAIN_NQS="${RETRAIN_NQS:-1}"
 export RETRAIN_ELPH_NQS="${RETRAIN_ELPH_NQS:-1}"
 export ELPH_VMC_EXACT_INIT_EPOCHS="${ELPH_VMC_EXACT_INIT_EPOCHS:-1000}"
+export PHONON_CUTOFFS="${PHONON_CUTOFFS:-7}"
+export ENCODED_FULL_PHONON_LEVELS="${ENCODED_FULL_PHONON_LEVELS:-8}"
+export ENCODED_PHONON_LEVELS="${ENCODED_PHONON_LEVELS:-4}"
 export RUN_NAQS_JOINT_ELPH=0
 export MPLCONFIGDIR="${MPLCONFIGDIR:-${RESULT_ROOT}/.matplotlib}"
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
