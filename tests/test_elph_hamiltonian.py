@@ -19,7 +19,7 @@ from aurora_mkct.elph import (
     select_huang_rhys_modes_for_couplings,
     select_modes_huang_rhys,
 )
-from aurora_mkct.ops import QubitOperator
+from aurora_mkct.ops import PauliStrings, QubitOperator
 
 
 def _write_dataset(
@@ -111,6 +111,46 @@ def test_load_electronic_hamiltonian_reconstructs_from_qubit_without_saving(tmp_
 
     np.testing.assert_allclose(loaded_hamiltonian.toarray(), 2.5 * np.eye(4))
     assert not (dataset_dir / f"{data_name}_ham_sp.pkl").exists()
+
+
+def test_qubit_reconstruction_matches_generic_sparse_on_active_sector(tmp_path):
+    data_name = "toy"
+    hamiltonian = sp.identity(4, format="csr", dtype=np.complex128)
+    vibrational_data = {
+        "frequencies_cm1": [1000.0],
+        "normal_modes": [[[1.0, 0.0, 0.0]]],
+    }
+    qubit_hamiltonian = (
+        QubitOperator((), 1.25)
+        + QubitOperator(((0, "Z"),), 0.5)
+        + QubitOperator(((0, "X"), (2, "X")), 0.25)
+        + QubitOperator(((1, "Y"), (3, "Y")), -0.75)
+    )
+    _write_dataset(
+        tmp_path,
+        data_name,
+        hamiltonian,
+        vibrational_data,
+        write_sparse_hamiltonian=False,
+        qubit_hamiltonian=qubit_hamiltonian,
+    )
+    metadata = {
+        "active_orbitals": [0, 1],
+        "n_alpha": 1,
+        "n_beta": 1,
+        "sector_dimension": hamiltonian.shape[0],
+    }
+    hilbert, _, sector_indices = _active_space_states_and_indices(metadata)
+
+    loaded_hamiltonian = load_electronic_hamiltonian(data_name, path_root=tmp_path)
+    full_reference = PauliStrings.from_aurora_mkct(
+        hilbert, qubit_hamiltonian
+    ).to_sparse()
+    reference = full_reference[sector_indices][:, sector_indices]
+
+    np.testing.assert_allclose(
+        loaded_hamiltonian.toarray(), reference.toarray()
+    )
 
 
 def test_active_space_indices_match_netket_numbering_without_jax_buffer():
