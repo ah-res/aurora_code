@@ -87,7 +87,12 @@ class CFMKCT:
     lanczos_scale: float = field(init=False, default=1.0)
 
     def __post_init__(self) -> None:
-        self.H = sp.csr_matrix(self.H, dtype=np.complex128)
+        matrix_free = not sp.issparse(self.H)
+        if matrix_free:
+            if not hasattr(self.H, "shape") or not hasattr(self.H, "__matmul__"):
+                raise TypeError("H must be a sparse matrix or matrix-like operator.")
+        else:
+            self.H = sp.csr_matrix(self.H, dtype=np.complex128)
         if self.H.shape[0] != self.H.shape[1]:
             raise ValueError("H must be a square matrix.")
         if not 1 <= self.N_cutoff <= self.H.shape[0]:
@@ -99,8 +104,11 @@ class CFMKCT:
         if norm <= self.norm_tol:
             raise ValueError("psi0 has zero or near-zero norm.")
         self.psi0 /= norm
-        self.dip_sp_XYZ = [sp.csr_matrix(mu, dtype=np.complex128)
-                           for mu in self.dip_sp_XYZ]
+        if matrix_free:
+            self.dip_sp_XYZ = list(self.dip_sp_XYZ)
+        else:
+            self.dip_sp_XYZ = [sp.csr_matrix(mu, dtype=np.complex128)
+                               for mu in self.dip_sp_XYZ]
         if not self.dip_sp_XYZ or any(mu.shape != self.H.shape
                                      for mu in self.dip_sp_XYZ):
             raise ValueError("Dipoles must be nonempty and match H.")
@@ -113,7 +121,9 @@ class CFMKCT:
         self._backend_h = self.H
         self._backend_dipoles = self.dip_sp_XYZ
         self._backend_psi0 = self.psi0
-        if self.backend in {"cupy", "auto"}:
+        if matrix_free and self.backend == "cupy":
+            print("Matrix-free CF-MKCT operators use the SciPy/NumPy backend.")
+        if (not matrix_free) and self.backend in {"cupy", "auto"}:
             try:
                 cp, cupyx_sp, cupyx_spla = _cupy_sparse_modules()
                 device_index = cp.cuda.runtime.getDevice()
@@ -259,6 +269,14 @@ class CFMKCT:
             high = float(self._cp.asnumpy(self._cupyx_spla.eigsh(
                 self._backend_h, k=1, which="LA", return_eigenvectors=False
             ))[0] - self.E0)
+        elif not sp.issparse(self.H):
+            linear_operator = spla.aslinearoperator(self.H)
+            low = float(spla.eigsh(
+                linear_operator, k=1, which="SA", return_eigenvectors=False
+            )[0] - self.E0)
+            high = float(spla.eigsh(
+                linear_operator, k=1, which="LA", return_eigenvectors=False
+            )[0] - self.E0)
         else:
             low = float(spla.eigsh(
                 self.H, k=1, which="SA", return_eigenvectors=False
