@@ -1,7 +1,7 @@
-"""Benchmark IRL-trained MKCT-NQS-ELPH spectra for small molecules.
+"""Benchmark VMC-trained MKCT-NQS-ELPH spectra for molecular test sets.
 
 The normal path resolves PySCF electron-phonon couplings, trains the VMC
-ELPH-NQS backend with ``hybrid-irl``, and writes the resulting MKCT spectrum.
+ELPH-NQS backend, and writes the resulting MKCT spectrum.
 For the local H2_1 fixture, whose HDF5 container may be invalid in this
 workspace, an optional cached-qphonon fallback trains directly against the
 prebuilt ELPH sparse Hamiltonian/dipoles and then runs MKCT from those caches.
@@ -53,10 +53,29 @@ from aurora_mkct.chem.utils_geometry import generate_mol_data
 
 DEFAULT_DATASETS = (
     "H2_1_sto3g_2_2_pyscf",
-    "N2_sto3g_10_8_pyscf",
-    "NH3_sto3g_8_7_pyscf",
+    "H2_2_sto3g_4_4_pyscf",
     "H2O_sto3g_8_6_pyscf",
+    "H2S_sto3g_8_6_pyscf",
+    "NH3_sto3g_8_7_pyscf",
+    "N2_sto3g_10_8_pyscf",
+    "O2_sto3g_12_8_pyscf",
+    "C2_sto3g_8_8_pyscf",
+    "C6H6_sto3g_6_6_pyscf",
 )
+
+OLD_SAMPLING_DEFAULTS = {
+    "samples": 100000,
+    "samples_max": 10000000000,
+    "unique_min": 10000,
+    "unique_max": 100000,
+}
+
+MOLECULE_AWARE_SAMPLING_DEFAULTS = {
+    "samples": 1000,
+    "samples_max": 10000,
+    "unique_min": 16,
+    "unique_max": 1000,
+}
 
 
 def _parse_hidden_size(text):
@@ -64,6 +83,48 @@ def _parse_hidden_size(text):
     if not values or any(value <= 0 for value in values):
         raise ValueError("--hidden-size must contain positive comma-separated integers.")
     return values
+
+
+def _safe_label(value):
+    return str(value).replace("-", "_")
+
+
+def _sampling_defaults(profile):
+    profile = str(profile)
+    if profile == "old":
+        return OLD_SAMPLING_DEFAULTS
+    if profile == "molecule-aware":
+        return MOLECULE_AWARE_SAMPLING_DEFAULTS
+    raise ValueError("sampling profile must be 'old' or 'molecule-aware'.")
+
+
+def _resolve_variant_sampling(args, sampling_profile):
+    defaults = _sampling_defaults(sampling_profile)
+    return {
+        "samples": defaults["samples"] if args.samples is None else int(args.samples),
+        "samples_max": (
+            defaults["samples_max"]
+            if args.samples_max is None
+            else int(args.samples_max)
+        ),
+        "unique_min": (
+            defaults["unique_min"] if args.unique_min is None else int(args.unique_min)
+        ),
+        "unique_max": (
+            defaults["unique_max"] if args.unique_max is None else int(args.unique_max)
+        ),
+    }
+
+
+def _method_settings(method):
+    method = str(method)
+    if method == "irl":
+        return "qubit", "hybrid-irl"
+    if method == "old-naqs-vmc":
+        # This is the historical modewise NAQS-style phonon parameterization,
+        # intentionally not the newer NAQS joint-correction model.
+        return "modewise", "adam"
+    raise ValueError("method must be 'irl' or 'old-naqs-vmc'.")
 
 
 def _parse_qualified_dataset_name(data_name):
@@ -326,17 +387,18 @@ def _prepare_svd_phonon_encoders(data_name, args, result_dir, couplings, frequen
     return tuple(result["encoders"]), str(cache_path), result
 
 
-def _variant_for_args(args, data_name):
-    label = args.artifact_label or "irl_benchmark"
+def _variant_for_args(args, data_name, method="irl", sampling_profile="molecule-aware"):
+    label = args.artifact_label or "vmc_benchmark"
     return (
         f"qphonon_vmc_hs{args.hidden_size.replace(',', 'x')}"
         f"_initloss_normalized_state_opt_hybrid_irl"
         f"_kdim_{args.irl_krylov_dim}_kevery_{args.irl_krylov_every}"
-        f"_dsteps_{args.irl_distill_steps}_{label}_{data_name}"
+        f"_dsteps_{args.irl_distill_steps}"
+        f"_{label}_{_safe_label(method)}_{_safe_label(sampling_profile)}_{data_name}"
     )
 
 
-def _cached_qphonon_h2_export(data_name, args, artifact_variant):
+def _cached_qphonon_h2_export(data_name, args, artifact_variant, sampling):
     dataset_dir = Path(args.path_root) / data_name
     ham_path = dataset_dir / elph_nqs_artifact_name(
         data_name, "ham_sp.pkl", variant="qphonon_vmc"
@@ -383,10 +445,10 @@ def _cached_qphonon_h2_export(data_name, args, artifact_variant):
         optimizer=torch.optim.Adam,
         optimizer_args={"lr": float(args.lr), "amsgrad": False},
         save_loc=str(dataset_dir),
-        n_samples=int(args.samples),
-        n_samples_max=int(args.samples_max),
-        n_unq_samples_min=int(args.unique_min),
-        n_unq_samples_max=int(args.unique_max),
+        n_samples=int(sampling["samples"]),
+        n_samples_max=int(sampling["samples_max"]),
+        n_unq_samples_min=int(sampling["unique_min"]),
+        n_unq_samples_max=int(sampling["unique_max"]),
         log_exact_energy=False,
     )
     states, _ = hilbert.get_subspace(ret_states=True, ret_idxs=True)
@@ -461,17 +523,24 @@ def _run_variant(
     couplings,
     frequencies,
     *,
+    method,
+    sampling_profile,
     phonon_variant,
     phonon_encoders=None,
     encoder_cache_path=None,
     encoder_result=None,
 ):
     started = time.perf_counter()
-    artifact_variant = _variant_for_args(args, data_name)
+    artifact_variant = _variant_for_args(args, data_name, method, sampling_profile)
     export_summary = None
 
     if export_summary is None:
-        label = f"{args.artifact_label or 'irl_benchmark'}_{phonon_variant}_{data_name}"
+        phonon_parameterization, optimizer = _method_settings(method)
+        sampling = _resolve_variant_sampling(args, sampling_profile)
+        label = (
+            f"{args.artifact_label or 'vmc_benchmark'}"
+            f"_{method}_{sampling_profile}_{phonon_variant}_{data_name}"
+        )
         energy, intensity, info = MKCT_NQS_ELPH_AS(
             data_name,
             N_cutoff=args.n_cutoff,
@@ -491,14 +560,15 @@ def _run_variant(
             elph_phonon_encoders=phonon_encoders,
             elph_nqs_qubit_phonons=True,
             elph_nqs_backend="vmc",
-            elph_vmc_n_samples=args.samples,
-            elph_vmc_n_samples_max=args.samples_max,
-            elph_vmc_n_unq_samples_min=args.unique_min,
-            elph_vmc_n_unq_samples_max=args.unique_max,
+            elph_vmc_n_samples=sampling["samples"],
+            elph_vmc_n_samples_max=sampling["samples_max"],
+            elph_vmc_n_unq_samples_min=sampling["unique_min"],
+            elph_vmc_n_unq_samples_max=sampling["unique_max"],
             elph_vmc_output_freq=args.output_freq,
             elph_vmc_max_export_dimension=args.max_export_dim,
-            elph_vmc_phonon_parameterization="qubit",
-            elph_vmc_optimizer="hybrid-irl",
+            elph_vmc_phonon_parameterization=phonon_parameterization,
+            elph_vmc_exact_init_epochs=0,
+            elph_vmc_optimizer=optimizer,
             elph_vmc_irl_krylov_dim=args.irl_krylov_dim,
             elph_vmc_irl_krylov_every=args.irl_krylov_every,
             elph_vmc_irl_overlap_eps=args.irl_overlap_eps,
@@ -535,11 +605,16 @@ def _run_variant(
             spectrum_png,
             energy,
             intensity,
-            f"{data_name} {phonon_variant} hybrid-IRL MKCT-NQS-ELPH",
+            (
+                f"{data_name} {method} {sampling_profile} "
+                f"{phonon_variant} MKCT-NQS-ELPH"
+            ),
         )
 
     row = {
         "data_name": data_name,
+        "method": method,
+        "sampling_profile": sampling_profile,
         "phonon_variant": phonon_variant,
         "status": "ok",
         "generated_molecular_data": bool(generated_molecular_data),
@@ -550,6 +625,12 @@ def _run_variant(
         "energy": export_summary.get("energy"),
         "dimension": export_summary.get("dimension"),
         "N_cutoff": info.get("N_cutoff"),
+        "samples": sampling["samples"],
+        "samples_max": sampling["samples_max"],
+        "unique_min": sampling["unique_min"],
+        "unique_max": sampling["unique_max"],
+        "phonon_parameterization": phonon_parameterization,
+        "vmc_optimizer": optimizer,
         "training_elapsed_s": export_summary.get("elph_nqs_training_elapsed_s")
         or export_summary.get("training_elapsed_s"),
         "total_elapsed_s": time.perf_counter() - started,
@@ -563,10 +644,21 @@ def _run_variant(
     return row
 
 
-def _run_cached_h2_qubit_variant(data_name, args, result_dir, generated_molecular_data):
+def _run_cached_h2_qubit_variant(
+    data_name,
+    args,
+    result_dir,
+    generated_molecular_data,
+    *,
+    method,
+    sampling_profile,
+):
     started = time.perf_counter()
-    artifact_variant = _variant_for_args(args, data_name)
-    export_summary = _cached_qphonon_h2_export(data_name, args, artifact_variant)
+    sampling = _resolve_variant_sampling(args, sampling_profile)
+    artifact_variant = _variant_for_args(args, data_name, method, sampling_profile)
+    export_summary = _cached_qphonon_h2_export(
+        data_name, args, artifact_variant, sampling
+    )
     energy, intensity, info = MKCT_AS(
         data_name,
         N_cutoff=args.n_cutoff,
@@ -590,10 +682,12 @@ def _run_cached_h2_qubit_variant(data_name, args, result_dir, generated_molecula
             spectrum_png,
             energy,
             intensity,
-            f"{data_name} qubit hybrid-IRL MKCT-NQS-ELPH",
+            f"{data_name} {method} {sampling_profile} qubit MKCT-NQS-ELPH",
         )
     return {
         "data_name": data_name,
+        "method": method,
+        "sampling_profile": sampling_profile,
         "phonon_variant": "qubit",
         "status": "ok",
         "generated_molecular_data": bool(generated_molecular_data),
@@ -604,6 +698,12 @@ def _run_cached_h2_qubit_variant(data_name, args, result_dir, generated_molecula
         "energy": export_summary.get("energy"),
         "dimension": export_summary.get("dimension"),
         "N_cutoff": info.get("N_cutoff"),
+        "samples": sampling["samples"],
+        "samples_max": sampling["samples_max"],
+        "unique_min": sampling["unique_min"],
+        "unique_max": sampling["unique_max"],
+        "phonon_parameterization": "qubit",
+        "vmc_optimizer": "hybrid-irl",
         "training_elapsed_s": export_summary.get("elph_nqs_training_elapsed_s")
         or export_summary.get("training_elapsed_s"),
         "total_elapsed_s": time.perf_counter() - started,
@@ -626,51 +726,71 @@ def _run_dataset(data_name, args):
         couplings, frequencies = _resolve_couplings(data_name, args)
     except Exception as exc:
         if data_name.startswith("H2_1") and args.h2_cached_qphonon_fallback:
-            if "svd-qubit" in args.phonon_variants:
+            if (
+                "svd-qubit" in args.phonon_variants
+                or "old-naqs-vmc" in args.methods
+            ):
                 print(
                     f"{data_name}: coupling resolution failed; cached H2 fallback "
-                    "can only run the plain qubit variant.",
+                    "can only run IRL with the plain qubit variant.",
                     flush=True,
                 )
             print(f"{data_name}: coupling resolution failed; using cached H2 fallback ({exc}).")
-            return [
-                _run_cached_h2_qubit_variant(
-                    data_name, args, result_dir, generated_molecular_data
+            rows = []
+            for sampling_profile in args.sampling_profiles:
+                rows.append(
+                    _run_cached_h2_qubit_variant(
+                        data_name,
+                        args,
+                        result_dir,
+                        generated_molecular_data,
+                        method="irl",
+                        sampling_profile=sampling_profile,
+                    )
                 )
-            ]
+            return rows
         raise
 
     rows = []
-    if "qubit" in args.phonon_variants:
-        rows.append(
-            _run_variant(
-                data_name,
-                args,
-                result_dir,
-                generated_molecular_data,
-                couplings,
-                frequencies,
-                phonon_variant="qubit",
-            )
-        )
+    encoded = None
     if "svd-qubit" in args.phonon_variants:
-        encoders, encoder_cache_path, encoder_result = _prepare_svd_phonon_encoders(
+        encoded = _prepare_svd_phonon_encoders(
             data_name, args, result_dir, couplings, frequencies
         )
-        rows.append(
-            _run_variant(
-                data_name,
-                args,
-                result_dir,
-                generated_molecular_data,
-                couplings,
-                frequencies,
-                phonon_variant="svd-qubit",
-                phonon_encoders=encoders,
-                encoder_cache_path=encoder_cache_path,
-                encoder_result=encoder_result,
-            )
-        )
+    for method in args.methods:
+        for sampling_profile in args.sampling_profiles:
+            if "qubit" in args.phonon_variants:
+                rows.append(
+                    _run_variant(
+                        data_name,
+                        args,
+                        result_dir,
+                        generated_molecular_data,
+                        couplings,
+                        frequencies,
+                        method=method,
+                        sampling_profile=sampling_profile,
+                        phonon_variant="qubit",
+                    )
+                )
+            if encoded is not None:
+                encoders, encoder_cache_path, encoder_result = encoded
+                rows.append(
+                    _run_variant(
+                        data_name,
+                        args,
+                        result_dir,
+                        generated_molecular_data,
+                        couplings,
+                        frequencies,
+                        method=method,
+                        sampling_profile=sampling_profile,
+                        phonon_variant="svd-qubit",
+                        phonon_encoders=encoders,
+                        encoder_cache_path=encoder_cache_path,
+                        encoder_result=encoder_result,
+                    )
+                )
     return rows
 
 
@@ -683,14 +803,101 @@ def _write_manifest(path, rows):
         writer.writerows(rows)
 
 
+def _read_spectrum_csv(path):
+    energy = []
+    intensity = []
+    with Path(path).open(newline="") as handle:
+        reader = csv.DictReader(handle)
+        for row in reader:
+            energy.append(float(row["energy_eV"]))
+            intensity.append(float(row["intensity"]))
+    return np.asarray(energy, dtype=float), np.asarray(intensity, dtype=float)
+
+
+def _plot_method_overlay(path, spectra, title):
+    import matplotlib.pyplot as plt
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig, axis = plt.subplots(figsize=(7.2, 4.4))
+    labels = {
+        "irl": "IRL VMC",
+        "old-naqs-vmc": "old NAQS VMC",
+    }
+    for method in ("irl", "old-naqs-vmc"):
+        if method not in spectra:
+            continue
+        energy, intensity = spectra[method]
+        axis.plot(energy, intensity, lw=1.5, label=labels.get(method, method))
+    axis.set_xlabel("Energy (eV)")
+    axis.set_ylabel("Normalized intensity")
+    axis.set_title(title)
+    axis.set_ylim(bottom=0.0)
+    axis.legend()
+    fig.tight_layout()
+    fig.savefig(path, dpi=180)
+    plt.close(fig)
+
+
+def _write_method_overlays(rows, result_root, no_plot=False):
+    if no_plot:
+        return []
+    groups = {}
+    for row in rows:
+        if row.get("status") != "ok" or not row.get("spectrum_csv"):
+            continue
+        key = (
+            row.get("data_name", ""),
+            row.get("sampling_profile", ""),
+            row.get("phonon_variant", ""),
+        )
+        groups.setdefault(key, {})[row.get("method", "")] = row
+
+    overlays = []
+    for (data_name, sampling_profile, phonon_variant), by_method in sorted(groups.items()):
+        if not {"irl", "old-naqs-vmc"}.issubset(by_method):
+            continue
+        spectra = {
+            method: _read_spectrum_csv(row["spectrum_csv"])
+            for method, row in by_method.items()
+            if method in {"irl", "old-naqs-vmc"}
+        }
+        if len(spectra) < 2:
+            continue
+        overlay_path = (
+            Path(result_root)
+            / data_name
+            / (
+                f"{data_name}_{_safe_label(sampling_profile)}_"
+                f"{_safe_label(phonon_variant)}_vmc_irl_overlay.png"
+            )
+        )
+        _plot_method_overlay(
+            overlay_path,
+            spectra,
+            f"{data_name} {sampling_profile} {phonon_variant}: VMC vs IRL",
+        )
+        overlays.append(
+            {
+                "data_name": data_name,
+                "sampling_profile": sampling_profile,
+                "phonon_variant": phonon_variant,
+                "overlay_png": str(overlay_path),
+            }
+        )
+    return overlays
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Produce hybrid-IRL MKCT-NQS-ELPH spectra for H2_1, N2, NH3, and H2O."
+        description=(
+            "Produce VMC MKCT-NQS-ELPH spectra for H2_1, H2_2, H2O, "
+            "H2S, NH3, N2, O2, C2, and C6H6."
+        )
     )
     parser.add_argument("data_names", nargs="*", default=list(DEFAULT_DATASETS))
     parser.add_argument("--path-root", default="./molecules")
     parser.add_argument("--result-root", default="result/irl_mkct_nqs_elph_spectra")
-    parser.add_argument("--artifact-label", default="irl_benchmark")
+    parser.add_argument("--artifact-label", default="vmc_benchmark")
     parser.add_argument(
         "--generate-missing-mol-data",
         action=argparse.BooleanOptionalAction,
@@ -700,6 +907,27 @@ def main(argv=None):
     parser.add_argument("--elph-coupling-model", choices=("diagonal", "full-one-body"), default="diagonal")
     parser.add_argument("--couplings-npz-dir", default=None, help="Optional directory of <data_name>.npz files with couplings and frequencies arrays.")
     parser.add_argument("--phonon-cutoffs", default="1")
+    parser.add_argument(
+        "--methods",
+        nargs="+",
+        choices=("irl", "old-naqs-vmc"),
+        default=("irl", "old-naqs-vmc"),
+        help=(
+            "VMC method families to benchmark. 'irl' uses qubit-label VMC with "
+            "the hybrid-IRL optimizer. 'old-naqs-vmc' uses the older modewise "
+            "NAQS VMC parameterization with Adam, not the joint-correction model."
+        ),
+    )
+    parser.add_argument(
+        "--sampling-profiles",
+        nargs="+",
+        choices=("molecule-aware", "old"),
+        default=("molecule-aware", "old"),
+        help=(
+            "Sampling policies. molecule-aware uses bounded benchmark defaults; "
+            "old uses the historical large-sample defaults from main_total.py."
+        ),
+    )
     parser.add_argument(
         "--phonon-variants",
         nargs="+",
@@ -724,10 +952,10 @@ def main(argv=None):
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--hidden-size", default="16")
-    parser.add_argument("--samples", type=int, default=1000)
-    parser.add_argument("--samples-max", type=int, default=10000)
-    parser.add_argument("--unique-min", type=int, default=16)
-    parser.add_argument("--unique-max", type=int, default=1000)
+    parser.add_argument("--samples", type=int, default=None)
+    parser.add_argument("--samples-max", type=int, default=None)
+    parser.add_argument("--unique-min", type=int, default=None)
+    parser.add_argument("--unique-max", type=int, default=None)
     parser.add_argument("--output-freq", type=int, default=50)
     parser.add_argument("--max-export-dim", type=int, default=200000)
     parser.add_argument("--training-device", choices=("auto", "cuda", "cpu", "torch_cpu"), default="auto")
@@ -744,12 +972,17 @@ def main(argv=None):
     parser.add_argument("--keep-going", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--h2-cached-qphonon-fallback", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--no-plot", action="store_true")
+    parser.add_argument(
+        "--no-overlay",
+        action="store_true",
+        help="Skip VMC-vs-IRL overlay PNGs.",
+    )
     args = parser.parse_args(argv)
 
     rows = []
     for data_name in args.data_names:
         try:
-            print(f"=== {data_name}: hybrid-IRL MKCT-NQS-ELPH benchmark ===", flush=True)
+            print(f"=== {data_name}: VMC MKCT-NQS-ELPH benchmark ===", flush=True)
             rows.extend(_run_dataset(data_name, args))
         except Exception as exc:
             if not args.keep_going:
@@ -769,9 +1002,22 @@ def main(argv=None):
     manifest = result_root / "irl_mkct_nqs_elph_spectra_manifest.csv"
     summary = result_root / "irl_mkct_nqs_elph_spectra_summary.json"
     _write_manifest(manifest, rows)
-    summary.write_text(json.dumps({"config": vars(args), "rows": rows}, indent=2, sort_keys=True, default=str) + "\n")
+    overlays = _write_method_overlays(
+        rows, result_root, no_plot=bool(args.no_plot or args.no_overlay)
+    )
+    summary.write_text(
+        json.dumps(
+            {"config": vars(args), "rows": rows, "overlays": overlays},
+            indent=2,
+            sort_keys=True,
+            default=str,
+        )
+        + "\n"
+    )
     print(f"Manifest: {manifest}")
     print(f"Summary: {summary}")
+    if overlays:
+        print(f"Overlay PNGs: {len(overlays)}")
 
 
 if __name__ == "__main__":
