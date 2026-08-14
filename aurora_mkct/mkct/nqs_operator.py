@@ -9,6 +9,7 @@ large sparse Hamiltonian before CF-MKCT can run.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -136,10 +137,10 @@ def build_matrix_free_nqs_mkct_data(
     n_layer=1,
     n_hid_phase=128,
     n_layer_phase=1,
-    comb_amp_phase=True,
+    comb_amp_phase=False,
     use_amp_spin_sym=True,
-    use_phase_spin_sym=True,
-    aggregate_phase=True,
+    use_phase_spin_sym=False,
+    aggregate_phase=False,
     use_restrictedH=True,
     restrict_to_ms=True,
     chunk_size=4096,
@@ -258,7 +259,42 @@ def build_matrix_free_nqs_mkct_data(
     )
     opt.checkpoint_name = nqs_tagged_stem(f"energy_optimizer_{run_name}")
     print("\n----------Loading previous optimizer----------\n")
-    opt.load()
+    checkpoint_path = Path(exp_name) / f"{opt.checkpoint_name}.pth"
+    legacy_path = Path(exp_name) / f"energy_optimizer_{run_name}.pth"
+    if not checkpoint_path.is_file() and legacy_path.is_file():
+        checkpoint_path = legacy_path
+    if not checkpoint_path.is_file():
+        raise FileNotFoundError(f"Missing NQS checkpoint: {checkpoint_path}")
+    checkpoint = torch.load(
+        checkpoint_path,
+        map_location=wavefunction.device,
+        weights_only=False,
+    )
+    wavefunction_path = Path(checkpoint["wavefunction:fname"])
+    candidates = []
+    if wavefunction_path.is_absolute():
+        candidates.append(wavefunction_path)
+    else:
+        candidates.extend([
+            Path.cwd() / wavefunction_path,
+            checkpoint_path.parent / wavefunction_path.name,
+            Path(exp_name) / wavefunction_path.name,
+        ])
+    for candidate in candidates:
+        if candidate.is_file():
+            wavefunction.load(str(candidate))
+            break
+    else:
+        tried = ", ".join(str(candidate) for candidate in candidates)
+        raise FileNotFoundError(
+            "Missing NQS wavefunction checkpoint referenced by "
+            f"{checkpoint_path}: {checkpoint['wavefunction:fname']}. "
+            f"Tried: {tried}"
+        )
+    print(
+        "Loaded matrix-free NQS checkpoint "
+        f"{checkpoint_path} at epoch {checkpoint.get('n_epochs', 'unknown')}."
+    )
 
     states, state_indices = opt.hilbert.get_subspace(
         ret_states=True,
