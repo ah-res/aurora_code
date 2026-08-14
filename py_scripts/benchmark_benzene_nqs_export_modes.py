@@ -25,7 +25,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 
-from aurora_mkct import MKCT_AS, molecule_basis_name, nqs_artifact_name  # noqa: E402
+from aurora_mkct import molecule_basis_name, nqs_artifact_name  # noqa: E402
+from aurora_mkct.mkct.utils_mkct import HARTREE_TO_EV, cfmkct_autocutoff  # noqa: E402
 
 
 def parse_int_list(text: str) -> list[int]:
@@ -142,7 +143,7 @@ def artifact_paths(dataset_dir: Path, data_name: str, variant: str | None) -> di
     }
 
 
-def artifact_stats(paths: dict[str, Path]) -> dict[str, float | int]:
+def load_artifacts(paths: dict[str, Path]):
     for path in paths.values():
         if not path.is_file():
             raise FileNotFoundError(f"Missing benchmark artifact: {path}")
@@ -151,30 +152,85 @@ def artifact_stats(paths: dict[str, Path]) -> dict[str, float | int]:
     with paths["dip_sp_XYZ.pkl"].open("rb") as handle:
         dipoles = [sp.csr_matrix(operator) for operator in pickle.load(handle)]
     psi0 = np.load(paths["psi0.npy"])
+    metadata = np.asarray(np.load(paths["e_gs_HSC_NOM.npy"])).reshape(-1)
+    if metadata.size < 1:
+        raise ValueError(f"Missing ground-state energy in {paths['e_gs_HSC_NOM.npy']}")
+    return hamiltonian, dipoles, np.asarray(psi0).reshape(-1), float(np.real(metadata[0]))
+
+
+def artifact_stats(paths: dict[str, Path]) -> dict[str, float | int]:
+    hamiltonian, dipoles, psi0, _ = load_artifacts(paths)
     total_bytes = sum(path.stat().st_size for path in paths.values())
     return {
         "dimension": int(hamiltonian.shape[0]),
         "hamiltonian_nnz": int(hamiltonian.nnz),
         "dipole_nnz_total": int(sum(dipole.nnz for dipole in dipoles)),
-        "psi0_norm": float(np.linalg.norm(psi0.reshape(-1))),
+        "psi0_norm": float(np.linalg.norm(psi0)),
         "artifact_bytes": int(total_bytes),
     }
 
 
-def spectrum_for(data_name: str, variant: str | None, args: argparse.Namespace):
+def centered_dipole_weights(dipoles, psi0, norm_tol=1e-12):
+    labels = ("X", "Y", "Z")
+    weights = []
+    keep_indices = []
+    dropped = []
+    for index, dipole in enumerate(dipoles):
+        mu_psi = dipole @ psi0
+        phi = mu_psi - np.vdot(psi0, mu_psi) * psi0
+        weight = float(np.real(np.vdot(phi, phi)))
+        weights.append(weight)
+        if weight <= norm_tol:
+            dropped.append(labels[index] if index < len(labels) else str(index))
+        else:
+            keep_indices.append(index)
+    kept = [labels[index] if index < len(labels) else str(index) for index in keep_indices]
+    return keep_indices, kept, dropped, weights
+
+
+def spectrum_for(paths: dict[str, Path], args: argparse.Namespace, keep_indices=None):
+    hamiltonian, dipoles, psi0, e_gs = load_artifacts(paths)
+    if keep_indices is None:
+        keep_indices, kept, dropped, weights = centered_dipole_weights(dipoles, psi0)
+    else:
+        _, _, _, weights = centered_dipole_weights(dipoles, psi0)
+        kept = [
+            ("X", "Y", "Z")[index] if index < 3 else str(index)
+            for index in keep_indices
+        ]
+        dropped = [
+            ("X", "Y", "Z")[index] if index < 3 else str(index)
+            for index in range(len(dipoles))
+            if index not in keep_indices
+        ]
+    if not keep_indices:
+        raise ValueError("All centered dipole directions have near-zero norm.")
+
+    filtered_dipoles = [dipoles[index] for index in keep_indices]
     started = time.perf_counter()
-    energy, intensity, info = MKCT_AS(
-        data_name,
-        XLIM=args.xlim,
-        SAVE=False,
-        n_points=args.n_points,
-        use_nqs=True,
-        nqs_artifact_variant=variant,
-        cutoff_tolerance=args.spectral_convergence,
+    x_energy = np.linspace(0.0, float(args.xlim), int(args.n_points))
+    omega_grid = x_energy / HARTREE_TO_EV
+    broadening = 0.136 / HARTREE_TO_EV
+    n_cutoff, mkct, result, intensity, history = cfmkct_autocutoff(
+        hamiltonian,
+        filtered_dipoles,
+        psi0,
+        e_gs,
+        omega_grid,
+        broadening,
+        tolerance=args.spectral_convergence,
         mkct_backend=args.mkct_backend,
-        return_info=True,
     )
-    return energy, intensity, info, time.perf_counter() - started
+    info = {
+        "N_cutoff": int(n_cutoff),
+        "history": history,
+        "kept_directions": ";".join(kept),
+        "dropped_directions": ";".join(dropped),
+        "centered_dipole_weights": ";".join(f"{weight:.12e}" for weight in weights),
+        "mkct_actual_backend": getattr(mkct, "actual_backend", "scipy"),
+        "raw_isotropic_max": float(np.max(np.asarray(result["isotropic"], dtype=float))),
+    }
+    return x_energy, intensity, info, time.perf_counter() - started
 
 
 def write_rows(path: Path, rows: list[dict[str, object]]) -> None:
@@ -203,7 +259,6 @@ def main() -> int:
         backend=args.backend,
     )
     dataset_dir = Path("molecules") / data_name
-    nqs_dir = Path("data") / data_name
     summary_path = result_root / "benzene_nqs_export_modes_summary.csv"
 
     full_command = [
@@ -289,13 +344,15 @@ def main() -> int:
 
     full_paths = artifact_paths(dataset_dir, data_name, None)
     full_stats = artifact_stats(full_paths)
-    full_energy, full_intensity, full_info, full_spectrum_elapsed = spectrum_for(
-        data_name, None, args
-    )
+    full_energy, full_intensity, full_info, full_spectrum_elapsed = spectrum_for(full_paths, args)
     rows.append(
         {
             "mode": "full",
             "variant": "",
+            "status": "ok",
+            "error": "",
+            "requested_unique_cap": full_stats["dimension"],
+            "effective_unique_cap": full_stats["dimension"],
             "unique_cap": full_stats["dimension"],
             "export_seconds": f"{full_elapsed:.6f}",
             "spectrum_seconds": f"{full_spectrum_elapsed:.6f}",
@@ -305,6 +362,9 @@ def main() -> int:
             "artifact_bytes": full_stats["artifact_bytes"],
             "psi0_norm": f"{full_stats['psi0_norm']:.12e}",
             "N_cutoff": full_info["N_cutoff"],
+            "kept_directions": full_info["kept_directions"],
+            "dropped_directions": full_info["dropped_directions"],
+            "centered_dipole_weights": full_info["centered_dipole_weights"],
             "spectrum_mae_vs_full": "0.000000000000e+00",
             "spectrum_linf_vs_full": "0.000000000000e+00",
         }
@@ -325,12 +385,25 @@ def main() -> int:
         )
         paths = artifact_paths(dataset_dir, data_name, variant)
         stats = artifact_stats(paths)
-        _, intensity, info, spectrum_elapsed = spectrum_for(data_name, variant, args)
-        diff = np.asarray(intensity) - np.asarray(full_intensity)
-        rows.append(
-            {
+        effective_cap = min(int(cap), int(full_stats["dimension"]))
+        try:
+            hamiltonian, dipoles, psi0, _ = load_artifacts(paths)
+            del hamiltonian
+            keep_indices, _, _, _ = centered_dipole_weights(dipoles, psi0)
+            _, intensity, info, spectrum_elapsed = spectrum_for(
+                paths, args, keep_indices=keep_indices
+            )
+            _, reference_intensity, _, _ = spectrum_for(
+                full_paths, args, keep_indices=keep_indices
+            )
+            diff = np.asarray(intensity) - np.asarray(reference_intensity)
+            row = {
                 "mode": "sampled",
                 "variant": variant,
+                "status": "ok",
+                "error": "",
+                "requested_unique_cap": cap,
+                "effective_unique_cap": effective_cap,
                 "unique_cap": cap,
                 "export_seconds": f"{export_elapsed:.6f}",
                 "spectrum_seconds": f"{spectrum_elapsed:.6f}",
@@ -340,9 +413,41 @@ def main() -> int:
                 "artifact_bytes": stats["artifact_bytes"],
                 "psi0_norm": f"{stats['psi0_norm']:.12e}",
                 "N_cutoff": info["N_cutoff"],
+                "kept_directions": info["kept_directions"],
+                "dropped_directions": info["dropped_directions"],
+                "centered_dipole_weights": info["centered_dipole_weights"],
                 "spectrum_mae_vs_full": f"{float(np.mean(np.abs(diff))):.12e}",
                 "spectrum_linf_vs_full": f"{float(np.max(np.abs(diff))):.12e}",
             }
+        except ValueError as error:
+            _, dipoles, psi0, _ = load_artifacts(paths)
+            _, kept, dropped, weights = centered_dipole_weights(dipoles, psi0)
+            row = {
+                "mode": "sampled",
+                "variant": variant,
+                "status": "failed",
+                "error": str(error),
+                "requested_unique_cap": cap,
+                "effective_unique_cap": effective_cap,
+                "unique_cap": cap,
+                "export_seconds": f"{export_elapsed:.6f}",
+                "spectrum_seconds": "0.000000",
+                "dimension": stats["dimension"],
+                "hamiltonian_nnz": stats["hamiltonian_nnz"],
+                "dipole_nnz_total": stats["dipole_nnz_total"],
+                "artifact_bytes": stats["artifact_bytes"],
+                "psi0_norm": f"{stats['psi0_norm']:.12e}",
+                "N_cutoff": "",
+                "kept_directions": ";".join(kept),
+                "dropped_directions": ";".join(dropped),
+                "centered_dipole_weights": ";".join(
+                    f"{weight:.12e}" for weight in weights
+                ),
+                "spectrum_mae_vs_full": "",
+                "spectrum_linf_vs_full": "",
+            }
+        rows.append(
+            row
         )
         write_rows(summary_path, rows)
 
