@@ -75,11 +75,17 @@ def _mkct_nqs_only_command(command: list[str]) -> list[str]:
     # Default to the tutorial/reference-code electronic NQS sampling. The
     # tutorial does not pass -n_samps* arguments, so main_total falls through to
     # the original defaults: 1e5 samples, 1e10 max samples, and 1e4..1e5 unique
-    # states. Keep lr_lut at the small-molecule production value, 1e-3.
+    # states. Keep lr_lut at the small-molecule production value, 1e-3, and
+    # print adaptive training progress every 100 epochs.
     command = _append_option_default(
         command,
         "--nqs-lr-lut",
         os.environ.get("MKCT_NQS_LR_LUT", "0.001"),
+    )
+    command = _append_option_default(
+        command,
+        "--nqs-output-freq",
+        os.environ.get("MKCT_NQS_OUTPUT_FREQ", "100"),
     )
     # Capped sampling remains opt-in for debugging sampler memory errors.
     if os.environ.get("MKCT_NQS_CAPPED_SAMPLING", "0") == "1":

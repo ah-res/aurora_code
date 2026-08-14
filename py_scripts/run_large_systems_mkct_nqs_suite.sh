@@ -14,11 +14,13 @@ set -euo pipefail
 #     n_samps=1e5, n_samps_max=1e10, n_unq_samps_min=1e4,
 #     n_unq_samps_max=1e5.
 #   - Electronic NQS lr_lut defaults to 1e-3, matching small-molecule production.
+#   - Electronic NQS training logs every 100 epochs.
 #
 # Common overrides:
 #   NQS_PROFILES=old,adaptive bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   RETRAIN_NQS=0 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_LR_LUT=0.001 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
+#   MKCT_NQS_OUTPUT_FREQ=100 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_CAPPED_SAMPLING=1 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_CAPPED_SAMPLING=1 MKCT_NQS_N_SAMPS=10000 MKCT_NQS_N_SAMPS_MAX=100000 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   RESULT_ROOT=result/large_systems_mkct_nqs_retry bash py_scripts/run_large_systems_mkct_nqs_suite.sh
