@@ -31,6 +31,31 @@ def _as_numpy(array):
     return np.asarray(array)
 
 
+def _cupy_module():
+    try:
+        import cupy as cp
+    except ImportError as error:
+        raise RuntimeError("CuPy matrix-free MKCT requested but cupy is not installed.") from error
+    try:
+        if cp.cuda.runtime.getDeviceCount() <= 0:
+            raise RuntimeError("CuPy is installed but no CUDA device is visible.")
+    except Exception as error:
+        raise RuntimeError("CuPy CUDA runtime initialization failed.") from error
+    return cp
+
+
+def _cupy_popcount_parity(cp, array):
+    x = array.astype(cp.uint64, copy=False)
+    x = x ^ (x >> 32)
+    x = x ^ (x >> 16)
+    x = x ^ (x >> 8)
+    x = x ^ (x >> 4)
+    x = x ^ (x >> 2)
+    x = x ^ (x >> 1)
+    parity = (x & 1).astype(cp.int8, copy=False)
+    return 1 - 2 * parity
+
+
 class MatrixFreePauliOperator:
     """Restricted-basis matrix-vector product from Pauli coupling metadata."""
 
@@ -43,6 +68,7 @@ class MatrixFreePauliOperator:
         dipole_index=None,
         chunk_size=4096,
         dtype=np.complex128,
+        device="cpu",
     ):
         self.pauli_hamiltonian = pauli_hamiltonian
         self.full_state_indices = _as_numpy(full_state_indices).reshape(-1)
@@ -50,6 +76,9 @@ class MatrixFreePauliOperator:
         self.dipole_index = dipole_index
         self.chunk_size = int(chunk_size)
         self.dtype = np.dtype(dtype)
+        self.device = str(device).lower()
+        if self.device not in {"cpu", "cupy", "auto"}:
+            raise ValueError("device must be 'cpu', 'cupy', or 'auto'.")
         if self.chunk_size <= 0:
             raise ValueError("chunk_size must be positive.")
         self.shape = (self.full_state_indices.size, self.full_state_indices.size)
@@ -80,8 +109,49 @@ class MatrixFreePauliOperator:
         self._unique2all_xy = np.asarray(self._unique2all_xy).reshape(-1)
         self._unique2all_yz = np.asarray(self._unique2all_yz).reshape(-1)
         self._couplings = np.asarray(self._couplings).reshape(-1)
+        self._terms_by_xy = [
+            np.where(self._unique2all_xy == xy_index)[0]
+            for xy_index in range(len(self._xy))
+        ]
+
+        self._cp = None
+        if self.device in {"cupy", "auto"}:
+            try:
+                self._prepare_cupy()
+            except RuntimeError:
+                if self.device == "cupy":
+                    raise
+                self.device = "cpu"
+
+    def _prepare_cupy(self):
+        cp = _cupy_module()
+        self._cp = cp
+        self.device = "cupy"
+        self._gpu_full_state_indices = cp.asarray(self.full_state_indices)
+        self._gpu_xy = cp.asarray(self._xy)
+        self._gpu_yz = cp.asarray(self._yz)
+        self._gpu_terms_by_xy = [
+            (
+                cp.asarray(self._unique2all_yz[terms], dtype=cp.int64),
+                cp.asarray(self._couplings[terms], dtype=cp.float64),
+            )
+            for terms in self._terms_by_xy
+        ]
+        hilbert = self.pauli_hamiltonian.hilbert
+        if not getattr(hilbert, "use_full2restricted_lut_arr", False):
+            raise RuntimeError(
+                "CuPy matrix-free MKCT requires an array full-to-restricted LUT."
+            )
+        self._gpu_full2restricted = cp.asarray(
+            _as_numpy(hilbert.full2restricted_basis_idxs)
+        )
 
     def __matmul__(self, vector):
+        if self.device == "cupy":
+            return self._matmul_cupy(vector)
+        return self._matmul_cpu(vector)
+
+    def _matmul_cpu(self, vector):
         vector = np.asarray(vector, dtype=self.dtype).reshape(-1)
         if vector.size != self.shape[1]:
             raise ValueError("vector dimension does not match operator.")
@@ -110,6 +180,34 @@ class MatrixFreePauliOperator:
             rows = start + physical // k_xy
             cols = target_restricted[physical]
             np.add.at(output, rows, couplings[physical] * vector[cols])
+        return output
+
+    def _matmul_cupy(self, vector):
+        cp = self._cp
+        vector = cp.asarray(vector, dtype=self.dtype).reshape(-1)
+        if vector.size != self.shape[1]:
+            raise ValueError("vector dimension does not match operator.")
+        output = cp.zeros(self.shape[0], dtype=self.dtype)
+        for start in range(0, self.shape[0], self.chunk_size):
+            stop = min(start + self.chunk_size, self.shape[0])
+            source_full = self._gpu_full_state_indices[start:stop]
+            parity_bits = cp.bitwise_and(source_full[:, None], self._gpu_yz[None, :])
+            parities = _cupy_popcount_parity(cp, parity_bits)
+            chunk_out = cp.zeros(stop - start, dtype=self.dtype)
+            for xy_value, (yz_terms, couplings) in zip(
+                self._gpu_xy, self._gpu_terms_by_xy
+            ):
+                if yz_terms.size == 0:
+                    continue
+                target_full = cp.bitwise_xor(source_full, xy_value)
+                target_restricted = self._gpu_full2restricted[target_full]
+                valid = target_restricted >= 0
+                if yz_terms.size == 1:
+                    h_col = parities[:, yz_terms[0]].astype(cp.float64) * couplings[0]
+                else:
+                    h_col = parities[:, yz_terms].astype(cp.float64) @ couplings
+                chunk_out[valid] += h_col[valid] * vector[target_restricted[valid]]
+            output[start:stop] = chunk_out
         return output
 
     def matvec(self, vector):
@@ -144,6 +242,7 @@ def build_matrix_free_nqs_mkct_data(
     use_restrictedH=True,
     restrict_to_ms=True,
     chunk_size=4096,
+    matrix_free_device="cpu",
     seed=-1,
     verbose=False,
 ):
@@ -311,6 +410,7 @@ def build_matrix_free_nqs_mkct_data(
         state_indices,
         kind="hamiltonian",
         chunk_size=chunk_size,
+        device=matrix_free_device,
     )
     dipoles = [
         MatrixFreePauliOperator(
@@ -319,6 +419,7 @@ def build_matrix_free_nqs_mkct_data(
             kind="dipole",
             dipole_index=index,
             chunk_size=chunk_size,
+            device=matrix_free_device,
         )
         for index in range(len(qubit_dipole_series))
     ]

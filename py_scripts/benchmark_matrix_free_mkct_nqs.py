@@ -87,7 +87,11 @@ def parse_args():
     parser.add_argument("--broadening-ev", type=float, default=0.1)
     parser.add_argument("--profile", choices=("gaussian", "lorentzian"), default="gaussian")
     parser.add_argument("--chunk-size", type=int, default=4096)
-    parser.add_argument("--matrix-free-backend", choices=("scipy",), default="scipy")
+    parser.add_argument(
+        "--matrix-free-backend",
+        choices=("scipy", "cupy", "auto"),
+        default="cupy",
+    )
     parser.add_argument(
         "--skip-original-run",
         action="store_true",
@@ -284,6 +288,9 @@ def matrix_free_spectrum(data_name, args):
         n_hid_phase=args.n_hid_phase,
         n_layer_phase=args.n_layer_phase,
         chunk_size=args.chunk_size,
+        matrix_free_device=(
+            "cpu" if args.matrix_free_backend == "scipy" else args.matrix_free_backend
+        ),
         seed=args.nqs_seed,
     )
     load_elapsed = time.perf_counter() - started
