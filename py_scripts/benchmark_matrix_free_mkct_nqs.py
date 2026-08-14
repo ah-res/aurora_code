@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import csv
 import os
+import re
 import subprocess
 import sys
 import time
@@ -34,7 +35,7 @@ from aurora_mkct.mkct.utils_mkct import HARTREE_TO_EV, cfmkct_autocutoff  # noqa
 
 
 DEFAULT_MOLECULES = {
-    "H2": (2, 2),
+    "H2_1": (2, 2),
     "NH3": (8, 7),
     "C6H6": (6, 6),
 }
@@ -137,11 +138,25 @@ def run_logged(command, log_path, env, dry_run):
     return time.perf_counter() - started
 
 
-def original_paths(data_name):
+def run_label_tag(label):
+    tag = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(label)).strip("._-")
+    if not tag:
+        raise ValueError("run label must contain a letter or digit.")
+    return tag
+
+
+def original_paths(data_name, args, molecule_name):
     dataset_dir = ROOT / "molecules" / data_name
+    result_dir = ROOT / args.result_root / data_name / run_label_tag(
+        f"original_{molecule_name}"
+    )
     return {
         "energy": dataset_dir / f"{data_name}_energy_mkct_NQS.npy",
         "intensity": dataset_dir / f"{data_name}_intensity_mkct_NQS.npy",
+        "spectrum_csv": (
+            result_dir
+            / f"{data_name}_spectral_MKCT_NQS_{args.spectral_convergence}.csv"
+        ),
         "ham": dataset_dir / nqs_artifact_name(data_name, "ham_sp.pkl"),
         "dip": dataset_dir / nqs_artifact_name(data_name, "dip_sp_XYZ.pkl"),
         "psi": dataset_dir / nqs_artifact_name(data_name, "psi0.npy"),
@@ -150,8 +165,19 @@ def original_paths(data_name):
 
 
 def original_ready(paths):
-    required = ("energy", "intensity", "ham", "dip", "psi", "energy_meta")
-    return all(paths[key].is_file() for key in required)
+    artifacts = ("ham", "dip", "psi", "energy_meta")
+    spectrum = (
+        paths["spectrum_csv"].is_file()
+        or (paths["energy"].is_file() and paths["intensity"].is_file())
+    )
+    return spectrum and all(paths[key].is_file() for key in artifacts)
+
+
+def load_original_spectrum(paths):
+    if paths["spectrum_csv"].is_file():
+        data = np.genfromtxt(paths["spectrum_csv"], delimiter=",", names=True)
+        return np.asarray(data["energy_eV"]), np.asarray(data["intensity"])
+    return np.load(paths["energy"]), np.load(paths["intensity"])
 
 
 def main_total_command(args, molecule_name, active_electrons, active_orbitals):
@@ -311,7 +337,7 @@ def main():
             active_orbitals,
             backend=args.backend,
         )
-        paths = original_paths(data_name)
+        paths = original_paths(data_name, args, name)
         if args.force_original_run or not original_ready(paths):
             if args.skip_original_run:
                 missing = [str(path) for path in paths.values() if not path.is_file()]
@@ -330,8 +356,7 @@ def main():
         if args.dry_run:
             continue
 
-        original_energy = np.load(paths["energy"])
-        original_intensity = np.load(paths["intensity"])
+        original_energy, original_intensity = load_original_spectrum(paths)
         mf_energy, mf_intensity, info = matrix_free_spectrum(data_name, args)
         max_abs_diff = float(np.max(np.abs(original_intensity - mf_intensity)))
         l2_diff = float(np.linalg.norm(original_intensity - mf_intensity))
