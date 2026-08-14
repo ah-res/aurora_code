@@ -15,6 +15,8 @@ set -euo pipefail
 #     n_unq_samps_max=1e5.
 #   - Electronic NQS lr_lut defaults to 1e-3, matching small-molecule production.
 #   - Electronic NQS training logs every 100 epochs.
+#   - PySCF temporary out-of-core files are written under RESULT_ROOT/.tmp,
+#     not /tmp, to avoid small root tmpfs failures on large AO2MO transforms.
 #
 # Common overrides:
 #   NQS_PROFILES=old,adaptive bash py_scripts/run_large_systems_mkct_nqs_suite.sh
@@ -38,11 +40,14 @@ export NQS_PROFILES="${NQS_PROFILES:-adaptive}"
 export RETRAIN_ELPH_NQS=0
 export RUN_NAQS_JOINT_ELPH=0
 export MPLCONFIGDIR="${MPLCONFIGDIR:-${RESULT_ROOT}/.matplotlib}"
+export TMPDIR="${TMPDIR:-${RESULT_ROOT}/.tmp}"
+export TEMP="${TEMP:-${TMPDIR}}"
+export TMP="${TMP:-${TMPDIR}}"
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 export XLA_PYTHON_CLIENT_PREALLOCATE="${XLA_PYTHON_CLIENT_PREALLOCATE:-false}"
 export XLA_PYTHON_CLIENT_MEM_FRACTION="${XLA_PYTHON_CLIENT_MEM_FRACTION:-0.90}"
 
-mkdir -p "${RESULT_ROOT}" "${LOG_ROOT}" "${MPLCONFIGDIR}"
+mkdir -p "${RESULT_ROOT}" "${LOG_ROOT}" "${MPLCONFIGDIR}" "${TMPDIR}"
 
 exec "${PYTHON_BIN}" -u py_scripts/run_large_systems_mkct_nqs_suite.py \
   --python-bin "${PYTHON_BIN}" \

@@ -118,10 +118,14 @@ def main() -> int:
 
     env = os.environ.copy()
     env.setdefault("MPLCONFIGDIR", str(result_root / ".matplotlib"))
+    env.setdefault("TMPDIR", str(result_root / ".tmp"))
+    env.setdefault("TEMP", env["TMPDIR"])
+    env.setdefault("TMP", env["TMPDIR"])
     env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     env.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
     env.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.90")
     Path(env["MPLCONFIGDIR"]).mkdir(parents=True, exist_ok=True)
+    Path(env["TMPDIR"]).mkdir(parents=True, exist_ok=True)
 
     jobs = []
     for spec in PI_ACTIVE_MOLECULES:
