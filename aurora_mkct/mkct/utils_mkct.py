@@ -471,6 +471,12 @@ def export_mkct_elph_nqs_artifacts(
     vmc_optimizer: str = "adam",
     vmc_sr_damping: float = 1e-3,
     vmc_sr_max_update_norm: float = 10.0,
+    vmc_irl_krylov_dim: int = 6,
+    vmc_irl_krylov_every: int = 10,
+    vmc_irl_overlap_eps: float = 1e-7,
+    vmc_irl_distill_steps: int = 30,
+    vmc_irl_distill_lr: float = 5e-4,
+    vmc_irl_distill_grad_clip: float = 10.0,
     vmc_sampler: str = "direct",
     vmc_sampler_burn_in: int = 100,
     vmc_sampler_thin: int = 1,
@@ -542,9 +548,10 @@ def export_mkct_elph_nqs_artifacts(
                 "vmc_phonon_parameterization must be one of: "
                 f"{', '.join(sorted(valid_vmc_parameterizations))}."
             )
-        if vmc_optimizer not in {"adam", "amsgrad", "sampled-sr"}:
+        if vmc_optimizer not in {"adam", "amsgrad", "sampled-sr", "hybrid-irl"}:
             raise ValueError(
-                "vmc_optimizer must be one of 'adam', 'amsgrad', or 'sampled-sr'."
+                "vmc_optimizer must be one of 'adam', 'amsgrad', 'sampled-sr', "
+                "or 'hybrid-irl'."
             )
         if vmc_sampler not in {
             "direct",
@@ -581,8 +588,15 @@ def export_mkct_elph_nqs_artifacts(
             variant_parts.append(_artifact_label_tag(f"exactinit_{vmc_exact_init_epochs}"))
         if vmc_optimizer != "adam":
             variant_parts.append(_artifact_label_tag(f"opt_{vmc_optimizer}"))
-            variant_parts.append(_artifact_label_tag(f"srdamp_{vmc_sr_damping:g}"))
-            variant_parts.append(_artifact_label_tag(f"srmax_{vmc_sr_max_update_norm:g}"))
+            if vmc_optimizer == "sampled-sr":
+                variant_parts.append(_artifact_label_tag(f"srdamp_{vmc_sr_damping:g}"))
+                variant_parts.append(_artifact_label_tag(f"srmax_{vmc_sr_max_update_norm:g}"))
+            if vmc_optimizer == "hybrid-irl":
+                variant_parts.append(_artifact_label_tag(f"kdim_{vmc_irl_krylov_dim}"))
+                variant_parts.append(_artifact_label_tag(f"kevery_{vmc_irl_krylov_every}"))
+                variant_parts.append(_artifact_label_tag(f"deps_{vmc_irl_overlap_eps:g}"))
+                variant_parts.append(_artifact_label_tag(f"dsteps_{vmc_irl_distill_steps}"))
+                variant_parts.append(_artifact_label_tag(f"dlr_{vmc_irl_distill_lr:g}"))
         if vmc_sampler != "direct":
             variant_parts.append(_artifact_label_tag(f"sampler_{vmc_sampler}"))
             if vmc_sampler in {"procedural-connected", "local-metropolis"}:
@@ -635,6 +649,12 @@ def export_mkct_elph_nqs_artifacts(
             vmc_optimizer=vmc_optimizer,
             sr_damping=vmc_sr_damping,
             sr_max_update_norm=vmc_sr_max_update_norm,
+            irl_krylov_dim=vmc_irl_krylov_dim,
+            irl_krylov_every=vmc_irl_krylov_every,
+            irl_overlap_eps=vmc_irl_overlap_eps,
+            irl_distill_steps=vmc_irl_distill_steps,
+            irl_distill_lr=vmc_irl_distill_lr,
+            irl_distill_grad_clip=vmc_irl_distill_grad_clip,
             vmc_sampler=vmc_sampler,
             vmc_sampler_burn_in=vmc_sampler_burn_in,
             vmc_sampler_thin=vmc_sampler_thin,
@@ -1228,6 +1248,12 @@ def MKCT_NQS_ELPH_AS(
     elph_vmc_optimizer: str = "adam",
     elph_vmc_sr_damping: float = 1e-3,
     elph_vmc_sr_max_update_norm: float = 10.0,
+    elph_vmc_irl_krylov_dim: int = 6,
+    elph_vmc_irl_krylov_every: int = 10,
+    elph_vmc_irl_overlap_eps: float = 1e-7,
+    elph_vmc_irl_distill_steps: int = 30,
+    elph_vmc_irl_distill_lr: float = 5e-4,
+    elph_vmc_irl_distill_grad_clip: float = 10.0,
     elph_vmc_sampler: str = "direct",
     elph_vmc_sampler_burn_in: int = 100,
     elph_vmc_sampler_thin: int = 1,
@@ -1280,10 +1306,10 @@ def MKCT_NQS_ELPH_AS(
                 "elph_vmc_phonon_parameterization must be one of: "
                 f"{', '.join(sorted(valid_vmc_parameterizations))}."
             )
-        if elph_vmc_optimizer not in {"adam", "amsgrad", "sampled-sr"}:
+        if elph_vmc_optimizer not in {"adam", "amsgrad", "sampled-sr", "hybrid-irl"}:
             raise ValueError(
                 "elph_vmc_optimizer must be one of 'adam', 'amsgrad', or "
-                "'sampled-sr'."
+                "'sampled-sr', or 'hybrid-irl'."
             )
         if elph_vmc_sampler not in {
             "direct",
@@ -1325,10 +1351,27 @@ def MKCT_NQS_ELPH_AS(
             )
         if elph_vmc_optimizer != "adam":
             variant_parts.append(_artifact_label_tag(f"opt_{elph_vmc_optimizer}"))
-            variant_parts.append(_artifact_label_tag(f"srdamp_{elph_vmc_sr_damping:g}"))
-            variant_parts.append(
-                _artifact_label_tag(f"srmax_{elph_vmc_sr_max_update_norm:g}")
-            )
+            if elph_vmc_optimizer == "sampled-sr":
+                variant_parts.append(_artifact_label_tag(f"srdamp_{elph_vmc_sr_damping:g}"))
+                variant_parts.append(
+                    _artifact_label_tag(f"srmax_{elph_vmc_sr_max_update_norm:g}")
+                )
+            if elph_vmc_optimizer == "hybrid-irl":
+                variant_parts.append(
+                    _artifact_label_tag(f"kdim_{elph_vmc_irl_krylov_dim}")
+                )
+                variant_parts.append(
+                    _artifact_label_tag(f"kevery_{elph_vmc_irl_krylov_every}")
+                )
+                variant_parts.append(
+                    _artifact_label_tag(f"deps_{elph_vmc_irl_overlap_eps:g}")
+                )
+                variant_parts.append(
+                    _artifact_label_tag(f"dsteps_{elph_vmc_irl_distill_steps}")
+                )
+                variant_parts.append(
+                    _artifact_label_tag(f"dlr_{elph_vmc_irl_distill_lr:g}")
+                )
         if elph_vmc_sampler != "direct":
             variant_parts.append(_artifact_label_tag(f"sampler_{elph_vmc_sampler}"))
             if elph_vmc_sampler in {"procedural-connected", "local-metropolis"}:
@@ -1388,6 +1431,12 @@ def MKCT_NQS_ELPH_AS(
             vmc_optimizer=elph_vmc_optimizer,
             vmc_sr_damping=elph_vmc_sr_damping,
             vmc_sr_max_update_norm=elph_vmc_sr_max_update_norm,
+            vmc_irl_krylov_dim=elph_vmc_irl_krylov_dim,
+            vmc_irl_krylov_every=elph_vmc_irl_krylov_every,
+            vmc_irl_overlap_eps=elph_vmc_irl_overlap_eps,
+            vmc_irl_distill_steps=elph_vmc_irl_distill_steps,
+            vmc_irl_distill_lr=elph_vmc_irl_distill_lr,
+            vmc_irl_distill_grad_clip=elph_vmc_irl_distill_grad_clip,
             vmc_sampler=elph_vmc_sampler,
             vmc_sampler_burn_in=elph_vmc_sampler_burn_in,
             vmc_sampler_thin=elph_vmc_sampler_thin,

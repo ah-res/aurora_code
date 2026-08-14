@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import time
 
 import numpy as np
 import torch
@@ -56,13 +57,22 @@ def _cupy_popcount_parity(cp, array):
     return 1 - 2 * parity
 
 
-def _batched_wavefunction_psi(wavefunction, states, batch_size):
+def _batched_wavefunction_psi(wavefunction, states, batch_size, progress_label=None):
     batch_size = int(batch_size)
     if batch_size <= 0:
         raise ValueError("psi_batch_size must be positive.")
     values = np.empty(len(states), dtype=np.complex128)
+    n_batches = (len(states) + batch_size - 1) // batch_size
+    progress_interval = max(1, n_batches // 20)
+    started = time.perf_counter()
+    if progress_label is not None:
+        print(
+            f"{progress_label}: evaluating {len(states)} states "
+            f"in {n_batches} batches of up to {batch_size}.",
+            flush=True,
+        )
     with torch.no_grad():
-        for start in range(0, len(states), batch_size):
+        for batch_index, start in enumerate(range(0, len(states), batch_size), start=1):
             stop = min(start + batch_size, len(states))
             batch_values = wavefunction.psi(
                 states[start:stop], ret_complex=True
@@ -70,6 +80,17 @@ def _batched_wavefunction_psi(wavefunction, states, batch_size):
             values[start:stop] = batch_values
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
+            if progress_label is not None and (
+                batch_index == 1
+                or batch_index == n_batches
+                or batch_index % progress_interval == 0
+            ):
+                elapsed = time.perf_counter() - started
+                print(
+                    f"{progress_label}: completed {batch_index}/{n_batches} "
+                    f"batches ({stop}/{len(states)} states) in {elapsed:.1f}s.",
+                    flush=True,
+                )
     return values
 
 
@@ -265,16 +286,30 @@ def build_matrix_free_nqs_mkct_data(
     verbose=False,
 ):
     """Load a trained electronic NQS checkpoint as matrix-free MKCT inputs."""
+    total_started = time.perf_counter()
+    print(
+        "Starting matrix-free MKCT-NQS data build: "
+        f"molecule={molecule_fname}, exp_name={exp_name}, "
+        f"matrix_free_device={matrix_free_device}, chunk_size={chunk_size}, "
+        f"psi_batch_size={psi_batch_size}.",
+        flush=True,
+    )
     if seed >= 0:
         torch.manual_seed(seed)
         np.random.seed(seed)
 
+    started = time.perf_counter()
     molecule, qubit_hamiltonian = load_molecule(
         molecule_fname, hamiltonian_fname=hamiltonian_fname, verbose=True
     )
     qubit_dipole_series = load_dipole_series(molecule_fname)
     if qubit_dipole_series == 0:
         raise ValueError("molecule has no dipole operators.")
+    print(
+        "Loaded molecule operators for matrix-free MKCT-NQS "
+        f"in {time.perf_counter() - started:.1f}s.",
+        flush=True,
+    )
 
     n_alpha = molecule.get_n_alpha_electrons()
     n_beta = molecule.get_n_beta_electrons()
@@ -330,7 +365,19 @@ def build_matrix_free_nqs_mkct_data(
         wavefunction_args["n_alpha_electrons"] = n_alpha
         wavefunction_args["n_beta_electrons"] = n_beta
 
+    print(
+        "Constructed restricted Hilbert basis for matrix-free MKCT-NQS: "
+        f"size={hilbert.size}, qubits={molecule.n_qubits}.",
+        flush=True,
+    )
+
+    started = time.perf_counter()
     wavefunction = NAQSComplex_NADE_orbitals(hilbert, **wavefunction_args)
+    print(
+        "Constructed NAQS wavefunction shell for matrix-free MKCT-NQS "
+        f"in {time.perf_counter() - started:.1f}s.",
+        flush=True,
+    )
     if exp_name is None:
         exp_name = os.path.join("data", os.path.basename(os.path.normpath(molecule_fname)))
 
@@ -375,7 +422,8 @@ def build_matrix_free_nqs_mkct_data(
         f"{active_space_tag(molecule.active_electrons_setting, molecule.active_orbitals_setting)}"
     )
     opt.checkpoint_name = nqs_tagged_stem(f"energy_optimizer_{run_name}")
-    print("\n----------Loading previous optimizer----------\n")
+    print("\n----------Loading previous optimizer----------\n", flush=True)
+    started = time.perf_counter()
     checkpoint_path = Path(exp_name) / f"{opt.checkpoint_name}.pth"
     legacy_path = Path(exp_name) / f"energy_optimizer_{run_name}.pth"
     if not checkpoint_path.is_file() and legacy_path.is_file():
@@ -410,27 +458,60 @@ def build_matrix_free_nqs_mkct_data(
         )
     print(
         "Loaded matrix-free NQS checkpoint "
-        f"{checkpoint_path} at epoch {checkpoint.get('n_epochs', 'unknown')}."
+        f"{checkpoint_path} at epoch {checkpoint.get('n_epochs', 'unknown')} "
+        f"in {time.perf_counter() - started:.1f}s.",
+        flush=True,
     )
 
+    started = time.perf_counter()
+    print(
+        "Building full restricted basis arrays for matrix-free MKCT-NQS.",
+        flush=True,
+    )
     states, state_indices = opt.hilbert.get_subspace(
         ret_states=True,
         ret_idxs=True,
         use_restricted_idxs=False,
         **opt.subspace_args,
     )
+    print(
+        "Built full restricted basis arrays for matrix-free MKCT-NQS: "
+        f"{len(state_indices)} states in {time.perf_counter() - started:.1f}s.",
+        flush=True,
+    )
     psi0 = _batched_wavefunction_psi(
-        opt.wavefunction, states, batch_size=psi_batch_size
+        opt.wavefunction,
+        states,
+        batch_size=psi_batch_size,
+        progress_label="Matrix-free MKCT-NQS psi0",
     )
     psi0 = np.asarray(psi0, dtype=np.complex128).reshape(-1)
     psi0 /= np.linalg.norm(psi0)
+    print("Normalized matrix-free MKCT-NQS psi0.", flush=True)
 
+    started = time.perf_counter()
+    print(
+        "Constructing matrix-free Hamiltonian operator "
+        f"on {matrix_free_device}.",
+        flush=True,
+    )
     hamiltonian = MatrixFreePauliOperator(
         opt.pauli_hamiltonian,
         state_indices,
         kind="hamiltonian",
         chunk_size=chunk_size,
         device=matrix_free_device,
+    )
+    print(
+        "Constructed matrix-free Hamiltonian operator "
+        f"in {time.perf_counter() - started:.1f}s.",
+        flush=True,
+    )
+    started = time.perf_counter()
+    print(
+        f"Constructing {len(qubit_dipole_series)} matrix-free dipole operators "
+        f"on {matrix_free_device}.",
+        flush=True,
     )
     dipoles = [
         MatrixFreePauliOperator(
@@ -443,5 +524,19 @@ def build_matrix_free_nqs_mkct_data(
         )
         for index in range(len(qubit_dipole_series))
     ]
+    print(
+        "Constructed matrix-free dipole operators "
+        f"in {time.perf_counter() - started:.1f}s.",
+        flush=True,
+    )
+    started = time.perf_counter()
+    print("Evaluating matrix-free NQS ground-state energy.", flush=True)
     energy = np.vdot(psi0, hamiltonian @ psi0)
+    print(
+        "Finished matrix-free MKCT-NQS data build: "
+        f"E0={float(np.real(energy)):.8f} Hartree, "
+        f"energy_eval_time={time.perf_counter() - started:.1f}s, "
+        f"total_time={time.perf_counter() - total_started:.1f}s.",
+        flush=True,
+    )
     return hamiltonian, dipoles, psi0, float(np.real(energy))

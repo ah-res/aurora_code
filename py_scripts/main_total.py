@@ -339,12 +339,18 @@ def parse_args():
     )
     parser.add_argument(
         "--elph-vmc-optimizer",
-        choices=("adam", "amsgrad", "sampled-sr"),
+        choices=("adam", "amsgrad", "sampled-sr", "hybrid-irl"),
         default="adam",
         help="VMC energy optimizer after optional supervised initialization.",
     )
     parser.add_argument("--elph-vmc-sr-damping", type=float, default=1e-3)
     parser.add_argument("--elph-vmc-sr-max-update-norm", type=float, default=10.0)
+    parser.add_argument("--elph-vmc-irl-krylov-dim", type=int, default=6)
+    parser.add_argument("--elph-vmc-irl-krylov-every", type=int, default=10)
+    parser.add_argument("--elph-vmc-irl-overlap-eps", type=float, default=1e-7)
+    parser.add_argument("--elph-vmc-irl-distill-steps", type=int, default=30)
+    parser.add_argument("--elph-vmc-irl-distill-lr", type=float, default=5e-4)
+    parser.add_argument("--elph-vmc-irl-distill-grad-clip", type=float, default=10.0)
 
     parser.add_argument("--encoded-full-phonon-levels", type=int, default=8)
     parser.add_argument("--encoded-phonon-levels", type=int, default=4)
@@ -1493,6 +1499,12 @@ def main():
             elph_vmc_optimizer=args.elph_vmc_optimizer,
             elph_vmc_sr_damping=args.elph_vmc_sr_damping,
             elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
+            elph_vmc_irl_krylov_dim=args.elph_vmc_irl_krylov_dim,
+            elph_vmc_irl_krylov_every=args.elph_vmc_irl_krylov_every,
+            elph_vmc_irl_overlap_eps=args.elph_vmc_irl_overlap_eps,
+            elph_vmc_irl_distill_steps=args.elph_vmc_irl_distill_steps,
+            elph_vmc_irl_distill_lr=args.elph_vmc_irl_distill_lr,
+            elph_vmc_irl_distill_grad_clip=args.elph_vmc_irl_distill_grad_clip,
             elph_vmc_training_device=args.resolved_elph_vmc_training_device,
             elph_vmc_torch_compile=args.elph_vmc_torch_compile,
             elph_vmc_torch_compile_mode=args.elph_vmc_torch_compile_mode,
@@ -1544,6 +1556,12 @@ def main():
             elph_vmc_optimizer=args.elph_vmc_optimizer,
             elph_vmc_sr_damping=args.elph_vmc_sr_damping,
             elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
+            elph_vmc_irl_krylov_dim=args.elph_vmc_irl_krylov_dim,
+            elph_vmc_irl_krylov_every=args.elph_vmc_irl_krylov_every,
+            elph_vmc_irl_overlap_eps=args.elph_vmc_irl_overlap_eps,
+            elph_vmc_irl_distill_steps=args.elph_vmc_irl_distill_steps,
+            elph_vmc_irl_distill_lr=args.elph_vmc_irl_distill_lr,
+            elph_vmc_irl_distill_grad_clip=args.elph_vmc_irl_distill_grad_clip,
             elph_vmc_training_device=args.resolved_elph_vmc_training_device,
             elph_vmc_torch_compile=args.elph_vmc_torch_compile,
             elph_vmc_torch_compile_mode=args.elph_vmc_torch_compile_mode,
@@ -1607,6 +1625,12 @@ def main():
             elph_vmc_optimizer=args.elph_vmc_optimizer,
             elph_vmc_sr_damping=args.elph_vmc_sr_damping,
             elph_vmc_sr_max_update_norm=args.elph_vmc_sr_max_update_norm,
+            elph_vmc_irl_krylov_dim=args.elph_vmc_irl_krylov_dim,
+            elph_vmc_irl_krylov_every=args.elph_vmc_irl_krylov_every,
+            elph_vmc_irl_overlap_eps=args.elph_vmc_irl_overlap_eps,
+            elph_vmc_irl_distill_steps=args.elph_vmc_irl_distill_steps,
+            elph_vmc_irl_distill_lr=args.elph_vmc_irl_distill_lr,
+            elph_vmc_irl_distill_grad_clip=args.elph_vmc_irl_distill_grad_clip,
             elph_vmc_training_device=args.resolved_elph_vmc_training_device,
             elph_vmc_torch_compile=args.elph_vmc_torch_compile,
             elph_vmc_torch_compile_mode=args.elph_vmc_torch_compile_mode,
