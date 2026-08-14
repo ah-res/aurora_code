@@ -121,8 +121,20 @@ class CFMKCT:
         self._backend_h = self.H
         self._backend_dipoles = self.dip_sp_XYZ
         self._backend_psi0 = self.psi0
-        if matrix_free and self.backend == "cupy":
-            print("Matrix-free CF-MKCT operators use the SciPy/NumPy backend.")
+        if matrix_free and self.backend in {"cupy", "auto"}:
+            try:
+                cp, _, _ = _cupy_sparse_modules()
+                self._cp = cp
+                self._backend_psi0 = cp.asarray(self.psi0)
+                self.actual_backend = "cupy"
+                print("CF-MKCT matrix-free backend: CuPy.")
+            except RuntimeError as error:
+                if self.backend == "cupy":
+                    raise
+                print(
+                    "CuPy requested for matrix-free CF-MKCT but unavailable; "
+                    f"fallback to SciPy/NumPy: {error}"
+                )
         if (not matrix_free) and self.backend in {"cupy", "auto"}:
             try:
                 cp, cupyx_sp, cupyx_spla = _cupy_sparse_modules()
