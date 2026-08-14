@@ -1,0 +1,81 @@
+{
+  "best": {
+    "adam": {
+      "distill_loss": null,
+      "epoch": 120,
+      "exact_energy": -0.9313630984800543,
+      "exact_error": 0.3492495942099392,
+      "exact_variance": 0.1606717636713223,
+      "krylov_rank": 0,
+      "loss": -0.10847198777243519,
+      "optimizer": "adam",
+      "ritz_energy": null,
+      "sampled_energy": -0.914698743925657,
+      "sampled_variance": 0.17061219503596642,
+      "wall_time_s": 1.731184862088412
+    },
+    "hybrid-irl": {
+      "distill_loss": null,
+      "epoch": 119,
+      "exact_energy": -0.9465124110220542,
+      "exact_error": 0.33410028166793926,
+      "exact_variance": 0.17784871547194692,
+      "krylov_rank": 0,
+      "loss": -0.09595797053229078,
+      "optimizer": "hybrid-irl",
+      "ritz_energy": null,
+      "sampled_energy": -0.9403984208900666,
+      "sampled_variance": 0.16672226223872047,
+      "wall_time_s": 2.94164246506989
+    }
+  },
+  "config": {
+    "distill_grad_clip": 10.0,
+    "distill_lr": 0.0005,
+    "distill_steps": 5,
+    "epochs": 120,
+    "hidden_size": [
+      16
+    ],
+    "krylov_dim": 6,
+    "krylov_every": 5,
+    "lr": 0.001,
+    "overlap_eps": 1e-07,
+    "samples": 256,
+    "seed": 123
+  },
+  "dimension": 32,
+  "exact_ground_energy": -1.2806126926899934,
+  "final": {
+    "adam": {
+      "distill_loss": null,
+      "epoch": 120,
+      "exact_energy": -0.9313630984800543,
+      "exact_error": 0.3492495942099392,
+      "exact_variance": 0.1606717636713223,
+      "krylov_rank": 0,
+      "loss": -0.10847198777243519,
+      "optimizer": "adam",
+      "ritz_energy": null,
+      "sampled_energy": -0.914698743925657,
+      "sampled_variance": 0.17061219503596642,
+      "wall_time_s": 1.731184862088412
+    },
+    "hybrid-irl": {
+      "distill_loss": 4.871683023291528,
+      "epoch": 120,
+      "exact_energy": -0.9460023204915382,
+      "exact_error": 0.33461037219845524,
+      "exact_variance": 0.17902070571415407,
+      "krylov_rank": 6,
+      "loss": -0.11086719334556028,
+      "optimizer": "hybrid-irl",
+      "ritz_energy": -1.3541386347018698,
+      "sampled_energy": -0.9820131144347093,
+      "sampled_variance": 0.18242720465480333,
+      "wall_time_s": 3.0110638001933694
+    }
+  },
+  "hamiltonian": "molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_ham_sp.pkl",
+  "nnz": 120
+}

@@ -28,6 +28,7 @@ from aurora_mkct.elph.elph_nqs import (
 )
 from aurora_mkct.elph.local_metropolis_sampler import LocalMetropolisElphSampler
 from aurora_mkct.filenames import elph_nqs_artifact_name
+from aurora_mkct.nqs.network.network.nade import MaxBatchSizeExceededError
 from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
 from aurora_mkct.nqs.optimizer.utils import LogKey
 from aurora_mkct.nqs.utils.hilbert import Encoding
@@ -1395,6 +1396,318 @@ def _sampled_sr_step(opt, wavefunction, lr, damping, max_update_norm):
     return float(np.real(energy)), local_energy_variance, int(len(states)), update_norm
 
 
+def _normalize_weighted_samples(values, weights, eps=1e-12):
+    """Normalize sampled values in the weighted Monte Carlo metric."""
+    norm = torch.sqrt(
+        torch.sum(weights * torch.abs(values) ** 2).real.clamp_min(float(eps))
+    )
+    return values / norm, norm
+
+
+def _sampled_generalized_eigh(hamiltonian, overlap, eps=1e-7):
+    """Solve H c = E S c after pruning near-null sampled-overlap modes."""
+    hamiltonian = 0.5 * (hamiltonian + hamiltonian.conj().T)
+    overlap = 0.5 * (overlap + overlap.conj().T)
+    evals_s, vecs_s = torch.linalg.eigh(overlap)
+    cutoff = float(eps) * evals_s.max().real.clamp_min(1.0)
+    keep = evals_s.real > cutoff
+    if not bool(torch.any(keep).detach().cpu()):
+        raise RuntimeError("sampled Krylov overlap matrix is numerically singular.")
+    vecs_s = vecs_s[:, keep]
+    evals_s = evals_s[keep].real
+    inv_sqrt = vecs_s @ torch.diag(evals_s.rsqrt()).to(vecs_s.dtype) @ vecs_s.conj().T
+    whitened_h = inv_sqrt @ hamiltonian @ inv_sqrt
+    whitened_h = 0.5 * (whitened_h + whitened_h.conj().T)
+    evals, vecs = torch.linalg.eigh(whitened_h)
+    coeffs = inv_sqrt @ vecs
+    for col in range(coeffs.shape[1]):
+        coeff = coeffs[:, col]
+        norm = torch.sqrt((coeff.conj() @ overlap @ coeff).real.clamp_min(1e-14))
+        coeffs[:, col] = coeff / norm
+    return evals.real, coeffs
+
+
+def _sampled_hybrid_irl_target(
+    wavefunction,
+    ham_sp,
+    n_samples,
+    krylov_dim,
+    overlap_eps,
+):
+    """Build the lowest sampled Ritz target used by the hybrid IRL correction."""
+    states, counts, _, log_psi = wavefunction.sample(int(n_samples))
+    device = wavefunction.device
+    weights = counts.to(dtype=torch.float64, device=device)
+    weights = weights / weights.sum().clamp_min(torch.finfo(weights.dtype).tiny)
+    restricted_idxs = wavefunction.hilbert.state2idx(states, use_restricted_idxs=True)
+    restricted_idxs = np.ravel(wavefunction.hilbert.to_idx_array(restricted_idxs))
+
+    log_psi = log_psi.detach()
+    psi = torch.exp(torch.complex(log_psi[:, 0], log_psi[:, 1]))
+    sampled_h = ham_sp[restricted_idxs, :][:, restricted_idxs]
+    h_psi = sampled_h @ psi.detach().cpu().numpy().astype(np.complex128)
+    denominator = psi.detach().cpu().numpy().astype(np.complex128)
+    denominator = np.where(np.abs(denominator) > 1e-300, denominator, 1e-300)
+    eloc = torch.as_tensor(h_psi / denominator, dtype=torch.complex128, device=device)
+
+    center = torch.sum(weights * eloc)
+    scale = torch.sqrt(
+        torch.sum(weights * torch.abs(eloc - center) ** 2).real
+    ).clamp_min(1e-8)
+    x = (eloc - center) / scale
+
+    basis = []
+    raw = torch.ones_like(x)
+    for order in range(int(krylov_dim)):
+        if order > 0:
+            raw = raw * x
+        vector = raw.clone()
+        for previous in basis:
+            coeff = torch.sum(weights * previous.conj() * vector)
+            vector = vector - coeff * previous
+        vector, norm = _normalize_weighted_samples(vector, weights)
+        if float(norm.detach().cpu()) < 1e-8:
+            break
+        basis.append(vector)
+    if len(basis) < 2:
+        raise RuntimeError("sampled Krylov basis collapsed.")
+
+    krylov_basis = torch.stack(basis, dim=1)
+    weighted_basis = weights[:, None] * krylov_basis
+    overlap = krylov_basis.conj().T @ weighted_basis
+    projected_h = krylov_basis.conj().T @ (weights[:, None] * eloc[:, None] * krylov_basis)
+    projected_h = 0.5 * (projected_h + projected_h.conj().T)
+    evals, coeffs = _sampled_generalized_eigh(
+        projected_h, overlap, eps=float(overlap_eps)
+    )
+    ratio = krylov_basis @ coeffs[:, 0]
+    ratio = torch.where(
+        torch.abs(ratio) > 1e-12,
+        ratio,
+        torch.full_like(ratio, 1e-12),
+    )
+    target_log_psi = torch.complex(log_psi[:, 0], log_psi[:, 1]) + torch.log(ratio)
+    current_log_psi = torch.complex(log_psi[:, 0], log_psi[:, 1])
+    target_log_psi = target_log_psi - (target_log_psi - current_log_psi).mean()
+    return {
+        "states": states.detach(),
+        "target_log_psi": target_log_psi.detach(),
+        "ritz_energy": float(evals[0].detach().cpu()),
+        "distill_loss": np.nan,
+        "krylov_rank": int(krylov_basis.shape[1]),
+        "projected_evals": [float(value) for value in evals.detach().cpu().tolist()],
+    }
+
+
+def _distill_hybrid_irl_target(
+    wavefunction,
+    target,
+    distill_steps,
+    distill_lr,
+    grad_clip,
+):
+    optimizer = torch.optim.Adam(wavefunction.parameters(), lr=float(distill_lr))
+    states = target["states"].to(wavefunction.device)
+    target_log_psi = target["target_log_psi"].to(wavefunction.device)
+    final_loss = None
+    for _ in range(int(distill_steps)):
+        prediction = wavefunction.log_psi(states)
+        prediction = torch.complex(prediction[:, 0], prediction[:, 1])
+        delta = prediction - target_log_psi
+        delta = delta - delta.mean()
+        loss = torch.mean(torch.abs(delta) ** 2)
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(wavefunction.parameters(), float(grad_clip))
+        optimizer.step()
+        final_loss = loss.detach()
+    return float(final_loss.detach().cpu()) if final_loss is not None else np.nan
+
+
+def _run_hybrid_irl(
+    opt,
+    wavefunction,
+    ham_sp,
+    states_full,
+    n_epochs,
+    lr,
+    output_freq,
+    krylov_dim,
+    krylov_every,
+    krylov_overlap_eps,
+    distill_steps,
+    distill_lr,
+    distill_grad_clip,
+    track_best_local_energy=False,
+    track_best_exact_energy=False,
+):
+    """Run VMC steps with periodic sampled Krylov/Ritz distillation."""
+    del lr
+    if track_best_local_energy:
+        opt.best_local_energy = np.inf
+        opt.best_local_energy_step = None
+        opt.best_local_energy_state_dict = None
+    if track_best_exact_energy:
+        opt.best_exact_energy = np.inf
+        opt.best_exact_energy_step = None
+        opt.best_exact_energy_state_dict = None
+    opt.irl_log = []
+    print(
+        "Training ELPH VMC with hybrid sampled Krylov/IRL: "
+        f"epochs={int(n_epochs)}, krylov_dim={int(krylov_dim)}, "
+        f"krylov_every={int(krylov_every)}, distill_steps={int(distill_steps)}.",
+        flush=True,
+    )
+
+    run_time_at_last_log = opt.run_time
+    steps_at_last_log = opt.n_steps
+    started = time.perf_counter()
+
+    def sample_with_adaptation(last_action=0):
+        action = 0
+        try:
+            sampled = wavefunction.sample(
+                opt.n_samples,
+                max_batch_size=opt.n_unq_samples_max,
+            )
+            states, counts, probs, log_psi = sampled
+            n_unique, completed = len(states), True
+        except MaxBatchSizeExceededError:
+            n_unique, completed = opt.n_unq_samples_max + 1, False
+            action = -1
+        if (
+            ((opt.n_samples != opt.n_unq_samples_min) and (opt.n_samples != opt.n_samples_max))
+            or not completed
+        ):
+            if n_unique < opt.n_unq_samples_min and last_action >= 0:
+                action = 1
+                opt.n_samples = int(min(opt.n_samples * 10, opt.n_samples_max))
+                print(
+                    f"\t...{n_unique} unique samples generated --> increasing "
+                    f"batch size to {opt.n_samples / 1e6:.1f}M at epoch {opt.n_epochs}.",
+                    flush=True,
+                )
+            elif n_unique > opt.n_unq_samples_max and last_action <= 0:
+                action = -1
+                opt.n_samples = int(max(opt.n_samples / 10, opt.n_unq_samples_min))
+                print(
+                    f"\t...{n_unique} unique samples generated --> decreasing "
+                    f"batch size to {opt.n_samples / 1e6:.1f}M at epoch {opt.n_epochs}.",
+                    flush=True,
+                )
+        if action != 0:
+            if completed:
+                log_psi = log_psi.detach()
+                del states, counts, probs, log_psi
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+            return sample_with_adaptation(action)
+        return states, counts, probs, log_psi
+
+    for _ in range(int(n_epochs)):
+        step_started = time.perf_counter()
+        states, counts, _, log_psi = sample_with_adaptation()
+        weights = counts.float() / counts.sum().float()
+        weights = weights.to(log_psi.device)
+        local_energy, local_energy_variance = opt._SGD_step(
+            states,
+            opt.hilbert.state2idx(states, use_restricted_idxs=False),
+            log_psi,
+            sample_weights=weights,
+            n_samps=opt.n_samples * weights,
+        )
+        opt.n_steps += 1
+        opt.n_epochs += 1
+        opt.run_time += time.perf_counter() - step_started
+        opt.log[LogKey.E_LOC].append((opt.n_steps, local_energy))
+        opt.log[LogKey.E_LOC_VAR].append((opt.n_steps, local_energy_variance))
+        opt.log[LogKey.N_UNIQUE_SAMP].append((opt.n_steps, len(weights)))
+        opt.log[LogKey.TIME].append((opt.n_steps, opt.run_time))
+
+        state_model = _state_dict_model(wavefunction.model)
+        if (
+            track_best_local_energy
+            and np.isfinite(local_energy)
+            and local_energy < opt.best_local_energy
+        ):
+            opt.best_local_energy = float(local_energy)
+            opt.best_local_energy_step = int(opt.n_steps)
+            opt.best_local_energy_state_dict = {
+                key: value.detach().cpu().clone()
+                for key, value in state_model.state_dict().items()
+            }
+        irl_entry = {
+            "step": int(opt.n_steps),
+            "ritz_energy": np.nan,
+            "distill_loss": np.nan,
+            "krylov_rank": 0,
+        }
+        if int(krylov_every) > 0 and opt.n_epochs % int(krylov_every) == 0:
+            try:
+                target = _sampled_hybrid_irl_target(
+                    wavefunction,
+                    ham_sp,
+                    opt.n_samples,
+                    int(krylov_dim),
+                    float(krylov_overlap_eps),
+                )
+                distill_loss = _distill_hybrid_irl_target(
+                    wavefunction,
+                    target,
+                    int(distill_steps),
+                    float(distill_lr),
+                    float(distill_grad_clip),
+                )
+                irl_entry.update(
+                    {
+                        "ritz_energy": float(target["ritz_energy"]),
+                        "distill_loss": float(distill_loss),
+                        "krylov_rank": int(target["krylov_rank"]),
+                    }
+                )
+            except RuntimeError as exc:
+                warnings.warn(
+                    f"Hybrid IRL correction skipped at epoch {opt.n_epochs}: {exc}",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+        opt.irl_log.append(irl_entry)
+        if track_best_exact_energy:
+            psi_snapshot = wavefunction.normalized_psi(states_full)
+            exact_snapshot_energy = _state_energy(psi_snapshot, ham_sp)
+            if (
+                np.isfinite(exact_snapshot_energy)
+                and exact_snapshot_energy < opt.best_exact_energy
+            ):
+                opt.best_exact_energy = float(exact_snapshot_energy)
+                opt.best_exact_energy_step = int(opt.n_steps)
+                opt.best_exact_energy_state_dict = {
+                    key: value.detach().cpu().clone()
+                    for key, value in state_model.state_dict().items()
+                }
+
+        if opt.n_epochs == 1 or opt.n_epochs % int(output_freq) == 0:
+            opt.log[LogKey.E].append((opt.n_steps, None))
+            recent = [x[1] for x in opt.log[LogKey.E_LOC][-min(int(output_freq), opt.n_epochs):]]
+            mean_energy = float(np.mean(recent))
+            err_energy = float(np.std(recent))
+            elapsed = time.perf_counter() - started
+            time_per_epoch = (opt.run_time - run_time_at_last_log) / max(1, int(output_freq))
+            run_time_at_last_log = opt.run_time
+            steps = opt.n_steps - steps_at_last_log
+            steps_at_last_log = opt.n_steps
+            print(
+                f"Hybrid-IRL epoch {opt.n_epochs} ({steps} SGD steps, "
+                f"{len(weights)} unq.): <E_loc>={mean_energy:.5f} +/- "
+                f"{err_energy:.5f}, var(<E_loc>)={local_energy_variance:.5f}, "
+                f"ritz={irl_entry['ritz_energy']:.5f}, "
+                f"distill={irl_entry['distill_loss']:.3e}, "
+                f"epoch time={time_per_epoch:.2f}s, elapsed={elapsed:.1f}s",
+                flush=True,
+            )
+            started = time.perf_counter()
+
+
 def _run_sampled_sr(
     opt,
     wavefunction,
@@ -1726,6 +2039,10 @@ def _save_elph_vmc_training_curve(dataset_dir, data_name, opt, artifact_variant)
         for step, value in opt.log.get(LogKey.E, [])
         if value is not None
     }
+    irl_by_step = {
+        int(entry.get("step", -1)): entry
+        for entry in getattr(opt, "irl_log", [])
+    }
 
     csv_path = os.path.join(
         dataset_dir,
@@ -1736,17 +2053,22 @@ def _save_elph_vmc_training_curve(dataset_dir, data_name, opt, artifact_variant)
     with open(csv_path, "w") as handle:
         handle.write(
             "epoch,step,local_energy,local_energy_variance,"
-            "n_unique_samples,time_s,exact_energy\n"
+            "n_unique_samples,time_s,exact_energy,"
+            "ritz_energy,distill_loss,krylov_rank\n"
         )
         for epoch, (step, local_energy) in enumerate(local_energy_log, start=1):
             step = int(step)
             exact_energy = exact_by_step.get(step, np.nan)
+            irl_entry = irl_by_step.get(step, {})
             handle.write(
                 f"{epoch},{step},{_real_scalar(local_energy):.16e},"
                 f"{variance_by_step.get(step, np.nan):.16e},"
                 f"{unique_by_step.get(step, np.nan):.16e},"
                 f"{time_by_step.get(step, np.nan):.16e},"
-                f"{exact_energy:.16e}\n"
+                f"{exact_energy:.16e},"
+                f"{float(irl_entry.get('ritz_energy', np.nan)):.16e},"
+                f"{float(irl_entry.get('distill_loss', np.nan)):.16e},"
+                f"{int(irl_entry.get('krylov_rank', 0))}\n"
             )
 
     import matplotlib.pyplot as plt
@@ -1815,6 +2137,12 @@ def export_elph_vmc_nqs_artifacts(
     vmc_optimizer="adam",
     sr_damping=1e-3,
     sr_max_update_norm=10.0,
+    irl_krylov_dim=6,
+    irl_krylov_every=10,
+    irl_overlap_eps=1e-7,
+    irl_distill_steps=30,
+    irl_distill_lr=5e-4,
+    irl_distill_grad_clip=10.0,
     vmc_sampler="direct",
     vmc_sampler_burn_in=100,
     vmc_sampler_thin=1,
@@ -1826,9 +2154,10 @@ def export_elph_vmc_nqs_artifacts(
     training_device="auto",
 ):
     """Train ELPH-NQS with VMC sampling and export MKCT-compatible artifacts."""
-    if vmc_optimizer not in {"adam", "amsgrad", "sampled-sr"}:
+    if vmc_optimizer not in {"adam", "amsgrad", "sampled-sr", "hybrid-irl"}:
         raise ValueError(
-            "vmc_optimizer must be one of 'adam', 'amsgrad', or 'sampled-sr'."
+            "vmc_optimizer must be one of 'adam', 'amsgrad', 'sampled-sr', "
+            "or 'hybrid-irl'."
         )
     if vmc_sampler not in {
         "direct",
@@ -1896,6 +2225,12 @@ def export_elph_vmc_nqs_artifacts(
                 "phonon_vacuum_strategy": str(phonon_vacuum_strategy),
                 "vmc_optimizer": str(vmc_optimizer),
                 "vmc_sampler": str(vmc_sampler),
+                "irl_krylov_dim": int(irl_krylov_dim),
+                "irl_krylov_every": int(irl_krylov_every),
+                "irl_overlap_eps": float(irl_overlap_eps),
+                "irl_distill_steps": int(irl_distill_steps),
+                "irl_distill_lr": float(irl_distill_lr),
+                "irl_distill_grad_clip": float(irl_distill_grad_clip),
                 "vmc_sampler_burn_in": int(vmc_sampler_burn_in),
                 "vmc_sampler_thin": int(vmc_sampler_thin),
                 "vmc_sampler_n_walkers": int(vmc_sampler_n_walkers),
@@ -2103,6 +2438,12 @@ def export_elph_vmc_nqs_artifacts(
     resolved_sampling["vmc_optimizer"] = str(vmc_optimizer)
     resolved_sampling["sr_damping"] = float(sr_damping)
     resolved_sampling["sr_max_update_norm"] = float(sr_max_update_norm)
+    resolved_sampling["irl_krylov_dim"] = int(irl_krylov_dim)
+    resolved_sampling["irl_krylov_every"] = int(irl_krylov_every)
+    resolved_sampling["irl_overlap_eps"] = float(irl_overlap_eps)
+    resolved_sampling["irl_distill_steps"] = int(irl_distill_steps)
+    resolved_sampling["irl_distill_lr"] = float(irl_distill_lr)
+    resolved_sampling["irl_distill_grad_clip"] = float(irl_distill_grad_clip)
     resolved_sampling["vmc_sampler"] = str(vmc_sampler)
     resolved_sampling["vmc_sampler_burn_in"] = int(vmc_sampler_burn_in)
     resolved_sampling["vmc_sampler_thin"] = int(vmc_sampler_thin)
@@ -2146,7 +2487,7 @@ def export_elph_vmc_nqs_artifacts(
                 track_best_local_energy=True,
                 track_best_exact_energy=hilbert.size <= 5000,
             )
-        else:
+        elif vmc_optimizer == "sampled-sr":
             _run_sampled_sr(
                 opt,
                 wavefunction,
@@ -2155,6 +2496,24 @@ def export_elph_vmc_nqs_artifacts(
                 float(sr_damping),
                 float(sr_max_update_norm),
                 int(output_freq),
+            )
+        else:
+            _run_hybrid_irl(
+                opt,
+                wavefunction,
+                ham_sp,
+                states,
+                int(train_epochs),
+                float(lr),
+                int(output_freq),
+                int(irl_krylov_dim),
+                int(irl_krylov_every),
+                float(irl_overlap_eps),
+                int(irl_distill_steps),
+                float(irl_distill_lr),
+                float(irl_distill_grad_clip),
+                track_best_local_energy=True,
+                track_best_exact_energy=hilbert.size <= 5000,
             )
     training_elapsed_s = time.perf_counter() - started
     training_paths = _save_elph_vmc_training_curve(

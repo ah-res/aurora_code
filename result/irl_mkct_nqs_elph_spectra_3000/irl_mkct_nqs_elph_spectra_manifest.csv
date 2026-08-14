@@ -1,0 +1,5 @@
+data_name,error,error_type,status
+H2_1_sto3g_2_2_pyscf,[Errno 13] Permission denied: '/data',PermissionError,failed
+N2_sto3g_10_8_pyscf,[Errno 13] Permission denied: '/data',PermissionError,failed
+NH3_sto3g_8_7_pyscf,[Errno 13] Permission denied: '/data',PermissionError,failed
+H2O_sto3g_8_6_pyscf,[Errno 13] Permission denied: '/data',PermissionError,failed

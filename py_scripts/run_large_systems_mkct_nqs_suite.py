@@ -45,7 +45,6 @@ def _set_mkct_nqs_defaults() -> None:
     os.environ.setdefault("NQS_PROFILES", "adaptive")
     os.environ.setdefault("RETRAIN_NQS", "1")
     os.environ.setdefault("RETRAIN_ELPH_NQS", "0")
-    os.environ.setdefault("MKCT_NQS_MAX_CUTOFF", "50")
     os.environ.setdefault("MKCT_NQS_MATRIX_FREE_DEVICE", "cupy")
     os.environ.setdefault("MKCT_NQS_CLEAR_GPU_CACHE_INTERVAL", "1")
     os.environ["RUN_NAQS_JOINT_ELPH"] = "0"
@@ -173,6 +172,12 @@ def _run_matrix_free_spectrum(data_name: str, args, result_dir: Path):
     if matrix_free_device not in {"cpu", "cupy", "auto"}:
         raise ValueError("MKCT_NQS_MATRIX_FREE_DEVICE must be cpu, cupy, or auto.")
     mkct_backend = "cupy" if matrix_free_device == "cupy" else "scipy"
+    print(
+        "Starting matrix-free MKCT-NQS spectrum stage: "
+        f"data_name={data_name}, matrix_free_device={matrix_free_device}, "
+        f"mkct_backend={mkct_backend}, result_dir={result_dir}.",
+        flush=True,
+    )
     hamiltonian, dipoles, psi0, energy = build_matrix_free_nqs_mkct_data(
         str(molecule_dir),
         exp_name=str(Path("data") / data_name),
@@ -198,6 +203,12 @@ def _run_matrix_free_spectrum(data_name: str, args, result_dir: Path):
     )
     if cutoff:
         n_cutoff = int(cutoff)
+        print(
+            "Starting fixed-cutoff CF-MKCT recursion: "
+            f"N_cutoff={n_cutoff}, profile={profile}, "
+            f"clear_gpu_cache_interval={clear_gpu_cache_interval}.",
+            flush=True,
+        )
         mkct = CFMKCT(
             H=hamiltonian,
             dip_sp_XYZ=dipoles,
@@ -215,6 +226,12 @@ def _run_matrix_free_spectrum(data_name: str, args, result_dir: Path):
         intensity = raw / maximum
         history = [(n_cutoff, np.nan)]
     else:
+        print(
+            "Starting auto-cutoff CF-MKCT recursion: "
+            f"profile={profile}, max_cutoff={max_cutoff or 'none'}, "
+            f"clear_gpu_cache_interval={clear_gpu_cache_interval}.",
+            flush=True,
+        )
         n_cutoff, mkct, result, intensity, history = cfmkct_autocutoff(
             hamiltonian,
             dipoles,
@@ -228,6 +245,11 @@ def _run_matrix_free_spectrum(data_name: str, args, result_dir: Path):
             mkct_backend=mkct_backend,
             clear_gpu_cache_interval=clear_gpu_cache_interval,
         )
+    print(
+        "Finished CF-MKCT recursion: "
+        f"cutoff={n_cutoff}, points={len(x_energy)}.",
+        flush=True,
+    )
 
     energy_path = result_dir / f"{data_name}_energy_matrix_free_MKCT_NQS.npy"
     intensity_path = result_dir / f"{data_name}_intensity_matrix_free_MKCT_NQS.npy"
@@ -237,6 +259,11 @@ def _run_matrix_free_spectrum(data_name: str, args, result_dir: Path):
     np.save(intensity_path, intensity)
     _write_spectrum_csv(csv_path, x_energy, intensity)
     _plot_spectrum(plot_path, x_energy, intensity, data_name)
+    print(
+        "Saved matrix-free MKCT-NQS spectrum artifacts under "
+        f"{result_dir}.",
+        flush=True,
+    )
     return {
         "n_cutoff": int(n_cutoff),
         "lanczos_center": float(mkct.lanczos_center),
@@ -328,6 +355,10 @@ def _run_job(args, spec, profile, run_label, log_handle, env):
             stdout=log_handle,
             stderr=subprocess.STDOUT,
             check=True,
+        )
+        print(
+            "Finished NQS training subprocess; starting matrix-free spectrum stage.",
+            flush=True,
         )
     else:
         print(f"Reusing existing NQS checkpoint: {checkpoint}")

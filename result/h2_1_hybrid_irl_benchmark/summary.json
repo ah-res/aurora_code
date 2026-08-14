@@ -1,0 +1,51 @@
+{
+  "config": {
+    "distill_grad_clip": 10.0,
+    "distill_lr": 0.0005,
+    "distill_steps": 5,
+    "epochs": 30,
+    "hidden_size": [
+      16
+    ],
+    "krylov_dim": 6,
+    "krylov_every": 5,
+    "lr": 0.001,
+    "overlap_eps": 1e-07,
+    "samples": 256,
+    "seed": 123
+  },
+  "dimension": 32,
+  "exact_ground_energy": -1.2806126926899934,
+  "final": {
+    "adam": {
+      "distill_loss": null,
+      "epoch": 30,
+      "exact_energy": -0.7855415589480994,
+      "exact_error": 0.49507113374189404,
+      "exact_variance": 0.2148641256181495,
+      "krylov_rank": 0,
+      "loss": -0.1776474015666745,
+      "optimizer": "adam",
+      "ritz_energy": null,
+      "sampled_energy": -0.7294342024339018,
+      "sampled_variance": 0.20447809197357575,
+      "wall_time_s": 0.4268271420150995
+    },
+    "hybrid-irl": {
+      "distill_loss": 4.877838971646649,
+      "epoch": 30,
+      "exact_energy": -0.8084468567108456,
+      "exact_error": 0.47216583597914785,
+      "exact_variance": 0.20930445245730356,
+      "krylov_rank": 6,
+      "loss": -0.19338413363780704,
+      "optimizer": "hybrid-irl",
+      "ritz_energy": -1.4419840645901125,
+      "sampled_energy": -0.8054997495589693,
+      "sampled_variance": 0.2266741491193256,
+      "wall_time_s": 0.7111333259381354
+    }
+  },
+  "hamiltonian": "molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_ham_sp.pkl",
+  "nnz": 120
+}

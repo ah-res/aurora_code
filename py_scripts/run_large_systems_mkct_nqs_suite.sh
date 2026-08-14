@@ -18,8 +18,7 @@ set -euo pipefail
 #   - Electronic NQS lr_lut defaults to 1e-3, matching small-molecule production.
 #   - Electronic NQS training logs every 100 epochs.
 #   - MKCT_NQS_CUTOFF fixes the matrix-free Lanczos cutoff.
-#   - MKCT_NQS_MAX_CUTOFF caps the auto-selected matrix-free Lanczos cutoff
-#     and defaults to 50 for large-system memory control.
+#   - MKCT_NQS_MAX_CUTOFF optionally caps the auto-selected matrix-free Lanczos cutoff.
 #   - MKCT_NQS_CLEAR_GPU_CACHE_INTERVAL defaults to 1, clearing unused CuPy
 #     memory-pool blocks after each Lanczos step.
 #   - MKCT_NQS_PSI_BATCH_SIZE defaults to 50000 for full-basis NQS psi0 evaluation.
@@ -51,7 +50,6 @@ export RETRAIN_NQS="${RETRAIN_NQS:-1}"
 export NQS_PROFILES="${NQS_PROFILES:-adaptive}"
 export RETRAIN_ELPH_NQS=0
 export RUN_NAQS_JOINT_ELPH=0
-export MKCT_NQS_MAX_CUTOFF="${MKCT_NQS_MAX_CUTOFF:-50}"
 export MKCT_NQS_MATRIX_FREE_DEVICE="${MKCT_NQS_MATRIX_FREE_DEVICE:-cupy}"
 export MKCT_NQS_CLEAR_GPU_CACHE_INTERVAL="${MKCT_NQS_CLEAR_GPU_CACHE_INTERVAL:-1}"
 export MKCT_NQS_PSI_BATCH_SIZE="${MKCT_NQS_PSI_BATCH_SIZE:-50000}"

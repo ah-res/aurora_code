@@ -1,9 +1,9 @@
-Started: 2026-08-14T16:38:57+0100
+Started: 2026-08-14T16:45:18+0100
 Working directory: /home/ah494165/KPNQS
 Run label: large_systems_mkct_nqs_C10H8_10e_10o_adaptive
 Workflow: generate_mol_data -> NQS train/reuse -> matrix-free MKCT-NQS
 
 Dry run: job not executed.
 
-Finished: 2026-08-14T16:38:57+0100
+Finished: 2026-08-14T16:45:18+0100
 Return code: 0

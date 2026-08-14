@@ -69,12 +69,18 @@ def main(argv=None):
     )
     parser.add_argument(
         "--optimizer",
-        choices=("adam", "amsgrad", "sampled-sr"),
+        choices=("adam", "amsgrad", "sampled-sr", "hybrid-irl"),
         default="adam",
         help="VMC energy optimizer after optional supervised initialization.",
     )
     parser.add_argument("--sr-damping", type=float, default=1e-3)
     parser.add_argument("--sr-max-update-norm", type=float, default=10.0)
+    parser.add_argument("--irl-krylov-dim", type=int, default=6)
+    parser.add_argument("--irl-krylov-every", type=int, default=10)
+    parser.add_argument("--irl-overlap-eps", type=float, default=1e-7)
+    parser.add_argument("--irl-distill-steps", type=int, default=30)
+    parser.add_argument("--irl-distill-lr", type=float, default=5e-4)
+    parser.add_argument("--irl-distill-grad-clip", type=float, default=10.0)
     parser.add_argument(
         "--training-device",
         choices=("auto", "cuda", "cpu", "torch_cpu"),
@@ -114,6 +120,12 @@ def main(argv=None):
         vmc_optimizer=args.optimizer,
         vmc_sr_damping=args.sr_damping,
         vmc_sr_max_update_norm=args.sr_max_update_norm,
+        vmc_irl_krylov_dim=args.irl_krylov_dim,
+        vmc_irl_krylov_every=args.irl_krylov_every,
+        vmc_irl_overlap_eps=args.irl_overlap_eps,
+        vmc_irl_distill_steps=args.irl_distill_steps,
+        vmc_irl_distill_lr=args.irl_distill_lr,
+        vmc_irl_distill_grad_clip=args.irl_distill_grad_clip,
         vmc_training_device=args.training_device,
         vmc_torch_compile=args.torch_compile,
         vmc_torch_compile_mode=args.torch_compile_mode,

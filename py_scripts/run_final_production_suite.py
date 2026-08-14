@@ -171,8 +171,14 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--elph-nqs-lr", type=float, default=float(os.environ.get("ELPH_NQS_LR", "0.001")))
     parser.add_argument("--elph-nqs-seed", type=int, default=int(os.environ.get("ELPH_NQS_SEED", "0")))
-    parser.add_argument("--elph-vmc-optimizer", choices=("adam", "amsgrad", "sampled-sr"), default=os.environ.get("ELPH_VMC_OPTIMIZER", "adam"))
+    parser.add_argument("--elph-vmc-optimizer", choices=("adam", "amsgrad", "sampled-sr", "hybrid-irl"), default=os.environ.get("ELPH_VMC_OPTIMIZER", "adam"))
     parser.add_argument("--elph-vmc-output-freq", type=int, default=int(os.environ.get("ELPH_VMC_OUTPUT_FREQ", "50")))
+    parser.add_argument("--elph-vmc-irl-krylov-dim", type=int, default=int(os.environ.get("ELPH_VMC_IRL_KRYLOV_DIM", "6")))
+    parser.add_argument("--elph-vmc-irl-krylov-every", type=int, default=int(os.environ.get("ELPH_VMC_IRL_KRYLOV_EVERY", "10")))
+    parser.add_argument("--elph-vmc-irl-overlap-eps", type=float, default=float(os.environ.get("ELPH_VMC_IRL_OVERLAP_EPS", "1e-7")))
+    parser.add_argument("--elph-vmc-irl-distill-steps", type=int, default=int(os.environ.get("ELPH_VMC_IRL_DISTILL_STEPS", "30")))
+    parser.add_argument("--elph-vmc-irl-distill-lr", type=float, default=float(os.environ.get("ELPH_VMC_IRL_DISTILL_LR", "5e-4")))
+    parser.add_argument("--elph-vmc-irl-distill-grad-clip", type=float, default=float(os.environ.get("ELPH_VMC_IRL_DISTILL_GRAD_CLIP", "10.0")))
     parser.add_argument(
         "--elph-vmc-max-export-dim",
         type=int,
@@ -334,6 +340,18 @@ def build_command(
         str(args.elph_nqs_seed),
         "--elph-vmc-optimizer",
         args.elph_vmc_optimizer,
+        "--elph-vmc-irl-krylov-dim",
+        str(args.elph_vmc_irl_krylov_dim),
+        "--elph-vmc-irl-krylov-every",
+        str(args.elph_vmc_irl_krylov_every),
+        "--elph-vmc-irl-overlap-eps",
+        str(args.elph_vmc_irl_overlap_eps),
+        "--elph-vmc-irl-distill-steps",
+        str(args.elph_vmc_irl_distill_steps),
+        "--elph-vmc-irl-distill-lr",
+        str(args.elph_vmc_irl_distill_lr),
+        "--elph-vmc-irl-distill-grad-clip",
+        str(args.elph_vmc_irl_distill_grad_clip),
         "--elph-vmc-output-freq",
         str(args.elph_vmc_output_freq),
         "--elph-vmc-max-export-dim",
