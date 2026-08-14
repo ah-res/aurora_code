@@ -79,9 +79,11 @@ def _active_space_states_and_indices(metadata):
         raise ValueError(
             "Reconstructed active-space basis does not match metadata."
         )
-    sector_indices = np.asarray(
-        hilbert.states_to_numbers(sector_states), dtype=np.intp
-    )
+    # Avoid hilbert.states_to_numbers here: NetKet/JAX may place the conversion
+    # on GPU and allocate a very large device buffer for large active spaces.
+    weights = (1 << np.arange(n_spin_orbitals - 1, -1, -1, dtype=np.int64))
+    sector_indices = np.asarray(sector_states, dtype=np.int64) @ weights
+    sector_indices = np.asarray(sector_indices, dtype=np.intp)
     return hilbert, sector_states, sector_indices
 
 

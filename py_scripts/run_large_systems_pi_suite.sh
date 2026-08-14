@@ -9,12 +9,13 @@ set -euo pipefail
 #   - Existing electronic NQS export artifacts are reused to avoid rewriting
 #     huge electronic ham_sp files.
 #   - ELPH-NQS/VMC artifacts are forcibly retrained.
-#   - Encoded VMC ELPH uses 1000 supervised exact-init warmstart epochs by default.
+#   - Huang-Rhys mode cutoff defaults to 0.2.
+#   - Supervised exact-init warmstart is disabled by default.
 #   - Encoded phonons default to 4 levels after an 8-level source space.
 #   - SVD phonon encoding reconstructs missing electronic ham_sp in memory from
 #     the saved qubit Hamiltonian instead of saving another ham_sp file.
 #   - Unencoded VMC ELPH is skipped because the large unencoded spaces are too large.
-#   - Electronic MKCT-NQS spectrum output is skipped.
+#   - Electronic MKCT-NQS spectrum output is produced from existing NQS artifacts.
 #   - Exact MKCT and exact qubit ELPH stages are skipped for these large spaces.
 #   - NAQS joint-correction ELPH is always disabled.
 #
@@ -33,7 +34,7 @@ LOG_ROOT="${LOG_ROOT:-result/logs/large_systems}"
 
 export RETRAIN_NQS="${RETRAIN_NQS:-0}"
 export RETRAIN_ELPH_NQS="${RETRAIN_ELPH_NQS:-1}"
-export ELPH_VMC_EXACT_INIT_EPOCHS="${ELPH_VMC_EXACT_INIT_EPOCHS:-1000}"
+export ELPH_VMC_EXACT_INIT_EPOCHS="${ELPH_VMC_EXACT_INIT_EPOCHS:-0}"
 export PHONON_CUTOFFS="${PHONON_CUTOFFS:-7}"
 export ENCODED_FULL_PHONON_LEVELS="${ENCODED_FULL_PHONON_LEVELS:-8}"
 export ENCODED_PHONON_LEVELS="${ENCODED_PHONON_LEVELS:-4}"

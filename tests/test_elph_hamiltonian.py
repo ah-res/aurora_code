@@ -5,6 +5,7 @@ import h5py
 import numpy as np
 import scipy.sparse as sp
 
+from aurora_mkct.elph.hamiltonian import _active_space_states_and_indices
 from aurora_mkct.elph import (
     build_conventional_electron_phonon_hamiltonian,
     build_electron_phonon_hamiltonian,
@@ -110,6 +111,22 @@ def test_load_electronic_hamiltonian_reconstructs_from_qubit_without_saving(tmp_
 
     np.testing.assert_allclose(loaded_hamiltonian.toarray(), 2.5 * np.eye(4))
     assert not (dataset_dir / f"{data_name}_ham_sp.pkl").exists()
+
+
+def test_active_space_indices_match_netket_numbering_without_jax_buffer():
+    metadata = {
+        "active_orbitals": [0, 1],
+        "n_alpha": 1,
+        "n_beta": 1,
+        "sector_dimension": 4,
+    }
+
+    hilbert, sector_states, sector_indices = _active_space_states_and_indices(
+        metadata
+    )
+
+    expected = np.asarray(hilbert.states_to_numbers(sector_states), dtype=np.intp)
+    np.testing.assert_array_equal(sector_indices, expected)
 
 
 def test_build_conventional_electron_phonon_hamiltonian_matches_dense_reference():

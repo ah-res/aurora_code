@@ -26,11 +26,13 @@ import run_final_production_suite as production
 
 # These optimized geometries are sourced from pyscf_standard/gpu4pyscf_opt_freq.
 # Active spaces keep only the conjugated pi electrons and pi orbitals.
+DEFAULT_HR_CUTOFF = 0.20
+
 PI_ACTIVE_MOLECULES = (
-    production.MoleculeSpec("C10H8", 10, 10, 0.10),
-    production.MoleculeSpec("C14H10", 14, 14, 0.10),
-    production.MoleculeSpec("C14H10_2", 14, 14, 0.10),
-    production.MoleculeSpec("xanthone", 14, 14, 0.10),
+    production.MoleculeSpec("C10H8", 10, 10, DEFAULT_HR_CUTOFF),
+    production.MoleculeSpec("C14H10", 14, 14, DEFAULT_HR_CUTOFF),
+    production.MoleculeSpec("C14H10_2", 14, 14, DEFAULT_HR_CUTOFF),
+    production.MoleculeSpec("xanthone", 14, 14, DEFAULT_HR_CUTOFF),
 )
 
 
@@ -41,7 +43,7 @@ def _set_no_restart_defaults() -> None:
     os.environ.setdefault("INCLUDE_H2_CHAIN", "0")
     os.environ.setdefault("RETRAIN_NQS", "0")
     os.environ.setdefault("RETRAIN_ELPH_NQS", "1")
-    os.environ.setdefault("ELPH_VMC_EXACT_INIT_EPOCHS", "1000")
+    os.environ.setdefault("ELPH_VMC_EXACT_INIT_EPOCHS", "0")
     os.environ.setdefault("PHONON_CUTOFFS", "7")
     os.environ.setdefault("ENCODED_FULL_PHONON_LEVELS", "8")
     os.environ.setdefault("ENCODED_PHONON_LEVELS", "4")
@@ -140,11 +142,6 @@ def main() -> int:
             command,
             "--run-mkct-nqs-elph",
             "--no-run-mkct-nqs-elph",
-        )
-        command = _replace_flag(
-            command,
-            "--run-mkct-nqs",
-            "--no-run-mkct-nqs",
         )
         log_file = log_root / f"{index:03d}_{run_label}.log"
         started = time.perf_counter()
