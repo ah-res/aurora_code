@@ -1,4 +1,4 @@
-Started: 2026-08-14T23:17:19+0800
+Started: 2026-08-15T00:41:44+0800
 Working directory: /data/aurora
 Run label: large_systems_mkct_nqs_C14H10_14e_14o_adaptive
 Workflow: generate_mol_data -> NQS train/reuse -> matrix-free MKCT-NQS
@@ -548,55 +548,55 @@ MaxBatchSizeExceededError
 MaxBatchSizeExceededError
 	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 39.
 	...549 unique samples generated --> increasing batch size to 0.1M at epoch 40.
-Epoch 100 (99 SGD steps with 45.2k samples (171 unq.) : <E>=N/A, <E_loc>=-528.72569 +/- 0.92024, var(<E_loc>)=0.08191, epoch time=0.77s, total time=78.0s			
-Epoch 200 (100 SGD steps with 36.3k samples (60 unq.) : <E>=N/A, <E_loc>=-529.47068 +/- 0.00762, var(<E_loc>)=0.00393, epoch time=0.67s, total time=145.1s			
-Epoch 300 (100 SGD steps with 39.1k samples (47 unq.) : <E>=N/A, <E_loc>=-529.48044 +/- 0.00092, var(<E_loc>)=0.16519, epoch time=0.66s, total time=210.6s			
-Epoch 400 (100 SGD steps with 40.6k samples (38 unq.) : <E>=N/A, <E_loc>=-529.48224 +/- 0.00090, var(<E_loc>)=0.00657, epoch time=0.61s, total time=272.0s			
-Epoch 500 (100 SGD steps with 46.9k samples (91 unq.) : <E>=N/A, <E_loc>=-529.49199 +/- 0.00451, var(<E_loc>)=0.00440, epoch time=0.66s, total time=338.5s			
-Epoch 600 (100 SGD steps with 45.8k samples (58 unq.) : <E>=N/A, <E_loc>=-529.50077 +/- 0.00193, var(<E_loc>)=0.00111, epoch time=0.67s, total time=405.2s			
-Epoch 700 (100 SGD steps with 45.9k samples (60 unq.) : <E>=N/A, <E_loc>=-529.50173 +/- 0.00122, var(<E_loc>)=0.00121, epoch time=0.60s, total time=465.0s			
-Epoch 800 (100 SGD steps with 45.4k samples (58 unq.) : <E>=N/A, <E_loc>=-529.50174 +/- 0.00022, var(<E_loc>)=0.00038, epoch time=0.53s, total time=518.1s			
-Epoch 900 (100 SGD steps with 44.6k samples (60 unq.) : <E>=N/A, <E_loc>=-529.50175 +/- 0.00045, var(<E_loc>)=0.00031, epoch time=0.44s, total time=562.0s			
-Epoch 1000 (100 SGD steps with 43.0k samples (56 unq.) : <E>=N/A, <E_loc>=-529.50181 +/- 0.00020, var(<E_loc>)=0.00013, epoch time=0.37s, total time=598.6s			
-Epoch 1100 (100 SGD steps with 40.4k samples (53 unq.) : <E>=N/A, <E_loc>=-529.50186 +/- 0.00015, var(<E_loc>)=0.00002, epoch time=0.33s, total time=632.1s			
-Epoch 1200 (100 SGD steps with 41.2k samples (67 unq.) : <E>=N/A, <E_loc>=-529.50184 +/- 0.00013, var(<E_loc>)=0.00199, epoch time=0.30s, total time=662.2s			
-Epoch 1300 (100 SGD steps with 42.1k samples (62 unq.) : <E>=N/A, <E_loc>=-529.50185 +/- 0.00014, var(<E_loc>)=0.00006, epoch time=0.28s, total time=690.1s			
-Epoch 1400 (100 SGD steps with 45.6k samples (61 unq.) : <E>=N/A, <E_loc>=-529.50187 +/- 0.00014, var(<E_loc>)=0.00023, epoch time=0.24s, total time=714.3s			
-Epoch 1500 (100 SGD steps with 47.9k samples (53 unq.) : <E>=N/A, <E_loc>=-529.50188 +/- 0.00012, var(<E_loc>)=0.00001, epoch time=0.23s, total time=737.5s			
-Epoch 1600 (100 SGD steps with 47.3k samples (58 unq.) : <E>=N/A, <E_loc>=-529.50190 +/- 0.00013, var(<E_loc>)=0.00001, epoch time=0.21s, total time=758.8s			
-Epoch 1700 (100 SGD steps with 48.7k samples (58 unq.) : <E>=N/A, <E_loc>=-529.50188 +/- 0.00012, var(<E_loc>)=0.00002, epoch time=0.22s, total time=780.8s			
-Epoch 1800 (100 SGD steps with 49.1k samples (62 unq.) : <E>=N/A, <E_loc>=-529.50190 +/- 0.00013, var(<E_loc>)=0.00001, epoch time=0.21s, total time=801.4s			
-Epoch 1900 (100 SGD steps with 49.0k samples (61 unq.) : <E>=N/A, <E_loc>=-529.50189 +/- 0.00014, var(<E_loc>)=0.00001, epoch time=0.19s, total time=820.3s			
-Epoch 2000 (100 SGD steps with 48.3k samples (65 unq.) : <E>=N/A, <E_loc>=-529.50187 +/- 0.00016, var(<E_loc>)=0.00001, epoch time=0.16s, total time=836.7s			
-Epoch 2100 (100 SGD steps with 48.6k samples (59 unq.) : <E>=N/A, <E_loc>=-529.50190 +/- 0.00012, var(<E_loc>)=0.00001, epoch time=0.18s, total time=854.9s			
-Epoch 2200 (100 SGD steps with 48.7k samples (61 unq.) : <E>=N/A, <E_loc>=-529.50192 +/- 0.00013, var(<E_loc>)=0.00001, epoch time=0.17s, total time=872.2s			
-Epoch 2300 (100 SGD steps with 49.0k samples (58 unq.) : <E>=N/A, <E_loc>=-529.50191 +/- 0.00015, var(<E_loc>)=0.00001, epoch time=0.17s, total time=889.3s			
-Epoch 2400 (100 SGD steps with 49.6k samples (64 unq.) : <E>=N/A, <E_loc>=-529.50188 +/- 0.00012, var(<E_loc>)=0.00001, epoch time=0.18s, total time=907.5s			
-Epoch 2500 (100 SGD steps with 49.6k samples (53 unq.) : <E>=N/A, <E_loc>=-529.50194 +/- 0.00012, var(<E_loc>)=0.00001, epoch time=0.15s, total time=922.7s			
-Epoch 2600 (100 SGD steps with 49.6k samples (60 unq.) : <E>=N/A, <E_loc>=-529.50191 +/- 0.00013, var(<E_loc>)=0.00001, epoch time=0.17s, total time=940.1s			
-Epoch 2700 (100 SGD steps with 49.6k samples (64 unq.) : <E>=N/A, <E_loc>=-529.50194 +/- 0.00011, var(<E_loc>)=0.00000, epoch time=0.17s, total time=957.3s			
-Epoch 2800 (100 SGD steps with 49.6k samples (57 unq.) : <E>=N/A, <E_loc>=-529.50192 +/- 0.00013, var(<E_loc>)=0.00001, epoch time=0.15s, total time=972.6s			
-Epoch 2900 (100 SGD steps with 49.6k samples (58 unq.) : <E>=N/A, <E_loc>=-529.50193 +/- 0.00014, var(<E_loc>)=0.00001, epoch time=0.17s, total time=989.4s			
-Epoch 3000 (100 SGD steps with 49.5k samples (66 unq.) : <E>=N/A, <E_loc>=-529.50192 +/- 0.00013, var(<E_loc>)=0.00001, epoch time=0.16s, total time=1005.1s			
+Epoch 100 (99 SGD steps with 45.2k samples (171 unq.) : <E>=N/A, <E_loc>=-528.72569 +/- 0.92024, var(<E_loc>)=0.08191, epoch time=0.74s, total time=74.7s			
+Epoch 200 (100 SGD steps with 35.7k samples (61 unq.) : <E>=N/A, <E_loc>=-529.47072 +/- 0.00765, var(<E_loc>)=0.01800, epoch time=0.65s, total time=139.5s			
+Epoch 300 (100 SGD steps with 38.0k samples (43 unq.) : <E>=N/A, <E_loc>=-529.48075 +/- 0.00114, var(<E_loc>)=0.00944, epoch time=0.60s, total time=200.0s			
+Epoch 400 (100 SGD steps with 44.1k samples (110 unq.) : <E>=N/A, <E_loc>=-529.48576 +/- 0.00399, var(<E_loc>)=0.07928, epoch time=0.63s, total time=262.7s			
+Epoch 500 (100 SGD steps with 46.9k samples (77 unq.) : <E>=N/A, <E_loc>=-529.49855 +/- 0.00281, var(<E_loc>)=0.00157, epoch time=0.63s, total time=325.9s			
+Epoch 600 (100 SGD steps with 46.3k samples (61 unq.) : <E>=N/A, <E_loc>=-529.50147 +/- 0.00042, var(<E_loc>)=0.00112, epoch time=0.60s, total time=385.5s			
+Epoch 700 (100 SGD steps with 46.6k samples (55 unq.) : <E>=N/A, <E_loc>=-529.50172 +/- 0.00042, var(<E_loc>)=0.00063, epoch time=0.56s, total time=441.2s			
+Epoch 800 (100 SGD steps with 46.4k samples (56 unq.) : <E>=N/A, <E_loc>=-529.50180 +/- 0.00014, var(<E_loc>)=0.00101, epoch time=0.51s, total time=492.4s			
+Epoch 900 (100 SGD steps with 47.9k samples (70 unq.) : <E>=N/A, <E_loc>=-529.50189 +/- 0.00060, var(<E_loc>)=0.00031, epoch time=0.41s, total time=533.3s			
+Epoch 1000 (100 SGD steps with 47.7k samples (58 unq.) : <E>=N/A, <E_loc>=-529.50183 +/- 0.00067, var(<E_loc>)=0.00020, epoch time=0.44s, total time=577.4s			
+Epoch 1100 (100 SGD steps with 48.6k samples (64 unq.) : <E>=N/A, <E_loc>=-529.50197 +/- 0.00071, var(<E_loc>)=0.00027, epoch time=0.41s, total time=618.1s			
+Epoch 1200 (100 SGD steps with 47.2k samples (66 unq.) : <E>=N/A, <E_loc>=-529.50200 +/- 0.00052, var(<E_loc>)=0.09959, epoch time=0.45s, total time=663.0s			
+Epoch 1300 (100 SGD steps with 46.4k samples (58 unq.) : <E>=N/A, <E_loc>=-529.50273 +/- 0.00055, var(<E_loc>)=0.00963, epoch time=0.37s, total time=700.2s			
+Epoch 1400 (100 SGD steps with 45.9k samples (69 unq.) : <E>=N/A, <E_loc>=-529.50284 +/- 0.00036, var(<E_loc>)=0.00010, epoch time=0.33s, total time=733.6s			
+Epoch 1500 (100 SGD steps with 45.2k samples (56 unq.) : <E>=N/A, <E_loc>=-529.50298 +/- 0.00021, var(<E_loc>)=0.00005, epoch time=0.29s, total time=763.0s			
+Epoch 1600 (100 SGD steps with 43.8k samples (60 unq.) : <E>=N/A, <E_loc>=-529.50298 +/- 0.00016, var(<E_loc>)=0.02352, epoch time=0.29s, total time=792.0s			
+Epoch 1700 (100 SGD steps with 44.5k samples (72 unq.) : <E>=N/A, <E_loc>=-529.50296 +/- 0.00015, var(<E_loc>)=0.00026, epoch time=0.24s, total time=815.6s			
+Epoch 1800 (100 SGD steps with 45.1k samples (66 unq.) : <E>=N/A, <E_loc>=-529.50300 +/- 0.00014, var(<E_loc>)=0.00002, epoch time=0.21s, total time=836.7s			
+Epoch 1900 (100 SGD steps with 46.8k samples (67 unq.) : <E>=N/A, <E_loc>=-529.50299 +/- 0.00014, var(<E_loc>)=0.00017, epoch time=0.20s, total time=856.8s			
+Epoch 2000 (100 SGD steps with 47.3k samples (74 unq.) : <E>=N/A, <E_loc>=-529.50305 +/- 0.00017, var(<E_loc>)=0.00016, epoch time=0.22s, total time=878.9s			
+Epoch 2100 (100 SGD steps with 35.3k samples (74 unq.) : <E>=N/A, <E_loc>=-529.50393 +/- 0.00033, var(<E_loc>)=0.00007, epoch time=0.24s, total time=902.8s			
+Epoch 2200 (100 SGD steps with 35.3k samples (67 unq.) : <E>=N/A, <E_loc>=-529.50413 +/- 0.00022, var(<E_loc>)=0.00010, epoch time=0.24s, total time=926.3s			
+Epoch 2300 (100 SGD steps with 37.5k samples (68 unq.) : <E>=N/A, <E_loc>=-529.50416 +/- 0.00027, var(<E_loc>)=0.00001, epoch time=0.19s, total time=945.5s			
+Epoch 2400 (100 SGD steps with 42.6k samples (73 unq.) : <E>=N/A, <E_loc>=-529.50422 +/- 0.00014, var(<E_loc>)=0.00002, epoch time=0.19s, total time=964.5s			
+Epoch 2500 (100 SGD steps with 42.2k samples (73 unq.) : <E>=N/A, <E_loc>=-529.50426 +/- 0.00016, var(<E_loc>)=0.00002, epoch time=0.21s, total time=985.3s			
+Epoch 2600 (100 SGD steps with 44.2k samples (78 unq.) : <E>=N/A, <E_loc>=-529.50428 +/- 0.00015, var(<E_loc>)=0.00002, epoch time=0.21s, total time=1006.5s			
+Epoch 2700 (100 SGD steps with 46.4k samples (77 unq.) : <E>=N/A, <E_loc>=-529.50430 +/- 0.00014, var(<E_loc>)=0.00003, epoch time=0.20s, total time=1026.1s			
+Epoch 2800 (100 SGD steps with 45.0k samples (68 unq.) : <E>=N/A, <E_loc>=-529.50432 +/- 0.00013, var(<E_loc>)=0.00001, epoch time=0.18s, total time=1043.8s			
+Epoch 2900 (100 SGD steps with 46.4k samples (75 unq.) : <E>=N/A, <E_loc>=-529.50430 +/- 0.00015, var(<E_loc>)=0.00004, epoch time=0.19s, total time=1062.4s			
+Epoch 3000 (100 SGD steps with 46.0k samples (74 unq.) : <E>=N/A, <E_loc>=-529.50431 +/- 0.00013, var(<E_loc>)=0.00001, epoch time=0.20s, total time=1082.1s			
 Saving checkpoint data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS.pth....directory already exists:  data/C14H10_sto3g_14_14_pyscf
 directory already exists:  data/C14H10_sto3g_14_14_pyscf
 Saved NAQSComplex wavefunction model to data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS_naqs.pth.
 done.
-Diagonalising sampled Hilbert subspace of size: 57x57...done.
+Diagonalising sampled Hilbert subspace of size: 73x73...done.
 
 ----------Summary----------
 
 NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
 Lowest energy obtained in single step:
 	Minimum VMC energy : 0.00000 Hartree
-	Minimum local energy : -529.51373 Hartree
+	Minimum local energy : -529.50775 Hartree
 
 Using sliding ave. of 25 steps:
 	Minimum VMC energy : 0.00000 Hartree
-	Minimum local energy : -529.50214 Hartree
-45983/11778624 (0.39%) of basis elements sampled at least once.
+	Minimum local energy : -529.50436 Hartree
+46600/11778624 (0.40%) of basis elements sampled at least once.
 
-FCI subspace (57 samps) : -529.50183 Hartree
+FCI subspace (73 samps) : -529.50433 Hartree
 
 VMC-----
 	Below Hartree-Fock (-529.47248 Hartree) : True
@@ -656,86 +656,3 @@ Resetting optimizer...done.
 
 Loaded NAQSComplex wavefunction from /data/aurora/data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS_naqs.pth.
 Loaded matrix-free NQS checkpoint data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS.pth at epoch 3000.
-Traceback (most recent call last):
-  File "/data/aurora/py_scripts/run_large_systems_mkct_nqs_suite.py", line 411, in main
-    data_name, sampling, spectrum_info, _ = _run_job(
-                                            ^^^^^^^^^
-  File "/data/aurora/py_scripts/run_large_systems_mkct_nqs_suite.py", line 326, in _run_job
-    spectrum_info = _run_matrix_free_spectrum(data_name, args, result_dir)
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/aurora/py_scripts/run_large_systems_mkct_nqs_suite.py", line 175, in _run_matrix_free_spectrum
-    hamiltonian, dipoles, psi0, energy = build_matrix_free_nqs_mkct_data(
-                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/aurora/aurora_mkct/mkct/nqs_operator.py", line 404, in build_matrix_free_nqs_mkct_data
-    psi0 = opt.wavefunction.psi(states, ret_complex=True)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/aurora/aurora_mkct/nqs/network/wavefunction.py", line 187, in psi
-    log_psi = self.log_psi(s, ret_complex=False, combine_conditionals=combine_conditionals)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/aurora/aurora_mkct/nqs/network/wavefunction.py", line 169, in log_psi
-    log_psi = self._evaluate_log_psi(s, gather_state=True)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/aurora/aurora_mkct/nqs/network/wavefunction.py", line 412, in _evaluate_log_psi
-    model_output = self._evaluate_model(s)
-                   ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/aurora/aurora_mkct/nqs/network/wavefunction.py", line 490, in _evaluate_model
-    model_output = self.model(self._state2model(s))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/aurora/aurora_mkct/nqs/network/network/nade.py", line 779, in forward
-    return self._forward_predict(x, *args, **kwargs).to(self.out_device)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/aurora/aurora_mkct/nqs/network/network/nade.py", line 754, in _forward_predict
-    amp_i, phase_i = self.__get_conditional_output(x_ins, i, ret_phase=True)
-                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/aurora/aurora_mkct/nqs/network/network/nade.py", line 562, in __get_conditional_output
-    amp_i = self.amp_layers[i](x_ins[0])
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/data/aurora/aurora_mkct/nqs/network/network/nade.py", line 114, in forward
-    return torch.cat([self.layers(x_batch) for x_batch in torch.split(x, self.max_batch_size)])
-                      ^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/container.py", line 253, in forward
-    input = module(input)
-            ^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/container.py", line 253, in forward
-    input = module(input)
-            ^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/modules/activation.py", line 143, in forward
-    return F.relu(input, inplace=self.inplace)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/torch/nn/functional.py", line 1723, in relu
-    result = torch.relu(input)
-             ^^^^^^^^^^^^^^^^^
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 62.00 MiB. GPU 0 has a total capacity of 31.36 GiB of which 5.69 MiB is free. Including non-PyTorch memory, this process has 31.34 GiB memory in use. Of the allocated memory 30.50 GiB is allocated by PyTorch, and 214.00 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
-
-Finished: 2026-08-14T23:34:52+0800
-Return code: 1

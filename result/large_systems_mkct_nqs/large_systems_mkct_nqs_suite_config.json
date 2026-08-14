@@ -55,12 +55,13 @@
     "spectral_convergence": 0.001,
     "xlim": 50.0
   },
-  "created_at": "2026-08-14T23:17:19+0800",
+  "created_at": "2026-08-15T00:41:44+0800",
   "jobs": 3,
   "matrix_free": true,
+  "mkct_nqs_clear_gpu_cache_interval": "1",
   "mkct_nqs_cutoff": null,
   "mkct_nqs_matrix_free_device": "cupy",
-  "mkct_nqs_max_cutoff": "50",
+  "mkct_nqs_max_cutoff": "10000",
   "molecules": [
     {
       "active_electrons": 14,
