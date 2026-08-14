@@ -33,6 +33,7 @@ def _set_mkct_nqs_defaults() -> None:
     os.environ.setdefault("LOG_ROOT", "result/logs/large_systems_mkct_nqs")
     os.environ.setdefault("RUN_LABEL_PREFIX", "large_systems_mkct_nqs")
     os.environ.setdefault("INCLUDE_H2_CHAIN", "0")
+    os.environ.setdefault("NQS_PROFILES", "adaptive")
     os.environ.setdefault("RETRAIN_NQS", "1")
     os.environ.setdefault("RETRAIN_ELPH_NQS", "0")
     os.environ["RUN_NAQS_JOINT_ELPH"] = "0"

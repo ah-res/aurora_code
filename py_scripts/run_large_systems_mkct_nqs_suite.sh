@@ -7,6 +7,7 @@ set -euo pipefail
 #   - Molecules: C10H8, C14H10, C14H10_2, xanthone.
 #   - Active spaces keep only pi electrons and pi orbitals.
 #   - Runs electronic MKCT-NQS spectra only.
+#   - Runs molecule-aware/adaptive NQS only.
 #   - Exact MKCT, all ELPH stages, and NAQS joint-correction ELPH are disabled.
 #   - Electronic NQS is retrained by default; set RETRAIN_NQS=0 to reuse caches.
 #   - Electronic NQS sampling defaults to the original reference-code values:
@@ -15,7 +16,7 @@ set -euo pipefail
 #   - Electronic NQS lr_lut defaults to 1e-3, matching small-molecule production.
 #
 # Common overrides:
-#   NQS_PROFILES=adaptive bash py_scripts/run_large_systems_mkct_nqs_suite.sh
+#   NQS_PROFILES=old,adaptive bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   RETRAIN_NQS=0 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_LR_LUT=0.001 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_CAPPED_SAMPLING=1 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
@@ -31,6 +32,7 @@ RESULT_ROOT="${RESULT_ROOT:-result/large_systems_mkct_nqs}"
 LOG_ROOT="${LOG_ROOT:-result/logs/large_systems_mkct_nqs}"
 
 export RETRAIN_NQS="${RETRAIN_NQS:-1}"
+export NQS_PROFILES="${NQS_PROFILES:-adaptive}"
 export RETRAIN_ELPH_NQS=0
 export RUN_NAQS_JOINT_ELPH=0
 export MPLCONFIGDIR="${MPLCONFIGDIR:-${RESULT_ROOT}/.matplotlib}"
