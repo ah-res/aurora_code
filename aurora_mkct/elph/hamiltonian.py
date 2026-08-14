@@ -98,7 +98,7 @@ def _load_qubit_electronic_hamiltonian(data_name, dataset_dir):
 def _electronic_hamiltonian_from_qubit(data_name, path_root, metadata):
     dataset_dir = _dataset_dir(data_name, path_root)
     qubit_hamiltonian = _load_qubit_electronic_hamiltonian(data_name, dataset_dir)
-    hilbert, _, sector_indices = _active_space_states_and_indices(metadata)
+    hilbert, sector_states, sector_indices = _active_space_states_and_indices(metadata)
 
     from aurora_mkct.ops import PauliStrings
 
@@ -107,10 +107,29 @@ def _electronic_hamiltonian_from_qubit(data_name, path_root, metadata):
         f"{data_name} from the saved qubit Hamiltonian in memory.",
         flush=True,
     )
-    full_hamiltonian = PauliStrings.from_aurora_mkct(
-        hilbert, qubit_hamiltonian
-    ).to_sparse()
-    hamiltonian = full_hamiltonian[sector_indices][:, sector_indices].tocsr()
+    pauli_hamiltonian = PauliStrings.from_aurora_mkct(hilbert, qubit_hamiltonian)
+    sections = np.empty(sector_states.shape[0], dtype=np.int32)
+    connected_states, matrix_elements = pauli_hamiltonian.get_conn_flattened(
+        sector_states, sections
+    )
+    n_spin_orbitals = sector_states.shape[1]
+    weights = (1 << np.arange(n_spin_orbitals - 1, -1, -1, dtype=np.int64))
+    connected_indices = np.asarray(connected_states, dtype=np.int64) @ weights
+    sector_columns = np.searchsorted(sector_indices, connected_indices)
+    in_sector = sector_columns < sector_indices.size
+    in_sector[in_sector] = (
+        sector_indices[sector_columns[in_sector]] == connected_indices[in_sector]
+    )
+    row_counts = np.diff(np.concatenate(([0], sections)))
+    rows = np.repeat(np.arange(sector_states.shape[0]), row_counts)
+    hamiltonian = sp.csr_matrix(
+        (
+            np.asarray(matrix_elements[in_sector], dtype=np.complex128),
+            (rows[in_sector], sector_columns[in_sector]),
+        ),
+        shape=(sector_states.shape[0], sector_states.shape[0]),
+        dtype=np.complex128,
+    )
     if np.max(np.abs((hamiltonian - hamiltonian.getH()).data), initial=0.0) > 1e-10:
         raise ValueError("The reconstructed electronic Hamiltonian is not Hermitian.")
     return hamiltonian
