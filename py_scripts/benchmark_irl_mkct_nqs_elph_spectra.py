@@ -30,6 +30,11 @@ if str(ROOT) not in sys.path:
 os.chdir(ROOT)
 
 from aurora_mkct.elph import calculate_pyscf_eph_couplings_and_frequencies
+from aurora_mkct.elph import (
+    parse_phonon_cutoffs,
+    save_molecular_phonon_encoder_result,
+    svd_molecular_phonon_encoders,
+)
 from aurora_mkct.elph.elph_vmc import (
     ElphQubitHilbert,
     ElphQubitWavefunction,
@@ -41,7 +46,7 @@ from aurora_mkct.elph.elph_vmc import (
 )
 from aurora_mkct.elph.hamiltonian import load_active_space_states
 from aurora_mkct.filenames import elph_nqs_artifact_name
-from aurora_mkct.mkct.utils_mkct import MKCT_AS, MKCT_NQS_ELPH_AS
+from aurora_mkct.mkct.utils_mkct import MKCT_AS, MKCT_NQS_ELPH_AS, _load_mkct_operators
 from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
 from aurora_mkct.chem.utils_geometry import generate_mol_data
 
@@ -234,6 +239,93 @@ def _resolve_couplings(data_name, args):
     )
 
 
+def _coupling_n_modes(couplings):
+    couplings = np.asarray(couplings)
+    if couplings.ndim == 1:
+        return 1
+    if couplings.ndim == 2:
+        return int(couplings.shape[1])
+    if couplings.ndim == 3:
+        return int(couplings.shape[2])
+    raise ValueError("couplings must be a 1D, 2D, or 3D array.")
+
+
+def _load_saved_encoders(path, n_modes):
+    with np.load(path) as archive:
+        if "encoders" not in archive:
+            raise ValueError(f"Encoder cache lacks 'encoders': {path}")
+        encoders = np.asarray(archive["encoders"], dtype=np.complex128)
+    if encoders.ndim != 3 or encoders.shape[0] != int(n_modes):
+        raise ValueError(
+            f"Encoder cache has shape {encoders.shape}; expected one matrix per mode."
+        )
+    return tuple(encoders[index] for index in range(encoders.shape[0]))
+
+
+def _svd_encoder_cache_path(data_name, args, result_dir):
+    return (
+        Path(result_dir)
+        / "encoders"
+        / (
+            f"{data_name}_svd_encoders"
+            f"_f{int(args.svd_full_phonon_levels)}"
+            f"_r{int(args.svd_encoded_phonon_levels)}"
+            f"_m{int(args.svd_macroiterations)}.npz"
+        )
+    )
+
+
+def _prepare_svd_phonon_encoders(data_name, args, result_dir, couplings, frequencies):
+    n_modes = _coupling_n_modes(couplings)
+    cutoffs = parse_phonon_cutoffs(args.phonon_cutoffs, n_modes=n_modes)
+    full_levels = max(int(args.svd_full_phonon_levels), max(cutoffs) + 1)
+    encoded_levels = int(args.svd_encoded_phonon_levels)
+    if encoded_levels < 1:
+        raise ValueError("--svd-encoded-phonon-levels must be positive.")
+    width = int(round(np.log2(encoded_levels)))
+    if 2**width != encoded_levels:
+        raise ValueError(
+            "--svd-encoded-phonon-levels must be a power of two because the "
+            "VMC backend represents retained encoded levels with qubits."
+        )
+    if encoded_levels > full_levels:
+        raise ValueError("SVD encoded levels cannot exceed full phonon levels.")
+
+    cache_path = _svd_encoder_cache_path(data_name, args, result_dir)
+    if args.reuse_existing and cache_path.is_file():
+        print(f"{data_name}: reusing SVD phonon encoders from {cache_path}.", flush=True)
+        return _load_saved_encoders(cache_path, n_modes), str(cache_path), None
+
+    electronic_hamiltonian, _ = _load_mkct_operators(
+        data_name, path_root=args.path_root, use_nqs=False
+    )
+    states = load_active_space_states(data_name, path_root=args.path_root)
+    print(
+        f"{data_name}: building SVD phonon encoders "
+        f"(full={full_levels}, retained={encoded_levels}, "
+        f"macroiterations={args.svd_macroiterations}, backend={args.svd_backend}).",
+        flush=True,
+    )
+    result = svd_molecular_phonon_encoders(
+        electronic_hamiltonian,
+        states,
+        couplings,
+        frequencies,
+        full_phonon_levels=full_levels,
+        encoded_phonon_levels=encoded_levels,
+        macroiterations=args.svd_macroiterations,
+        energy_tol=args.svd_energy_tol,
+        c_tol=args.svd_c_tol,
+        projector_tol=args.svd_projector_tol,
+        discarded_weight_tol=args.svd_discarded_weight_tol,
+        force_macroiterations=args.svd_force_macroiterations,
+        verbose=True,
+        backend=args.svd_backend,
+    )
+    save_molecular_phonon_encoder_result(cache_path, result)
+    return tuple(result["encoders"]), str(cache_path), result
+
+
 def _variant_for_args(args, data_name):
     label = args.artifact_label or "irl_benchmark"
     return (
@@ -361,26 +453,25 @@ def _cached_qphonon_h2_export(data_name, args, artifact_variant):
     }
 
 
-def _run_dataset(data_name, args):
-    data_name, generated_molecular_data = _ensure_molecular_data(data_name, args)
-    result_dir = Path(args.result_root) / data_name
-    result_dir.mkdir(parents=True, exist_ok=True)
+def _run_variant(
+    data_name,
+    args,
+    result_dir,
+    generated_molecular_data,
+    couplings,
+    frequencies,
+    *,
+    phonon_variant,
+    phonon_encoders=None,
+    encoder_cache_path=None,
+    encoder_result=None,
+):
     started = time.perf_counter()
     artifact_variant = _variant_for_args(args, data_name)
     export_summary = None
-    couplings = None
-    frequencies = None
-
-    try:
-        couplings, frequencies = _resolve_couplings(data_name, args)
-    except Exception as exc:
-        if data_name.startswith("H2_1") and args.h2_cached_qphonon_fallback:
-            print(f"{data_name}: coupling resolution failed; using cached H2 fallback ({exc}).")
-            export_summary = _cached_qphonon_h2_export(data_name, args, artifact_variant)
-        else:
-            raise
 
     if export_summary is None:
+        label = f"{args.artifact_label or 'irl_benchmark'}_{phonon_variant}_{data_name}"
         energy, intensity, info = MKCT_NQS_ELPH_AS(
             data_name,
             N_cutoff=args.n_cutoff,
@@ -397,6 +488,7 @@ def _run_dataset(data_name, args):
             elph_nqs_lr=args.lr,
             elph_nqs_seed=args.seed,
             elph_nqs_hidden_size=_parse_hidden_size(args.hidden_size),
+            elph_phonon_encoders=phonon_encoders,
             elph_nqs_qubit_phonons=True,
             elph_nqs_backend="vmc",
             elph_vmc_n_samples=args.samples,
@@ -413,7 +505,7 @@ def _run_dataset(data_name, args):
             elph_vmc_irl_distill_steps=args.irl_distill_steps,
             elph_vmc_irl_distill_lr=args.irl_distill_lr,
             elph_vmc_irl_distill_grad_clip=args.irl_distill_grad_clip,
-            elph_vmc_artifact_label=f"{args.artifact_label or 'irl_benchmark'}_{data_name}",
+            elph_vmc_artifact_label=label,
             elph_vmc_training_device=args.training_device,
             return_info=True,
         )
@@ -443,14 +535,18 @@ def _run_dataset(data_name, args):
             spectrum_png,
             energy,
             intensity,
-            f"{data_name} hybrid-IRL MKCT-NQS-ELPH",
+            f"{data_name} {phonon_variant} hybrid-IRL MKCT-NQS-ELPH",
         )
 
     row = {
         "data_name": data_name,
+        "phonon_variant": phonon_variant,
         "status": "ok",
         "generated_molecular_data": bool(generated_molecular_data),
         "artifact_variant": artifact_variant,
+        "encoder_cache": "" if encoder_cache_path is None else str(encoder_cache_path),
+        "encoder_converged": "" if encoder_result is None else bool(encoder_result.get("converged", False)),
+        "encoder_macroiterations": "" if encoder_result is None else int(encoder_result.get("n_macroiterations", 0)),
         "energy": export_summary.get("energy"),
         "dimension": export_summary.get("dimension"),
         "N_cutoff": info.get("N_cutoff"),
@@ -465,6 +561,117 @@ def _run_dataset(data_name, args):
         or export_summary.get("diagnostics"),
     }
     return row
+
+
+def _run_cached_h2_qubit_variant(data_name, args, result_dir, generated_molecular_data):
+    started = time.perf_counter()
+    artifact_variant = _variant_for_args(args, data_name)
+    export_summary = _cached_qphonon_h2_export(data_name, args, artifact_variant)
+    energy, intensity, info = MKCT_AS(
+        data_name,
+        N_cutoff=args.n_cutoff,
+        XLIM=args.xlim,
+        SAVE=False,
+        path_root=args.path_root,
+        n_points=args.n_points,
+        use_nqs=True,
+        electron_phonon_coupling=True,
+        elph_nqs_artifact_variant=artifact_variant,
+        return_info=True,
+    )
+    export_summary.update(info)
+
+    spectrum_csv = result_dir / f"{data_name}_{artifact_variant}_spectrum.csv"
+    _write_spectrum_csv(spectrum_csv, energy, intensity)
+    spectrum_png = None
+    if not args.no_plot:
+        spectrum_png = result_dir / f"{data_name}_{artifact_variant}_spectrum.png"
+        _plot_spectrum(
+            spectrum_png,
+            energy,
+            intensity,
+            f"{data_name} qubit hybrid-IRL MKCT-NQS-ELPH",
+        )
+    return {
+        "data_name": data_name,
+        "phonon_variant": "qubit",
+        "status": "ok",
+        "generated_molecular_data": bool(generated_molecular_data),
+        "artifact_variant": artifact_variant,
+        "encoder_cache": "",
+        "encoder_converged": "",
+        "encoder_macroiterations": "",
+        "energy": export_summary.get("energy"),
+        "dimension": export_summary.get("dimension"),
+        "N_cutoff": info.get("N_cutoff"),
+        "training_elapsed_s": export_summary.get("elph_nqs_training_elapsed_s")
+        or export_summary.get("training_elapsed_s"),
+        "total_elapsed_s": time.perf_counter() - started,
+        "spectrum_csv": str(spectrum_csv),
+        "spectrum_png": "" if spectrum_png is None else str(spectrum_png),
+        "training_history": export_summary.get("elph_nqs_training_history")
+        or export_summary.get("training_history"),
+        "diagnostics": export_summary.get("elph_nqs_diagnostics")
+        or export_summary.get("diagnostics"),
+        "used_cached_h2_fallback": True,
+    }
+
+
+def _run_dataset(data_name, args):
+    data_name, generated_molecular_data = _ensure_molecular_data(data_name, args)
+    result_dir = Path(args.result_root) / data_name
+    result_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        couplings, frequencies = _resolve_couplings(data_name, args)
+    except Exception as exc:
+        if data_name.startswith("H2_1") and args.h2_cached_qphonon_fallback:
+            if "svd-qubit" in args.phonon_variants:
+                print(
+                    f"{data_name}: coupling resolution failed; cached H2 fallback "
+                    "can only run the plain qubit variant.",
+                    flush=True,
+                )
+            print(f"{data_name}: coupling resolution failed; using cached H2 fallback ({exc}).")
+            return [
+                _run_cached_h2_qubit_variant(
+                    data_name, args, result_dir, generated_molecular_data
+                )
+            ]
+        raise
+
+    rows = []
+    if "qubit" in args.phonon_variants:
+        rows.append(
+            _run_variant(
+                data_name,
+                args,
+                result_dir,
+                generated_molecular_data,
+                couplings,
+                frequencies,
+                phonon_variant="qubit",
+            )
+        )
+    if "svd-qubit" in args.phonon_variants:
+        encoders, encoder_cache_path, encoder_result = _prepare_svd_phonon_encoders(
+            data_name, args, result_dir, couplings, frequencies
+        )
+        rows.append(
+            _run_variant(
+                data_name,
+                args,
+                result_dir,
+                generated_molecular_data,
+                couplings,
+                frequencies,
+                phonon_variant="svd-qubit",
+                phonon_encoders=encoders,
+                encoder_cache_path=encoder_cache_path,
+                encoder_result=encoder_result,
+            )
+        )
+    return rows
 
 
 def _write_manifest(path, rows):
@@ -493,6 +700,26 @@ def main(argv=None):
     parser.add_argument("--elph-coupling-model", choices=("diagonal", "full-one-body"), default="diagonal")
     parser.add_argument("--couplings-npz-dir", default=None, help="Optional directory of <data_name>.npz files with couplings and frequencies arrays.")
     parser.add_argument("--phonon-cutoffs", default="1")
+    parser.add_argument(
+        "--phonon-variants",
+        nargs="+",
+        choices=("qubit", "svd-qubit"),
+        default=("qubit", "svd-qubit"),
+        help=(
+            "Benchmark phonon parameterizations. 'qubit' uses the physical "
+            "truncated phonon basis as qubit labels; 'svd-qubit' first builds "
+            "SVD molecular phonon encoders, then maps retained levels to qubits."
+        ),
+    )
+    parser.add_argument("--svd-full-phonon-levels", type=int, default=8)
+    parser.add_argument("--svd-encoded-phonon-levels", type=int, default=4)
+    parser.add_argument("--svd-macroiterations", type=int, default=10)
+    parser.add_argument("--svd-energy-tol", type=float, default=1e-8)
+    parser.add_argument("--svd-c-tol", type=float, default=1e-8)
+    parser.add_argument("--svd-projector-tol", type=float, default=1e-4)
+    parser.add_argument("--svd-discarded-weight-tol", type=float, default=1e-6)
+    parser.add_argument("--svd-force-macroiterations", action="store_true")
+    parser.add_argument("--svd-backend", choices=("scipy", "cupy", "auto"), default="scipy")
     parser.add_argument("--train-epochs", type=int, default=300)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--seed", type=int, default=0)
@@ -523,13 +750,14 @@ def main(argv=None):
     for data_name in args.data_names:
         try:
             print(f"=== {data_name}: hybrid-IRL MKCT-NQS-ELPH benchmark ===", flush=True)
-            rows.append(_run_dataset(data_name, args))
+            rows.extend(_run_dataset(data_name, args))
         except Exception as exc:
             if not args.keep_going:
                 raise
             rows.append(
                 {
                     "data_name": data_name,
+                    "phonon_variant": ",".join(args.phonon_variants),
                     "status": "failed",
                     "error_type": type(exc).__name__,
                     "error": str(exc),
