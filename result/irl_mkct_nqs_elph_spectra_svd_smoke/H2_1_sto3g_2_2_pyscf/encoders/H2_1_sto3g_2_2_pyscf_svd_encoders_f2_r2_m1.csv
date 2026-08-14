@@ -1,0 +1,2 @@
+macroiteration,energy,energy_change,projector_change,max_principal_angle,min_subspace_overlap,projector_relative_spread,energy_window_max,discarded_weight_window_max,c_change,dC_aligned,raw_c_change,orthonormality_error,encoder_residual_before,encoder_residual_after,svd_retained_weight_min,svd_discarded_weight_max,svd_cutoff_gap_min,encoder_strategy
+0,-1.1513723161293912,inf,0.0,0.0,1.0,0.0,inf,0.0,1.1264064817152965e-16,1.1264064817152965e-16,1.0193644337170595,0.0,nan,nan,1.0,0.0,nan,svd
