@@ -1,0 +1,4 @@
+data_name,active_electrons,active_orbitals,original_elapsed_s,matrix_free_load_elapsed_s,matrix_free_spectrum_elapsed_s,matrix_free_n_cutoff,matrix_free_backend,max_abs_intensity_diff,l2_intensity_diff,overlay_png
+H2_1_sto3g_2_2_pyscf,2,2,0.000000,1.213517,0.002224,4,scipy,2.220569735074e-01,5.361537229829e-01,/data/aurora/result/matrix_free_mkct_nqs/H2_1_sto3g_2_2_pyscf_matrix_free_vs_original.png
+NH3_sto3g_8_7_pyscf,8,7,0.000000,0.188953,51.263767,70,scipy,2.218181350535e-01,5.702448608877e-01,/data/aurora/result/matrix_free_mkct_nqs/NH3_sto3g_8_7_pyscf_matrix_free_vs_original.png
+C6H6_sto3g_6_6_pyscf,6,6,88.817648,0.067169,6.310396,30,scipy,2.248782701548e-01,5.315795163452e-01,/data/aurora/result/matrix_free_mkct_nqs/C6H6_sto3g_6_6_pyscf_matrix_free_vs_original.png
