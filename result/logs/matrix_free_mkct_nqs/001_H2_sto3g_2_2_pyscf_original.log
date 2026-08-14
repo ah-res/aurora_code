@@ -1,0 +1,25 @@
+Started: 2026-08-14T18:05:56+0800
+Working directory: /data/aurora
+Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u py_scripts/main_total.py --mol-name H2 --basis sto-3g --active-electrons 2 --active-orbitals 2 --backend pyscf --result-root result/matrix_free_mkct_nqs --run-label original_H2 --no-run-mkct --run-mkct-nqs --no-run-mkct-elph-qubit --no-run-mkct-elph-qubit-encoded --no-run-mkct-nqs-elph --no-run-mkct-nqs-elph-encoded --no-run-naqs-joint-elph --retrain-nqs --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --nqs-lr-lut 0.001 --nqs-output-freq 100 --n-layer 1 --n-hid 64 --n-layer-phase 1 --n-hid-phase 128 --nqs-device cuda --nqs-moments-device cupy --xlim 50.0 --n-points 1000 --spectral-convergence 0.001 --mkct-backend scipy
+
+main_total workflow order:
+  b. MKCT-NQS
+Resolved Torch training devices: electronic_nqs=cuda, elph_vmc=cuda.
+Resolved KPM moment backend: electronic_nqs_moments=cupy.
+Electronic NQS training backend: VMC.
+ELPH-NQS training backend: vmc.
+Warning: H2 is not one of the built-in reference molecules. Provide a geometry to avoid using a fallback structure.
+Molecular Data Unavailable!
+Traceback (most recent call last):
+  File "/data/aurora/py_scripts/main_total.py", line 1777, in <module>
+    main()
+  File "/data/aurora/py_scripts/main_total.py", line 815, in main
+    data_name = generate_mol_data(
+                ^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/aurora_mkct/chem/utils_geometry.py", line 940, in generate_mol_data
+    geometry = get_geometry(mol_name,MOLECULE_LIST)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/aurora_mkct/chem/utils_geometry.py", line 799, in get_geometry
+    return geometry
+           ^^^^^^^^
+UnboundLocalError: cannot access local variable 'geometry' where it is not associated with a value
