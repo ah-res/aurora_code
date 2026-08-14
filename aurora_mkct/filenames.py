@@ -56,8 +56,13 @@ def molecule_basis_name(molecule_name, basis, active_electrons=None,
     return stem
 
 
-def nqs_artifact_name(data_name, suffix):
+def nqs_artifact_name(data_name, suffix, variant=None):
     """Return the standard NQS-qualified artifact basename."""
+    if variant is not None:
+        variant = re.sub(r"[^A-Za-z0-9]+", "_", str(variant)).strip("_").lower()
+        if not variant:
+            raise ValueError("The NQS variant must contain a letter or digit.")
+        return f"{data_name}_NQS_{variant}_{suffix}"
     return f"{data_name}_NQS_{suffix}"
 
 

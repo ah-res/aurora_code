@@ -87,6 +87,23 @@ def _mkct_nqs_only_command(command: list[str]) -> list[str]:
         "--nqs-output-freq",
         os.environ.get("MKCT_NQS_OUTPUT_FREQ", "100"),
     )
+    command = _append_option_default(command, "--nqs-export-mode", "sampled")
+    command = _append_option_default(
+        command,
+        "--nqs-artifact-variant",
+        os.environ.get("MKCT_NQS_ARTIFACT_VARIANT", "sampled"),
+    )
+    command = _append_option_default(
+        command,
+        "--nqs-sampled-export-unq-max",
+        os.environ.get("MKCT_NQS_EXPORT_UNQ_MAX", "100000"),
+    )
+    if os.environ.get("MKCT_NQS_EXPORT_N_SAMPS") is not None:
+        command = _append_option_default(
+            command,
+            "--nqs-sampled-export-n-samps",
+            os.environ["MKCT_NQS_EXPORT_N_SAMPS"],
+        )
     # Capped sampling remains opt-in for debugging sampler memory errors.
     if os.environ.get("MKCT_NQS_CAPPED_SAMPLING", "0") == "1":
         for option, env_name, default in (

@@ -2,7 +2,7 @@
   "args": {
     "backend": "pyscf",
     "basis": "sto-3g",
-    "dry_run": false,
+    "dry_run": true,
     "elph_coupling_model": "diagonal",
     "elph_encoder_backend": "cupy",
     "elph_encoder_macroiterations": 50,
@@ -41,12 +41,12 @@
     "nqs_lr": 0.001,
     "nqs_lr_lut": 0.001,
     "nqs_moments_device": "cupy",
-    "nqs_profiles": "old,adaptive",
+    "nqs_profiles": "adaptive",
     "nqs_save_freq": -1,
     "nqs_seed": 111,
     "nqs_train_epochs": 3000,
     "phonon_cutoffs": "7",
-    "python_bin": "/home/ubuntu/miniconda3/envs/mkct/bin/python",
+    "python_bin": "/home/ah494165/miniforge3/envs/KPNQS/bin/python",
     "result_root": "result/large_systems_mkct_nqs",
     "retrain_elph_nqs": false,
     "retrain_nqs": true,
@@ -55,8 +55,8 @@
     "spectral_convergence": 0.001,
     "xlim": 50.0
   },
-  "created_at": "2026-08-14T11:29:20+0800",
-  "jobs": 8,
+  "created_at": "2026-08-14T09:38:45+0100",
+  "jobs": 4,
   "molecules": [
     {
       "active_electrons": 10,
@@ -92,5 +92,5 @@
     }
   ],
   "note": "Electronic MKCT-NQS only; all exact/ELPH/NAQS stages disabled.",
-  "root": "/data/aurora"
+  "root": "/home/ah494165/KPNQS"
 }

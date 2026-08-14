@@ -45,6 +45,10 @@ def _run_moments(molecule_fname="molecules/H2",
          continue_experiment=False,
          reset_optimizer=False,
          export_only=False,
+         nqs_export_mode="full",
+         nqs_artifact_variant=None,
+         sampled_export_n_samps=None,
+         sampled_export_unq_max=100000,
 
          qubit_ordering=-1,
          masking = NadeMasking.PARTIAL,
@@ -332,10 +336,41 @@ def _run_moments(molecule_fname="molecules/H2",
         if reset_optimizer:
             opt.reset_optimizer()
 
-        states, states_idx = opt.hilbert.get_subspace(ret_states=True,
-                                                ret_idxs=True,
-                                                use_restricted_idxs=False,
-                                                **opt.subspace_args)
+        if nqs_export_mode not in {"full", "sampled"}:
+            raise ValueError("nqs_export_mode must be either 'full' or 'sampled'.")
+        if nqs_export_mode == "sampled":
+            n_export = n_samps if sampled_export_n_samps is None else sampled_export_n_samps
+            print(
+                "Sampling projected CF-MKCT NQS export subspace: "
+                f"n_samps={int(n_export)}, max_unique={int(sampled_export_unq_max)}."
+            )
+            with torch.no_grad():
+                states, counts, _, _ = opt.wavefunction.sample(
+                    int(n_export),
+                    max_batch_size=max(int(n_export), int(sampled_export_unq_max)),
+                    eval_mode=True,
+                )
+            counts = np.asarray(
+                counts.detach().cpu().numpy() if torch.is_tensor(counts) else counts
+            ).reshape(-1)
+            if len(states) == 0:
+                raise ValueError("NQS sampled export produced no states.")
+            if len(states) > int(sampled_export_unq_max):
+                keep = np.argsort(counts)[-int(sampled_export_unq_max):]
+                states = states[keep]
+                counts = counts[keep]
+            states_idx = opt.hilbert.state2idx(
+                states, use_restricted_idxs=False
+            ).reshape(-1)
+            order = np.argsort(opt.hilbert.to_idx_array(states_idx))
+            states = states[order]
+            states_idx = states_idx[order]
+            print(f"Sampled projected CF-MKCT NQS export dimension: {len(states)}.")
+        else:
+            states, states_idx = opt.hilbert.get_subspace(ret_states=True,
+                                                    ret_idxs=True,
+                                                    use_restricted_idxs=False,
+                                                    **opt.subspace_args)
         
         opt.pauli_hamiltonian.update_H(states_idx, check_unseen=True, assume_unique=True)
         opt.pauli_hamiltonian.freeze_H()
@@ -348,7 +383,12 @@ def _run_moments(molecule_fname="molecules/H2",
 
         psi /= np.sum(np.abs(psi) ** 2) ** 0.5
 
-        ham_sp = opt.pauli_hamiltonian.get_restricted_H()
+        if nqs_export_mode == "sampled":
+            # The dynamic Pauli cache is full-sized internally; project it to
+            # the sampled basis before saving the artifact used by CF-MKCT.
+            ham_sp = opt.pauli_hamiltonian.get_H(states_idx)
+        else:
+            ham_sp = opt.pauli_hamiltonian.get_restricted_H()
 
         molecule_dir = os.path.normpath(molecule_fname)
         mol_name = os.path.basename(molecule_dir)
@@ -356,7 +396,10 @@ def _run_moments(molecule_fname="molecules/H2",
         dip_sp_XYZ = []
 
         for i in range(len(qubit_dipole_series)):
-            dip_sp_XYZ.append(opt.pauli_hamiltonian.get_restricted_dip_series(i))
+            if nqs_export_mode == "sampled":
+                dip_sp_XYZ.append(opt.pauli_hamiltonian.get_dip_series(i, states_idx))
+            else:
+                dip_sp_XYZ.append(opt.pauli_hamiltonian.get_restricted_dip_series(i))
 
         e_gs = np.asarray(psi).conj().T@(ham_sp@np.asarray(psi))
 
@@ -400,25 +443,40 @@ def _run_moments(molecule_fname="molecules/H2",
                 pickle.dump(moments_list_XYZ,f)
 
         with open(os.path.join(
-                molecule_dir, nqs_artifact_name(mol_name, "ham_sp.pkl")), 'wb') as f:
+                molecule_dir,
+                nqs_artifact_name(
+                    mol_name, "ham_sp.pkl", variant=nqs_artifact_variant
+                )), 'wb') as f:
             pickle.dump(ham_sp,f)
 
         with open(os.path.join(
-                molecule_dir, nqs_artifact_name(mol_name, "dip_sp_XYZ.pkl")), 'wb') as f:
+                molecule_dir,
+                nqs_artifact_name(
+                    mol_name, "dip_sp_XYZ.pkl", variant=nqs_artifact_variant
+                )), 'wb') as f:
             pickle.dump(dip_sp_XYZ,f)
 
         np.save(os.path.join(
-            molecule_dir, nqs_artifact_name(mol_name, "e_gs_HSC_NOM.npy")
+            molecule_dir,
+            nqs_artifact_name(
+                mol_name, "e_gs_HSC_NOM.npy", variant=nqs_artifact_variant
+            )
         ), misc)
         # Persist the normalized NQS vector in the restricted operator basis so
         # CF-MKCT can optionally use the trained state as its initial state.
         np.save(
-            os.path.join(molecule_dir, nqs_artifact_name(mol_name, "psi0.npy")),
+            os.path.join(
+                molecule_dir,
+                nqs_artifact_name(mol_name, "psi0.npy", variant=nqs_artifact_variant)
+            ),
             psi.detach().cpu().numpy() if torch.is_tensor(psi) else np.asarray(psi),
         )
         np.save(
             os.path.join(
-                molecule_dir, nqs_artifact_name(mol_name, "dipole_expectation.npy")
+                molecule_dir,
+                nqs_artifact_name(
+                    mol_name, "dipole_expectation.npy", variant=nqs_artifact_variant
+                )
             ),
             dipole_expectations,
         )
@@ -518,6 +576,32 @@ def get_parser(molecule='molecules/H2',
 
     parser.add_argument('--export-only', default=False, action='store_true',
                         help='Export CF-MKCT NQS operators/state without computing KPM moments.')
+    parser.add_argument(
+        '--nqs-export-mode',
+        choices=('full', 'sampled'),
+        default='full',
+        help=(
+            "Subspace used for CF-MKCT NQS artifacts. 'full' exports the exact "
+            "fixed-particle sector; 'sampled' projects onto sampled NQS states."
+        ),
+    )
+    parser.add_argument(
+        '--nqs-artifact-variant',
+        default=None,
+        help="Optional label inserted into exported NQS artifact filenames.",
+    )
+    parser.add_argument(
+        '--sampled-export-n-samps',
+        default=None,
+        type=int,
+        help="Number of NQS samples used to build the sampled export subspace.",
+    )
+    parser.add_argument(
+        '--sampled-export-unq-max',
+        default=100000,
+        type=int,
+        help="Maximum unique states retained in sampled NQS export artifacts.",
+    )
 
     parser.add_argument('-n_samps', nargs='?', default=n_samps, type=int,
                         help='The (initial) number of samples per batch')
@@ -664,12 +748,12 @@ def run_from_parser(parser, args_list=None):
              "weight_by_psi", "no_mask_psi", "full_mask_psi", "n_train", "n_pretrain", "n_lut", "n_hid", "n_layer", "n_hid_phase", "n_layer_phase",
              "output_freq", "save_freq",
              "comb_amp_phase", "no_amp_sym", "phase_sym", "single_phase", "loadH", "overwriteH", "presolveH", "n_excitations_max",
-             "no_restrictedH", "reset_optimizer", "export_only", "device", "verbose", "seed"],
+             "no_restrictedH", "reset_optimizer", "export_only", "nqs_export_mode", "nqs_artifact_variant", "sampled_export_n_samps", "sampled_export_unq_max", "device", "verbose", "seed"],
             [molecule_fname, args.hamiltonian_fname, exp_name, args.H_SCALE, args.H_CENTER, args.N_moments, args.number, args.load, args.cont, args.qubit_ordering, args.lr, args.lr_lut,
              args.n_samps, int(args.n_samps_max), int(args.n_unq_samps_max), int(args.n_unq_samps_min),
              args.weight_by_psi, args.no_mask_psi, args.full_mask_psi, args.n_train, args.n_pretrain, args.n_lut, args.n_hid, args.n_layer,
              args.n_hid_phase, args.n_layer_phase, args.output_freq, args.save_freq,
-             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.export_only, args.device, args.verbose, args.seed]
+             args.comb_amp_phase, args.no_amp_sym, args.phase_sym, args.single_phase, args.loadH, args.overwriteH, args.presolveH, args.n_excitations_max, args.no_restrictedH, args.resetOpt, args.export_only, args.nqs_export_mode, args.nqs_artifact_variant, args.sampled_export_n_samps, args.sampled_export_unq_max, args.device, args.verbose, args.seed]
     ):
         print(f"\t{label} : {val}")
     print("")
@@ -712,6 +796,10 @@ def run_from_parser(parser, args_list=None):
          use_restrictedH=not args.no_restrictedH,
          reset_optimizer=args.resetOpt,
          export_only=args.export_only,
+         nqs_export_mode=args.nqs_export_mode,
+         nqs_artifact_variant=args.nqs_artifact_variant,
+         sampled_export_n_samps=args.sampled_export_n_samps,
+         sampled_export_unq_max=args.sampled_export_unq_max,
          device=args.device,
          verbose=args.verbose,
          seed=args.seed)
