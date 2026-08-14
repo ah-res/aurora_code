@@ -1,0 +1,290 @@
+"""Matrix-free electronic MKCT-NQS operators.
+
+This module keeps the trained NQS state in the fixed-particle Hilbert basis but
+applies Pauli Hamiltonian and dipole operators directly in chunks.  It avoids
+the full ``update_H(...); get_restricted_H()`` export path that materializes a
+large sparse Hamiltonian before CF-MKCT can run.
+"""
+
+from __future__ import annotations
+
+import os
+
+import numpy as np
+import torch
+from torch import nn
+
+from aurora_mkct.filenames import active_space_tag, basis_tag, nqs_tagged_stem
+from aurora_mkct.nqs.network.network.activations import SoftmaxLogProbAmps
+from aurora_mkct.nqs.network.network.base import InputEncoding, NadeMasking
+from aurora_mkct.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
+from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
+from aurora_mkct.nqs.optimizer.hamiltonian import get_Hij_cy, popcount_parity
+from aurora_mkct.nqs.utils.hilbert import Encoding, Hilbert
+from aurora_mkct.nqs.utils.system import load_dipole_series, load_molecule
+
+
+def _as_numpy(array):
+    if torch.is_tensor(array):
+        return array.detach().cpu().numpy()
+    return np.asarray(array)
+
+
+class MatrixFreePauliOperator:
+    """Restricted-basis matrix-vector product from Pauli coupling metadata."""
+
+    def __init__(
+        self,
+        pauli_hamiltonian,
+        full_state_indices,
+        *,
+        kind="hamiltonian",
+        dipole_index=None,
+        chunk_size=4096,
+        dtype=np.complex128,
+    ):
+        self.pauli_hamiltonian = pauli_hamiltonian
+        self.full_state_indices = _as_numpy(full_state_indices).reshape(-1)
+        self.kind = kind
+        self.dipole_index = dipole_index
+        self.chunk_size = int(chunk_size)
+        self.dtype = np.dtype(dtype)
+        if self.chunk_size <= 0:
+            raise ValueError("chunk_size must be positive.")
+        self.shape = (self.full_state_indices.size, self.full_state_indices.size)
+
+        if kind == "hamiltonian":
+            self._xy = pauli_hamiltonian._unique_XY_sites_idx
+            self._yz = pauli_hamiltonian._unique_YZ_sites_idx
+            self._unique2all_xy = pauli_hamiltonian._unique2all_XY_sites_idx
+            self._unique2all_yz = pauli_hamiltonian._unique2all_YZ_sites_idx
+            self._couplings = pauli_hamiltonian.couplings
+        elif kind == "dipole":
+            if dipole_index is None:
+                raise ValueError("dipole_index is required for dipole operators.")
+            self._xy = pauli_hamiltonian._unique_XY_sites_idx_dip[dipole_index]
+            self._yz = pauli_hamiltonian._unique_YZ_sites_idx_dip[dipole_index]
+            self._unique2all_xy = pauli_hamiltonian._unique2all_XY_sites_idx_dip[
+                dipole_index
+            ]
+            self._unique2all_yz = pauli_hamiltonian._unique2all_YZ_sites_idx_dip[
+                dipole_index
+            ]
+            self._couplings = pauli_hamiltonian.couplings_dip[dipole_index]
+        else:
+            raise ValueError("kind must be 'hamiltonian' or 'dipole'.")
+
+        self._xy = np.asarray(self._xy).reshape(-1)
+        self._yz = np.asarray(self._yz).reshape(-1)
+        self._unique2all_xy = np.asarray(self._unique2all_xy).reshape(-1)
+        self._unique2all_yz = np.asarray(self._unique2all_yz).reshape(-1)
+        self._couplings = np.asarray(self._couplings).reshape(-1)
+
+    def __matmul__(self, vector):
+        vector = np.asarray(vector, dtype=self.dtype).reshape(-1)
+        if vector.size != self.shape[1]:
+            raise ValueError("vector dimension does not match operator.")
+        output = np.zeros(self.shape[0], dtype=self.dtype)
+        k_xy = len(self._xy)
+        for start in range(0, self.shape[0], self.chunk_size):
+            stop = min(start + self.chunk_size, self.shape[0])
+            source_full = self.full_state_indices[start:stop]
+            parity_bits = np.bitwise_and(source_full[:, None], self._yz[None, :])
+            parities = popcount_parity(parity_bits)
+            target_full = np.bitwise_xor(source_full[:, None], self._xy[None, :]).ravel()
+            target_restricted = self.pauli_hamiltonian.hilbert.full2restricted_idx(
+                target_full
+            ).reshape(-1)
+            physical = np.where(target_restricted >= 0)[0]
+            if physical.size == 0:
+                continue
+            couplings = get_Hij_cy(
+                source_full,
+                self._xy,
+                self._unique2all_xy,
+                parities,
+                self._unique2all_yz,
+                self._couplings,
+            ).reshape(-1)
+            rows = start + physical // k_xy
+            cols = target_restricted[physical]
+            np.add.at(output, rows, couplings[physical] * vector[cols])
+        return output
+
+    def matvec(self, vector):
+        return self @ vector
+
+    def rmatvec(self, vector):
+        # Hamiltonian and dipole inputs are Hermitian in this workflow.
+        return self @ vector
+
+
+def build_matrix_free_nqs_mkct_data(
+    molecule_fname,
+    *,
+    exp_name=None,
+    hamiltonian_fname=None,
+    qubit_ordering=-1,
+    lr=1e-3,
+    lr_lut=1e-3,
+    n_samps=100000,
+    n_samps_max=100000,
+    n_unq_samps_min=1000,
+    n_unq_samps_max=100000,
+    n_lut=0,
+    n_hid=64,
+    n_layer=1,
+    n_hid_phase=128,
+    n_layer_phase=1,
+    comb_amp_phase=True,
+    use_amp_spin_sym=True,
+    use_phase_spin_sym=True,
+    aggregate_phase=True,
+    use_restrictedH=True,
+    restrict_to_ms=True,
+    chunk_size=4096,
+    seed=-1,
+    verbose=False,
+):
+    """Load a trained electronic NQS checkpoint as matrix-free MKCT inputs."""
+    if seed >= 0:
+        torch.manual_seed(seed)
+        np.random.seed(seed)
+
+    molecule, qubit_hamiltonian = load_molecule(
+        molecule_fname, hamiltonian_fname=hamiltonian_fname, verbose=True
+    )
+    qubit_dipole_series = load_dipole_series(molecule_fname)
+    if qubit_dipole_series == 0:
+        raise ValueError("molecule has no dipole operators.")
+
+    n_alpha = molecule.get_n_alpha_electrons()
+    n_beta = molecule.get_n_beta_electrons()
+    m_s = np.abs(n_alpha - n_beta) // 2
+    if (m_s != 0) and restrict_to_ms:
+        use_amp_spin_sym = False
+
+    n_occ = None
+    if m_s == 0 or restrict_to_ms:
+        hilbert = Hilbert.get(
+            N=molecule.n_qubits,
+            N_alpha=n_alpha,
+            N_beta=n_beta,
+            encoding=Encoding.SIGNED,
+            make_basis=True,
+            verbose=verbose,
+        )
+    else:
+        n = n_alpha + n_beta
+        n_alpha_values = n // 2 + np.arange(-m_s, m_s + 1, 1)
+        n_beta_values = n // 2 + np.arange(m_s, -m_s - 1, -1)
+        hilbert = Hilbert.get(
+            N=molecule.n_qubits,
+            N_alpha=n_alpha_values,
+            N_beta=n_beta_values,
+            encoding=Encoding.SIGNED,
+            make_basis=True,
+            verbose=verbose,
+        )
+
+    wavefunction_args = {
+        "qubit_ordering": qubit_ordering,
+        "masking": NadeMasking.PARTIAL,
+        "num_lut": n_lut,
+        "input_encoding": InputEncoding.BINARY,
+        "amp_hidden_size": [n_hid] * n_layer,
+        "amp_hidden_activation": nn.ReLU,
+        "amp_bias": True,
+        "phase_hidden_size": [n_hid_phase] * n_layer_phase,
+        "phase_hidden_activation": nn.ReLU,
+        "phase_bias": True,
+        "combined_amp_phase_blocks": comb_amp_phase,
+        "use_amp_spin_sym": use_amp_spin_sym,
+        "use_phase_spin_sym": use_phase_spin_sym,
+        "aggregate_phase": aggregate_phase,
+        "amp_batch_norm": False,
+        "phase_batch_norm": False,
+        "batch_norm_momentum": 1,
+        "amp_activation": SoftmaxLogProbAmps,
+        "phase_activation": None,
+    }
+    if use_restrictedH:
+        wavefunction_args["n_alpha_electrons"] = n_alpha
+        wavefunction_args["n_beta_electrons"] = n_beta
+
+    wavefunction = NAQSComplex_NADE_orbitals(hilbert, **wavefunction_args)
+    if exp_name is None:
+        exp_name = os.path.join("data", os.path.basename(os.path.normpath(molecule_fname)))
+
+    opt = PartialSamplingOptimizer(
+        n_samples=n_samps,
+        n_samples_max=n_samps_max,
+        n_unq_samples_min=n_unq_samps_min,
+        n_unq_samples_max=n_unq_samps_max,
+        wavefunction=wavefunction,
+        qubit_hamiltonian=qubit_hamiltonian,
+        qubit_dipole_series=qubit_dipole_series,
+        pre_compute_H=False,
+        n_electrons=molecule.n_electrons,
+        n_alpha_electrons=molecule.get_n_alpha_electrons(),
+        n_beta_electrons=molecule.get_n_beta_electrons(),
+        n_fixed_electrons=n_occ,
+        n_excitations_max=None,
+        reweight_samples_by_psi=False,
+        normalise_psi=True,
+        normalize_grads=False,
+        grad_clip_factor=None,
+        grad_clip_memory_length=50,
+        optimizer=torch.optim.Adam,
+        optimizer_args=[
+            {
+                "lr": lr,
+                "betas": (0.9, 0.99),
+                "weight_decay": 0,
+                "eps": 1e-15,
+                "amsgrad": False,
+            },
+            {"lr": lr_lut},
+        ],
+        save_loc=exp_name,
+        pauli_hamiltonian_fname=None,
+        overwrite_pauli_hamiltonian=False,
+        pauli_hamiltonian_dtype=np.float64,
+        verbose=verbose,
+    )
+    run_name = (
+        f"{basis_tag(molecule.basis)}_"
+        f"{active_space_tag(molecule.active_electrons_setting, molecule.active_orbitals_setting)}"
+    )
+    opt.checkpoint_name = nqs_tagged_stem(f"energy_optimizer_{run_name}")
+    print("\n----------Loading previous optimizer----------\n")
+    opt.load()
+
+    states, state_indices = opt.hilbert.get_subspace(
+        ret_states=True,
+        ret_idxs=True,
+        use_restricted_idxs=False,
+        **opt.subspace_args,
+    )
+    psi0 = opt.wavefunction.psi(states, ret_complex=True)
+    psi0 = np.asarray(psi0, dtype=np.complex128).reshape(-1)
+    psi0 /= np.linalg.norm(psi0)
+
+    hamiltonian = MatrixFreePauliOperator(
+        opt.pauli_hamiltonian,
+        state_indices,
+        kind="hamiltonian",
+        chunk_size=chunk_size,
+    )
+    dipoles = [
+        MatrixFreePauliOperator(
+            opt.pauli_hamiltonian,
+            state_indices,
+            kind="dipole",
+            dipole_index=index,
+            chunk_size=chunk_size,
+        )
+        for index in range(len(qubit_dipole_series))
+    ]
+    energy = np.vdot(psi0, hamiltonian @ psi0)
+    return hamiltonian, dipoles, psi0, float(np.real(energy))

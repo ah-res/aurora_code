@@ -1,0 +1,6 @@
+Started: 2026-08-14T10:59:30+0100
+Working directory: /home/ah494165/KPNQS
+Command: /home/ah494165/miniforge3/envs/KPNQS/bin/python -u py_scripts/main_total.py --mol-name NH3 --basis sto-3g --active-electrons 8 --active-orbitals 7 --backend pyscf --result-root result/matrix_free_mkct_nqs_dryrun --run-label original_NH3 --no-run-mkct --run-mkct-nqs --no-run-mkct-elph-qubit --no-run-mkct-elph-qubit-encoded --no-run-mkct-nqs-elph --no-run-mkct-nqs-elph-encoded --no-run-naqs-joint-elph --retrain-nqs --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --nqs-lr-lut 0.001 --nqs-output-freq 100 --n-layer 1 --n-hid 64 --n-layer-phase 1 --n-hid-phase 128 --nqs-device cuda --nqs-moments-device cupy --xlim 50.0 --n-points 1000 --spectral-convergence 0.001 --mkct-backend scipy
+
+
+Finished: 2026-08-14T10:59:30+0100
