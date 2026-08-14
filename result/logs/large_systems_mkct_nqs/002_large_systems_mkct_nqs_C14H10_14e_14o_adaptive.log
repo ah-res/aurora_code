@@ -1,0 +1,103 @@
+Started: 2026-08-14T15:19:12+0800
+Working directory: /data/aurora
+Run label: large_systems_mkct_nqs_C14H10_14e_14o_adaptive
+Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u py_scripts/main_total.py --mol-name C14H10 --basis sto-3g --active-electrons 14 --active-orbitals 14 --backend pyscf --result-root result/large_systems_mkct_nqs --run-label large_systems_mkct_nqs_C14H10_14e_14o_adaptive --xlim 50.0 --n-points 1000 --spectral-convergence 0.001 --no-run-mkct --run-mkct-nqs --no-run-mkct-elph-qubit --no-run-mkct-elph-qubit-encoded --no-run-mkct-nqs-elph --no-run-mkct-nqs-elph-encoded --no-run-naqs-joint-elph --molecule-aware-nqs --retrain-nqs --no-retrain-elph-nqs --nqs-device cuda --nqs-moments-device cupy --elph-vmc-training-device cuda --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --nqs-lr-lut 0.001 --nqs-save-freq -1 --n-layer 1 --n-hid 64 --n-layer-phase 1 --n-hid-phase 128 --phonon-cutoffs 7 --mkct-backend cupy --elph-mode-hr-cutoff 0.2 --elph-coupling-model diagonal --elph-qubit-mkct-cutoff 70 --elph-qubit-ground-backend cupy --elph-qubit-pauli-materializer direct --elph-qubit-pauli-chunk-size auto --elph-qubit-pauli-memory-fraction 0.1 --elph-qubit-pauli-memory-limit-gb 8.0 --encoded-full-phonon-levels 8 --encoded-phonon-levels 4 --elph-encoder-strategy svd --elph-encoder-backend cupy --elph-encoder-macroiterations 50 --elph-nqs-backend vmc --elph-nqs-qubit-phonons --elph-nqs-hidden-size 16 --elph-nqs-train-epochs 3000 --elph-vmc-train-epochs 3000 --elph-vmc-exact-init-epochs 0 --elph-nqs-lr 0.001 --elph-nqs-seed 0 --elph-vmc-optimizer adam --elph-vmc-output-freq 50 --elph-vmc-max-export-dim 1000000000 --elph-nqs-max-enumerated-dim 1000000000 --elph-vmc-phonon-parameterization modewise --nqs-output-freq 100
+
+main_total workflow order:
+  b. MKCT-NQS
+Resolved Torch training devices: electronic_nqs=cuda, elph_vmc=cuda.
+Resolved KPM moment backend: electronic_nqs_moments=cupy.
+Electronic NQS training backend: VMC.
+ELPH-NQS training backend: vmc.
+Using optimized geometry from pyscf_standard/gpu4pyscf_opt_freq/C14H10_init/optimized.xyz.
+Traceback (most recent call last):
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/lib/misc.py", line 1202, in __exit__
+    handler.result()
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/ao2mo/outcore.py", line 288, in save
+    h5d_eri[row0:row1] = buf[:row1-row0]
+    ~~~~~~~^^^^^^^^^^^
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/h5py/_hl/dataset.py", line 1110, in __setitem__
+    self.id.write(mspace, fspace, val, mtype, dxpl=self._dxpl)
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "h5py/h5d.pyx", line 305, in h5py.h5d.DatasetID.write
+  File "h5py/_proxy.pyx", line 122, in h5py._proxy.dset_rw
+OSError: [Errno 28] Can't synchronously write data (file write failed: time = Fri Aug 14 15:19:22 2026
+, filename = '/tmp/azpg4i2e', file descriptor = 47, errno = 28, error message = 'No space left on device', buf = 0x7fb088cc8ac8, total write size = 6496, bytes this sub-write = 6496, offset = 75841536)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/ao2mo/outcore.py", line 590, in full_iofree
+    general(mol, (mo_coeff,)*4, feri, dataname='eri_mo',
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/ao2mo/outcore.py", line 309, in general
+    with lib.call_in_background(save) as async_write:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/lib/misc.py", line 1204, in __exit__
+    raise ThreadRuntimeError('Error on thread %s:\n%s' % (self, e))
+pyscf.lib.misc.ThreadRuntimeError: Error on thread <pyscf.lib.misc.call_in_background object at 0x7fb1d9713920>:
+[Errno 28] Can't synchronously write data (file write failed: time = Fri Aug 14 15:19:22 2026
+, filename = '/tmp/azpg4i2e', file descriptor = 47, errno = 28, error message = 'No space left on device', buf = 0x7fb088cc8ac8, total write size = 6496, bytes this sub-write = 6496, offset = 75841536)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/data/aurora/py_scripts/main_total.py", line 1708, in <module>
+    main()
+  File "/data/aurora/py_scripts/main_total.py", line 776, in main
+    data_name = generate_mol_data(
+                ^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/aurora_mkct/chem/utils_geometry.py", line 984, in generate_mol_data
+    molecule = backend_runner(
+               ^^^^^^^^^^^^^^^
+  File "/data/aurora/aurora_mkct/chem/_run_pyscf.py", line 379, in run_pyscf
+    one_body_integrals, two_body_integrals = compute_integrals(
+                                             ^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/aurora_mkct/chem/_run_pyscf.py", line 139, in compute_integrals
+    two_electron_compressed = ao2mo.kernel(pyscf_molecule,
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/ao2mo/__init__.py", line 487, in kernel
+    return full(eri_or_mol, mo_coeffs, erifile, dataname, intor, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/ao2mo/__init__.py", line 163, in full
+    return mod.full_iofree(eri_or_mol, mo_coeff, intor, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/ao2mo/outcore.py", line 589, in full_iofree
+    with lib.H5TmpFile() as feri:
+         ^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/lib/misc.py", line 1311, in __exit__
+    self.close()
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/lib/misc.py", line 1307, in close
+    self._finished()
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/lib/misc.py", line 1242, in _finished
+    super().flush()
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/h5py/_hl/files.py", line 629, in flush
+    h5f.flush(self.id)
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "h5py/h5f.pyx", line 163, in h5py.h5f.flush
+OSError: [Errno 28] Driver write request failed (file write failed: time = Fri Aug 14 15:19:22 2026
+, filename = '/tmp/azpg4i2e', file descriptor = 47, errno = 28, error message = 'No space left on device', buf = 0x7fb088c333a8, total write size = 51200, bytes this sub-write = 51200, offset = 75848032)
+Exception ignored in: <function H5FileWrap.__del__ at 0x7fb59afb36a0>
+Traceback (most recent call last):
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/lib/misc.py", line 1252, in __del__
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/pyscf/lib/misc.py", line 1242, in _finished
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/h5py/_hl/files.py", line 629, in flush
+  File "h5py/_objects.pyx", line 54, in h5py._objects.with_phil.wrapper
+  File "h5py/_objects.pyx", line 55, in h5py._objects.with_phil.wrapper
+  File "h5py/h5f.pyx", line 163, in h5py.h5f.flush
+OSError: [Errno 28] Driver write request failed (file write failed: time = Fri Aug 14 15:19:22 2026
+, filename = '/tmp/azpg4i2e', file descriptor = 47, errno = 28, error message = 'No space left on device', buf = 0x7fb088c333a8, total write size = 51200, bytes this sub-write = 51200, offset = 75848032)
+
+Finished: 2026-08-14T15:19:23+0800
+Return code: 1
