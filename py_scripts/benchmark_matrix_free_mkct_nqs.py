@@ -28,7 +28,8 @@ os.environ.setdefault(
 )
 Path(os.environ["MPLCONFIGDIR"]).mkdir(parents=True, exist_ok=True)
 
-from aurora_mkct.filenames import molecule_basis_name, nqs_artifact_name  # noqa: E402
+from aurora_mkct.filenames import nqs_artifact_name  # noqa: E402
+from aurora_mkct.chem.utils_geometry import generate_mol_data  # noqa: E402
 from aurora_mkct.mkct.mkctpy import CFMKCT  # noqa: E402
 from aurora_mkct.mkct.nqs_operator import build_matrix_free_nqs_mkct_data  # noqa: E402
 from aurora_mkct.mkct.utils_mkct import HARTREE_TO_EV, cfmkct_autocutoff  # noqa: E402
@@ -173,6 +174,35 @@ def original_ready(paths):
     return spectrum and all(paths[key].is_file() for key in artifacts)
 
 
+def ensure_molecule_data(name, active_electrons, active_orbitals, args):
+    print(f"Ensuring molecular data for {name} {active_electrons}e/{active_orbitals}o.")
+    data_name = generate_mol_data(
+        name,
+        basis=args.basis,
+        use_cache=True,
+        active_electrons=active_electrons,
+        active_orbitals=active_orbitals,
+        backend=args.backend,
+        run_ccsd=False,
+        run_ccsd_t=True,
+        run_fci=False,
+    )
+    dataset_dir = ROOT / "molecules" / data_name
+    required = [
+        dataset_dir / f"{data_name}.hdf5",
+        dataset_dir / f"{data_name}_active_space.json",
+        dataset_dir / f"{data_name}_qubit_hamiltonian.pkl",
+        dataset_dir / f"{data_name}_qubit_dipole_series.pkl",
+    ]
+    missing = [str(path) for path in required if not path.is_file()]
+    if missing:
+        raise FileNotFoundError(
+            "Molecular-data generation did not create required benchmark "
+            "inputs: " + ", ".join(missing)
+        )
+    return data_name
+
+
 def load_original_spectrum(paths):
     if paths["spectrum_csv"].is_file():
         data = np.genfromtxt(paths["spectrum_csv"], delimiter=",", names=True)
@@ -242,6 +272,7 @@ def main_total_command(args, molecule_name, active_electrons, active_orbitals):
 
 def matrix_free_spectrum(data_name, args):
     molecule_dir = ROOT / "molecules" / data_name
+    print(f"Building matrix-free MKCT-NQS inputs for {data_name}.", flush=True)
     started = time.perf_counter()
     hamiltonian, dipoles, psi0, energy = build_matrix_free_nqs_mkct_data(
         str(molecule_dir),
@@ -259,6 +290,7 @@ def matrix_free_spectrum(data_name, args):
     x_energy = np.linspace(0.0, float(args.xlim), int(args.n_points))
     omega_grid = x_energy / HARTREE_TO_EV
     broadening = args.broadening_ev / HARTREE_TO_EV
+    print(f"Running matrix-free CF-MKCT spectrum for {data_name}.", flush=True)
     started = time.perf_counter()
     if args.n_cutoff is None:
         n_cutoff, mkct, result, intensity, history = cfmkct_autocutoff(
@@ -291,6 +323,11 @@ def matrix_free_spectrum(data_name, args):
         intensity = raw / maximum
         n_cutoff = int(args.n_cutoff)
     spectrum_elapsed = time.perf_counter() - started
+    print(
+        f"Matrix-free CF-MKCT completed for {data_name}: "
+        f"N_cutoff={int(n_cutoff)}, elapsed={spectrum_elapsed:.3f} s.",
+        flush=True,
+    )
     return x_energy, intensity, {
         "n_cutoff": int(n_cutoff),
         "load_elapsed_s": load_elapsed,
@@ -330,12 +367,8 @@ def main():
     rows = []
 
     for index, (name, active_electrons, active_orbitals) in enumerate(molecules, start=1):
-        data_name = molecule_basis_name(
-            name,
-            args.basis,
-            active_electrons,
-            active_orbitals,
-            backend=args.backend,
+        data_name = ensure_molecule_data(
+            name, active_electrons, active_orbitals, args
         )
         paths = original_paths(data_name, args, name)
         if args.force_original_run or not original_ready(paths):
