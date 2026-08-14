@@ -1,0 +1,550 @@
+"""Benchmark IRL-trained MKCT-NQS-ELPH spectra for small molecules.
+
+The normal path resolves PySCF electron-phonon couplings, trains the VMC
+ELPH-NQS backend with ``hybrid-irl``, and writes the resulting MKCT spectrum.
+For the local H2_1 fixture, whose HDF5 container may be invalid in this
+workspace, an optional cached-qphonon fallback trains directly against the
+prebuilt ELPH sparse Hamiltonian/dipoles and then runs MKCT from those caches.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+from pathlib import Path
+import pickle
+import sys
+import time
+
+import numpy as np
+import scipy.sparse as sp
+import torch
+import h5py
+
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+from aurora_mkct.elph import calculate_pyscf_eph_couplings_and_frequencies
+from aurora_mkct.elph.elph_vmc import (
+    ElphQubitHilbert,
+    ElphQubitWavefunction,
+    _exact_state_quality_diagnostics,
+    _run_hybrid_irl,
+    _save_elph_vmc_training_curve,
+    _state_dict_model,
+    _state_energy,
+)
+from aurora_mkct.elph.hamiltonian import load_active_space_states
+from aurora_mkct.filenames import elph_nqs_artifact_name
+from aurora_mkct.mkct.utils_mkct import MKCT_AS, MKCT_NQS_ELPH_AS
+from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
+from aurora_mkct.chem.utils_geometry import generate_mol_data
+
+
+DEFAULT_DATASETS = (
+    "H2_1_sto3g_2_2_pyscf",
+    "N2_sto3g_10_8_pyscf",
+    "NH3_sto3g_8_7_pyscf",
+    "H2O_sto3g_8_6_pyscf",
+)
+
+
+def _parse_hidden_size(text):
+    values = tuple(int(value) for value in str(text).split(",") if value.strip())
+    if not values or any(value <= 0 for value in values):
+        raise ValueError("--hidden-size must contain positive comma-separated integers.")
+    return values
+
+
+def _parse_qualified_dataset_name(data_name):
+    """Infer generation inputs from names like NH3_sto3g_8_7_pyscf."""
+    parts = str(data_name).rsplit("_", 4)
+    if len(parts) != 5:
+        raise ValueError(
+            "Cannot infer molecule generation inputs from dataset name "
+            f"{data_name!r}; expected <mol>_<basis>_<electrons>_<orbitals>_<backend>."
+        )
+    molecule, basis_tag, electrons, orbitals, backend = parts
+    active_electrons = None if electrons == "all" else int(electrons)
+    active_orbitals = None if orbitals == "all" else int(orbitals)
+    return {
+        "molecule": molecule,
+        "basis": basis_tag,
+        "active_electrons": active_electrons,
+        "active_orbitals": active_orbitals,
+        "backend": backend,
+    }
+
+
+def _required_molecular_artifacts(data_name, path_root):
+    dataset_dir = Path(path_root) / str(data_name)
+    return (
+        dataset_dir / f"{data_name}.hdf5",
+        dataset_dir / f"{data_name}_active_space.json",
+        dataset_dir / f"{data_name}_ham_sp.pkl",
+        dataset_dir / f"{data_name}_dip_sp_XYZ.pkl",
+        dataset_dir / f"{data_name}_qubit_hamiltonian.pkl",
+        dataset_dir / f"{data_name}_qubit_dipole_series.pkl",
+    )
+
+
+def _missing_molecular_artifacts(data_name, path_root):
+    return [path for path in _required_molecular_artifacts(data_name, path_root) if not path.is_file()]
+
+
+def _invalid_molecular_artifacts(data_name, path_root):
+    invalid = []
+    dataset_dir = Path(path_root) / str(data_name)
+    hdf5_path = dataset_dir / f"{data_name}.hdf5"
+    if hdf5_path.is_file():
+        try:
+            with h5py.File(hdf5_path, "r"):
+                pass
+        except Exception as exc:
+            invalid.append((hdf5_path, f"{type(exc).__name__}: {exc}"))
+
+    json_path = dataset_dir / f"{data_name}_active_space.json"
+    if json_path.is_file():
+        try:
+            json.loads(json_path.read_text())
+        except Exception as exc:
+            invalid.append((json_path, f"{type(exc).__name__}: {exc}"))
+
+    for suffix in (
+        "ham_sp.pkl",
+        "dip_sp_XYZ.pkl",
+        "qubit_hamiltonian.pkl",
+        "qubit_dipole_series.pkl",
+    ):
+        path = dataset_dir / f"{data_name}_{suffix}"
+        if not path.is_file():
+            continue
+        try:
+            with path.open("rb") as handle:
+                pickle.load(handle)
+        except Exception as exc:
+            invalid.append((path, f"{type(exc).__name__}: {exc}"))
+    return invalid
+
+
+def _ensure_molecular_data(data_name, args):
+    missing = _missing_molecular_artifacts(data_name, args.path_root)
+    invalid = _invalid_molecular_artifacts(data_name, args.path_root)
+    if not missing and not invalid:
+        return data_name, False
+    if not args.generate_missing_mol_data:
+        missing_text = ", ".join(str(path) for path in missing)
+        invalid_text = ", ".join(f"{path} ({reason})" for path, reason in invalid)
+        details = "; ".join(part for part in (missing_text, invalid_text) if part)
+        raise FileNotFoundError(
+            f"Missing or invalid molecular data for {data_name}: {details}. "
+            "Rerun with --generate-missing-mol-data."
+        )
+    spec = _parse_qualified_dataset_name(data_name)
+    print(
+        f"{data_name}: generating missing/invalid molecular data with "
+        f"mol={spec['molecule']}, basis={spec['basis']}, "
+        f"active=({spec['active_electrons']}, {spec['active_orbitals']}), "
+        f"backend={spec['backend']}.",
+        flush=True,
+    )
+    generated = generate_mol_data(
+        spec["molecule"],
+        path_root=args.path_root,
+        basis=spec["basis"],
+        active_electrons=spec["active_electrons"],
+        active_orbitals=spec["active_orbitals"],
+        backend=spec["backend"],
+        run_scf=True,
+        run_mp2=False,
+        run_cisd=False,
+        run_ccsd=False,
+        run_ccsd_t=False,
+        run_fci=True,
+        use_cache=not bool(invalid),
+    )
+    if str(generated) != str(data_name):
+        raise ValueError(
+            "Generated molecular dataset name did not match requested name: "
+            f"requested={data_name}, generated={generated}."
+        )
+    missing_after = _missing_molecular_artifacts(data_name, args.path_root)
+    invalid_after = _invalid_molecular_artifacts(data_name, args.path_root)
+    if missing_after or invalid_after:
+        invalid_text = ", ".join(
+            f"{path} ({reason})" for path, reason in invalid_after
+        )
+        raise FileNotFoundError(
+            "Molecular data generation finished but required files are still "
+            "missing or invalid: "
+            f"{', '.join(str(path) for path in missing_after)}"
+            f"{'; ' if missing_after and invalid_text else ''}{invalid_text}"
+        )
+    return str(generated), True
+
+
+def _write_spectrum_csv(path, energy, intensity):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["energy_eV", "intensity"])
+        writer.writerows(zip(energy, intensity))
+
+
+def _plot_spectrum(path, energy, intensity, title):
+    import matplotlib.pyplot as plt
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig, axis = plt.subplots(figsize=(7.0, 4.2))
+    axis.plot(energy, intensity, lw=1.5)
+    axis.set_xlabel("Energy (eV)")
+    axis.set_ylabel("Normalized intensity")
+    axis.set_title(title)
+    axis.set_ylim(bottom=0.0)
+    fig.tight_layout()
+    fig.savefig(path, dpi=180)
+    plt.close(fig)
+
+
+def _load_npz_couplings(couplings_dir, data_name):
+    if couplings_dir is None:
+        return None
+    path = Path(couplings_dir) / f"{data_name}.npz"
+    if not path.is_file():
+        return None
+    with np.load(path) as archive:
+        return np.asarray(archive["couplings"]), np.asarray(
+            archive["frequencies"], dtype=float
+        )
+
+
+def _resolve_couplings(data_name, args):
+    cached = _load_npz_couplings(args.couplings_npz_dir, data_name)
+    if cached is not None:
+        return cached
+    return calculate_pyscf_eph_couplings_and_frequencies(
+        data_name,
+        path_root=args.path_root,
+        coupling_model=args.elph_coupling_model,
+    )
+
+
+def _variant_for_args(args, data_name):
+    label = args.artifact_label or "irl_benchmark"
+    return (
+        f"qphonon_vmc_hs{args.hidden_size.replace(',', 'x')}"
+        f"_initloss_normalized_state_opt_hybrid_irl"
+        f"_kdim_{args.irl_krylov_dim}_kevery_{args.irl_krylov_every}"
+        f"_dsteps_{args.irl_distill_steps}_{label}_{data_name}"
+    )
+
+
+def _cached_qphonon_h2_export(data_name, args, artifact_variant):
+    dataset_dir = Path(args.path_root) / data_name
+    ham_path = dataset_dir / elph_nqs_artifact_name(
+        data_name, "ham_sp.pkl", variant="qphonon_vmc"
+    )
+    dip_path = dataset_dir / elph_nqs_artifact_name(
+        data_name, "dip_sp_XYZ.pkl", variant="qphonon_vmc"
+    )
+    qubit_ham_path = dataset_dir / f"{data_name}_qubit_hamiltonian.pkl"
+    qubit_dip_path = dataset_dir / f"{data_name}_qubit_dipole_series.pkl"
+    for path in (ham_path, dip_path, qubit_ham_path, qubit_dip_path):
+        if not path.is_file():
+            raise FileNotFoundError(f"Missing cached H2_1 fallback input: {path}")
+
+    with ham_path.open("rb") as handle:
+        hamiltonian = pickle.load(handle).tocsr().astype(np.complex128)
+    with dip_path.open("rb") as handle:
+        dipoles = [sp.csr_matrix(dipole, dtype=np.complex128) for dipole in pickle.load(handle)]
+    with qubit_ham_path.open("rb") as handle:
+        qubit_hamiltonian = pickle.load(handle)
+    with qubit_dip_path.open("rb") as handle:
+        qubit_dipoles = pickle.load(handle)
+
+    electronic_states = load_active_space_states(data_name, path_root=args.path_root)
+    if hamiltonian.shape[0] % electronic_states.shape[0] != 0:
+        raise ValueError("Cached H2_1 ELPH dimension does not match electronic basis.")
+    phonon_dimension = hamiltonian.shape[0] // electronic_states.shape[0]
+    n_phonon_qubits = int(round(np.log2(phonon_dimension)))
+    if 2**n_phonon_qubits != phonon_dimension:
+        raise ValueError("Cached H2_1 qphonon dimension is not a power of two.")
+
+    hilbert = ElphQubitHilbert(electronic_states, n_phonon_qubits)
+    wavefunction = ElphQubitWavefunction(
+        hilbert,
+        hidden_size=_parse_hidden_size(args.hidden_size),
+        seed=args.seed,
+        device=args.training_device,
+    )
+    opt = PartialSamplingOptimizer(
+        wavefunction=wavefunction,
+        qubit_hamiltonian=qubit_hamiltonian,
+        qubit_dipole_series=list(qubit_dipoles),
+        pre_compute_H=False,
+        normalise_psi=True,
+        optimizer=torch.optim.Adam,
+        optimizer_args={"lr": float(args.lr), "amsgrad": False},
+        save_loc=str(dataset_dir),
+        n_samples=int(args.samples),
+        n_samples_max=int(args.samples_max),
+        n_unq_samples_min=int(args.unique_min),
+        n_unq_samples_max=int(args.unique_max),
+        log_exact_energy=False,
+    )
+    states, _ = hilbert.get_subspace(ret_states=True, ret_idxs=True)
+    opt.pauli_hamiltonian.update_H(
+        hilbert.restricted2full_basis_idxs,
+        check_unseen=True,
+        assume_unique=True,
+    )
+    opt.pauli_hamiltonian.freeze_H()
+
+    started = time.perf_counter()
+    _run_hybrid_irl(
+        opt,
+        wavefunction,
+        hamiltonian,
+        states,
+        args.train_epochs,
+        args.lr,
+        args.output_freq,
+        args.irl_krylov_dim,
+        args.irl_krylov_every,
+        args.irl_overlap_eps,
+        args.irl_distill_steps,
+        args.irl_distill_lr,
+        args.irl_distill_grad_clip,
+        track_best_local_energy=True,
+        track_best_exact_energy=hilbert.size <= 5000,
+    )
+    training_elapsed_s = time.perf_counter() - started
+    training_paths = _save_elph_vmc_training_curve(
+        str(dataset_dir), data_name, opt, artifact_variant
+    )
+
+    state_model = _state_dict_model(wavefunction.model)
+    best_state = getattr(opt, "best_exact_energy_state_dict", None)
+    if best_state is None:
+        best_state = getattr(opt, "best_local_energy_state_dict", None)
+    if best_state is not None:
+        state_model.load_state_dict(best_state)
+    psi0 = wavefunction.normalized_psi(states)
+    energy = _state_energy(psi0, hamiltonian)
+    diagnostics = _exact_state_quality_diagnostics(psi0, hamiltonian, dipoles)
+
+    with (dataset_dir / elph_nqs_artifact_name(data_name, "ham_sp.pkl", variant=artifact_variant)).open("wb") as handle:
+        pickle.dump(hamiltonian, handle)
+    with (dataset_dir / elph_nqs_artifact_name(data_name, "dip_sp_XYZ.pkl", variant=artifact_variant)).open("wb") as handle:
+        pickle.dump(dipoles, handle)
+    np.save(dataset_dir / elph_nqs_artifact_name(data_name, "psi0.npy", variant=artifact_variant), psi0)
+    np.save(
+        dataset_dir / elph_nqs_artifact_name(data_name, "e_gs_HSC_NOM.npy", variant=artifact_variant),
+        np.asarray([energy, np.nan, 0], dtype=np.complex128),
+    )
+    with (dataset_dir / elph_nqs_artifact_name(data_name, "state_diagnostics.json", variant=artifact_variant)).open("w") as handle:
+        json.dump(diagnostics, handle, indent=2, sort_keys=True)
+
+    return {
+        "artifact_variant": artifact_variant,
+        "energy": float(energy),
+        "dimension": int(hamiltonian.shape[0]),
+        "training_elapsed_s": float(training_elapsed_s),
+        "training_history": training_paths.get("training_history"),
+        "diagnostics": diagnostics,
+        "used_cached_h2_fallback": True,
+    }
+
+
+def _run_dataset(data_name, args):
+    data_name, generated_molecular_data = _ensure_molecular_data(data_name, args)
+    result_dir = Path(args.result_root) / data_name
+    result_dir.mkdir(parents=True, exist_ok=True)
+    started = time.perf_counter()
+    artifact_variant = _variant_for_args(args, data_name)
+    export_summary = None
+    couplings = None
+    frequencies = None
+
+    try:
+        couplings, frequencies = _resolve_couplings(data_name, args)
+    except Exception as exc:
+        if data_name.startswith("H2_1") and args.h2_cached_qphonon_fallback:
+            print(f"{data_name}: coupling resolution failed; using cached H2 fallback ({exc}).")
+            export_summary = _cached_qphonon_h2_export(data_name, args, artifact_variant)
+        else:
+            raise
+
+    if export_summary is None:
+        energy, intensity, info = MKCT_NQS_ELPH_AS(
+            data_name,
+            N_cutoff=args.n_cutoff,
+            XLIM=args.xlim,
+            SAVE=False,
+            path_root=args.path_root,
+            n_points=args.n_points,
+            electron_phonon_couplings=couplings,
+            electron_phonon_frequencies=frequencies,
+            phonon_cutoffs=args.phonon_cutoffs,
+            export_if_missing=True,
+            overwrite_elph_nqs=not args.reuse_existing,
+            elph_nqs_train_epochs=args.train_epochs,
+            elph_nqs_lr=args.lr,
+            elph_nqs_seed=args.seed,
+            elph_nqs_hidden_size=_parse_hidden_size(args.hidden_size),
+            elph_nqs_qubit_phonons=True,
+            elph_nqs_backend="vmc",
+            elph_vmc_n_samples=args.samples,
+            elph_vmc_n_samples_max=args.samples_max,
+            elph_vmc_n_unq_samples_min=args.unique_min,
+            elph_vmc_n_unq_samples_max=args.unique_max,
+            elph_vmc_output_freq=args.output_freq,
+            elph_vmc_max_export_dimension=args.max_export_dim,
+            elph_vmc_phonon_parameterization="qubit",
+            elph_vmc_optimizer="hybrid-irl",
+            elph_vmc_irl_krylov_dim=args.irl_krylov_dim,
+            elph_vmc_irl_krylov_every=args.irl_krylov_every,
+            elph_vmc_irl_overlap_eps=args.irl_overlap_eps,
+            elph_vmc_irl_distill_steps=args.irl_distill_steps,
+            elph_vmc_irl_distill_lr=args.irl_distill_lr,
+            elph_vmc_irl_distill_grad_clip=args.irl_distill_grad_clip,
+            elph_vmc_artifact_label=f"{args.artifact_label or 'irl_benchmark'}_{data_name}",
+            elph_vmc_training_device=args.training_device,
+            return_info=True,
+        )
+        artifact_variant = info["elph_nqs_artifact_variant"]
+        export_summary = info
+    else:
+        energy, intensity, info = MKCT_AS(
+            data_name,
+            N_cutoff=args.n_cutoff,
+            XLIM=args.xlim,
+            SAVE=False,
+            path_root=args.path_root,
+            n_points=args.n_points,
+            use_nqs=True,
+            electron_phonon_coupling=True,
+            elph_nqs_artifact_variant=artifact_variant,
+            return_info=True,
+        )
+        export_summary.update(info)
+
+    spectrum_csv = result_dir / f"{data_name}_{artifact_variant}_spectrum.csv"
+    _write_spectrum_csv(spectrum_csv, energy, intensity)
+    spectrum_png = None
+    if not args.no_plot:
+        spectrum_png = result_dir / f"{data_name}_{artifact_variant}_spectrum.png"
+        _plot_spectrum(
+            spectrum_png,
+            energy,
+            intensity,
+            f"{data_name} hybrid-IRL MKCT-NQS-ELPH",
+        )
+
+    row = {
+        "data_name": data_name,
+        "status": "ok",
+        "generated_molecular_data": bool(generated_molecular_data),
+        "artifact_variant": artifact_variant,
+        "energy": export_summary.get("energy"),
+        "dimension": export_summary.get("dimension"),
+        "N_cutoff": info.get("N_cutoff"),
+        "training_elapsed_s": export_summary.get("elph_nqs_training_elapsed_s")
+        or export_summary.get("training_elapsed_s"),
+        "total_elapsed_s": time.perf_counter() - started,
+        "spectrum_csv": str(spectrum_csv),
+        "spectrum_png": "" if spectrum_png is None else str(spectrum_png),
+        "training_history": export_summary.get("elph_nqs_training_history")
+        or export_summary.get("training_history"),
+        "diagnostics": export_summary.get("elph_nqs_diagnostics")
+        or export_summary.get("diagnostics"),
+    }
+    return row
+
+
+def _write_manifest(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = sorted({key for row in rows for key in row})
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Produce hybrid-IRL MKCT-NQS-ELPH spectra for H2_1, N2, NH3, and H2O."
+    )
+    parser.add_argument("data_names", nargs="*", default=list(DEFAULT_DATASETS))
+    parser.add_argument("--path-root", default="./molecules")
+    parser.add_argument("--result-root", default="result/irl_mkct_nqs_elph_spectra")
+    parser.add_argument("--artifact-label", default="irl_benchmark")
+    parser.add_argument(
+        "--generate-missing-mol-data",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Generate molecule data with generate_mol_data when required artifacts are missing.",
+    )
+    parser.add_argument("--elph-coupling-model", choices=("diagonal", "full-one-body"), default="diagonal")
+    parser.add_argument("--couplings-npz-dir", default=None, help="Optional directory of <data_name>.npz files with couplings and frequencies arrays.")
+    parser.add_argument("--phonon-cutoffs", default="1")
+    parser.add_argument("--train-epochs", type=int, default=300)
+    parser.add_argument("--lr", type=float, default=0.001)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--hidden-size", default="16")
+    parser.add_argument("--samples", type=int, default=1000)
+    parser.add_argument("--samples-max", type=int, default=10000)
+    parser.add_argument("--unique-min", type=int, default=16)
+    parser.add_argument("--unique-max", type=int, default=1000)
+    parser.add_argument("--output-freq", type=int, default=50)
+    parser.add_argument("--max-export-dim", type=int, default=200000)
+    parser.add_argument("--training-device", choices=("auto", "cuda", "cpu", "torch_cpu"), default="auto")
+    parser.add_argument("--irl-krylov-dim", type=int, default=6)
+    parser.add_argument("--irl-krylov-every", type=int, default=10)
+    parser.add_argument("--irl-overlap-eps", type=float, default=1e-7)
+    parser.add_argument("--irl-distill-steps", type=int, default=30)
+    parser.add_argument("--irl-distill-lr", type=float, default=5e-4)
+    parser.add_argument("--irl-distill-grad-clip", type=float, default=10.0)
+    parser.add_argument("--n-cutoff", type=int, default=None)
+    parser.add_argument("--xlim", type=float, default=50.0)
+    parser.add_argument("--n-points", type=int, default=1000)
+    parser.add_argument("--reuse-existing", action="store_true")
+    parser.add_argument("--keep-going", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--h2-cached-qphonon-fallback", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--no-plot", action="store_true")
+    args = parser.parse_args(argv)
+
+    rows = []
+    for data_name in args.data_names:
+        try:
+            print(f"=== {data_name}: hybrid-IRL MKCT-NQS-ELPH benchmark ===", flush=True)
+            rows.append(_run_dataset(data_name, args))
+        except Exception as exc:
+            if not args.keep_going:
+                raise
+            rows.append(
+                {
+                    "data_name": data_name,
+                    "status": "failed",
+                    "error_type": type(exc).__name__,
+                    "error": str(exc),
+                }
+            )
+            print(f"{data_name}: failed ({type(exc).__name__}: {exc})", flush=True)
+
+    result_root = Path(args.result_root)
+    manifest = result_root / "irl_mkct_nqs_elph_spectra_manifest.csv"
+    summary = result_root / "irl_mkct_nqs_elph_spectra_summary.json"
+    _write_manifest(manifest, rows)
+    summary.write_text(json.dumps({"config": vars(args), "rows": rows}, indent=2, sort_keys=True, default=str) + "\n")
+    print(f"Manifest: {manifest}")
+    print(f"Summary: {summary}")
+
+
+if __name__ == "__main__":
+    main()

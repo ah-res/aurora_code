@@ -195,12 +195,18 @@ def main(argv=None):
     parser.add_argument("--exact-init-epochs", type=int, default=0)
     parser.add_argument(
         "--optimizer",
-        choices=("adam", "amsgrad", "sampled-sr"),
+        choices=("adam", "amsgrad", "sampled-sr", "hybrid-irl"),
         default="sampled-sr",
     )
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--sr-damping", type=float, default=1e-3)
     parser.add_argument("--sr-max-update-norm", type=float, default=10.0)
+    parser.add_argument("--irl-krylov-dim", type=int, default=6)
+    parser.add_argument("--irl-krylov-every", type=int, default=10)
+    parser.add_argument("--irl-overlap-eps", type=float, default=1e-7)
+    parser.add_argument("--irl-distill-steps", type=int, default=30)
+    parser.add_argument("--irl-distill-lr", type=float, default=5e-4)
+    parser.add_argument("--irl-distill-grad-clip", type=float, default=10.0)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--hidden-size", default="16")
     parser.add_argument("--samples", type=int, default=None)
@@ -337,6 +343,12 @@ def main(argv=None):
         elph_vmc_torch_compile_mode=args.torch_compile_mode,
         elph_vmc_sr_damping=args.sr_damping,
         elph_vmc_sr_max_update_norm=args.sr_max_update_norm,
+        elph_vmc_irl_krylov_dim=args.irl_krylov_dim,
+        elph_vmc_irl_krylov_every=args.irl_krylov_every,
+        elph_vmc_irl_overlap_eps=args.irl_overlap_eps,
+        elph_vmc_irl_distill_steps=args.irl_distill_steps,
+        elph_vmc_irl_distill_lr=args.irl_distill_lr,
+        elph_vmc_irl_distill_grad_clip=args.irl_distill_grad_clip,
     )
 
     if not args.no_export:
@@ -365,6 +377,12 @@ def main(argv=None):
             vmc_optimizer=args.optimizer,
             vmc_sr_damping=args.sr_damping,
             vmc_sr_max_update_norm=args.sr_max_update_norm,
+            vmc_irl_krylov_dim=args.irl_krylov_dim,
+            vmc_irl_krylov_every=args.irl_krylov_every,
+            vmc_irl_overlap_eps=args.irl_overlap_eps,
+            vmc_irl_distill_steps=args.irl_distill_steps,
+            vmc_irl_distill_lr=args.irl_distill_lr,
+            vmc_irl_distill_grad_clip=args.irl_distill_grad_clip,
             vmc_sampler=args.sampler_mode,
             vmc_sampler_n_walkers=args.sampler_walkers,
             vmc_sampler_burn_in=args.sampler_burn_in,
