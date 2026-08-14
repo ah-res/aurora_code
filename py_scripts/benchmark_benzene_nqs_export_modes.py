@@ -81,6 +81,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--spectral-convergence", type=float, default=1e-3)
     parser.add_argument("--mkct-backend", choices=("scipy", "cupy", "auto"), default="cupy")
     parser.add_argument(
+        "--plot-output",
+        default=None,
+        help=(
+            "Spectrum overlay path. Defaults to "
+            "<result-root>/benzene_nqs_export_modes_spectra.png."
+        ),
+    )
+    parser.add_argument(
         "--skip-full-train",
         action="store_true",
         help=(
@@ -243,6 +251,49 @@ def write_rows(path: Path, rows: list[dict[str, object]]) -> None:
         writer.writerows(rows)
 
 
+def save_overlay_plot(
+    spectra: list[tuple[str, np.ndarray, np.ndarray]],
+    rows: list[dict[str, object]],
+    output_path: Path,
+) -> None:
+    if not spectra:
+        return
+    import matplotlib.pyplot as plt
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig, axis = plt.subplots(figsize=(8.0, 4.8))
+    for label, energy, intensity in spectra:
+        axis.plot(energy, intensity, linewidth=1.4, label=label)
+    axis.set_xlabel("Excitation energy / eV")
+    axis.set_ylabel("Normalized intensity")
+    axis.set_xlim(float(np.min(spectra[0][1])), float(np.max(spectra[0][1])))
+    axis.set_ylim(bottom=0.0)
+    axis.legend(fontsize=8)
+    axis.grid(alpha=0.25)
+    dropped = [
+        f"{row['variant'] or 'full'}: {row['dropped_directions']}"
+        for row in rows
+        if row.get("status") == "ok" and row.get("dropped_directions")
+    ]
+    if dropped:
+        axis.text(
+            0.01,
+            0.99,
+            "Dropped: " + "; ".join(dropped),
+            transform=axis.transAxes,
+            va="top",
+            ha="left",
+            fontsize=7,
+        )
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=200)
+    pdf_path = output_path.with_suffix(".pdf")
+    fig.savefig(pdf_path)
+    plt.close(fig)
+    print(f"Saved spectrum overlay: {output_path}", flush=True)
+    print(f"Saved spectrum overlay PDF: {pdf_path}", flush=True)
+
+
 def main() -> int:
     args = parse_args()
     result_root = Path(args.result_root)
@@ -260,6 +311,11 @@ def main() -> int:
     )
     dataset_dir = Path("molecules") / data_name
     summary_path = result_root / "benzene_nqs_export_modes_summary.csv"
+    plot_output = (
+        Path(args.plot_output)
+        if args.plot_output is not None
+        else result_root / "benzene_nqs_export_modes_spectra.png"
+    )
 
     full_command = [
         args.python_bin,
@@ -323,6 +379,7 @@ def main() -> int:
     ]
 
     rows: list[dict[str, object]] = []
+    spectra: list[tuple[str, np.ndarray, np.ndarray]] = []
     if args.skip_full_train:
         print("Skipping first full retraining stage by request.", flush=True)
         full_elapsed = 0.0
@@ -345,6 +402,7 @@ def main() -> int:
     full_paths = artifact_paths(dataset_dir, data_name, None)
     full_stats = artifact_stats(full_paths)
     full_energy, full_intensity, full_info, full_spectrum_elapsed = spectrum_for(full_paths, args)
+    spectra.append(("full", full_energy, full_intensity))
     rows.append(
         {
             "mode": "full",
@@ -393,6 +451,7 @@ def main() -> int:
             _, intensity, info, spectrum_elapsed = spectrum_for(
                 paths, args, keep_indices=keep_indices
             )
+            spectra.append((variant, full_energy, intensity))
             _, reference_intensity, _, _ = spectrum_for(
                 full_paths, args, keep_indices=keep_indices
             )
@@ -466,6 +525,7 @@ def main() -> int:
     (result_root / "benzene_nqs_export_modes_metadata.json").write_text(
         json.dumps(metadata, indent=2, sort_keys=True)
     )
+    save_overlay_plot(spectra, rows, plot_output)
     print(f"Saved benchmark summary: {summary_path}", flush=True)
     return 0
 
