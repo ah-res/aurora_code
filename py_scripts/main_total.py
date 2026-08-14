@@ -149,6 +149,35 @@ def parse_args():
     parser.add_argument("--nqs-n-samps-max", type=int, default=None)
     parser.add_argument("--nqs-n-unq-samps-min", type=int, default=None)
     parser.add_argument("--nqs-n-unq-samps-max", type=int, default=None)
+    parser.add_argument(
+        "--nqs-export-mode",
+        choices=("full", "sampled"),
+        default="full",
+        help=(
+            "Electronic NQS artifact export mode. 'full' exports the complete "
+            "active sector; 'sampled' exports a projected sampled subspace."
+        ),
+    )
+    parser.add_argument(
+        "--nqs-artifact-variant",
+        default=None,
+        help=(
+            "Optional label for electronic NQS MKCT artifacts. Defaults to "
+            "'sampled' when --nqs-export-mode sampled is used."
+        ),
+    )
+    parser.add_argument(
+        "--nqs-sampled-export-n-samps",
+        type=int,
+        default=None,
+        help="Number of NAQS samples used to build sampled MKCT-NQS artifacts.",
+    )
+    parser.add_argument(
+        "--nqs-sampled-export-unq-max",
+        type=int,
+        default=100000,
+        help="Maximum unique states retained in sampled MKCT-NQS artifacts.",
+    )
 
     parser.add_argument(
         "--phonon-cutoffs",
@@ -441,8 +470,10 @@ def copy_nqs_training_pdfs(result_dir, data_name, run_tag, nqs_dir, info):
     return copied
 
 
-def existing_nqs_artifact(dataset_dir, data_name, suffix, nqs_artifact_name):
-    path = dataset_dir / nqs_artifact_name(data_name, suffix)
+def existing_nqs_artifact(dataset_dir, data_name, suffix, nqs_artifact_name, variant=None):
+    path = dataset_dir / nqs_artifact_name(data_name, suffix, variant=variant)
+    if variant is not None:
+        return path
     if path.is_file():
         return path
     legacy_path = dataset_dir / f"{data_name}_NN_{suffix}"
@@ -451,10 +482,16 @@ def existing_nqs_artifact(dataset_dir, data_name, suffix, nqs_artifact_name):
     return path
 
 
-def nqs_artifacts_ready(dataset_dir, data_name, nqs_artifact_name):
+def nqs_artifacts_ready(dataset_dir, data_name, nqs_artifact_name, variant=None):
     required = {"e_gs_HSC_NOM.npy", "ham_sp.pkl", "dip_sp_XYZ.pkl", "psi0.npy"}
     return all(
-        existing_nqs_artifact(dataset_dir, data_name, suffix, nqs_artifact_name).is_file()
+        existing_nqs_artifact(
+            dataset_dir,
+            data_name,
+            suffix,
+            nqs_artifact_name,
+            variant=variant,
+        ).is_file()
         for suffix in required
     )
 
@@ -769,6 +806,8 @@ def main():
     args.pauli_chunk_size = args.elph_qubit_pauli_chunk_size
     args.pauli_memory_fraction = args.elph_qubit_pauli_memory_fraction
     args.pauli_memory_limit_gb = args.elph_qubit_pauli_memory_limit_gb
+    if args.nqs_export_mode == "sampled" and args.nqs_artifact_variant is None:
+        args.nqs_artifact_variant = "sampled"
     print("Electronic NQS training backend: VMC.")
     print(f"ELPH-NQS training backend: {args.elph_nqs_backend}.")
 
@@ -811,6 +850,13 @@ def main():
         or args.run_mkct_nqs_elph
         or args.run_mkct_nqs_elph_encoded
     )
+    if args.nqs_export_mode == "sampled" and (
+        args.run_mkct_nqs_elph or args.run_mkct_nqs_elph_encoded
+    ):
+        raise ValueError(
+            "--nqs-export-mode sampled is only valid for electronic MKCT-NQS. "
+            "Disable MKCT-NQS-ELPH stages or use --nqs-export-mode full."
+        )
 
     sampling, nqs_output_freq, nqs_lr_lut = resolve_electronic_nqs_hyperparameters(
         args,
@@ -923,6 +969,17 @@ def main():
         "-n_train",
         str(args.nqs_train_epochs),
     ]
+    if args.nqs_export_mode != "full":
+        moments_command.extend(["--nqs-export-mode", args.nqs_export_mode])
+    if args.nqs_artifact_variant is not None:
+        moments_command.extend(["--nqs-artifact-variant", args.nqs_artifact_variant])
+    if args.nqs_sampled_export_n_samps is not None:
+        moments_command.extend(
+            ["--sampled-export-n-samps", str(args.nqs_sampled_export_n_samps)]
+        )
+    moments_command.extend(
+        ["--sampled-export-unq-max", str(args.nqs_sampled_export_unq_max)]
+    )
 
     if needs_electronic_nqs:
         if args.retrain_nqs or not checkpoint.is_file():
@@ -935,7 +992,12 @@ def main():
         else:
             print(f"Using existing NQS checkpoint: {checkpoint}")
 
-        if args.retrain_nqs or not nqs_artifacts_ready(dataset_dir, data_name, nqs_artifact_name):
+        if args.retrain_nqs or not nqs_artifacts_ready(
+            dataset_dir,
+            data_name,
+            nqs_artifact_name,
+            variant=args.nqs_artifact_variant,
+        ):
             print("Running electronic NQS moment/artifact export.")
             print(" ".join(moments_command))
             if not args.dry_run:
@@ -952,7 +1014,13 @@ def main():
 
     electronic_nqs_initial_state = None
     if needs_electronic_nqs:
-        state_path = existing_nqs_artifact(dataset_dir, data_name, "psi0.npy", nqs_artifact_name)
+        state_path = existing_nqs_artifact(
+            dataset_dir,
+            data_name,
+            "psi0.npy",
+            nqs_artifact_name,
+            variant=args.nqs_artifact_variant,
+        )
         if not state_path.is_file():
             raise FileNotFoundError(f"Missing electronic NQS state artifact: {state_path}")
         electronic_nqs_initial_state = np.load(state_path)
@@ -1266,6 +1334,7 @@ def main():
             SAVE=False,
             n_points=args.n_points,
             use_nqs=True,
+            nqs_artifact_variant=args.nqs_artifact_variant,
             cutoff_tolerance=args.spectral_convergence,
             mkct_backend=args.mkct_backend,
         )

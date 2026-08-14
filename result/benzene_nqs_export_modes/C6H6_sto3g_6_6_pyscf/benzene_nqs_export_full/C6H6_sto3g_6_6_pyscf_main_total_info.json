@@ -1,0 +1,9 @@
+{
+  "data_name": "C6H6_sto3g_6_6_pyscf",
+  "structure_name": "C6H6",
+  "basis": "sto-3g",
+  "active_electrons": 6,
+  "active_orbitals": 6,
+  "sector_dimension": 400,
+  "elph_info": {}
+}

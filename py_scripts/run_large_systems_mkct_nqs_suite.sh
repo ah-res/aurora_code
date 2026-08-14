@@ -15,6 +15,8 @@ set -euo pipefail
 #     n_unq_samps_max=1e5.
 #   - Electronic NQS lr_lut defaults to 1e-3, matching small-molecule production.
 #   - Electronic NQS training logs every 100 epochs.
+#   - MKCT-NQS artifacts use sampled projected export by default, capped at
+#     MKCT_NQS_EXPORT_UNQ_MAX=100000 unique states.
 #   - PySCF temporary out-of-core files are written under RESULT_ROOT/.tmp,
 #     not /tmp, to avoid small root tmpfs failures on large AO2MO transforms.
 #
@@ -23,6 +25,7 @@ set -euo pipefail
 #   RETRAIN_NQS=0 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_LR_LUT=0.001 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_OUTPUT_FREQ=100 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
+#   MKCT_NQS_EXPORT_UNQ_MAX=50000 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_CAPPED_SAMPLING=1 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_CAPPED_SAMPLING=1 MKCT_NQS_N_SAMPS=10000 MKCT_NQS_N_SAMPS_MAX=100000 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   RESULT_ROOT=result/large_systems_mkct_nqs_retry bash py_scripts/run_large_systems_mkct_nqs_suite.sh

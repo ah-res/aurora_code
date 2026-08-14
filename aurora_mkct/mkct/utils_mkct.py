@@ -105,9 +105,14 @@ def _coupling_n_modes(couplings):
     raise ValueError("couplings must be a 2D matrix or 3D one-body tensor.")
 
 
-def _existing_nqs_artifact(prefix, data_name, suffix):
+def _existing_nqs_artifact(prefix, data_name, suffix, artifact_variant=None):
     """Prefer new _NQS artifact names while keeping old _NN caches readable."""
-    path = os.path.join(os.path.dirname(prefix), nqs_artifact_name(data_name, suffix))
+    path = os.path.join(
+        os.path.dirname(prefix),
+        nqs_artifact_name(data_name, suffix, variant=artifact_variant),
+    )
+    if artifact_variant is not None:
+        return path
     if os.path.isfile(path):
         return path
     legacy_path = prefix + "_NN_" + suffix
@@ -218,6 +223,7 @@ def _load_mkct_operators(
     path_root: str = "./molecules",
     use_nqs: bool = False,
     elph_nqs: bool = False,
+    nqs_artifact_variant=None,
     elph_nqs_artifact_variant=None,
 ):
     dataset_dir = os.path.join(path_root, data_name)
@@ -237,8 +243,18 @@ def _load_mkct_operators(
                 artifact_variant=elph_nqs_artifact_variant,
             )
         else:
-            hamiltonian_path = _existing_nqs_artifact(prefix, data_name, "ham_sp.pkl")
-            dipoles_path = _existing_nqs_artifact(prefix, data_name, "dip_sp_XYZ.pkl")
+            hamiltonian_path = _existing_nqs_artifact(
+                prefix,
+                data_name,
+                "ham_sp.pkl",
+                artifact_variant=nqs_artifact_variant,
+            )
+            dipoles_path = _existing_nqs_artifact(
+                prefix,
+                data_name,
+                "dip_sp_XYZ.pkl",
+                artifact_variant=nqs_artifact_variant,
+            )
     else:
         hamiltonian_path = prefix + "_ham_sp.pkl"
         dipoles_path = prefix + "_dip_sp_XYZ.pkl"
@@ -272,6 +288,7 @@ def load_mkct_data(
     path_root: str = "./molecules",
     use_nqs: bool = False,
     elph_nqs: bool = False,
+    nqs_artifact_variant=None,
     elph_nqs_artifact_variant=None,
     ground_backend: str = "cupy",
 ):
@@ -287,6 +304,7 @@ def load_mkct_data(
         path_root=path_root,
         use_nqs=use_nqs,
         elph_nqs=elph_nqs,
+        nqs_artifact_variant=nqs_artifact_variant,
         elph_nqs_artifact_variant=elph_nqs_artifact_variant,
     )
 
@@ -305,9 +323,17 @@ def load_mkct_data(
                 artifact_variant=elph_nqs_artifact_variant,
             )
         else:
-            state_path = _existing_nqs_artifact(prefix, data_name, "psi0.npy")
+            state_path = _existing_nqs_artifact(
+                prefix,
+                data_name,
+                "psi0.npy",
+                artifact_variant=nqs_artifact_variant,
+            )
             energy_path = _existing_nqs_artifact(
-                prefix, data_name, "e_gs_HSC_NOM.npy"
+                prefix,
+                data_name,
+                "e_gs_HSC_NOM.npy",
+                artifact_variant=nqs_artifact_variant,
             )
         for path in (state_path, energy_path):
             if not os.path.isfile(path):
@@ -977,6 +1003,7 @@ def MKCT_AS(
     phonon_cutoffs=1,
     elph_eigsh_tol: float = 1e-6,
     elph_eigsh_maxiter: int | None = 1000,
+    nqs_artifact_variant=None,
     elph_nqs_artifact_variant=None,
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
@@ -1049,6 +1076,7 @@ def MKCT_AS(
             data_name,
             path_root=path_root,
             use_nqs=use_nqs,
+            nqs_artifact_variant=nqs_artifact_variant,
             ground_backend=mkct_backend,
         )
     # CF-MKCT operates in Hartree units; its public grid and broadening use eV.
@@ -1109,6 +1137,8 @@ def MKCT_AS(
         output_tag = _mkct_workflow_tag(use_nqs, electron_phonon_coupling)
         if elph_nqs_artifact_variant is not None and electron_phonon_coupling:
             output_tag = f"{output_tag}_{elph_nqs_artifact_variant}"
+        if nqs_artifact_variant is not None and use_nqs and not electron_phonon_coupling:
+            output_tag = f"{output_tag}_{nqs_artifact_variant}"
         np.save(
             os.path.join(output_dir, f"{data_name}_energy_{output_tag}.npy"),
             x_energy,
@@ -1136,6 +1166,9 @@ def MKCT_AS(
             "workflow": _mkct_workflow_tag(use_nqs, electron_phonon_coupling),
             "elph_nqs_artifact_variant": (
                 elph_nqs_artifact_variant if electron_phonon_coupling else None
+            ),
+            "nqs_artifact_variant": (
+                nqs_artifact_variant if use_nqs and not electron_phonon_coupling else None
             ),
             "elph_eigsh_tol": (
                 float(elph_eigsh_tol) if electron_phonon_coupling else None
