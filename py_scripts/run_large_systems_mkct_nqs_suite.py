@@ -54,6 +54,12 @@ def _replace_flag(command: list[str], enabled_flag: str, disabled_flag: str) -> 
     return [disabled_flag if part == enabled_flag else part for part in command]
 
 
+def _append_option_default(command: list[str], option: str, value: str) -> list[str]:
+    if option in command:
+        return command
+    return [*command, option, str(value)]
+
+
 def _mkct_nqs_only_command(command: list[str]) -> list[str]:
     command = _drop_option_with_value(command, "--naqs-joint-elph-exact-init-epochs")
     for enabled_flag, disabled_flag in (
@@ -65,6 +71,28 @@ def _mkct_nqs_only_command(command: list[str]) -> list[str]:
         ("--run-naqs-joint-elph", "--no-run-naqs-joint-elph"),
     ):
         command = _replace_flag(command, enabled_flag, disabled_flag)
+    # Default to the tutorial/reference-code electronic NQS sampling. The
+    # tutorial does not pass -n_samps* arguments, so main_total falls through to
+    # the original defaults: 1e5 samples, 1e10 max samples, and 1e4..1e5 unique
+    # states. Keep lr_lut at the small-molecule production value, 1e-3.
+    command = _append_option_default(
+        command,
+        "--nqs-lr-lut",
+        os.environ.get("MKCT_NQS_LR_LUT", "0.001"),
+    )
+    # Capped sampling remains opt-in for debugging sampler memory errors.
+    if os.environ.get("MKCT_NQS_CAPPED_SAMPLING", "0") == "1":
+        for option, env_name, default in (
+            ("--nqs-n-samps", "MKCT_NQS_N_SAMPS", "5000"),
+            ("--nqs-n-samps-max", "MKCT_NQS_N_SAMPS_MAX", "50000"),
+            ("--nqs-n-unq-samps-min", "MKCT_NQS_N_UNQ_SAMPS_MIN", "1000"),
+            ("--nqs-n-unq-samps-max", "MKCT_NQS_N_UNQ_SAMPS_MAX", "5000"),
+        ):
+            command = _append_option_default(
+                command,
+                option,
+                os.environ.get(env_name, default),
+            )
     return command
 
 

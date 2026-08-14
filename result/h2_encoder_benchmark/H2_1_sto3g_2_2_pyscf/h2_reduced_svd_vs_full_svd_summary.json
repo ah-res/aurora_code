@@ -1,0 +1,111 @@
+{
+  "encoder_build": {
+    "full_svd_elapsed_s": 0.544169604,
+    "reduced_top1_elapsed_s": 0.01482640067115426,
+    "reduced_top2_elapsed_s": 0.01633752416819334,
+    "top1_indices": [
+      3
+    ],
+    "top1_weights": [
+      0.9692670202062278
+    ],
+    "top2_indices": [
+      0,
+      3
+    ],
+    "top2_weights": [
+      0.030732979793772014,
+      0.9692670202062278
+    ]
+  },
+  "full_svd": {
+    "encoded_N_cutoff": 16,
+    "encoded_dimension": 16,
+    "encoded_ground_energy": -1.2806126926899934,
+    "encoded_peak_ev": 27.177177177177178,
+    "encoded_peak_intensity": 1.0,
+    "timings": {
+      "ELPH encoder optimization": 0.544169604,
+      "FCI spectrum": 0.209104522,
+      "MKCT spectrum": 0.001717569,
+      "MKCT-ELPH-QUBIT total": 0.371901124,
+      "MKCT-ELPH-QUBIT-ENC total": 0.374894707,
+      "molecular data": 0.003740673
+    },
+    "vs_full_svd_encoded": {
+      "l1_trapezoid": 0.0,
+      "max_abs": 0.0,
+      "mean_abs": 0.0,
+      "rmse": 0.0,
+      "signed_area_trapezoid": 0.0
+    },
+    "vs_unencoded_exact": {
+      "l1_trapezoid": 0.2494405541982131,
+      "max_abs": 1.0,
+      "mean_abs": 0.004983822272880301,
+      "rmse": 0.06127743120574177,
+      "signed_area_trapezoid": -0.07736003158252552
+    }
+  },
+  "reduced_top1": {
+    "encoded_N_cutoff": 16,
+    "encoded_dimension": 16,
+    "encoded_ground_energy": -1.2806024755320704,
+    "encoded_peak_ev": 26.826826826826824,
+    "encoded_peak_intensity": 1.0,
+    "timings": {
+      "FCI spectrum": 0.204425325,
+      "MKCT spectrum": 0.001684993,
+      "MKCT-ELPH-QUBIT total": 0.382706184,
+      "MKCT-ELPH-QUBIT-ENC total": 0.385169934,
+      "molecular data": 0.003600911
+    },
+    "vs_full_svd_encoded": {
+      "l1_trapezoid": 0.14515125801446577,
+      "max_abs": 1.0,
+      "mean_abs": 0.002900122135129031,
+      "rmse": 0.04894458421304328,
+      "signed_area_trapezoid": -0.042669827225700424
+    },
+    "vs_unencoded_exact": {
+      "l1_trapezoid": 0.221071183149339,
+      "max_abs": 1.0,
+      "mean_abs": 0.004417002239323793,
+      "rmse": 0.060180614897717366,
+      "signed_area_trapezoid": -0.12002985880822596
+    }
+  },
+  "reduced_top2": {
+    "encoded_N_cutoff": 16,
+    "encoded_dimension": 16,
+    "encoded_ground_energy": -1.2806126926899928,
+    "encoded_peak_ev": 27.127127127127128,
+    "encoded_peak_intensity": 1.0,
+    "timings": {
+      "FCI spectrum": 0.20540694,
+      "MKCT spectrum": 0.001730567,
+      "MKCT-ELPH-QUBIT total": 0.37269774,
+      "MKCT-ELPH-QUBIT-ENC total": 0.381459443,
+      "molecular data": 0.003661911
+    },
+    "vs_full_svd_encoded": {
+      "l1_trapezoid": 0.175147630094862,
+      "max_abs": 1.0,
+      "mean_abs": 0.0034994496492953124,
+      "rmse": 0.052477363928892636,
+      "signed_area_trapezoid": -0.012673455145304192
+    },
+    "vs_unencoded_exact": {
+      "l1_trapezoid": 0.25225272561585754,
+      "max_abs": 1.0,
+      "mean_abs": 0.005040009457804798,
+      "rmse": 0.06309891658572502,
+      "signed_area_trapezoid": -0.09003348672782974
+    }
+  },
+  "unencoded_reference": {
+    "dimension": 32,
+    "ground_energy": -1.2806126926899934,
+    "peak_ev": 26.976976976976978
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "data_name": "H2_1_sto3g_2_2_pyscf",
+  "determinant_order": [
+    3,
+    0,
+    2,
+    1
+  ],
+  "electronic_ground_energy": -1.1011503302326178,
+  "ground_amplitudes_abs": [
+    0.17530824222999902,
+    0.0,
+    0.0,
+    0.9845135957447352
+  ],
+  "selected_cutoffs": [
+    7
+  ],
+  "selected_modes": [
+    0
+  ],
+  "top1": {
+    "converged": true,
+    "encoder_elapsed_s": 0.01482640067115426,
+    "encoder_path": "result/h2_encoder_benchmark/H2_1_sto3g_2_2_pyscf/h2_reduced_svd_top1_encoder/H2_1_sto3g_2_2_pyscf_reduced_svd_top1_encoders_f8_r4.npz",
+    "energy": -1.2562424040804379,
+    "final_svd_discarded_weight_max": 2.220446049250313e-16,
+    "indices": [
+      3
+    ],
+    "n_macroiterations": 2,
+    "weights": [
+      0.9692670202062278
+    ]
+  },
+  "top2": {
+    "converged": true,
+    "encoder_elapsed_s": 0.01633752416819334,
+    "encoder_path": "result/h2_encoder_benchmark/H2_1_sto3g_2_2_pyscf/h2_reduced_svd_top2_encoder/H2_1_sto3g_2_2_pyscf_reduced_svd_top2_encoders_f8_r4.npz",
+    "energy": -1.2806126926899932,
+    "final_svd_discarded_weight_max": 0.0,
+    "indices": [
+      0,
+      3
+    ],
+    "n_macroiterations": 2,
+    "weights": [
+      0.030732979793772014,
+      0.9692670202062278
+    ]
+  }
+}

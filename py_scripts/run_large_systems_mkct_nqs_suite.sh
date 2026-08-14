@@ -9,10 +9,17 @@ set -euo pipefail
 #   - Runs electronic MKCT-NQS spectra only.
 #   - Exact MKCT, all ELPH stages, and NAQS joint-correction ELPH are disabled.
 #   - Electronic NQS is retrained by default; set RETRAIN_NQS=0 to reuse caches.
+#   - Electronic NQS sampling defaults to the original reference-code values:
+#     n_samps=1e5, n_samps_max=1e10, n_unq_samps_min=1e4,
+#     n_unq_samps_max=1e5.
+#   - Electronic NQS lr_lut defaults to 1e-3, matching small-molecule production.
 #
 # Common overrides:
 #   NQS_PROFILES=adaptive bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   RETRAIN_NQS=0 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
+#   MKCT_NQS_LR_LUT=0.001 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
+#   MKCT_NQS_CAPPED_SAMPLING=1 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
+#   MKCT_NQS_CAPPED_SAMPLING=1 MKCT_NQS_N_SAMPS=10000 MKCT_NQS_N_SAMPS_MAX=100000 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   RESULT_ROOT=result/large_systems_mkct_nqs_retry bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

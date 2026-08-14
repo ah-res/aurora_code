@@ -1,0 +1,86 @@
+{
+  "displaced_enc_peak": {
+    "energy_ev": 19.76976976976977,
+    "intensity": 1.0
+  },
+  "displaced_encoded_vs_unencoded": {
+    "l1_trapezoid": 0.24325001728062728,
+    "max_abs": 1.0,
+    "mean_abs": 0.004860135345266932,
+    "rmse": 0.061292507581032114,
+    "signed_area_trapezoid": -0.09929113112458998
+  },
+  "displaced_ground": {
+    "MKCT-ELPH-QUBIT": {
+      "N_cutoff": 32,
+      "build_elapsed_s": 0.039142757188528776,
+      "dimension": 32,
+      "ground_elapsed_s": 0.01126057282090187,
+      "ground_energy": -1.2806126926899934
+    },
+    "MKCT-ELPH-QUBIT-ENC": {
+      "N_cutoff": 16,
+      "build_elapsed_s": 0.05098808743059635,
+      "dimension": 16,
+      "ground_elapsed_s": 0.00027966592460870743,
+      "ground_energy": -1.076751710490722
+    }
+  },
+  "displaced_timings": {
+    "FCI spectrum": 0.211702192,
+    "MKCT spectrum": 0.00165368,
+    "MKCT-ELPH-QUBIT total": 0.386643897,
+    "MKCT-ELPH-QUBIT-ENC total": 0.394135409,
+    "molecular data": 0.00361534
+  },
+  "displaced_unenc_peak": {
+    "energy_ev": 26.976976976976978,
+    "intensity": 1.0
+  },
+  "encoded_displaced_vs_svd": {
+    "l1_trapezoid": 0.16588998569810176,
+    "max_abs": 1.0,
+    "mean_abs": 0.003314481914248079,
+    "rmse": 0.05028766792761045,
+    "signed_area_trapezoid": -0.021931099542064444
+  },
+  "svd_enc_peak": {
+    "energy_ev": 27.177177177177178,
+    "intensity": 1.0
+  },
+  "svd_encoded_vs_unencoded": {
+    "l1_trapezoid": 0.2494405541982131,
+    "max_abs": 1.0,
+    "mean_abs": 0.004983822272880301,
+    "rmse": 0.06127743120574177,
+    "signed_area_trapezoid": -0.07736003158252552
+  },
+  "svd_ground": {
+    "MKCT-ELPH-QUBIT": {
+      "N_cutoff": 32,
+      "build_elapsed_s": 0.040451438166201115,
+      "dimension": 32,
+      "ground_elapsed_s": 0.0003620539791882038,
+      "ground_energy": -1.2806126926899934
+    },
+    "MKCT-ELPH-QUBIT-ENC": {
+      "N_cutoff": 16,
+      "build_elapsed_s": 0.03999847685918212,
+      "dimension": 16,
+      "ground_elapsed_s": 0.00026042480021715164,
+      "ground_energy": -1.2806126926899934
+    }
+  },
+  "svd_timings": {
+    "ELPH encoder optimization": 0.544169604,
+    "FCI spectrum": 0.209104522,
+    "MKCT spectrum": 0.001717569,
+    "MKCT-ELPH-QUBIT total": 0.371901124,
+    "MKCT-ELPH-QUBIT-ENC total": 0.374894707,
+    "molecular data": 0.003740673
+  },
+  "svd_unenc_peak": {
+    "energy_ev": 26.976976976976978,
+    "intensity": 1.0
+  }
+}
