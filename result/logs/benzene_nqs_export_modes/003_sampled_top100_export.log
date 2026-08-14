@@ -1,4 +1,4 @@
-Started: 2026-08-14T17:34:42+0800
+Started: 2026-08-14T17:40:57+0800
 Working directory: /data/aurora
 Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run_moments -c --export-only --nqs-export-mode sampled --nqs-artifact-variant sampled_top100 --sampled-export-n-samps 100000 --sampled-export-unq-max 100 -NOM 0 -device cupy -o data/C6H6_sto3g_6_6_pyscf -m molecules/C6H6_sto3g_6_6_pyscf -single_phase -n 1 -output_freq 100 -save_freq -1 -n_samps 100000 -n_samps_max 100000 -n_unq_samps_min 100 -n_unq_samps_max 100000 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 0
 
@@ -245,10 +245,10 @@ phase_layers.0.layers.1.0.bias : 4
 Loading checkpoint data/C6H6_sto3g_6_6_pyscf/energy_optimizer_sto3g_6_6_NQS.pth....Loaded NAQSComplex wavefunction from data/C6H6_sto3g_6_6_pyscf/energy_optimizer_sto3g_6_6_NQS_naqs.pth.
 done.
 Sampling projected CF-MKCT NQS export subspace: n_samps=100000, max_unique=100.
-Sampled projected CF-MKCT NQS export dimension: 17.
-CF-MKCT NQS export energy: (-227.94178528260798+0j)
-Removed elastic dipole expectations: [216.51560993+3.55271368e-15j -90.03304757-1.77635684e-15j
+Sampled projected CF-MKCT NQS export dimension: 20.
+CF-MKCT NQS export energy: (-227.9422517640874+0j)
+Removed elastic dipole expectations: [216.51563107+7.10542736e-15j -90.03305641+0.00000000e+00j
    0.        +0.00000000e+00j]
 Skipping KPM correlation moments; exporting CF-MKCT operator and state artifacts only.
 
-Finished: 2026-08-14T17:34:48+0800
+Finished: 2026-08-14T17:41:04+0800
