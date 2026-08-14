@@ -19,7 +19,7 @@
     "elph_qubit_pauli_materializer": "direct",
     "elph_qubit_pauli_memory_fraction": 0.1,
     "elph_qubit_pauli_memory_limit_gb": 8.0,
-    "elph_vmc_exact_init_epochs": 1000,
+    "elph_vmc_exact_init_epochs": 0,
     "elph_vmc_max_export_dim": 1000000000,
     "elph_vmc_optimizer": "adam",
     "elph_vmc_output_freq": 50,
@@ -49,20 +49,20 @@
     "python_bin": "/home/ubuntu/miniconda3/envs/mkct/bin/python",
     "result_root": "result/large_systems",
     "retrain_elph_nqs": true,
-    "retrain_nqs": true,
+    "retrain_nqs": false,
     "run_label_prefix": "large_systems_pi_retrain",
     "run_naqs_joint_elph": false,
     "spectral_convergence": 0.001,
     "xlim": 50.0
   },
-  "created_at": "2026-08-13T16:28:09+0800",
+  "created_at": "2026-08-14T10:58:35+0800",
   "jobs": 8,
   "molecules": [
     {
       "active_electrons": 10,
       "active_orbitals": 10,
       "h2_chain": false,
-      "hr_cutoff": 0.1,
+      "hr_cutoff": 0.2,
       "name": "C10H8",
       "run_fci": false
     },
@@ -70,7 +70,7 @@
       "active_electrons": 14,
       "active_orbitals": 14,
       "h2_chain": false,
-      "hr_cutoff": 0.1,
+      "hr_cutoff": 0.2,
       "name": "C14H10",
       "run_fci": false
     },
@@ -78,7 +78,7 @@
       "active_electrons": 14,
       "active_orbitals": 14,
       "h2_chain": false,
-      "hr_cutoff": 0.1,
+      "hr_cutoff": 0.2,
       "name": "C14H10_2",
       "run_fci": false
     },
@@ -86,7 +86,7 @@
       "active_electrons": 14,
       "active_orbitals": 14,
       "h2_chain": false,
-      "hr_cutoff": 0.1,
+      "hr_cutoff": 0.2,
       "name": "xanthone",
       "run_fci": false
     }

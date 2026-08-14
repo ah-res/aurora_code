@@ -1,31 +1,11 @@
-Started: 2026-08-13T16:28:09+0800
+Started: 2026-08-14T10:58:35+0800
 Working directory: /data/aurora
 Run label: large_systems_pi_retrain_C10H8_10e_10o_old
-Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u py_scripts/main_total.py --mol-name C10H8 --basis sto-3g --active-electrons 10 --active-orbitals 10 --backend pyscf --result-root result/large_systems --run-label large_systems_pi_retrain_C10H8_10e_10o_old --xlim 50.0 --n-points 1000 --spectral-convergence 0.001 --run-mkct --run-mkct-nqs --run-mkct-elph-qubit --run-mkct-elph-qubit-encoded --run-mkct-nqs-elph --run-mkct-nqs-elph-encoded --no-run-naqs-joint-elph --no-molecule-aware-nqs --retrain-nqs --retrain-elph-nqs --nqs-device cuda --nqs-moments-device cupy --elph-vmc-training-device cuda --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --nqs-lr-lut 0.001 --nqs-save-freq -1 --n-layer 1 --n-hid 64 --n-layer-phase 1 --n-hid-phase 128 --phonon-cutoffs 7 --mkct-backend cupy --elph-mode-hr-cutoff 0.1 --elph-coupling-model diagonal --elph-qubit-mkct-cutoff 70 --elph-qubit-ground-backend cupy --elph-qubit-pauli-materializer direct --elph-qubit-pauli-chunk-size auto --elph-qubit-pauli-memory-fraction 0.1 --elph-qubit-pauli-memory-limit-gb 8.0 --encoded-full-phonon-levels 8 --encoded-phonon-levels 4 --elph-encoder-strategy svd --elph-encoder-backend cupy --elph-encoder-macroiterations 50 --elph-nqs-backend vmc --elph-nqs-qubit-phonons --elph-nqs-hidden-size 16 --elph-nqs-train-epochs 3000 --elph-vmc-train-epochs 3000 --elph-vmc-exact-init-epochs 1000 --elph-nqs-lr 0.001 --elph-nqs-seed 0 --elph-vmc-optimizer adam --elph-vmc-output-freq 50 --elph-vmc-max-export-dim 1000000000 --elph-nqs-max-enumerated-dim 1000000000 --elph-vmc-phonon-parameterization modewise
+Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u py_scripts/main_total.py --mol-name C10H8 --basis sto-3g --active-electrons 10 --active-orbitals 10 --backend pyscf --result-root result/large_systems --run-label large_systems_pi_retrain_C10H8_10e_10o_old --xlim 50.0 --n-points 1000 --spectral-convergence 0.001 --no-run-mkct --run-mkct-nqs --no-run-mkct-elph-qubit --no-run-mkct-elph-qubit-encoded --no-run-mkct-nqs-elph --run-mkct-nqs-elph-encoded --no-run-naqs-joint-elph --no-molecule-aware-nqs --no-retrain-nqs --retrain-elph-nqs --nqs-device cuda --nqs-moments-device cupy --elph-vmc-training-device cuda --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --nqs-lr-lut 0.001 --nqs-save-freq -1 --n-layer 1 --n-hid 64 --n-layer-phase 1 --n-hid-phase 128 --phonon-cutoffs 7 --mkct-backend cupy --elph-mode-hr-cutoff 0.2 --elph-coupling-model diagonal --elph-qubit-mkct-cutoff 70 --elph-qubit-ground-backend cupy --elph-qubit-pauli-materializer direct --elph-qubit-pauli-chunk-size auto --elph-qubit-pauli-memory-fraction 0.1 --elph-qubit-pauli-memory-limit-gb 8.0 --encoded-full-phonon-levels 8 --encoded-phonon-levels 4 --elph-encoder-strategy svd --elph-encoder-backend cupy --elph-encoder-macroiterations 50 --elph-nqs-backend vmc --elph-nqs-qubit-phonons --elph-nqs-hidden-size 16 --elph-nqs-train-epochs 3000 --elph-vmc-train-epochs 3000 --elph-vmc-exact-init-epochs 0 --elph-nqs-lr 0.001 --elph-nqs-seed 0 --elph-vmc-optimizer adam --elph-vmc-output-freq 50 --elph-vmc-max-export-dim 1000000000 --elph-nqs-max-enumerated-dim 1000000000 --elph-vmc-phonon-parameterization modewise
 
-Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13.initialize()
-Traceback (most recent call last):
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
-    plugin_module.initialize()
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 373, in initialize
-    c_api = xb.register_plugin(
-            ^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 637, in register_plugin
-    c_api = xla_client.load_pjrt_plugin_dynamically(plugin_name, library_path)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jaxlib/xla_client.py", line 115, in load_pjrt_plugin_dynamically
-    return _xla.load_pjrt_plugin(plugin_name, library_path, c_api=None)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-jax.errors.JaxRuntimeError: ALREADY_EXISTS: PJRT_Api already exists for device type cuda
-/data/aurora/aurora_mkct/chem/_pyscf_molecular_data.py:74: SyntaxWarning: invalid escape sequence '\i'
-  h[p,q,r,s]=\int \phi_p(x)* \phi_q(y)* V_{elec-elec} \phi_r(y) \phi_s(x) dxdy
 main_total workflow order:
-  a. MKCT
   b. MKCT-NQS
-  c. exact qubit MKCT-ELPH with phonon encoding
-  d. exact qubit MKCT-ELPH
   e. MKCT-NQS-ELPH from the trained electronic NQS with phonon encoding
-  f. MKCT-NQS-ELPH from the trained electronic NQS
 Resolved Torch training devices: electronic_nqs=cuda, elph_vmc=cuda.
 Resolved KPM moment backend: electronic_nqs_moments=cupy.
 Electronic NQS training backend: VMC.
@@ -45,924 +25,142 @@ Using optimized geometry from pyscf_standard/gpu4pyscf_opt_freq/C10H8_init/optim
               with Vibronic Augmentation
     
 Electronic NQS molecule-aware hyperparameters: enabled=False, n_samps=100000, n_samps_max=10000000000, n_unq_samps_min=10000, n_unq_samps_max=100000, output_freq=25, lr_lut=0.001
-Running electronic NQS training.
-/home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run -device cuda -o data/C10H8_sto3g_10_10_pyscf -m molecules/C10H8_sto3g_10_10_pyscf -single_phase -n 1 -output_freq 25 -save_freq -1 -n_samps 100000 -n_samps_max 10000000000 -n_unq_samps_min 10000 -n_unq_samps_max 100000 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 3000
-Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()
-Traceback (most recent call last):
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
-    plugin_module.initialize()
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax_plugins/xla_cuda12/__init__.py", line 373, in initialize
-    c_api = xb.register_plugin(
-            ^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 637, in register_plugin
-    c_api = xla_client.load_pjrt_plugin_dynamically(plugin_name, library_path)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jaxlib/xla_client.py", line 115, in load_pjrt_plugin_dynamically
-    return _xla.load_pjrt_plugin(plugin_name, library_path, c_api=None)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-jax.errors.JaxRuntimeError: ALREADY_EXISTS: PJRT_Api already exists for device type cuda
-Running experimental script: /data/aurora/aurora_mkct/nqs/_base.py
-Results will be saved to: data/C10H8_sto3g_10_10_pyscf/
-
-script options:
-	molecule_fname : molecules/C10H8_sto3g_10_10_pyscf
-	hamiltonian_fname : None
-	exp_name : data/C10H8_sto3g_10_10_pyscf
-	num_experiments : 1
-	load (pre_trained model) : None
-	continue_experiment : False
-	qubit_ordering : -1
-	lr : 0.001
-	lr_lut : 0.001
-	n_samps : 100000
-	n_samps_max : 10000000000
-	n_unq_samps_max : 100000
-	n_unq_samps_min : 10000
-	weight_by_psi : False
-	no_mask_psi : False
-	full_mask_psi : False
-	n_train : 3000
-	training_stages : None
-	reset_optimizer_between_stages : False
-	n_pretrain : 0
-	n_lut : 0
-	n_hid : 64
-	n_layer : 1
-	n_hid_phase : 128
-	n_layer_phase : 1
-	output_freq : 25
-	save_freq : -1
-	comb_amp_phase : False
-	no_amp_sym : False
-	phase_sym : False
-	single_phase : True
-	loadH : False
-	overwriteH : False
-	presolveH : False
-	n_excitations_max : -1
-	no_restrictedH : False
-	reset_optimizer : False
-	device : cuda
-	post_training_summary : True
-	verbose : False
-	seed : 111
-
-
-------------------------------------------
-	Setting global seed using 111.
-------------------------------------------
-
-Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5...done.
-Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_qubit_hamiltonian.pkl...done.
-molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5 has:
-	Hartree-Fock energy of -378.68684962366507 Hartree.
-	MP2 energy of None Hartree.
-	CCSD energy of -378.810387147213 Hartree.
-	CCSD(T) energy of -378.8125187696428 Hartree.
-	FCI energy of None Hartree.
-
-Hamiltonian for molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5 has:
-	18 qubits (orbitals), with 10 electrons (5/5 alpha/beta).
-Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_qubit_dipole_series.pkl...done.
-
-Running experiment 1/1
-
---- Initialising Hilbert ---
-
-Initialised Hilbert space with N=20, and 63504 physically valid configurations.
-
---- Initialising NAQSComplex ---
-
-model device : cuda, out device : cpu
-	ComplexAutoregressiveMachine1D_OrbitalNade configured for 10 total electrons ([5]/[5] spin up/down).
-Configuring spin symettries:
-	--> use for amplitude = True
-	--> use for phase = False
-GPU found : model --> cuda...model prepared.
-self.qubit2model_permutation (overwritten) : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
-         0,  1])
-self.model2qubit_permutation (overwritten) : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
-         0,  1])
-self.state2model_permutation_shell : tensor([9, 8, 7, 6, 5, 4, 3, 2, 1, 0])
-self.model2state_permutation_shell : tensor([9, 8, 7, 6, 5, 4, 3, 2, 1, 0])
-NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
-
----Preparing Optimizer---
-
-	pre-processing Hamiltonian terms and coupling lookups...
-	Pauli Hamiltonian has K=6899 terms:
-		--> there are 1184 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 1952 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Pauli dipole_0_1 has K=165 terms:
-		--> there are 73 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 93 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Pauli dipole_0_2 has K=165 terms:
-		--> there are 73 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 93 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Pauli dipole_0_3 has K=36 terms:
-		--> there are 18 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Resetting optimizer...done.
-
----System summary---
-
-Size of restricted subspace : 63504.
-Qubit ordering in model : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
-         0,  1])
-
-ComplexAutoregressiveMachine1D_OrbitalNade(
-  (amp_layers): ModuleList(
-    (0): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=1, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (1): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=2, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (2): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=4, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (3): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=6, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (4): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=8, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (5): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=10, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (6): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=12, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (7): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=14, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (8): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=16, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (9): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=18, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-  )
-  (phase_layers): ModuleList(
-    (0): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=18, out_features=128, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=128, out_features=4, bias=True)
-        )
-      )
-    )
-  )
-  (amplitude_activation): SoftmaxLogProbAmps()
-)
-
----modules : parameters---
-
-amp_layers.0.layers.0.0.weight : 64
-amp_layers.0.layers.0.0.bias : 64
-amp_layers.0.layers.1.0.weight : 320
-amp_layers.0.layers.1.0.bias : 5
-amp_layers.1.layers.0.0.weight : 128
-amp_layers.1.layers.0.0.bias : 64
-amp_layers.1.layers.1.0.weight : 320
-amp_layers.1.layers.1.0.bias : 5
-amp_layers.2.layers.0.0.weight : 256
-amp_layers.2.layers.0.0.bias : 64
-amp_layers.2.layers.1.0.weight : 320
-amp_layers.2.layers.1.0.bias : 5
-amp_layers.3.layers.0.0.weight : 384
-amp_layers.3.layers.0.0.bias : 64
-amp_layers.3.layers.1.0.weight : 320
-amp_layers.3.layers.1.0.bias : 5
-amp_layers.4.layers.0.0.weight : 512
-amp_layers.4.layers.0.0.bias : 64
-amp_layers.4.layers.1.0.weight : 320
-amp_layers.4.layers.1.0.bias : 5
-amp_layers.5.layers.0.0.weight : 640
-amp_layers.5.layers.0.0.bias : 64
-amp_layers.5.layers.1.0.weight : 320
-amp_layers.5.layers.1.0.bias : 5
-amp_layers.6.layers.0.0.weight : 768
-amp_layers.6.layers.0.0.bias : 64
-amp_layers.6.layers.1.0.weight : 320
-amp_layers.6.layers.1.0.bias : 5
-amp_layers.7.layers.0.0.weight : 896
-amp_layers.7.layers.0.0.bias : 64
-amp_layers.7.layers.1.0.weight : 320
-amp_layers.7.layers.1.0.bias : 5
-amp_layers.8.layers.0.0.weight : 1024
-amp_layers.8.layers.0.0.bias : 64
-amp_layers.8.layers.1.0.weight : 320
-amp_layers.8.layers.1.0.bias : 5
-amp_layers.9.layers.0.0.weight : 1152
-amp_layers.9.layers.0.0.bias : 64
-amp_layers.9.layers.1.0.weight : 320
-amp_layers.9.layers.1.0.bias : 5
-phase_layers.0.layers.0.0.weight : 2304
-phase_layers.0.layers.0.0.bias : 128
-phase_layers.0.layers.1.0.weight : 512
-phase_layers.0.layers.1.0.bias : 4
-
---> Total trainable params: 12662
-
-
-----------Pre-training NAQS.----------
-
-Pre-flattening NAQS amplitudes...using 1 batch(es) of size of at most 550000.
-done.
-Saving checkpoint data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS.pth....directory already exists:  data/C10H8_sto3g_10_10_pyscf
-directory already exists:  data/C10H8_sto3g_10_10_pyscf
-Saved NAQSComplex wavefunction model to data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS_naqs.pth.
-done.
-
-----------Training NAQS----------
-
-Training NAQS energy.  Samples will be weighted by their frequency.
-Saving checkpoint data/C10H8_sto3g_10_10_pyscf/data/C10H8_sto3g_10_10_pyscf/opt_0steps_NQS.pth....directory already exists:  data/C10H8_sto3g_10_10_pyscf/data/C10H8_sto3g_10_10_pyscf
-directory already exists:  data/C10H8_sto3g_10_10_pyscf/data/C10H8_sto3g_10_10_pyscf
-Saved NAQSComplex wavefunction model to data/C10H8_sto3g_10_10_pyscf/data/C10H8_sto3g_10_10_pyscf/opt_0steps_NQS_naqs.pth.
-done.
-Epoch 1 (1 SGD steps with 25.3k samples (12105 unq.) : <E>=N/A, <E_loc>=-376.60480 +/- 0.00000, var(<E_loc>)=0.65896, epoch time=0.05s, total time=1.3s			
-	...9928 unique samples generated --> increasing batch size to 1.0M at epoch 9.
-Epoch 25 (24 SGD steps with 679.0k samples (15749 unq.) : <E>=N/A, <E_loc>=-377.33852 +/- 0.36157, var(<E_loc>)=0.26753, epoch time=0.32s, total time=9.2s			
-	...9970 unique samples generated --> increasing batch size to 10.0M at epoch 33.
-Epoch 50 (25 SGD steps with 9.2M samples (13157 unq.) : <E>=N/A, <E_loc>=-378.15336 +/- 0.16433, var(<E_loc>)=0.16206, epoch time=0.25s, total time=15.4s			
-	...9858 unique samples generated --> increasing batch size to 100.0M at epoch 56.
-Epoch 75 (25 SGD steps with 97.0M samples (15216 unq.) : <E>=N/A, <E_loc>=-378.55294 +/- 0.06011, var(<E_loc>)=0.07637, epoch time=0.26s, total time=21.9s			
-Epoch 100 (25 SGD steps with 97.9M samples (10180 unq.) : <E>=N/A, <E_loc>=-378.65122 +/- 0.00993, var(<E_loc>)=0.05219, epoch time=0.21s, total time=27.2s			
-	...9976 unique samples generated --> increasing batch size to 1000.0M at epoch 100.
-Epoch 125 (25 SGD steps with 981.1M samples (20042 unq.) : <E>=N/A, <E_loc>=-378.67041 +/- 0.00293, var(<E_loc>)=0.04412, epoch time=0.29s, total time=34.4s			
-Epoch 150 (25 SGD steps with 982.1M samples (17902 unq.) : <E>=N/A, <E_loc>=-378.67766 +/- 0.00148, var(<E_loc>)=0.04380, epoch time=0.27s, total time=41.1s			
-Epoch 175 (25 SGD steps with 982.7M samples (16515 unq.) : <E>=N/A, <E_loc>=-378.68197 +/- 0.00106, var(<E_loc>)=0.04233, epoch time=0.25s, total time=47.5s			
-Epoch 200 (25 SGD steps with 983.3M samples (15561 unq.) : <E>=N/A, <E_loc>=-378.68536 +/- 0.00092, var(<E_loc>)=0.04637, epoch time=0.24s, total time=53.5s			
-Epoch 225 (25 SGD steps with 984.0M samples (14874 unq.) : <E>=N/A, <E_loc>=-378.68891 +/- 0.00118, var(<E_loc>)=0.04777, epoch time=0.23s, total time=59.2s			
-Epoch 250 (25 SGD steps with 984.1M samples (14498 unq.) : <E>=N/A, <E_loc>=-378.69362 +/- 0.00153, var(<E_loc>)=0.04921, epoch time=0.23s, total time=65.0s			
-Epoch 275 (25 SGD steps with 984.2M samples (14108 unq.) : <E>=N/A, <E_loc>=-378.69840 +/- 0.00130, var(<E_loc>)=0.05429, epoch time=0.24s, total time=71.0s			
-Epoch 300 (25 SGD steps with 983.5M samples (13881 unq.) : <E>=N/A, <E_loc>=-378.70413 +/- 0.00208, var(<E_loc>)=0.05548, epoch time=0.24s, total time=76.9s			
-Epoch 325 (25 SGD steps with 981.9M samples (13934 unq.) : <E>=N/A, <E_loc>=-378.71150 +/- 0.00188, var(<E_loc>)=0.05118, epoch time=0.23s, total time=82.7s			
-Epoch 350 (25 SGD steps with 982.5M samples (13037 unq.) : <E>=N/A, <E_loc>=-378.71536 +/- 0.00067, var(<E_loc>)=0.05078, epoch time=0.23s, total time=88.4s			
-Epoch 375 (25 SGD steps with 983.2M samples (12937 unq.) : <E>=N/A, <E_loc>=-378.71762 +/- 0.00072, var(<E_loc>)=0.05250, epoch time=0.23s, total time=94.0s			
-Epoch 400 (25 SGD steps with 982.1M samples (12713 unq.) : <E>=N/A, <E_loc>=-378.72130 +/- 0.00138, var(<E_loc>)=0.04764, epoch time=0.23s, total time=99.7s			
-Epoch 425 (25 SGD steps with 975.1M samples (12244 unq.) : <E>=N/A, <E_loc>=-378.72784 +/- 0.00268, var(<E_loc>)=0.04270, epoch time=0.23s, total time=105.4s			
-Epoch 450 (25 SGD steps with 968.2M samples (11124 unq.) : <E>=N/A, <E_loc>=-378.73658 +/- 0.00148, var(<E_loc>)=0.05299, epoch time=0.22s, total time=110.8s			
-Epoch 475 (25 SGD steps with 965.5M samples (10724 unq.) : <E>=N/A, <E_loc>=-378.74057 +/- 0.00117, var(<E_loc>)=0.04009, epoch time=0.21s, total time=116.0s			
-Epoch 500 (25 SGD steps with 963.9M samples (10020 unq.) : <E>=N/A, <E_loc>=-378.74414 +/- 0.00080, var(<E_loc>)=0.04792, epoch time=0.19s, total time=120.8s			
-	...9954 unique samples generated --> increasing batch size to 10000.0M at epoch 503.
-Epoch 525 (25 SGD steps with 9.6B samples (21337 unq.) : <E>=N/A, <E_loc>=-378.74743 +/- 0.00127, var(<E_loc>)=0.03822, epoch time=0.28s, total time=127.9s			
-Epoch 550 (25 SGD steps with 9.2B samples (20201 unq.) : <E>=N/A, <E_loc>=-378.75372 +/- 0.00242, var(<E_loc>)=0.03123, epoch time=0.29s, total time=135.0s			
-Epoch 575 (25 SGD steps with 9.1B samples (17576 unq.) : <E>=N/A, <E_loc>=-378.75952 +/- 0.00091, var(<E_loc>)=0.03039, epoch time=0.27s, total time=141.8s			
-Epoch 600 (25 SGD steps with 9.0B samples (16487 unq.) : <E>=N/A, <E_loc>=-378.76140 +/- 0.00040, var(<E_loc>)=0.02424, epoch time=0.24s, total time=147.8s			
-Epoch 625 (25 SGD steps with 8.7B samples (15817 unq.) : <E>=N/A, <E_loc>=-378.76299 +/- 0.00050, var(<E_loc>)=0.02603, epoch time=0.22s, total time=153.5s			
-Epoch 650 (25 SGD steps with 8.4B samples (14524 unq.) : <E>=N/A, <E_loc>=-378.76453 +/- 0.00048, var(<E_loc>)=0.02052, epoch time=0.23s, total time=159.3s			
-Epoch 675 (25 SGD steps with 7.9B samples (12833 unq.) : <E>=N/A, <E_loc>=-378.76633 +/- 0.00038, var(<E_loc>)=0.01730, epoch time=0.20s, total time=164.2s			
-Epoch 700 (25 SGD steps with 7.5B samples (11775 unq.) : <E>=N/A, <E_loc>=-378.76715 +/- 0.00020, var(<E_loc>)=0.01791, epoch time=0.17s, total time=168.5s			
-Epoch 725 (25 SGD steps with 7.1B samples (11019 unq.) : <E>=N/A, <E_loc>=-378.76799 +/- 0.00032, var(<E_loc>)=0.01355, epoch time=0.14s, total time=172.1s			
-Epoch 750 (25 SGD steps with 6.6B samples (9937 unq.) : <E>=N/A, <E_loc>=-378.76868 +/- 0.00012, var(<E_loc>)=0.01328, epoch time=0.14s, total time=175.7s			
-Epoch 775 (25 SGD steps with 6.3B samples (8816 unq.) : <E>=N/A, <E_loc>=-378.76896 +/- 0.00008, var(<E_loc>)=0.00892, epoch time=0.13s, total time=178.9s			
-Epoch 800 (25 SGD steps with 6.1B samples (8074 unq.) : <E>=N/A, <E_loc>=-378.76914 +/- 0.00009, var(<E_loc>)=0.05723, epoch time=0.12s, total time=181.8s			
-Epoch 825 (25 SGD steps with 5.8B samples (7450 unq.) : <E>=N/A, <E_loc>=-378.76927 +/- 0.00006, var(<E_loc>)=0.00524, epoch time=0.10s, total time=184.4s			
-Epoch 850 (25 SGD steps with 5.7B samples (6951 unq.) : <E>=N/A, <E_loc>=-378.76932 +/- 0.00006, var(<E_loc>)=0.00461, epoch time=0.10s, total time=187.0s			
-Epoch 875 (25 SGD steps with 5.6B samples (6508 unq.) : <E>=N/A, <E_loc>=-378.76942 +/- 0.00008, var(<E_loc>)=0.00398, epoch time=0.10s, total time=189.5s			
-Epoch 900 (25 SGD steps with 5.5B samples (6239 unq.) : <E>=N/A, <E_loc>=-378.76947 +/- 0.00009, var(<E_loc>)=0.00650, epoch time=0.09s, total time=191.9s			
-Epoch 925 (25 SGD steps with 5.4B samples (6014 unq.) : <E>=N/A, <E_loc>=-378.76956 +/- 0.00007, var(<E_loc>)=0.00625, epoch time=0.10s, total time=194.3s			
-Epoch 950 (25 SGD steps with 5.3B samples (5638 unq.) : <E>=N/A, <E_loc>=-378.76959 +/- 0.00008, var(<E_loc>)=0.00557, epoch time=0.09s, total time=196.5s			
-Epoch 975 (25 SGD steps with 5.2B samples (5332 unq.) : <E>=N/A, <E_loc>=-378.76967 +/- 0.00005, var(<E_loc>)=0.01232, epoch time=0.09s, total time=198.7s			
-Epoch 1000 (25 SGD steps with 5.3B samples (5179 unq.) : <E>=N/A, <E_loc>=-378.76971 +/- 0.00008, var(<E_loc>)=0.00877, epoch time=0.08s, total time=200.8s			
-Epoch 1025 (25 SGD steps with 5.2B samples (4990 unq.) : <E>=N/A, <E_loc>=-378.76989 +/- 0.00009, var(<E_loc>)=0.00389, epoch time=0.08s, total time=202.9s			
-Epoch 1050 (25 SGD steps with 5.2B samples (4677 unq.) : <E>=N/A, <E_loc>=-378.77006 +/- 0.00006, var(<E_loc>)=0.00202, epoch time=0.08s, total time=204.9s			
-Epoch 1075 (25 SGD steps with 5.1B samples (4379 unq.) : <E>=N/A, <E_loc>=-378.77015 +/- 0.00007, var(<E_loc>)=0.00426, epoch time=0.08s, total time=207.0s			
-Epoch 1100 (25 SGD steps with 5.0B samples (4153 unq.) : <E>=N/A, <E_loc>=-378.77019 +/- 0.00006, var(<E_loc>)=0.00381, epoch time=0.08s, total time=208.9s			
-Epoch 1125 (25 SGD steps with 5.1B samples (4125 unq.) : <E>=N/A, <E_loc>=-378.77034 +/- 0.00011, var(<E_loc>)=0.00341, epoch time=0.07s, total time=210.7s			
-Epoch 1150 (25 SGD steps with 5.2B samples (3870 unq.) : <E>=N/A, <E_loc>=-378.77055 +/- 0.00007, var(<E_loc>)=0.00263, epoch time=0.08s, total time=212.8s			
-Epoch 1175 (25 SGD steps with 5.3B samples (3745 unq.) : <E>=N/A, <E_loc>=-378.77066 +/- 0.00008, var(<E_loc>)=0.00197, epoch time=0.07s, total time=214.5s			
-Epoch 1200 (25 SGD steps with 5.4B samples (3588 unq.) : <E>=N/A, <E_loc>=-378.77068 +/- 0.00008, var(<E_loc>)=0.00229, epoch time=0.07s, total time=216.3s			
-Epoch 1225 (25 SGD steps with 5.4B samples (3511 unq.) : <E>=N/A, <E_loc>=-378.77072 +/- 0.00007, var(<E_loc>)=0.00229, epoch time=0.07s, total time=218.0s			
-Epoch 1250 (25 SGD steps with 5.3B samples (3659 unq.) : <E>=N/A, <E_loc>=-378.77080 +/- 0.00006, var(<E_loc>)=0.00181, epoch time=0.08s, total time=220.1s			
-Epoch 1275 (25 SGD steps with 5.1B samples (3526 unq.) : <E>=N/A, <E_loc>=-378.77093 +/- 0.00006, var(<E_loc>)=0.00153, epoch time=0.07s, total time=221.8s			
-Epoch 1300 (25 SGD steps with 4.7B samples (3264 unq.) : <E>=N/A, <E_loc>=-378.77140 +/- 0.00020, var(<E_loc>)=0.00516, epoch time=0.08s, total time=223.8s			
-Epoch 1325 (25 SGD steps with 4.8B samples (3081 unq.) : <E>=N/A, <E_loc>=-378.77167 +/- 0.00005, var(<E_loc>)=0.00091, epoch time=0.08s, total time=225.7s			
-Epoch 1350 (25 SGD steps with 4.9B samples (3003 unq.) : <E>=N/A, <E_loc>=-378.77173 +/- 0.00006, var(<E_loc>)=0.00148, epoch time=0.07s, total time=227.5s			
-Epoch 1375 (25 SGD steps with 4.7B samples (2854 unq.) : <E>=N/A, <E_loc>=-378.77178 +/- 0.00005, var(<E_loc>)=0.00209, epoch time=0.07s, total time=229.2s			
-Epoch 1400 (25 SGD steps with 4.8B samples (2776 unq.) : <E>=N/A, <E_loc>=-378.77177 +/- 0.00007, var(<E_loc>)=0.00107, epoch time=0.07s, total time=231.0s			
-Epoch 1425 (25 SGD steps with 5.2B samples (2740 unq.) : <E>=N/A, <E_loc>=-378.77183 +/- 0.00007, var(<E_loc>)=0.00114, epoch time=0.07s, total time=232.8s			
-Epoch 1450 (25 SGD steps with 5.5B samples (2739 unq.) : <E>=N/A, <E_loc>=-378.77188 +/- 0.00007, var(<E_loc>)=0.00087, epoch time=0.07s, total time=234.6s			
-Epoch 1475 (25 SGD steps with 5.6B samples (2646 unq.) : <E>=N/A, <E_loc>=-378.77193 +/- 0.00005, var(<E_loc>)=0.00149, epoch time=0.07s, total time=236.3s			
-Epoch 1500 (25 SGD steps with 5.6B samples (2625 unq.) : <E>=N/A, <E_loc>=-378.77198 +/- 0.00005, var(<E_loc>)=0.00140, epoch time=0.07s, total time=238.1s			
-Epoch 1525 (25 SGD steps with 5.6B samples (2601 unq.) : <E>=N/A, <E_loc>=-378.77199 +/- 0.00006, var(<E_loc>)=0.00224, epoch time=0.07s, total time=239.9s			
-Epoch 1550 (25 SGD steps with 5.5B samples (2563 unq.) : <E>=N/A, <E_loc>=-378.77204 +/- 0.00005, var(<E_loc>)=0.00100, epoch time=0.07s, total time=241.6s			
-Epoch 1575 (25 SGD steps with 5.5B samples (2489 unq.) : <E>=N/A, <E_loc>=-378.77206 +/- 0.00006, var(<E_loc>)=0.00148, epoch time=0.07s, total time=243.4s			
-Epoch 1600 (25 SGD steps with 5.3B samples (2361 unq.) : <E>=N/A, <E_loc>=-378.77210 +/- 0.00006, var(<E_loc>)=0.00126, epoch time=0.07s, total time=245.1s			
-Epoch 1625 (25 SGD steps with 5.3B samples (2338 unq.) : <E>=N/A, <E_loc>=-378.77208 +/- 0.00004, var(<E_loc>)=0.00137, epoch time=0.07s, total time=246.9s			
-Epoch 1650 (25 SGD steps with 5.3B samples (2230 unq.) : <E>=N/A, <E_loc>=-378.77211 +/- 0.00006, var(<E_loc>)=0.00112, epoch time=0.07s, total time=248.7s			
-Epoch 1675 (25 SGD steps with 5.2B samples (2130 unq.) : <E>=N/A, <E_loc>=-378.77212 +/- 0.00005, var(<E_loc>)=0.00084, epoch time=0.06s, total time=250.3s			
-Epoch 1700 (25 SGD steps with 5.2B samples (2176 unq.) : <E>=N/A, <E_loc>=-378.77214 +/- 0.00005, var(<E_loc>)=0.00110, epoch time=0.06s, total time=251.9s			
-Epoch 1725 (25 SGD steps with 5.1B samples (2070 unq.) : <E>=N/A, <E_loc>=-378.77219 +/- 0.00007, var(<E_loc>)=0.00081, epoch time=0.07s, total time=253.7s			
-Epoch 1750 (25 SGD steps with 4.9B samples (2006 unq.) : <E>=N/A, <E_loc>=-378.77246 +/- 0.00010, var(<E_loc>)=0.00076, epoch time=0.07s, total time=255.5s			
-Epoch 1775 (25 SGD steps with 5.1B samples (1927 unq.) : <E>=N/A, <E_loc>=-378.77257 +/- 0.00004, var(<E_loc>)=0.00203, epoch time=0.06s, total time=257.0s			
-Epoch 1800 (25 SGD steps with 5.3B samples (1930 unq.) : <E>=N/A, <E_loc>=-378.77259 +/- 0.00006, var(<E_loc>)=0.00116, epoch time=0.06s, total time=258.6s			
-Epoch 1825 (25 SGD steps with 5.5B samples (1879 unq.) : <E>=N/A, <E_loc>=-378.77261 +/- 0.00006, var(<E_loc>)=0.00249, epoch time=0.06s, total time=260.1s			
-Epoch 1850 (25 SGD steps with 5.6B samples (1853 unq.) : <E>=N/A, <E_loc>=-378.77262 +/- 0.00007, var(<E_loc>)=0.00073, epoch time=0.07s, total time=261.8s			
-Epoch 1875 (25 SGD steps with 5.7B samples (1844 unq.) : <E>=N/A, <E_loc>=-378.77261 +/- 0.00006, var(<E_loc>)=0.00039, epoch time=0.06s, total time=263.3s			
-Epoch 1900 (25 SGD steps with 5.9B samples (1794 unq.) : <E>=N/A, <E_loc>=-378.77260 +/- 0.00005, var(<E_loc>)=0.00061, epoch time=0.06s, total time=264.9s			
-Epoch 1925 (25 SGD steps with 6.1B samples (1779 unq.) : <E>=N/A, <E_loc>=-378.77264 +/- 0.00005, var(<E_loc>)=0.00063, epoch time=0.06s, total time=266.4s			
-Epoch 1950 (25 SGD steps with 6.2B samples (1801 unq.) : <E>=N/A, <E_loc>=-378.77264 +/- 0.00006, var(<E_loc>)=0.00095, epoch time=0.06s, total time=267.9s			
-Epoch 1975 (25 SGD steps with 6.4B samples (1767 unq.) : <E>=N/A, <E_loc>=-378.77265 +/- 0.00006, var(<E_loc>)=0.00072, epoch time=0.06s, total time=269.5s			
-Epoch 2000 (25 SGD steps with 6.5B samples (1735 unq.) : <E>=N/A, <E_loc>=-378.77265 +/- 0.00005, var(<E_loc>)=0.00057, epoch time=0.06s, total time=270.9s			
-Epoch 2025 (25 SGD steps with 6.7B samples (1697 unq.) : <E>=N/A, <E_loc>=-378.77266 +/- 0.00005, var(<E_loc>)=0.00045, epoch time=0.06s, total time=272.5s			
-Epoch 2050 (25 SGD steps with 6.9B samples (1707 unq.) : <E>=N/A, <E_loc>=-378.77267 +/- 0.00006, var(<E_loc>)=0.00095, epoch time=0.07s, total time=274.2s			
-Epoch 2075 (25 SGD steps with 7.0B samples (1690 unq.) : <E>=N/A, <E_loc>=-378.77270 +/- 0.00006, var(<E_loc>)=0.00057, epoch time=0.07s, total time=275.9s			
-Epoch 2100 (25 SGD steps with 7.1B samples (1664 unq.) : <E>=N/A, <E_loc>=-378.77270 +/- 0.00006, var(<E_loc>)=0.00084, epoch time=0.06s, total time=277.3s			
-Epoch 2125 (25 SGD steps with 7.1B samples (1632 unq.) : <E>=N/A, <E_loc>=-378.77273 +/- 0.00005, var(<E_loc>)=0.00053, epoch time=0.07s, total time=279.1s			
-Epoch 2150 (25 SGD steps with 7.1B samples (1602 unq.) : <E>=N/A, <E_loc>=-378.77273 +/- 0.00005, var(<E_loc>)=0.00040, epoch time=0.06s, total time=280.6s			
-Epoch 2175 (25 SGD steps with 7.2B samples (1579 unq.) : <E>=N/A, <E_loc>=-378.77273 +/- 0.00006, var(<E_loc>)=0.00049, epoch time=0.07s, total time=282.2s			
-Epoch 2200 (25 SGD steps with 7.2B samples (1533 unq.) : <E>=N/A, <E_loc>=-378.77275 +/- 0.00005, var(<E_loc>)=0.00041, epoch time=0.06s, total time=283.8s			
-Epoch 2225 (25 SGD steps with 7.2B samples (1524 unq.) : <E>=N/A, <E_loc>=-378.77278 +/- 0.00006, var(<E_loc>)=0.00051, epoch time=0.06s, total time=285.3s			
-Epoch 2250 (25 SGD steps with 7.2B samples (1499 unq.) : <E>=N/A, <E_loc>=-378.77275 +/- 0.00006, var(<E_loc>)=0.00056, epoch time=0.06s, total time=286.7s			
-Epoch 2275 (25 SGD steps with 7.1B samples (1457 unq.) : <E>=N/A, <E_loc>=-378.77277 +/- 0.00004, var(<E_loc>)=0.00029, epoch time=0.06s, total time=288.3s			
-Epoch 2300 (25 SGD steps with 7.1B samples (1466 unq.) : <E>=N/A, <E_loc>=-378.77275 +/- 0.00005, var(<E_loc>)=0.00046, epoch time=0.06s, total time=289.8s			
-Epoch 2325 (25 SGD steps with 7.2B samples (1437 unq.) : <E>=N/A, <E_loc>=-378.77275 +/- 0.00006, var(<E_loc>)=0.00039, epoch time=0.06s, total time=291.3s			
-Epoch 2350 (25 SGD steps with 7.3B samples (1422 unq.) : <E>=N/A, <E_loc>=-378.77274 +/- 0.00004, var(<E_loc>)=0.00032, epoch time=0.06s, total time=292.6s			
-Epoch 2375 (25 SGD steps with 7.4B samples (1404 unq.) : <E>=N/A, <E_loc>=-378.77277 +/- 0.00005, var(<E_loc>)=0.00040, epoch time=0.06s, total time=294.0s			
-Epoch 2400 (25 SGD steps with 7.4B samples (1382 unq.) : <E>=N/A, <E_loc>=-378.77277 +/- 0.00006, var(<E_loc>)=0.00086, epoch time=0.06s, total time=295.5s			
-Epoch 2425 (25 SGD steps with 7.4B samples (1384 unq.) : <E>=N/A, <E_loc>=-378.77278 +/- 0.00005, var(<E_loc>)=0.00050, epoch time=0.05s, total time=296.8s			
-Epoch 2450 (25 SGD steps with 7.4B samples (1361 unq.) : <E>=N/A, <E_loc>=-378.77276 +/- 0.00007, var(<E_loc>)=0.00149, epoch time=0.06s, total time=298.2s			
-Epoch 2475 (25 SGD steps with 7.4B samples (1337 unq.) : <E>=N/A, <E_loc>=-378.77277 +/- 0.00005, var(<E_loc>)=0.00080, epoch time=0.06s, total time=299.6s			
-Epoch 2500 (25 SGD steps with 7.4B samples (1364 unq.) : <E>=N/A, <E_loc>=-378.77279 +/- 0.00005, var(<E_loc>)=0.00026, epoch time=0.06s, total time=301.2s			
-Epoch 2525 (25 SGD steps with 7.4B samples (1312 unq.) : <E>=N/A, <E_loc>=-378.77277 +/- 0.00005, var(<E_loc>)=0.00030, epoch time=0.06s, total time=302.7s			
-Epoch 2550 (25 SGD steps with 7.5B samples (1317 unq.) : <E>=N/A, <E_loc>=-378.77276 +/- 0.00005, var(<E_loc>)=0.00042, epoch time=0.06s, total time=304.2s			
-Epoch 2575 (25 SGD steps with 7.6B samples (1278 unq.) : <E>=N/A, <E_loc>=-378.77277 +/- 0.00005, var(<E_loc>)=0.00038, epoch time=0.06s, total time=305.7s			
-Epoch 2600 (25 SGD steps with 7.6B samples (1317 unq.) : <E>=N/A, <E_loc>=-378.77277 +/- 0.00006, var(<E_loc>)=0.00025, epoch time=0.05s, total time=307.0s			
-Epoch 2625 (25 SGD steps with 7.6B samples (1301 unq.) : <E>=N/A, <E_loc>=-378.77278 +/- 0.00006, var(<E_loc>)=0.00028, epoch time=0.05s, total time=308.4s			
-Epoch 2650 (25 SGD steps with 7.7B samples (1313 unq.) : <E>=N/A, <E_loc>=-378.77276 +/- 0.00006, var(<E_loc>)=0.00038, epoch time=0.06s, total time=309.8s			
-Epoch 2675 (25 SGD steps with 7.7B samples (1282 unq.) : <E>=N/A, <E_loc>=-378.77279 +/- 0.00007, var(<E_loc>)=0.00089, epoch time=0.06s, total time=311.2s			
-Epoch 2700 (25 SGD steps with 7.8B samples (1316 unq.) : <E>=N/A, <E_loc>=-378.77277 +/- 0.00007, var(<E_loc>)=0.00070, epoch time=0.06s, total time=312.6s			
-Epoch 2725 (25 SGD steps with 7.8B samples (1267 unq.) : <E>=N/A, <E_loc>=-378.77279 +/- 0.00006, var(<E_loc>)=0.00054, epoch time=0.05s, total time=314.0s			
-Epoch 2750 (25 SGD steps with 7.9B samples (1273 unq.) : <E>=N/A, <E_loc>=-378.77278 +/- 0.00007, var(<E_loc>)=0.00097, epoch time=0.05s, total time=315.3s			
-Epoch 2775 (25 SGD steps with 7.9B samples (1299 unq.) : <E>=N/A, <E_loc>=-378.77278 +/- 0.00007, var(<E_loc>)=0.00047, epoch time=0.05s, total time=316.6s			
-Epoch 2800 (25 SGD steps with 7.9B samples (1269 unq.) : <E>=N/A, <E_loc>=-378.77281 +/- 0.00006, var(<E_loc>)=0.00033, epoch time=0.06s, total time=318.0s			
-Epoch 2825 (25 SGD steps with 8.0B samples (1267 unq.) : <E>=N/A, <E_loc>=-378.77280 +/- 0.00005, var(<E_loc>)=0.00042, epoch time=0.05s, total time=319.4s			
-Epoch 2850 (25 SGD steps with 8.0B samples (1243 unq.) : <E>=N/A, <E_loc>=-378.77280 +/- 0.00005, var(<E_loc>)=0.00028, epoch time=0.05s, total time=320.7s			
-Epoch 2875 (25 SGD steps with 8.0B samples (1223 unq.) : <E>=N/A, <E_loc>=-378.77282 +/- 0.00005, var(<E_loc>)=0.00044, epoch time=0.06s, total time=322.1s			
-Epoch 2900 (25 SGD steps with 8.1B samples (1229 unq.) : <E>=N/A, <E_loc>=-378.77279 +/- 0.00006, var(<E_loc>)=0.00071, epoch time=0.06s, total time=323.6s			
-Epoch 2925 (25 SGD steps with 8.2B samples (1245 unq.) : <E>=N/A, <E_loc>=-378.77281 +/- 0.00005, var(<E_loc>)=0.00030, epoch time=0.06s, total time=325.1s			
-Epoch 2950 (25 SGD steps with 8.2B samples (1232 unq.) : <E>=N/A, <E_loc>=-378.77281 +/- 0.00006, var(<E_loc>)=0.00038, epoch time=0.05s, total time=326.4s			
-Epoch 2975 (25 SGD steps with 8.2B samples (1225 unq.) : <E>=N/A, <E_loc>=-378.77281 +/- 0.00005, var(<E_loc>)=0.00042, epoch time=0.05s, total time=327.7s			
-Epoch 3000 (25 SGD steps with 8.2B samples (1214 unq.) : <E>=N/A, <E_loc>=-378.77281 +/- 0.00005, var(<E_loc>)=0.00056, epoch time=0.05s, total time=329.1s			
-Saving checkpoint data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS.pth....directory already exists:  data/C10H8_sto3g_10_10_pyscf
-directory already exists:  data/C10H8_sto3g_10_10_pyscf
-Saved NAQSComplex wavefunction model to data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS_naqs.pth.
-done.
-Diagonalising sampled Hilbert subspace of size: 1237x1237...done.
-
-----------Summary----------
-
-NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
-Lowest energy obtained in single step:
-	Minimum VMC energy : 0.00000 Hartree
-	Minimum local energy : -378.77298 Hartree
-
-Using sliding ave. of 25 steps:
-	Minimum VMC energy : 0.00000 Hartree
-	Minimum local energy : -378.77283 Hartree
-62324/63504 (98.14%) of basis elements sampled at least once.
-
-FCI subspace (1237 samps) : -378.77313 Hartree
-
-VMC-----
-	Below Hartree-Fock (-378.68685 Hartree) : True
-	Below CCSD (-378.81039 Hartree) : False
-
-VMC+FCI-----
-	Below Hartree-Fock (-378.68685 Hartree) : True
-	Below CCSD (-378.81039 Hartree) : False
-
----------------------------
-
-Running electronic NQS moment/artifact export.
-/home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run_moments -c --export-only -NOM 0 -device cupy -o data/C10H8_sto3g_10_10_pyscf -m molecules/C10H8_sto3g_10_10_pyscf -single_phase -n 1 -output_freq 25 -save_freq -1 -n_samps 100000 -n_samps_max 10000000000 -n_unq_samps_min 10000 -n_unq_samps_max 100000 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 3000
-Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13.initialize()
-Traceback (most recent call last):
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 495, in discover_pjrt_plugins
-    plugin_module.initialize()
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 373, in initialize
-    c_api = xb.register_plugin(
-            ^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 637, in register_plugin
-    c_api = xla_client.load_pjrt_plugin_dynamically(plugin_name, library_path)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jaxlib/xla_client.py", line 115, in load_pjrt_plugin_dynamically
-    return _xla.load_pjrt_plugin(plugin_name, library_path, c_api=None)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-jax.errors.JaxRuntimeError: ALREADY_EXISTS: PJRT_Api already exists for device type cuda
-Running experimental script: /data/aurora/aurora_mkct/nqs/_base_moments.py
-Results will be saved to: data/C10H8_sto3g_10_10_pyscf/
-
-script options:
-	molecule_fname : molecules/C10H8_sto3g_10_10_pyscf
-	hamiltonian_fname : None
-	exp_name : data/C10H8_sto3g_10_10_pyscf
-	H_SCALE : None
-	H_CENTER : None
-	N_moments : 0
-	num_experiments : 1
-	load (pre_trained model) : None
-	continue_experiment : True
-	qubit_ordering : -1
-	lr : 0.001
-	lr_lut : 0.001
-	n_samps : 100000
-	n_samps_max : 10000000000
-	n_unq_samps_max : 100000
-	n_unq_samps_min : 10000
-	weight_by_psi : False
-	no_mask_psi : False
-	full_mask_psi : False
-	n_train : 3000
-	n_pretrain : 0
-	n_lut : 0
-	n_hid : 64
-	n_layer : 1
-	n_hid_phase : 128
-	n_layer_phase : 1
-	output_freq : 25
-	save_freq : -1
-	comb_amp_phase : False
-	no_amp_sym : False
-	phase_sym : False
-	single_phase : True
-	loadH : False
-	overwriteH : False
-	presolveH : False
-	n_excitations_max : -1
-	no_restrictedH : False
-	reset_optimizer : False
-	export_only : True
-	device : cupy
-	verbose : False
-	seed : 111
-
-
-------------------------------------------
-	Setting global seed using 111.
-------------------------------------------
-
-Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5...done.
-Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_qubit_hamiltonian.pkl...done.
-molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5 has:
-	Hartree-Fock energy of -378.68684962366507 Hartree.
-	MP2 energy of None Hartree.
-	CCSD energy of -378.810387147213 Hartree.
-	CCSD(T) energy of -378.8125187696428 Hartree.
-	FCI energy of None Hartree.
-
-Hamiltonian for molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf.hdf5 has:
-	18 qubits (orbitals), with 10 electrons (5/5 alpha/beta).
-Loading molecule from molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_qubit_dipole_series.pkl...done.
-
-Running experiment 1/1
-
---- Initialising Hilbert ---
-
-Initialised Hilbert space with N=20, and 63504 physically valid configurations.
-
---- Initialising NQSComplex ---
-
-model device : cuda, out device : cpu
-	ComplexAutoregressiveMachine1D_OrbitalNade configured for 10 total electrons ([5]/[5] spin up/down).
-Configuring spin symettries:
-	--> use for amplitude = True
-	--> use for phase = False
-GPU found : model --> cuda...model prepared.
-self.qubit2model_permutation (overwritten) : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
-         0,  1])
-self.model2qubit_permutation (overwritten) : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
-         0,  1])
-self.state2model_permutation_shell : tensor([9, 8, 7, 6, 5, 4, 3, 2, 1, 0])
-self.model2state_permutation_shell : tensor([9, 8, 7, 6, 5, 4, 3, 2, 1, 0])
-NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
-
----Preparing Optimizer---
-
-qubit_hamiltonian_shape: 6899
-	pre-processing Hamiltonian terms and coupling lookups...
-	Pauli Hamiltonian has K=6899 terms:
-		--> there are 1184 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 1952 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Pauli dipole_0_1 has K=165 terms:
-		--> there are 73 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 93 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Pauli dipole_0_2 has K=165 terms:
-		--> there are 73 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 93 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Pauli dipole_0_3 has K=36 terms:
-		--> there are 18 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
-		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
-
-Resetting optimizer...done.
-pauli_hamiltonian_shape: (63504, 63504)
-pauli_dipole_0_1_shape: (63504, 63504)
-pauli_dipole_0_1: []
-
----System summary---
-
-Size of restricted subspace : 63504.
-Qubit ordering in model : tensor([18, 19, 16, 17, 14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,
-         0,  1])
-
-ComplexAutoregressiveMachine1D_OrbitalNade(
-  (amp_layers): ModuleList(
-    (0): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=1, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (1): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=2, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (2): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=4, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (3): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=6, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (4): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=8, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (5): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=10, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (6): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=12, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (7): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=14, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (8): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=16, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-    (9): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=18, out_features=64, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=64, out_features=5, bias=True)
-        )
-      )
-    )
-  )
-  (phase_layers): ModuleList(
-    (0): OrbitalBlock(
-      (layers): Sequential(
-        (0): Sequential(
-          (0): Linear(in_features=18, out_features=128, bias=True)
-          (1): ReLU()
-        )
-        (1): Sequential(
-          (0): Linear(in_features=128, out_features=4, bias=True)
-        )
-      )
-    )
-  )
-  (amplitude_activation): SoftmaxLogProbAmps()
-)
-
----modules : parameters---
-
-amp_layers.0.layers.0.0.weight : 64
-amp_layers.0.layers.0.0.bias : 64
-amp_layers.0.layers.1.0.weight : 320
-amp_layers.0.layers.1.0.bias : 5
-amp_layers.1.layers.0.0.weight : 128
-amp_layers.1.layers.0.0.bias : 64
-amp_layers.1.layers.1.0.weight : 320
-amp_layers.1.layers.1.0.bias : 5
-amp_layers.2.layers.0.0.weight : 256
-amp_layers.2.layers.0.0.bias : 64
-amp_layers.2.layers.1.0.weight : 320
-amp_layers.2.layers.1.0.bias : 5
-amp_layers.3.layers.0.0.weight : 384
-amp_layers.3.layers.0.0.bias : 64
-amp_layers.3.layers.1.0.weight : 320
-amp_layers.3.layers.1.0.bias : 5
-amp_layers.4.layers.0.0.weight : 512
-amp_layers.4.layers.0.0.bias : 64
-amp_layers.4.layers.1.0.weight : 320
-amp_layers.4.layers.1.0.bias : 5
-amp_layers.5.layers.0.0.weight : 640
-amp_layers.5.layers.0.0.bias : 64
-amp_layers.5.layers.1.0.weight : 320
-amp_layers.5.layers.1.0.bias : 5
-amp_layers.6.layers.0.0.weight : 768
-amp_layers.6.layers.0.0.bias : 64
-amp_layers.6.layers.1.0.weight : 320
-amp_layers.6.layers.1.0.bias : 5
-amp_layers.7.layers.0.0.weight : 896
-amp_layers.7.layers.0.0.bias : 64
-amp_layers.7.layers.1.0.weight : 320
-amp_layers.7.layers.1.0.bias : 5
-amp_layers.8.layers.0.0.weight : 1024
-amp_layers.8.layers.0.0.bias : 64
-amp_layers.8.layers.1.0.weight : 320
-amp_layers.8.layers.1.0.bias : 5
-amp_layers.9.layers.0.0.weight : 1152
-amp_layers.9.layers.0.0.bias : 64
-amp_layers.9.layers.1.0.weight : 320
-amp_layers.9.layers.1.0.bias : 5
-phase_layers.0.layers.0.0.weight : 2304
-phase_layers.0.layers.0.0.bias : 128
-phase_layers.0.layers.1.0.weight : 512
-phase_layers.0.layers.1.0.bias : 4
-
---> Total trainable params: 12662
-
-
-----------Loading previous optimizer----------
-
-Loading checkpoint data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS.pth....Loaded NAQSComplex wavefunction from data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS_naqs.pth.
-done.
-CF-MKCT NQS export energy: (-378.772794723769+9.424763226276389e-15j)
-Removed elastic dipole expectations: [ 4.27859523e+02-1.31666028e-13j -5.40093264e+01+5.50517074e-15j
-  8.37349735e-09+3.68273087e-24j]
-Skipping KPM correlation moments; exporting CF-MKCT operator and state artifacts only.
+Using existing NQS checkpoint: data/C10H8_sto3g_10_10_pyscf/energy_optimizer_sto3g_10_10_NQS.pth
+Using existing electronic NQS MKCT artifacts.
 Loaded electronic NQS initial state for ELPH warm-start: molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_NQS_psi0.npy
-Huang-Rhys mode selection (cutoff=0.1, total_S=8.43129397e+01, target=7.58816458e+01)
+Huang-Rhys mode selection (cutoff=0.2, total_S=8.43129397e+01, target=6.74503518e+01)
 mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
-41, 572.90481747, 1.232470370721e-03, 4.270006551326e+01, 4.270006551326e+01, KEPT
-36, 883.32842917, 1.241790464027e-03, 1.182641203630e+01, 5.452647754956e+01, KEPT
-16, 1543.92225154, 2.838015548314e-03, 1.156847868266e+01, 6.609495623221e+01, KEPT
-10, 1914.95044933, 3.309758667573e-03, 8.245994164157e+00, 7.434095039637e+01, KEPT
-27, 1184.80368037, 1.464275388586e-03, 6.814426805807e+00, 8.115537720218e+01, KEPT
-13, 1730.12396831, 1.258092133252e-03, 1.615534416984e+00, 8.277091161916e+01, DISCARDED
-20, 1358.53808781, 7.749367237751e-04, 1.266018399557e+00, 8.403693001872e+01, DISCARDED
-1, 3741.92787973, 1.236537508403e-03, 1.542592940876e-01, 8.419118931281e+01, DISCARDED
-5, 3719.15073223, 1.085576937566e-03, 1.210912788086e-01, 8.431228059162e+01, DISCARDED
-15, 1561.05216259, 1.738173403429e-05, 4.198140256496e-04, 8.431270040564e+01, DISCARDED
-0, 3742.15998063, 3.647036388578e-05, 1.341640414369e-04, 8.431283456968e+01, DISCARDED
-4, 3719.86526299, 2.518785788034e-05, 6.515141142784e-05, 8.431289972109e+01, DISCARDED
-21, 1357.07498036, 2.292060950760e-06, 1.111127208592e-05, 8.431291083237e+01, DISCARDED
-29, 1096.64604246, 1.603043330469e-06, 1.029945122157e-05, 8.431292113182e+01, DISCARDED
-11, 1796.62044705, 2.479051696305e-06, 5.601768301462e-06, 8.431292673359e+01, DISCARDED
-19, 1379.75737227, 1.465714155572e-06, 4.323280198563e-06, 8.431293105687e+01, DISCARDED
-23, 1250.27509534, 1.210029145874e-06, 3.960024842588e-06, 8.431293501689e+01, DISCARDED
-39, 703.91364017, 4.193208091803e-07, 2.664757399727e-06, 8.431293768165e+01, DISCARDED
-8, 1974.40394597, 1.082232407853e-06, 8.043703024373e-07, 8.431293848602e+01, DISCARDED
-12, 1736.13345969, 8.264972272388e-07, 6.900117235149e-07, 8.431293917603e+01, DISCARDED
-40, 579.18426298, 1.260746894853e-07, 4.324426739582e-07, 8.431293960847e+01, DISCARDED
-30, 1072.54044093, 1.602169377458e-07, 1.099762261922e-07, 8.431293971845e+01, DISCARDED
-18, 1458.05051884, 6.404724076371e-08, 6.995296432249e-09, 8.431293972544e+01, DISCARDED
-6, 3710.41280766, 1.944894455016e-07, 3.914248322852e-09, 8.431293972936e+01, DISCARDED
-2, 3733.82644261, 1.575951362146e-07, 2.522006653208e-09, 8.431293973188e+01, DISCARDED
-45, 404.01802468, 5.038583375531e-09, 2.034874666681e-09, 8.431293973392e+01, DISCARDED
-35, 904.87738516, 8.658909491073e-09, 5.349093462111e-10, 8.431293973445e+01, DISCARDED
-9, 1952.08057359, 2.372025739140e-08, 3.998237287886e-10, 8.431293973485e+01, DISCARDED
-17, 1460.02696989, 1.245551813800e-08, 2.634898871179e-10, 8.431293973511e+01, DISCARDED
-22, 1317.95482069, 1.056879181020e-08, 2.579123307968e-10, 8.431293973537e+01, DISCARDED
-14, 1634.64729055, 6.520919399104e-09, 5.145984534164e-11, 8.431293973542e+01, DISCARDED
-3, 3733.54029005, 1.324765447171e-08, 1.782536562200e-11, 8.431293973544e+01, DISCARDED
-7, 3705.90266889, 1.067791266464e-08, 1.184169009766e-11, 8.431293973545e+01, DISCARDED
-47, 192.67057871, 7.016144237241e-17, 3.638093035022e-24, 8.431293973545e+01, DISCARDED
-46, 216.66317413, 3.626789967193e-17, 6.836164371574e-25, 8.431293973545e+01, DISCARDED
-44, 445.44164627, 4.384236801422e-17, 1.149578253158e-25, 8.431293973545e+01, DISCARDED
-28, 1177.31204256, 1.220055783498e-16, 4.821782383573e-26, 8.431293973545e+01, DISCARDED
-43, 540.34054025, 3.625597686117e-17, 4.404326973285e-26, 8.431293973545e+01, DISCARDED
-42, 559.44412225, 2.246424702523e-17, 1.523479362055e-26, 8.431293973545e+01, DISCARDED
-38, 732.08468039, 3.152726967875e-17, 1.339096132422e-26, 8.431293973545e+01, DISCARDED
-34, 918.06225533, 3.475216141070e-17, 8.250309354903e-27, 8.431293973545e+01, DISCARDED
-24, 1204.62886230, 3.168819801783e-17, 3.036395103276e-27, 8.431293973545e+01, DISCARDED
-31, 1057.13559497, 2.407614279592e-17, 2.593610294137e-27, 8.431293973545e+01, DISCARDED
-26, 1189.58442394, 2.680507468360e-17, 2.256166909002e-27, 8.431293973545e+01, DISCARDED
-37, 864.58139302, 1.528305438702e-17, 1.910405906972e-27, 8.431293973545e+01, DISCARDED
-25, 1202.26829024, 2.067784617721e-17, 1.300557061183e-27, 8.431293973545e+01, DISCARDED
-32, 1022.61302556, 1.521377233987e-17, 1.144097020540e-27, 8.431293973545e+01, DISCARDED
-33, 945.59315999, 1.146383288748e-17, 8.216175665331e-28, 8.431293973545e+01, DISCARDED
-MKCT-NQS-ELPH Huang-Rhys mode filter: selected 5/48 modes.
+41, 572.90481747, 1.232470370720e-03, 4.270006551304e+01, 4.270006551304e+01, KEPT
+36, 883.32842917, 1.241790464029e-03, 1.182641203639e+01, 5.452647754944e+01, KEPT
+16, 1543.92225154, 2.838015548314e-03, 1.156847868266e+01, 6.609495623209e+01, KEPT
+10, 1914.95044933, 3.309758667573e-03, 8.245994164160e+00, 7.434095039625e+01, KEPT
+27, 1184.80368037, 1.464275388585e-03, 6.814426805802e+00, 8.115537720206e+01, DISCARDED
+13, 1730.12396831, 1.258092133253e-03, 1.615534416986e+00, 8.277091161904e+01, DISCARDED
+20, 1358.53808781, 7.749367237746e-04, 1.266018399556e+00, 8.403693001860e+01, DISCARDED
+1, 3741.92787973, 1.236537508405e-03, 1.542592940881e-01, 8.419118931269e+01, DISCARDED
+5, 3719.15073223, 1.085576937564e-03, 1.210912788080e-01, 8.431228059149e+01, DISCARDED
+15, 1561.05216259, 1.738173400112e-05, 4.198140240472e-04, 8.431270040552e+01, DISCARDED
+0, 3742.15998063, 3.647036387633e-05, 1.341640413673e-04, 8.431283456956e+01, DISCARDED
+4, 3719.86526299, 2.518785788733e-05, 6.515141146400e-05, 8.431289972097e+01, DISCARDED
+21, 1357.07498036, 2.292060962583e-06, 1.111127220056e-05, 8.431291083224e+01, DISCARDED
+29, 1096.64604246, 1.603043328452e-06, 1.029945119565e-05, 8.431292113169e+01, DISCARDED
+11, 1796.62044705, 2.479051693910e-06, 5.601768290636e-06, 8.431292673346e+01, DISCARDED
+19, 1379.75737227, 1.465714156449e-06, 4.323280203735e-06, 8.431293105674e+01, DISCARDED
+23, 1250.27509534, 1.210029142994e-06, 3.960024823729e-06, 8.431293501677e+01, DISCARDED
+39, 703.91364017, 4.193208085750e-07, 2.664757392052e-06, 8.431293768153e+01, DISCARDED
+8, 1974.40394597, 1.082232408495e-06, 8.043703033905e-07, 8.431293848590e+01, DISCARDED
+12, 1736.13345969, 8.264972383466e-07, 6.900117420619e-07, 8.431293917591e+01, DISCARDED
+40, 579.18426298, 1.260746606176e-07, 4.324424759228e-07, 8.431293960835e+01, DISCARDED
+30, 1072.54044093, 1.602169370860e-07, 1.099762252867e-07, 8.431293971833e+01, DISCARDED
+18, 1458.05051884, 6.404724011609e-08, 6.995296290783e-09, 8.431293972532e+01, DISCARDED
+6, 3710.41280766, 1.944894450120e-07, 3.914248303142e-09, 8.431293972924e+01, DISCARDED
+2, 3733.82644261, 1.575951364753e-07, 2.522006661551e-09, 8.431293973176e+01, DISCARDED
+45, 404.01802468, 5.038582002964e-09, 2.034873558046e-09, 8.431293973379e+01, DISCARDED
+35, 904.87738516, 8.658918657648e-09, 5.349104787524e-10, 8.431293973433e+01, DISCARDED
+9, 1952.08057360, 2.372025126562e-08, 3.998235222786e-10, 8.431293973473e+01, DISCARDED
+17, 1460.02696989, 1.245553421904e-08, 2.634905674902e-10, 8.431293973499e+01, DISCARDED
+22, 1317.95482069, 1.056879130529e-08, 2.579123061544e-10, 8.431293973525e+01, DISCARDED
+14, 1634.64729055, 6.520919930962e-09, 5.145985373597e-11, 8.431293973530e+01, DISCARDED
+3, 3733.54029005, 1.324765264647e-08, 1.782536071011e-11, 8.431293973532e+01, DISCARDED
+7, 3705.90266889, 1.067791275637e-08, 1.184169030111e-11, 8.431293973533e+01, DISCARDED
+47, 192.67057871, 7.551754052319e-17, 4.214756199769e-24, 8.431293973533e+01, DISCARDED
+46, 216.66317413, 2.678206337025e-17, 3.727827019557e-25, 8.431293973533e+01, DISCARDED
+44, 445.44164627, 3.485991385691e-17, 7.267803090153e-26, 8.431293973533e+01, DISCARDED
+28, 1177.31204256, 1.228390213731e-16, 4.887884395042e-26, 8.431293973533e+01, DISCARDED
+43, 540.34054025, 3.467679657093e-17, 4.029009324582e-26, 8.431293973533e+01, DISCARDED
+42, 559.44412225, 3.074240422467e-17, 2.853175594638e-26, 8.431293973533e+01, DISCARDED
+38, 732.08468039, 4.573140799720e-17, 2.817527593787e-26, 8.431293973533e+01, DISCARDED
+34, 918.06225533, 4.543160928445e-17, 1.410012079512e-26, 8.431293973533e+01, DISCARDED
+31, 1057.13559497, 3.535425704955e-17, 5.592607370727e-27, 8.431293973533e+01, DISCARDED
+25, 1202.26829024, 3.168717585174e-17, 3.054118465951e-27, 8.431293973533e+01, DISCARDED
+37, 864.58139302, 1.878911678011e-17, 2.887473894355e-27, 8.431293973533e+01, DISCARDED
+24, 1204.62886230, 3.000187865085e-17, 2.721824356311e-27, 8.431293973533e+01, DISCARDED
+26, 1189.58442395, 2.832197011320e-17, 2.518744425653e-27, 8.431293973533e+01, DISCARDED
+32, 1022.61302556, 2.167584700206e-17, 2.322422242053e-27, 8.431293973533e+01, DISCARDED
+33, 945.59315999, 9.628138453078e-18, 5.795550261968e-28, 8.431293973533e+01, DISCARDED
+MKCT-NQS-ELPH Huang-Rhys mode filter: selected 4/48 modes.
   mode 0: omega=1.70505354e-02 Eh, g_rms=3.64703639e-05 Eh, S=1.34164041e-04, drop
   mode 1: omega=1.70494779e-02 Eh, g_rms=1.23653751e-03 Eh, S=1.54259294e-01, drop
-  mode 2: omega=1.70125650e-02 Eh, g_rms=1.57595136e-07 Eh, S=2.52200665e-09, drop
-  mode 3: omega=1.70112612e-02 Eh, g_rms=1.32476545e-08 Eh, S=1.78253656e-11, drop
-  mode 4: omega=1.69489532e-02 Eh, g_rms=2.51878579e-05 Eh, S=6.51514114e-05, drop
+  mode 2: omega=1.70125650e-02 Eh, g_rms=1.57595136e-07 Eh, S=2.52200666e-09, drop
+  mode 3: omega=1.70112612e-02 Eh, g_rms=1.32476526e-08 Eh, S=1.78253607e-11, drop
+  mode 4: omega=1.69489532e-02 Eh, g_rms=2.51878579e-05 Eh, S=6.51514115e-05, drop
   mode 5: omega=1.69456976e-02 Eh, g_rms=1.08557694e-03 Eh, S=1.21091279e-01, drop
-  mode 6: omega=1.69058847e-02 Eh, g_rms=1.94489446e-07 Eh, S=3.91424832e-09, drop
-  mode 7: omega=1.68853350e-02 Eh, g_rms=1.06779127e-08 Eh, S=1.18416901e-11, drop
-  mode 8: omega=8.99604630e-03 Eh, g_rms=1.08223241e-06 Eh, S=8.04370302e-07, drop
-  mode 9: omega=8.89433353e-03 Eh, g_rms=2.37202574e-08 Eh, S=3.99823729e-10, drop
+  mode 6: omega=1.69058847e-02 Eh, g_rms=1.94489445e-07 Eh, S=3.91424830e-09, drop
+  mode 7: omega=1.68853350e-02 Eh, g_rms=1.06779128e-08 Eh, S=1.18416903e-11, drop
+  mode 8: omega=8.99604630e-03 Eh, g_rms=1.08223241e-06 Eh, S=8.04370303e-07, drop
+  mode 9: omega=8.89433353e-03 Eh, g_rms=2.37202513e-08 Eh, S=3.99823522e-10, drop
   mode 10: omega=8.72515624e-03 Eh, g_rms=3.30975867e-03 Eh, S=8.24599416e+00, keep
-  mode 11: omega=8.18600508e-03 Eh, g_rms=2.47905170e-06 Eh, S=5.60176830e-06, drop
-  mode 12: omega=7.91040609e-03 Eh, g_rms=8.26497227e-07 Eh, S=6.90011724e-07, drop
+  mode 11: omega=8.18600508e-03 Eh, g_rms=2.47905169e-06 Eh, S=5.60176829e-06, drop
+  mode 12: omega=7.91040609e-03 Eh, g_rms=8.26497238e-07 Eh, S=6.90011742e-07, drop
   mode 13: omega=7.88302483e-03 Eh, g_rms=1.25809213e-03 Eh, S=1.61553442e+00, drop
-  mode 14: omega=7.44800108e-03 Eh, g_rms=6.52091940e-09 Eh, S=5.14598453e-11, drop
-  mode 15: omega=7.11267700e-03 Eh, g_rms=1.73817340e-05 Eh, S=4.19814026e-04, drop
+  mode 14: omega=7.44800108e-03 Eh, g_rms=6.52091993e-09 Eh, S=5.14598537e-11, drop
+  mode 15: omega=7.11267700e-03 Eh, g_rms=1.73817340e-05 Eh, S=4.19814024e-04, drop
   mode 16: omega=7.03462738e-03 Eh, g_rms=2.83801555e-03 Eh, S=1.15684787e+01, keep
-  mode 17: omega=6.65237235e-03 Eh, g_rms=1.24555181e-08 Eh, S=2.63489887e-10, drop
-  mode 18: omega=6.64336698e-03 Eh, g_rms=6.40472408e-08 Eh, S=6.99529643e-09, drop
+  mode 17: omega=6.65237235e-03 Eh, g_rms=1.24555342e-08 Eh, S=2.63490567e-10, drop
+  mode 18: omega=6.64336698e-03 Eh, g_rms=6.40472401e-08 Eh, S=6.99529629e-09, drop
   mode 19: omega=6.28663716e-03 Eh, g_rms=1.46571416e-06 Eh, S=4.32328020e-06, drop
   mode 20: omega=6.18995498e-03 Eh, g_rms=7.74936724e-04 Eh, S=1.26601840e+00, drop
-  mode 21: omega=6.18328857e-03 Eh, g_rms=2.29206095e-06 Eh, S=1.11112721e-05, drop
-  mode 22: omega=6.00504401e-03 Eh, g_rms=1.05687918e-08 Eh, S=2.57912331e-10, drop
-  mode 23: omega=5.69667249e-03 Eh, g_rms=1.21002915e-06 Eh, S=3.96002484e-06, drop
-  mode 24: omega=5.48869295e-03 Eh, g_rms=3.16881980e-17 Eh, S=3.03639510e-27, drop
-  mode 25: omega=5.47793739e-03 Eh, g_rms=2.06778462e-17 Eh, S=1.30055706e-27, drop
-  mode 26: omega=5.42014545e-03 Eh, g_rms=2.68050747e-17 Eh, S=2.25616691e-27, drop
-  mode 27: omega=5.39836278e-03 Eh, g_rms=1.46427539e-03 Eh, S=6.81442681e+00, keep
-  mode 28: omega=5.36422836e-03 Eh, g_rms=1.22005578e-16 Eh, S=4.82178238e-26, drop
+  mode 21: omega=6.18328857e-03 Eh, g_rms=2.29206096e-06 Eh, S=1.11112722e-05, drop
+  mode 22: omega=6.00504401e-03 Eh, g_rms=1.05687913e-08 Eh, S=2.57912306e-10, drop
+  mode 23: omega=5.69667249e-03 Eh, g_rms=1.21002914e-06 Eh, S=3.96002482e-06, drop
+  mode 24: omega=5.48869295e-03 Eh, g_rms=3.00018787e-17 Eh, S=2.72182436e-27, drop
+  mode 25: omega=5.47793739e-03 Eh, g_rms=3.16871759e-17 Eh, S=3.05411847e-27, drop
+  mode 26: omega=5.42014545e-03 Eh, g_rms=2.83219701e-17 Eh, S=2.51874443e-27, drop
+  mode 27: omega=5.39836278e-03 Eh, g_rms=1.46427539e-03 Eh, S=6.81442681e+00, drop
+  mode 28: omega=5.36422836e-03 Eh, g_rms=1.22839021e-16 Eh, S=4.88788440e-26, drop
   mode 29: omega=4.99668702e-03 Eh, g_rms=1.60304333e-06 Eh, S=1.02994512e-05, drop
-  mode 30: omega=4.88685382e-03 Eh, g_rms=1.60216938e-07 Eh, S=1.09976226e-07, drop
-  mode 31: omega=4.81666418e-03 Eh, g_rms=2.40761428e-17 Eh, S=2.59361029e-27, drop
-  mode 32: omega=4.65936778e-03 Eh, g_rms=1.52137723e-17 Eh, S=1.14409702e-27, drop
-  mode 33: omega=4.30843945e-03 Eh, g_rms=1.14638329e-17 Eh, S=8.21617567e-28, drop
-  mode 34: omega=4.18299942e-03 Eh, g_rms=3.47521614e-17 Eh, S=8.25030935e-27, drop
-  mode 35: omega=4.12292473e-03 Eh, g_rms=8.65890949e-09 Eh, S=5.34909346e-10, drop
+  mode 30: omega=4.88685382e-03 Eh, g_rms=1.60216937e-07 Eh, S=1.09976225e-07, drop
+  mode 31: omega=4.81666418e-03 Eh, g_rms=3.53542570e-17 Eh, S=5.59260737e-27, drop
+  mode 32: omega=4.65936778e-03 Eh, g_rms=2.16758470e-17 Eh, S=2.32242224e-27, drop
+  mode 33: omega=4.30843945e-03 Eh, g_rms=9.62813845e-18 Eh, S=5.79555026e-28, drop
+  mode 34: omega=4.18299942e-03 Eh, g_rms=4.54316093e-17 Eh, S=1.41001208e-26, drop
+  mode 35: omega=4.12292473e-03 Eh, g_rms=8.65891866e-09 Eh, S=5.34910479e-10, drop
   mode 36: omega=4.02474046e-03 Eh, g_rms=1.24179046e-03 Eh, S=1.18264120e+01, keep
-  mode 37: omega=3.93932268e-03 Eh, g_rms=1.52830544e-17 Eh, S=1.91040591e-27, drop
-  mode 38: omega=3.33562324e-03 Eh, g_rms=3.15272697e-17 Eh, S=1.33909613e-26, drop
-  mode 39: omega=3.20726653e-03 Eh, g_rms=4.19320809e-07 Eh, S=2.66475740e-06, drop
-  mode 40: omega=2.63895768e-03 Eh, g_rms=1.26074689e-07 Eh, S=4.32442674e-07, drop
+  mode 37: omega=3.93932268e-03 Eh, g_rms=1.87891168e-17 Eh, S=2.88747389e-27, drop
+  mode 38: omega=3.33562324e-03 Eh, g_rms=4.57314080e-17 Eh, S=2.81752759e-26, drop
+  mode 39: omega=3.20726653e-03 Eh, g_rms=4.19320809e-07 Eh, S=2.66475739e-06, drop
+  mode 40: omega=2.63895768e-03 Eh, g_rms=1.26074661e-07 Eh, S=4.32442476e-07, drop
   mode 41: omega=2.61034642e-03 Eh, g_rms=1.23247037e-03 Eh, S=4.27000655e+01, keep
-  mode 42: omega=2.54901498e-03 Eh, g_rms=2.24642470e-17 Eh, S=1.52347936e-26, drop
-  mode 43: omega=2.46197265e-03 Eh, g_rms=3.62559769e-17 Eh, S=4.40432697e-26, drop
-  mode 44: omega=2.02958148e-03 Eh, g_rms=4.38423680e-17 Eh, S=1.14957825e-25, drop
-  mode 45: omega=1.84084157e-03 Eh, g_rms=5.03858338e-09 Eh, S=2.03487467e-09, drop
-  mode 46: omega=9.87190058e-04 Eh, g_rms=3.62678997e-17 Eh, S=6.83616437e-25, drop
-  mode 47: omega=8.77871750e-04 Eh, g_rms=7.01614424e-17 Eh, S=3.63809304e-24, drop
-Selected phonon cutoffs/dimensions: mode 0: cutoff=7, levels=8, mode 1: cutoff=7, levels=8, mode 2: cutoff=7, levels=8, mode 3: cutoff=7, levels=8, mode 4: cutoff=7, levels=8
-Unencoded ELPH VMC requested hyperparameters: dimension=2080899072, train_epochs=3000, exact_init_epochs=1000, optimizer=adam, n_samples=auto, n_samples_max=auto, n_unq_samples_min=auto, n_unq_samples_max=auto, max_export_dim=1000000000
+  mode 42: omega=2.54901498e-03 Eh, g_rms=3.07424042e-17 Eh, S=2.85317559e-26, drop
+  mode 43: omega=2.46197265e-03 Eh, g_rms=3.46767966e-17 Eh, S=4.02900932e-26, drop
+  mode 44: omega=2.02958148e-03 Eh, g_rms=3.48599139e-17 Eh, S=7.26780309e-26, drop
+  mode 45: omega=1.84084157e-03 Eh, g_rms=5.03858200e-09 Eh, S=2.03487356e-09, drop
+  mode 46: omega=9.87190058e-04 Eh, g_rms=2.67820634e-17 Eh, S=3.72782702e-25, drop
+  mode 47: omega=8.77871750e-04 Eh, g_rms=7.55175405e-17 Eh, S=4.21475620e-24, drop
+Selected phonon cutoffs/dimensions: mode 0: cutoff=7, levels=8, mode 1: cutoff=7, levels=8, mode 2: cutoff=7, levels=8, mode 3: cutoff=7, levels=8
+CF-MKCT backend: CuPy CUDA device cuda:0 (NVIDIA GeForce RTX 5090).
+CF-MKCT selected N_cutoff = 250
+Constructing molecular ELPH phonon encoders for stage d: strategy=svd, full=8, encoded=4, macroiterations=50, backend=cupy.
+Running molecular ELPH encoder optimization in an isolated subprocess so CUDA context memory is released before Torch NQS training.
+Electronic sparse Hamiltonian file is missing; reconstructing C10H8_sto3g_10_10_pyscf from the saved qubit Hamiltonian in memory.
+Traceback (most recent call last):
+  File "/data/aurora/py_scripts/optimize_elph_encoders.py", line 190, in <module>
+    main()
+  File "/data/aurora/py_scripts/optimize_elph_encoders.py", line 146, in main
+    result = svd_molecular_phonon_encoders(**svd_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/aurora_mkct/elph/molecular_encoder.py", line 497, in svd_molecular_phonon_encoders
+    build_half_encoded_conventional_electron_phonon_hamiltonian(
+  File "/data/aurora/aurora_mkct/elph/hamiltonian.py", line 844, in build_half_encoded_conventional_electron_phonon_hamiltonian
+    hamiltonian = sp.kron(electronic_hamiltonian, phonon_identity, format="csr")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/scipy/sparse/_construct.py", line 887, in kron
+    data = A.data.repeat(B.nnz)
+           ^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 199. GiB for an array with shape (13361240064,) and data type complex128
 Traceback (most recent call last):
   File "/data/aurora/py_scripts/main_total.py", line 1708, in <module>
     main()
-  File "/data/aurora/py_scripts/main_total.py", line 1250, in main
-    spectra["MKCT"] = MKCT_AS(
-                      ^^^^^^^^
-  File "/data/aurora/aurora_mkct/mkct/utils_mkct.py", line 1048, in MKCT_AS
-    ham_sp, dip_sp_XYZ, psi0, e_gs = load_mkct_data(
-                                     ^^^^^^^^^^^^^^^
-  File "/data/aurora/aurora_mkct/mkct/utils_mkct.py", line 285, in load_mkct_data
-    hamiltonian, dipoles = _load_mkct_operators(
-                           ^^^^^^^^^^^^^^^^^^^^^
-  File "/data/aurora/aurora_mkct/mkct/utils_mkct.py", line 247, in _load_mkct_operators
-    raise FileNotFoundError(f"Missing CF-MKCT input: {path}")
-FileNotFoundError: Missing CF-MKCT input: ./molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_ham_sp.pkl
+  File "/data/aurora/py_scripts/main_total.py", line 1278, in main
+    encoded_phonon_encoders, encoded_dimensions = prepare_encoded_elph_stage()
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/py_scripts/main_total.py", line 1087, in prepare_encoded_elph_stage
+    optimize_elph_encoders_subprocess(
+  File "/data/aurora/py_scripts/main_total.py", line 685, in optimize_elph_encoders_subprocess
+    subprocess.run(command, check=True)
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/ubuntu/miniconda3/envs/mkct/bin/python', '-u', '/data/aurora/py_scripts/optimize_elph_encoders.py', '--data-name', 'C10H8_sto3g_10_10_pyscf', '--couplings-file', 'result/large_systems/C10H8_sto3g_10_10_pyscf/large_systems_pi_retrain_C10H8_10e_10o_old/C10H8_sto3g_10_10_pyscf_optimized_elph_encoders_svd_f8_r4_couplings.npy', '--frequencies-file', 'result/large_systems/C10H8_sto3g_10_10_pyscf/large_systems_pi_retrain_C10H8_10e_10o_old/C10H8_sto3g_10_10_pyscf_optimized_elph_encoders_svd_f8_r4_frequencies.npy', '--full-levels', '8', '--encoded-levels', '4', '--output', 'result/large_systems/C10H8_sto3g_10_10_pyscf/large_systems_pi_retrain_C10H8_10e_10o_old/C10H8_sto3g_10_10_pyscf_optimized_elph_encoders_svd_f8_r4.npz', '--macroiterations', '50', '--energy-tol', '1e-10', '--c-tol', '1e-08', '--svd-energy-tol', '1e-08', '--svd-projector-tol', '0.0001', '--svd-projector-stability-tol', '0.25', '--svd-discarded-weight-tol', '1e-06', '--svd-cutoff-gap-tol', '1e-10', '--svd-stability-window', '3', '--dfsane-maxfev', '100', '--seed', '0', '--backend', 'cupy', '--strategy', 'svd', '--molecule-root', 'molecules']' returned non-zero exit status 1.
 
-Finished: 2026-08-13T16:35:50+0800
+Finished: 2026-08-14T11:02:58+0800
 Return code: 1

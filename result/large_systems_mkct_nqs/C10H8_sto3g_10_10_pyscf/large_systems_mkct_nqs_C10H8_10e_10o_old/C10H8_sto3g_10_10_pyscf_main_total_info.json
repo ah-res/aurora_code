@@ -1,0 +1,9 @@
+{
+  "data_name": "C10H8_sto3g_10_10_pyscf",
+  "structure_name": "C10H8",
+  "basis": "sto-3g",
+  "active_electrons": 10,
+  "active_orbitals": 10,
+  "sector_dimension": 63504,
+  "elph_info": {}
+}
