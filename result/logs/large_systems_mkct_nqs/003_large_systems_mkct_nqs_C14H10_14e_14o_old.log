@@ -1946,3 +1946,4 @@ Epoch 1450 (25 SGD steps with 5.9B samples (14506 unq.) : <E>=N/A, <E_loc>=-529.
 Epoch 1475 (25 SGD steps with 5.9B samples (14207 unq.) : <E>=N/A, <E_loc>=-529.56247 +/- 0.00007, var(<E_loc>)=0.00553, epoch time=6.16s, total time=7823.1s			
 Epoch 1500 (25 SGD steps with 6.1B samples (14197 unq.) : <E>=N/A, <E_loc>=-529.56245 +/- 0.00007, var(<E_loc>)=0.00242, epoch time=6.18s, total time=7977.6s			
 Epoch 1525 (25 SGD steps with 6.1B samples (13689 unq.) : <E>=N/A, <E_loc>=-529.56258 +/- 0.00008, var(<E_loc>)=0.00212, epoch time=6.14s, total time=8131.1s			
+Epoch 1550 (25 SGD steps with 6.0B samples (13259 unq.) : <E>=N/A, <E_loc>=-529.56259 +/- 0.00009, var(<E_loc>)=0.00171, epoch time=7.68s, total time=8323.1s			
