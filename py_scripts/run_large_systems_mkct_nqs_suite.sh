@@ -20,6 +20,9 @@ set -euo pipefail
 #   - MKCT_NQS_CUTOFF fixes the matrix-free Lanczos cutoff.
 #   - MKCT_NQS_MAX_CUTOFF caps the auto-selected matrix-free Lanczos cutoff
 #     and defaults to 50 for large-system memory control.
+#   - MKCT_NQS_CLEAR_GPU_CACHE_INTERVAL defaults to 1, clearing unused CuPy
+#     memory-pool blocks after each Lanczos step.
+#   - MKCT_NQS_PSI_BATCH_SIZE defaults to 50000 for full-basis NQS psi0 evaluation.
 #   - PySCF temporary out-of-core files are written under RESULT_ROOT/.tmp,
 #     not /tmp, to avoid small root tmpfs failures on large AO2MO transforms.
 #
@@ -30,6 +33,8 @@ set -euo pipefail
 #   MKCT_NQS_OUTPUT_FREQ=100 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_CUTOFF=30 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_MATRIX_FREE_DEVICE=cpu bash py_scripts/run_large_systems_mkct_nqs_suite.sh
+#   MKCT_NQS_CLEAR_GPU_CACHE_INTERVAL=0 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
+#   MKCT_NQS_PSI_BATCH_SIZE=10000 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_CAPPED_SAMPLING=1 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   MKCT_NQS_CAPPED_SAMPLING=1 MKCT_NQS_N_SAMPS=10000 MKCT_NQS_N_SAMPS_MAX=100000 bash py_scripts/run_large_systems_mkct_nqs_suite.sh
 #   RESULT_ROOT=result/large_systems_mkct_nqs_retry bash py_scripts/run_large_systems_mkct_nqs_suite.sh
@@ -48,6 +53,8 @@ export RETRAIN_ELPH_NQS=0
 export RUN_NAQS_JOINT_ELPH=0
 export MKCT_NQS_MAX_CUTOFF="${MKCT_NQS_MAX_CUTOFF:-50}"
 export MKCT_NQS_MATRIX_FREE_DEVICE="${MKCT_NQS_MATRIX_FREE_DEVICE:-cupy}"
+export MKCT_NQS_CLEAR_GPU_CACHE_INTERVAL="${MKCT_NQS_CLEAR_GPU_CACHE_INTERVAL:-1}"
+export MKCT_NQS_PSI_BATCH_SIZE="${MKCT_NQS_PSI_BATCH_SIZE:-50000}"
 export MPLCONFIGDIR="${MPLCONFIGDIR:-${RESULT_ROOT}/.matplotlib}"
 export TMPDIR="${TMPDIR:-${RESULT_ROOT}/.tmp}"
 export TEMP="${TEMP:-${TMPDIR}}"

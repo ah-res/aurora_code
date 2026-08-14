@@ -1,5 +1,5 @@
 index,molecule,data_name,active_electrons,active_orbitals,nqs_profile,hr_cutoff,sampling,n_cutoff,status,returncode,seconds,run_label,log_file,spectrum_csv,plot_file
-1,C10H8,,10,10,adaptive,0.2,{},,ok,0,0.003856,large_systems_mkct_nqs_C10H8_10e_10o_adaptive,result/logs/large_systems_mkct_nqs/001_large_systems_mkct_nqs_C10H8_10e_10o_adaptive.log,,
-2,C14H10,,14,14,adaptive,0.2,{},,ok,0,0.001863,large_systems_mkct_nqs_C14H10_14e_14o_adaptive,result/logs/large_systems_mkct_nqs/002_large_systems_mkct_nqs_C14H10_14e_14o_adaptive.log,,
-3,C14H10_2,,14,14,adaptive,0.2,{},,ok,0,0.001959,large_systems_mkct_nqs_C14H10_2_14e_14o_adaptive,result/logs/large_systems_mkct_nqs/003_large_systems_mkct_nqs_C14H10_2_14e_14o_adaptive.log,,
-4,xanthone,,14,14,adaptive,0.2,{},,ok,0,0.001916,large_systems_mkct_nqs_xanthone_14e_14o_adaptive,result/logs/large_systems_mkct_nqs/004_large_systems_mkct_nqs_xanthone_14e_14o_adaptive.log,,
+1,C10H8,,10,10,adaptive,0.2,{},,ok,0,0.002916,large_systems_mkct_nqs_C10H8_10e_10o_adaptive,result/logs/large_systems_mkct_nqs/001_large_systems_mkct_nqs_C10H8_10e_10o_adaptive.log,,
+2,C14H10,,14,14,adaptive,0.2,{},,ok,0,0.001867,large_systems_mkct_nqs_C14H10_14e_14o_adaptive,result/logs/large_systems_mkct_nqs/002_large_systems_mkct_nqs_C14H10_14e_14o_adaptive.log,,
+3,C14H10_2,,14,14,adaptive,0.2,{},,ok,0,0.001947,large_systems_mkct_nqs_C14H10_2_14e_14o_adaptive,result/logs/large_systems_mkct_nqs/003_large_systems_mkct_nqs_C14H10_2_14e_14o_adaptive.log,,
+4,xanthone,,14,14,adaptive,0.2,{},,ok,0,0.001829,large_systems_mkct_nqs_xanthone_14e_14o_adaptive,result/logs/large_systems_mkct_nqs/004_large_systems_mkct_nqs_xanthone_14e_14o_adaptive.log,,
