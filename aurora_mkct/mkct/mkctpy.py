@@ -60,6 +60,8 @@ class CFMKCT:
             ``"chebyshev"`` contracts bounded Chebyshev moments directly.
         lanczos_scaling: Run the direct Lanczos recurrence on a scaled shifted
             Hamiltonian and map the coefficients back to Hartree units.
+        clear_gpu_cache_interval: CuPy Lanczos-step interval for releasing
+            unused memory-pool blocks. ``0`` disables explicit cache cleanup.
     """
 
     H: sp.csr_matrix
@@ -83,6 +85,7 @@ class CFMKCT:
     lanczos_scaling: bool = False
     scaling_safety: float = 1e-8
     backend: str = "cupy"
+    clear_gpu_cache_interval: int = 0
     lanczos_center: float = field(init=False, default=0.0)
     lanczos_scale: float = field(init=False, default=1.0)
 
@@ -177,6 +180,9 @@ class CFMKCT:
             )
         if self.scaling_safety < 0:
             raise ValueError("scaling_safety must be nonnegative.")
+        self.clear_gpu_cache_interval = int(self.clear_gpu_cache_interval)
+        if self.clear_gpu_cache_interval < 0:
+            raise ValueError("clear_gpu_cache_interval must be nonnegative.")
 
     def _array_module(self, array):
         if self.actual_backend == "cupy" and isinstance(array, self._cp.ndarray):
@@ -195,6 +201,16 @@ class CFMKCT:
 
     def _matvec(self, vector):
         return self._backend_h @ vector
+
+    def _maybe_clear_gpu_cache(self, step_index):
+        if (
+            self.actual_backend != "cupy"
+            or self.clear_gpu_cache_interval <= 0
+            or (step_index + 1) % self.clear_gpu_cache_interval != 0
+        ):
+            return
+        self._cp.get_default_memory_pool().free_all_blocks()
+        self._cp.get_default_pinned_memory_pool().free_all_blocks()
 
     def build_phi(self) -> list[np.ndarray]:
         """Build centered dipole-excited states, excluding the elastic line."""
@@ -624,6 +640,7 @@ class CFMKCT:
                         ) @ active_basis
                     beta = self._to_float(xp.linalg.norm(residual))  # coupling strength β_n = ||r_n||
                     moments.append(self.lanczos_center + self.lanczos_scale * moment)
+                    self._maybe_clear_gpu_cache(index)
                     if beta <= self.norm_tol or len(moments) == self.N_cutoff:
                         break
                     beta_values.append(self.lanczos_scale * beta)

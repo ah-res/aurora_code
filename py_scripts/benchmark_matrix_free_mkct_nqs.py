@@ -87,6 +87,7 @@ def parse_args():
     parser.add_argument("--broadening-ev", type=float, default=0.1)
     parser.add_argument("--profile", choices=("gaussian", "lorentzian"), default="gaussian")
     parser.add_argument("--chunk-size", type=int, default=4096)
+    parser.add_argument("--psi-batch-size", type=int, default=50000)
     parser.add_argument(
         "--matrix-free-backend",
         choices=("scipy", "cupy", "auto"),
@@ -291,6 +292,7 @@ def matrix_free_spectrum(data_name, args):
         matrix_free_device=(
             "cpu" if args.matrix_free_backend == "scipy" else args.matrix_free_backend
         ),
+        psi_batch_size=args.psi_batch_size,
         seed=args.nqs_seed,
     )
     load_elapsed = time.perf_counter() - started

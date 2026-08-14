@@ -47,6 +47,7 @@ def _set_mkct_nqs_defaults() -> None:
     os.environ.setdefault("RETRAIN_ELPH_NQS", "0")
     os.environ.setdefault("MKCT_NQS_MAX_CUTOFF", "50")
     os.environ.setdefault("MKCT_NQS_MATRIX_FREE_DEVICE", "cupy")
+    os.environ.setdefault("MKCT_NQS_CLEAR_GPU_CACHE_INTERVAL", "1")
     os.environ["RUN_NAQS_JOINT_ELPH"] = "0"
 
 
@@ -183,6 +184,7 @@ def _run_matrix_free_spectrum(data_name: str, args, result_dir: Path):
         n_layer_phase=args.n_layer_phase,
         chunk_size=int(os.environ.get("MKCT_NQS_CHUNK_SIZE", "4096")),
         matrix_free_device=matrix_free_device,
+        psi_batch_size=int(os.environ.get("MKCT_NQS_PSI_BATCH_SIZE", "50000")),
         seed=args.nqs_seed,
     )
     x_energy = np.linspace(0.0, float(args.xlim), int(args.n_points))
@@ -191,6 +193,9 @@ def _run_matrix_free_spectrum(data_name: str, args, result_dir: Path):
     cutoff = os.environ.get("MKCT_NQS_CUTOFF")
     max_cutoff = os.environ.get("MKCT_NQS_MAX_CUTOFF")
     profile = os.environ.get("MKCT_NQS_PROFILE", "gaussian")
+    clear_gpu_cache_interval = int(
+        os.environ.get("MKCT_NQS_CLEAR_GPU_CACHE_INTERVAL", "1")
+    )
     if cutoff:
         n_cutoff = int(cutoff)
         mkct = CFMKCT(
@@ -200,6 +205,7 @@ def _run_matrix_free_spectrum(data_name: str, args, result_dir: Path):
             psi0=psi0,
             E0=energy,
             backend=mkct_backend,
+            clear_gpu_cache_interval=clear_gpu_cache_interval,
         )
         result = mkct.spectrum(omega_grid, broadening=broadening, profile=profile)
         raw = np.asarray(result["isotropic"], dtype=float)
@@ -220,6 +226,7 @@ def _run_matrix_free_spectrum(data_name: str, args, result_dir: Path):
             tolerance=float(args.spectral_convergence),
             max_cutoff=None if not max_cutoff else int(max_cutoff),
             mkct_backend=mkct_backend,
+            clear_gpu_cache_interval=clear_gpu_cache_interval,
         )
 
     energy_path = result_dir / f"{data_name}_energy_matrix_free_MKCT_NQS.npy"
@@ -236,6 +243,7 @@ def _run_matrix_free_spectrum(data_name: str, args, result_dir: Path):
         "lanczos_scale": float(mkct.lanczos_scale),
         "matrix_free_device": matrix_free_device,
         "mkct_actual_backend": getattr(mkct, "actual_backend", "scipy"),
+        "clear_gpu_cache_interval": clear_gpu_cache_interval,
         "history": [(int(order), float(error)) for order, error in history],
         "energy_path": str(energy_path),
         "intensity_path": str(intensity_path),
@@ -373,6 +381,9 @@ def main() -> int:
         "mkct_nqs_cutoff": os.environ.get("MKCT_NQS_CUTOFF"),
         "mkct_nqs_max_cutoff": os.environ.get("MKCT_NQS_MAX_CUTOFF"),
         "mkct_nqs_matrix_free_device": os.environ.get("MKCT_NQS_MATRIX_FREE_DEVICE"),
+        "mkct_nqs_clear_gpu_cache_interval": os.environ.get(
+            "MKCT_NQS_CLEAR_GPU_CACHE_INTERVAL"
+        ),
     }
     config_path = result_root / "large_systems_mkct_nqs_suite_config.json"
     config_path.write_text(json.dumps(suite_config, indent=2, sort_keys=True))

@@ -56,6 +56,23 @@ def _cupy_popcount_parity(cp, array):
     return 1 - 2 * parity
 
 
+def _batched_wavefunction_psi(wavefunction, states, batch_size):
+    batch_size = int(batch_size)
+    if batch_size <= 0:
+        raise ValueError("psi_batch_size must be positive.")
+    values = np.empty(len(states), dtype=np.complex128)
+    with torch.no_grad():
+        for start in range(0, len(states), batch_size):
+            stop = min(start + batch_size, len(states))
+            batch_values = wavefunction.psi(
+                states[start:stop], ret_complex=True
+            ).reshape(-1)
+            values[start:stop] = batch_values
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+    return values
+
+
 class MatrixFreePauliOperator:
     """Restricted-basis matrix-vector product from Pauli coupling metadata."""
 
@@ -243,6 +260,7 @@ def build_matrix_free_nqs_mkct_data(
     restrict_to_ms=True,
     chunk_size=4096,
     matrix_free_device="cpu",
+    psi_batch_size=50000,
     seed=-1,
     verbose=False,
 ):
@@ -401,7 +419,9 @@ def build_matrix_free_nqs_mkct_data(
         use_restricted_idxs=False,
         **opt.subspace_args,
     )
-    psi0 = opt.wavefunction.psi(states, ret_complex=True)
+    psi0 = _batched_wavefunction_psi(
+        opt.wavefunction, states, batch_size=psi_batch_size
+    )
     psi0 = np.asarray(psi0, dtype=np.complex128).reshape(-1)
     psi0 /= np.linalg.norm(psi0)
 

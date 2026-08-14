@@ -907,6 +907,7 @@ def cfmkct_autocutoff(
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
     mkct_backend: str = "cupy",
+    clear_gpu_cache_interval: int = 0,
 ):
     """Select ``N`` by the convergence procedure used in MKCT.pdf.
 
@@ -948,6 +949,7 @@ def cfmkct_autocutoff(
         moment_alpha_basis=moment_alpha_basis,
         lanczos_scaling=lanczos_scaling,
         backend=mkct_backend,
+        clear_gpu_cache_interval=clear_gpu_cache_interval,
     )
     for order in candidates:
         model.N_cutoff = int(order)
@@ -1009,6 +1011,7 @@ def MKCT_AS(
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
     mkct_backend: str = "cupy",
+    clear_gpu_cache_interval: int = 0,
 ):
     """Compute a normalized frequency-domain MKCT absorption spectrum.
 
@@ -1098,6 +1101,7 @@ def MKCT_AS(
             moment_alpha_basis=moment_alpha_basis,
             lanczos_scaling=lanczos_scaling,
             mkct_backend=mkct_backend,
+            clear_gpu_cache_interval=clear_gpu_cache_interval,
         )
         print(f"CF-MKCT selected N_cutoff = {N_cutoff}")
     else:
@@ -1112,6 +1116,7 @@ def MKCT_AS(
             moment_alpha_basis=moment_alpha_basis,
             lanczos_scaling=lanczos_scaling,
             backend=mkct_backend,
+            clear_gpu_cache_interval=clear_gpu_cache_interval,
         )
         result, intensity = _normalized_spectrum(
             mkct, omega_grid, broadening, profile
