@@ -1,0 +1,61 @@
+{
+  "config": {
+    "artifact_label": "irl_benchmark",
+    "couplings_npz_dir": null,
+    "data_names": [
+      "H2_1_sto3g_2_2_pyscf"
+    ],
+    "elph_coupling_model": "diagonal",
+    "h2_cached_qphonon_fallback": true,
+    "hidden_size": "16",
+    "irl_distill_grad_clip": 10.0,
+    "irl_distill_lr": 0.0005,
+    "irl_distill_steps": 1,
+    "irl_krylov_dim": 6,
+    "irl_krylov_every": 1,
+    "irl_overlap_eps": 1e-07,
+    "keep_going": true,
+    "lr": 0.001,
+    "max_export_dim": 200000,
+    "n_cutoff": 4,
+    "n_points": 50,
+    "no_plot": true,
+    "output_freq": 1,
+    "path_root": "./molecules",
+    "phonon_cutoffs": "1",
+    "result_root": "result/irl_mkct_nqs_elph_spectra_smoke",
+    "reuse_existing": false,
+    "samples": 64,
+    "samples_max": 64,
+    "seed": 0,
+    "train_epochs": 1,
+    "training_device": "auto",
+    "unique_max": 64,
+    "unique_min": 4,
+    "xlim": 10.0
+  },
+  "rows": [
+    {
+      "N_cutoff": 4,
+      "artifact_variant": "qphonon_vmc_hs16_initloss_normalized_state_opt_hybrid_irl_kdim_6_kevery_1_dsteps_1_irl_benchmark_H2_1_sto3g_2_2_pyscf",
+      "data_name": "H2_1_sto3g_2_2_pyscf",
+      "diagnostics": {
+        "delta_E": 0.8134796034720745,
+        "exact_encoded_energy": -1.2806126926899932,
+        "fidelity": 0.0772170644006176,
+        "nqs_energy": -0.46713308921791874,
+        "response_state_error_max": 0.940840651475578,
+        "response_state_overlap_min": 0.31070527740819026,
+        "variance": 0.2675002632336144
+      },
+      "dimension": 32,
+      "energy": -0.46713308921791874,
+      "spectrum_csv": "result/irl_mkct_nqs_elph_spectra_smoke/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_qphonon_vmc_hs16_initloss_normalized_state_opt_hybrid_irl_kdim_6_kevery_1_dsteps_1_irl_benchmark_H2_1_sto3g_2_2_pyscf_spectrum.csv",
+      "spectrum_png": "",
+      "status": "ok",
+      "total_elapsed_s": 1.886906314175576,
+      "training_elapsed_s": 0.05208403477445245,
+      "training_history": "molecules/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_elph_NQS_qphonon_vmc_hs16_initloss_normalized_state_opt_hybrid_irl_kdim_6_kevery_1_dsteps_1_irl_benchmark_h2_1_sto3g_2_2_pyscf_training_history.csv"
+    }
+  ]
+}
