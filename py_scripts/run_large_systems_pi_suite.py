@@ -47,7 +47,11 @@ def _set_no_restart_defaults() -> None:
     os.environ.setdefault("PHONON_CUTOFFS", "7")
     os.environ.setdefault("ENCODED_FULL_PHONON_LEVELS", "8")
     os.environ.setdefault("ENCODED_PHONON_LEVELS", "4")
-    os.environ.setdefault("ELPH_ENCODER_STRATEGY", "svd")
+    # Identity encoding is a fixed low-Fock truncation: 8 source levels -> |0>..|3>.
+    # The VMC wavefunction is still trained in this truncated basis, but the
+    # encoder basis itself is not optimized.  SVD encoder optimization is avoided
+    # here because its half-encoded exact sparse problem requires ~199 GiB for C10H8.
+    os.environ.setdefault("ELPH_ENCODER_STRATEGY", "identity")
     os.environ["RUN_NAQS_JOINT_ELPH"] = "0"
 
 

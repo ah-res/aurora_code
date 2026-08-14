@@ -12,8 +12,11 @@ set -euo pipefail
 #   - Huang-Rhys mode cutoff defaults to 0.2.
 #   - Supervised exact-init warmstart is disabled by default.
 #   - Encoded phonons default to 4 levels after an 8-level source space.
-#   - SVD phonon encoding reconstructs missing electronic ham_sp in memory from
-#     the saved qubit Hamiltonian instead of saving another ham_sp file.
+#   - Identity phonon encoding skips SVD encoder optimization for these spaces.
+#     This means the encoded basis is the fixed |0>..|3> low-Fock truncation;
+#     VMC still trains amplitudes in that basis, but the basis is not optimized.
+#     SVD was disabled because C10H8 needs about 199 GiB for the half-encoded
+#     exact sparse problem used by the SVD encoder workflow.
 #   - Unencoded VMC ELPH is skipped because the large unencoded spaces are too large.
 #   - Electronic MKCT-NQS spectrum output is produced from existing NQS artifacts.
 #   - Exact MKCT and exact qubit ELPH stages are skipped for these large spaces.
@@ -38,7 +41,7 @@ export ELPH_VMC_EXACT_INIT_EPOCHS="${ELPH_VMC_EXACT_INIT_EPOCHS:-0}"
 export PHONON_CUTOFFS="${PHONON_CUTOFFS:-7}"
 export ENCODED_FULL_PHONON_LEVELS="${ENCODED_FULL_PHONON_LEVELS:-8}"
 export ENCODED_PHONON_LEVELS="${ENCODED_PHONON_LEVELS:-4}"
-export ELPH_ENCODER_STRATEGY="${ELPH_ENCODER_STRATEGY:-svd}"
+export ELPH_ENCODER_STRATEGY="${ELPH_ENCODER_STRATEGY:-identity}"
 export RUN_NAQS_JOINT_ELPH=0
 export MPLCONFIGDIR="${MPLCONFIGDIR:-${RESULT_ROOT}/.matplotlib}"
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
