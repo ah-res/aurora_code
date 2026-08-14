@@ -1,4 +1,4 @@
-Started: 2026-08-14T17:22:52+0800
+Started: 2026-08-14T17:33:05+0800
 Working directory: /data/aurora
 Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u py_scripts/main_total.py --mol-name C6H6 --basis sto-3g --active-electrons 6 --active-orbitals 6 --backend pyscf --result-root result/benzene_nqs_export_modes --run-label benzene_nqs_export_full --no-run-mkct --run-mkct-nqs --no-run-mkct-elph-qubit --no-run-mkct-elph-qubit-encoded --no-run-mkct-nqs-elph --no-run-mkct-nqs-elph-encoded --no-run-naqs-joint-elph --retrain-nqs --nqs-export-mode full --molecule-aware-nqs --nqs-device cuda --nqs-moments-device cupy --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --nqs-lr-lut 0.001 --nqs-output-freq 100 --n-layer 1 --n-hid 64 --n-layer-phase 1 --n-hid-phase 128 --xlim 50.0 --n-points 1000 --spectral-convergence 0.001 --mkct-backend cupy
 
@@ -272,69 +272,69 @@ Saved NAQSComplex wavefunction model to data/C6H6_sto3g_6_6_pyscf/data/C6H6_sto3
 done.
 Epoch 1 (1 SGD steps with 1.1k samples (289 unq.) : <E>=N/A, <E_loc>=-226.65619 +/- 0.00000, var(<E_loc>)=0.27394, epoch time=0.01s, total time=0.5s			
 Epoch 100 (99 SGD steps with 4.6k samples (32 unq.) : <E>=N/A, <E_loc>=-227.55509 +/- 0.32905, var(<E_loc>)=0.02403, epoch time=0.02s, total time=2.4s			
-Epoch 200 (100 SGD steps with 4.5k samples (29 unq.) : <E>=N/A, <E_loc>=-227.89674 +/- 0.01109, var(<E_loc>)=0.00672, epoch time=0.02s, total time=4.2s			
+Epoch 200 (100 SGD steps with 4.5k samples (29 unq.) : <E>=N/A, <E_loc>=-227.89674 +/- 0.01109, var(<E_loc>)=0.00672, epoch time=0.02s, total time=4.1s			
 	...18 unique samples generated --> increasing batch size to 0.1M at epoch 237.
-Epoch 300 (100 SGD steps with 45.1k samples (51 unq.) : <E>=N/A, <E_loc>=-227.91907 +/- 0.00347, var(<E_loc>)=0.01134, epoch time=0.02s, total time=6.0s			
-Epoch 400 (100 SGD steps with 44.8k samples (44 unq.) : <E>=N/A, <E_loc>=-227.93665 +/- 0.00472, var(<E_loc>)=0.00087, epoch time=0.02s, total time=7.8s			
-Epoch 500 (100 SGD steps with 45.5k samples (34 unq.) : <E>=N/A, <E_loc>=-227.94093 +/- 0.00028, var(<E_loc>)=0.00049, epoch time=0.02s, total time=9.6s			
-Epoch 600 (100 SGD steps with 45.9k samples (23 unq.) : <E>=N/A, <E_loc>=-227.94131 +/- 0.00029, var(<E_loc>)=0.01491, epoch time=0.02s, total time=11.3s			
-Epoch 700 (100 SGD steps with 45.8k samples (20 unq.) : <E>=N/A, <E_loc>=-227.94149 +/- 0.00034, var(<E_loc>)=0.00007, epoch time=0.02s, total time=13.2s			
-Epoch 800 (100 SGD steps with 45.5k samples (19 unq.) : <E>=N/A, <E_loc>=-227.94163 +/- 0.00008, var(<E_loc>)=0.00024, epoch time=0.02s, total time=14.9s			
-Epoch 900 (100 SGD steps with 44.9k samples (18 unq.) : <E>=N/A, <E_loc>=-227.94166 +/- 0.00014, var(<E_loc>)=0.00002, epoch time=0.02s, total time=16.7s			
-Epoch 1000 (100 SGD steps with 45.1k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94167 +/- 0.00018, var(<E_loc>)=0.00002, epoch time=0.02s, total time=18.5s			
-Epoch 1100 (100 SGD steps with 45.0k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94172 +/- 0.00005, var(<E_loc>)=0.00000, epoch time=0.02s, total time=20.2s			
-Epoch 1200 (100 SGD steps with 44.6k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94173 +/- 0.00008, var(<E_loc>)=0.00001, epoch time=0.02s, total time=22.0s			
-Epoch 1300 (100 SGD steps with 43.7k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94174 +/- 0.00010, var(<E_loc>)=0.00004, epoch time=0.02s, total time=24.0s			
-Epoch 1400 (100 SGD steps with 43.2k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94175 +/- 0.00008, var(<E_loc>)=0.00025, epoch time=0.02s, total time=25.8s			
-Epoch 1500 (100 SGD steps with 43.5k samples (18 unq.) : <E>=N/A, <E_loc>=-227.94176 +/- 0.00007, var(<E_loc>)=0.00000, epoch time=0.02s, total time=27.5s			
-Epoch 1600 (100 SGD steps with 42.3k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94187 +/- 0.00006, var(<E_loc>)=0.00000, epoch time=0.02s, total time=29.3s			
-Epoch 1700 (100 SGD steps with 43.5k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94189 +/- 0.00006, var(<E_loc>)=0.00001, epoch time=0.02s, total time=31.1s			
-Epoch 1800 (100 SGD steps with 43.1k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94192 +/- 0.00005, var(<E_loc>)=0.00000, epoch time=0.02s, total time=32.8s			
-Epoch 1900 (100 SGD steps with 43.6k samples (20 unq.) : <E>=N/A, <E_loc>=-227.94193 +/- 0.00005, var(<E_loc>)=0.00013, epoch time=0.02s, total time=34.6s			
-Epoch 2000 (100 SGD steps with 43.5k samples (18 unq.) : <E>=N/A, <E_loc>=-227.94191 +/- 0.00007, var(<E_loc>)=0.00700, epoch time=0.02s, total time=36.4s			
-Epoch 2100 (100 SGD steps with 44.3k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94193 +/- 0.00005, var(<E_loc>)=0.00000, epoch time=0.02s, total time=38.1s			
-Epoch 2200 (100 SGD steps with 42.4k samples (21 unq.) : <E>=N/A, <E_loc>=-227.94195 +/- 0.00016, var(<E_loc>)=0.00026, epoch time=0.02s, total time=39.9s			
-Epoch 2300 (100 SGD steps with 39.3k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94192 +/- 0.00006, var(<E_loc>)=0.00000, epoch time=0.02s, total time=41.7s			
-Epoch 2400 (100 SGD steps with 40.2k samples (20 unq.) : <E>=N/A, <E_loc>=-227.94193 +/- 0.00009, var(<E_loc>)=0.00018, epoch time=0.02s, total time=43.5s			
-Epoch 2500 (100 SGD steps with 39.7k samples (20 unq.) : <E>=N/A, <E_loc>=-227.94207 +/- 0.00017, var(<E_loc>)=0.00000, epoch time=0.02s, total time=45.3s			
-Epoch 2600 (100 SGD steps with 39.9k samples (18 unq.) : <E>=N/A, <E_loc>=-227.94233 +/- 0.00007, var(<E_loc>)=0.00000, epoch time=0.02s, total time=47.1s			
-Epoch 2700 (100 SGD steps with 39.8k samples (21 unq.) : <E>=N/A, <E_loc>=-227.94234 +/- 0.00005, var(<E_loc>)=0.00001, epoch time=0.02s, total time=48.9s			
-Epoch 2800 (100 SGD steps with 40.9k samples (19 unq.) : <E>=N/A, <E_loc>=-227.94234 +/- 0.00007, var(<E_loc>)=0.00000, epoch time=0.02s, total time=50.7s			
-Epoch 2900 (100 SGD steps with 42.0k samples (22 unq.) : <E>=N/A, <E_loc>=-227.94235 +/- 0.00006, var(<E_loc>)=0.00001, epoch time=0.02s, total time=52.5s			
-Epoch 3000 (100 SGD steps with 42.2k samples (20 unq.) : <E>=N/A, <E_loc>=-227.94234 +/- 0.00005, var(<E_loc>)=0.00000, epoch time=0.02s, total time=54.2s			
+Epoch 300 (100 SGD steps with 45.1k samples (51 unq.) : <E>=N/A, <E_loc>=-227.91907 +/- 0.00347, var(<E_loc>)=0.01134, epoch time=0.02s, total time=5.9s			
+Epoch 400 (100 SGD steps with 44.8k samples (40 unq.) : <E>=N/A, <E_loc>=-227.93667 +/- 0.00473, var(<E_loc>)=0.00091, epoch time=0.02s, total time=7.7s			
+Epoch 500 (100 SGD steps with 45.6k samples (32 unq.) : <E>=N/A, <E_loc>=-227.94093 +/- 0.00029, var(<E_loc>)=0.00036, epoch time=0.02s, total time=9.8s			
+Epoch 600 (100 SGD steps with 45.8k samples (27 unq.) : <E>=N/A, <E_loc>=-227.94134 +/- 0.00016, var(<E_loc>)=0.00025, epoch time=0.02s, total time=11.6s			
+Epoch 700 (100 SGD steps with 45.7k samples (19 unq.) : <E>=N/A, <E_loc>=-227.94148 +/- 0.00034, var(<E_loc>)=0.00004, epoch time=0.02s, total time=13.4s			
+Epoch 800 (100 SGD steps with 45.7k samples (14 unq.) : <E>=N/A, <E_loc>=-227.94162 +/- 0.00007, var(<E_loc>)=0.00011, epoch time=0.02s, total time=15.1s			
+Epoch 900 (100 SGD steps with 44.9k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94169 +/- 0.00020, var(<E_loc>)=0.00008, epoch time=0.02s, total time=16.9s			
+Epoch 1000 (100 SGD steps with 45.1k samples (18 unq.) : <E>=N/A, <E_loc>=-227.94169 +/- 0.00013, var(<E_loc>)=0.00005, epoch time=0.02s, total time=18.7s			
+Epoch 1100 (100 SGD steps with 44.6k samples (18 unq.) : <E>=N/A, <E_loc>=-227.94172 +/- 0.00005, var(<E_loc>)=0.00003, epoch time=0.02s, total time=20.4s			
+Epoch 1200 (100 SGD steps with 44.7k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94172 +/- 0.00010, var(<E_loc>)=0.00001, epoch time=0.02s, total time=22.2s			
+Epoch 1300 (100 SGD steps with 44.4k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94174 +/- 0.00006, var(<E_loc>)=0.00000, epoch time=0.02s, total time=23.9s			
+Epoch 1400 (100 SGD steps with 44.4k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94176 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.02s, total time=25.7s			
+Epoch 1500 (100 SGD steps with 44.9k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94176 +/- 0.00005, var(<E_loc>)=0.00006, epoch time=0.02s, total time=27.4s			
+Epoch 1600 (100 SGD steps with 45.0k samples (14 unq.) : <E>=N/A, <E_loc>=-227.94173 +/- 0.00009, var(<E_loc>)=0.00000, epoch time=0.02s, total time=29.2s			
+Epoch 1700 (100 SGD steps with 43.2k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94177 +/- 0.00008, var(<E_loc>)=0.00000, epoch time=0.02s, total time=31.0s			
+Epoch 1800 (100 SGD steps with 39.4k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94174 +/- 0.00005, var(<E_loc>)=0.00000, epoch time=0.02s, total time=32.7s			
+Epoch 1900 (100 SGD steps with 39.2k samples (18 unq.) : <E>=N/A, <E_loc>=-227.94176 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.02s, total time=34.5s			
+Epoch 2000 (100 SGD steps with 39.7k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94176 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.02s, total time=36.2s			
+Epoch 2100 (100 SGD steps with 40.3k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94176 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.02s, total time=38.0s			
+Epoch 2200 (100 SGD steps with 40.3k samples (14 unq.) : <E>=N/A, <E_loc>=-227.94176 +/- 0.00009, var(<E_loc>)=0.00000, epoch time=0.02s, total time=39.8s			
+Epoch 2300 (100 SGD steps with 41.0k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94176 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.02s, total time=41.5s			
+Epoch 2400 (100 SGD steps with 42.3k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94176 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.02s, total time=43.3s			
+Epoch 2500 (100 SGD steps with 41.2k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94173 +/- 0.00023, var(<E_loc>)=0.00000, epoch time=0.02s, total time=45.0s			
+Epoch 2600 (100 SGD steps with 40.2k samples (16 unq.) : <E>=N/A, <E_loc>=-227.94175 +/- 0.00005, var(<E_loc>)=0.00000, epoch time=0.02s, total time=46.8s			
+Epoch 2700 (100 SGD steps with 40.4k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94176 +/- 0.00005, var(<E_loc>)=0.00000, epoch time=0.02s, total time=48.5s			
+Epoch 2800 (100 SGD steps with 42.3k samples (14 unq.) : <E>=N/A, <E_loc>=-227.94175 +/- 0.00005, var(<E_loc>)=0.00000, epoch time=0.02s, total time=50.3s			
+Epoch 2900 (100 SGD steps with 42.2k samples (17 unq.) : <E>=N/A, <E_loc>=-227.94177 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.02s, total time=52.0s			
+Epoch 3000 (100 SGD steps with 42.6k samples (15 unq.) : <E>=N/A, <E_loc>=-227.94177 +/- 0.00006, var(<E_loc>)=0.00000, epoch time=0.02s, total time=53.8s			
 Saving checkpoint data/C6H6_sto3g_6_6_pyscf/energy_optimizer_sto3g_6_6_NQS.pth....directory already exists:  data/C6H6_sto3g_6_6_pyscf
 directory already exists:  data/C6H6_sto3g_6_6_pyscf
 Saved NAQSComplex wavefunction model to data/C6H6_sto3g_6_6_pyscf/energy_optimizer_sto3g_6_6_NQS_naqs.pth.
 done.
-Diagonalising sampled Hilbert subspace of size: 20x20...done.
+Diagonalising sampled Hilbert subspace of size: 14x14...done.
 
 ----------Summary----------
 
 NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
 Lowest energy obtained in single step:
 	Minimum VMC energy : 0.00000 Hartree
-	Minimum local energy : -227.94310 Hartree
+	Minimum local energy : -227.94316 Hartree
 
 Using sliding ave. of 25 steps:
 	Minimum VMC energy : 0.00000 Hartree
-	Minimum local energy : -227.94237 Hartree
-400/400 (100.00%) of basis elements sampled at least once.
+	Minimum local energy : -227.94180 Hartree
+399/400 (99.75%) of basis elements sampled at least once.
 
-FCI subspace (20 samps) : -227.94236 Hartree
+FCI subspace (14 samps) : -227.94173 Hartree
 
 VMC-----
 	Below Hartree-Fock (-227.88657 Hartree) : True
 	Below CCSD (-227.94426 Hartree) : False
 	Below FCI (-227.94519 Hartree) : False
 	Not reaching chemical accuracy...
-		NAQS energy : -227.94237 >= -227.94359
+		NAQS energy : -227.94180 >= -227.94359
 
 VMC+FCI-----
 	Below Hartree-Fock (-227.88657 Hartree) : True
 	Below CCSD (-227.94426 Hartree) : False
 	Below FCI (-227.94519 Hartree) : False
 	Not reaching chemical accuracy...
-		NAQS energy : -227.94236 >= -227.94359
+		NAQS energy : -227.94173 >= -227.94359
 
 ---------------------------
 
@@ -582,90 +582,90 @@ phase_layers.0.layers.1.0.bias : 4
 
 Loading checkpoint data/C6H6_sto3g_6_6_pyscf/energy_optimizer_sto3g_6_6_NQS.pth....Loaded NAQSComplex wavefunction from data/C6H6_sto3g_6_6_pyscf/energy_optimizer_sto3g_6_6_NQS_naqs.pth.
 done.
-CF-MKCT NQS export energy: (-227.94245680125783-2.1316282072803006e-14j)
-Removed elastic dipole expectations: [ 2.16515748e+02-1.42108547e-14j -9.00329931e+01+7.10542736e-15j
- -6.05224990e-08-2.64697796e-23j]
+CF-MKCT NQS export energy: (-227.94179285594743-3.552713678800501e-15j)
+Removed elastic dipole expectations: [ 2.16515632e+02-1.42108547e-14j -9.00326399e+01+1.77635684e-15j
+  5.01485191e-08-3.97046694e-23j]
 Skipping KPM correlation moments; exporting CF-MKCT operator and state artifacts only.
 Loaded electronic NQS initial state for ELPH warm-start: molecules/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_NQS_psi0.npy
 Huang-Rhys mode selection (cutoff=0.01, total_S=7.89338282e+01, target=7.81444899e+01)
 mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
-27, 700.85783079, 1.463125100012e-03, 3.286972874705e+01, 3.286972874705e+01, KEPT
-20, 1106.37511483, 2.326255996315e-03, 2.112179405726e+01, 5.399152280432e+01, KEPT
-6, 1855.85304485, 4.573038378866e-03, 1.729425786263e+01, 7.128578066695e+01, KEPT
-12, 1370.40099108, 1.749822710091e-03, 6.288804505843e+00, 7.757458517280e+01, KEPT
-0, 3607.18475378, 2.169924174098e-03, 5.302820728184e-01, 7.810486724561e+01, KEPT
-4, 3584.26952618, 1.888259068428e-03, 4.093022836572e-01, 7.851416952927e+01, KEPT
-26, 700.91205604, 1.506252661983e-04, 3.482796133046e-01, 7.886244914258e+01, DISCARDED
-7, 1855.69194785, 2.079697808508e-04, 3.577715542288e-02, 7.889822629800e+01, DISCARDED
-13, 1370.10244660, 1.291358549709e-04, 3.427342828581e-02, 7.893249972628e+01, DISCARDED
-3, 3584.30210011, 1.073351638610e-04, 1.322492495366e-03, 7.893382221878e+01, DISCARDED
-30, 156.35858425, 6.525673485714e-08, 5.888551540032e-06, 7.893382810733e+01, DISCARDED
-19, 1144.55762017, 1.091760439027e-07, 4.202083829009e-08, 7.893382814935e+01, DISCARDED
-2, 3597.15681061, 5.835955715016e-07, 3.867843142310e-08, 7.893382818803e+01, DISCARDED
-8, 1750.38540566, 1.302439445979e-07, 1.672002875646e-08, 7.893382820475e+01, DISCARDED
-10, 1611.29982152, 1.003351097566e-07, 1.272037083171e-08, 7.893382821747e+01, DISCARDED
-17, 1203.58213476, 4.492705951689e-08, 6.119441405738e-09, 7.893382822359e+01, DISCARDED
-5, 3566.26897868, 1.303319717827e-07, 1.979623647197e-09, 7.893382822557e+01, DISCARDED
-9, 1750.11038617, 1.635681424319e-08, 2.638299564989e-10, 7.893382822583e+01, DISCARDED
-18, 1203.15667566, 5.452577955616e-09, 9.023192044200e-11, 7.893382822592e+01, DISCARDED
-1, 3597.16908466, 1.826859874027e-08, 3.790102070210e-11, 7.893382822596e+01, DISCARDED
-11, 1406.11469511, 2.156908534557e-09, 8.845537048615e-12, 7.893382822597e+01, DISCARDED
-23, 968.51559855, 1.129450902773e-09, 7.422288716708e-12, 7.893382822598e+01, DISCARDED
-32, 155.04812909, 1.256828108925e-16, 2.240140041838e-23, 7.893382822598e+01, DISCARDED
-31, 155.57724954, 9.520337413368e-17, 1.272299634546e-23, 7.893382822598e+01, DISCARDED
-29, 521.92762292, 3.632089710960e-17, 4.904618992826e-26, 7.893382822598e+01, DISCARDED
-25, 849.68858594, 3.617074267888e-17, 1.127349270775e-26, 7.893382822598e+01, DISCARDED
-28, 521.95916191, 9.721584233412e-18, 3.513075640341e-27, 7.893382822598e+01, DISCARDED
-15, 1224.83150654, 2.936606672637e-17, 2.480764302316e-27, 7.893382822598e+01, DISCARDED
-22, 1092.30815274, 2.424432625877e-17, 2.384007970976e-27, 7.893382822598e+01, DISCARDED
-24, 898.69581662, 1.321219862490e-17, 1.271261857873e-27, 7.893382822598e+01, DISCARDED
-21, 1092.31718309, 1.424560197513e-17, 8.230729032515e-28, 7.893382822598e+01, DISCARDED
-16, 1224.71673144, 1.366809782538e-17, 5.375664956793e-28, 7.893382822598e+01, DISCARDED
-14, 1245.16394626, 7.920728397569e-18, 1.717804043343e-28, 7.893382822598e+01, DISCARDED
+27, 700.85783079, 1.463125100010e-03, 3.286972874697e+01, 3.286972874697e+01, KEPT
+20, 1106.37511483, 2.326255996315e-03, 2.112179405726e+01, 5.399152280424e+01, KEPT
+6, 1855.85304485, 4.573038378866e-03, 1.729425786263e+01, 7.128578066687e+01, KEPT
+12, 1370.40099108, 1.749822710092e-03, 6.288804505845e+00, 7.757458517271e+01, KEPT
+0, 3607.18475378, 2.169924174098e-03, 5.302820728184e-01, 7.810486724553e+01, KEPT
+4, 3584.26952618, 1.888259068425e-03, 4.093022836560e-01, 7.851416952919e+01, KEPT
+26, 700.91205604, 1.506252662257e-04, 3.482796134314e-01, 7.886244914262e+01, DISCARDED
+7, 1855.69194785, 2.079697808568e-04, 3.577715542494e-02, 7.889822629805e+01, DISCARDED
+13, 1370.10244660, 1.291358549672e-04, 3.427342828381e-02, 7.893249972633e+01, DISCARDED
+3, 3584.30210011, 1.073351638997e-04, 1.322492496321e-03, 7.893382221883e+01, DISCARDED
+30, 156.35858425, 6.525673486328e-08, 5.888551541139e-06, 7.893382810738e+01, DISCARDED
+19, 1144.55762017, 1.091760439107e-07, 4.202083829630e-08, 7.893382814940e+01, DISCARDED
+2, 3597.15681061, 5.835955712479e-07, 3.867843138947e-08, 7.893382818808e+01, DISCARDED
+8, 1750.38540566, 1.302439445629e-07, 1.672002874745e-08, 7.893382820480e+01, DISCARDED
+10, 1611.29982152, 1.003351097594e-07, 1.272037083243e-08, 7.893382821752e+01, DISCARDED
+17, 1203.58213476, 4.492705952071e-08, 6.119441406779e-09, 7.893382822364e+01, DISCARDED
+5, 3566.26897868, 1.303319717574e-07, 1.979623646428e-09, 7.893382822562e+01, DISCARDED
+9, 1750.11038617, 1.635681424207e-08, 2.638299564627e-10, 7.893382822588e+01, DISCARDED
+18, 1203.15667566, 5.452577951855e-09, 9.023192031752e-11, 7.893382822597e+01, DISCARDED
+1, 3597.16908466, 1.826859862771e-08, 3.790102023504e-11, 7.893382822601e+01, DISCARDED
+11, 1406.11469511, 2.156908513021e-09, 8.845536871976e-12, 7.893382822602e+01, DISCARDED
+23, 968.51559855, 1.129450887312e-09, 7.422288513497e-12, 7.893382822602e+01, DISCARDED
+32, 155.04812909, 1.260641686204e-16, 2.253755122500e-23, 7.893382822602e+01, DISCARDED
+31, 155.57724954, 9.589988747652e-17, 1.290984168121e-23, 7.893382822602e+01, DISCARDED
+29, 521.92762292, 3.532954912323e-17, 4.640537984149e-26, 7.893382822602e+01, DISCARDED
+25, 849.68858594, 3.696348988480e-17, 1.177306582998e-26, 7.893382822602e+01, DISCARDED
+22, 1092.30815274, 2.481929454414e-17, 2.498425074398e-27, 7.893382822602e+01, DISCARDED
+15, 1224.83150654, 2.858709372657e-17, 2.350898898266e-27, 7.893382822602e+01, DISCARDED
+28, 521.95916191, 7.706586807757e-18, 2.207687319412e-27, 7.893382822602e+01, DISCARDED
+24, 898.69581662, 1.311905070039e-17, 1.253399882890e-27, 7.893382822602e+01, DISCARDED
+21, 1092.31718309, 1.630034310230e-17, 1.077631268200e-27, 7.893382822602e+01, DISCARDED
+16, 1224.71673144, 1.384017822770e-17, 5.511875530720e-28, 7.893382822602e+01, DISCARDED
+14, 1245.16394626, 7.567073488232e-18, 1.567831121247e-28, 7.893382822602e+01, DISCARDED
 MKCT-NQS-ELPH Huang-Rhys mode filter: selected 6/33 modes.
   mode 0: omega=1.64355431e-02 Eh, g_rms=2.16992417e-03 Eh, S=5.30282073e-01, keep
-  mode 1: omega=1.63899083e-02 Eh, g_rms=1.82685987e-08 Eh, S=3.79010207e-11, drop
-  mode 2: omega=1.63898524e-02 Eh, g_rms=5.83595572e-07 Eh, S=3.86784314e-08, drop
+  mode 1: omega=1.63899083e-02 Eh, g_rms=1.82685986e-08 Eh, S=3.79010202e-11, drop
+  mode 2: omega=1.63898524e-02 Eh, g_rms=5.83595571e-07 Eh, S=3.86784314e-08, drop
   mode 3: omega=1.63312820e-02 Eh, g_rms=1.07335164e-04 Eh, S=1.32249250e-03, drop
   mode 4: omega=1.63311336e-02 Eh, g_rms=1.88825907e-03 Eh, S=4.09302284e-01, keep
   mode 5: omega=1.62491171e-02 Eh, g_rms=1.30331972e-07 Eh, S=1.97962365e-09, drop
   mode 6: omega=8.45588865e-03 Eh, g_rms=4.57303838e-03 Eh, S=1.72942579e+01, keep
   mode 7: omega=8.45515464e-03 Eh, g_rms=2.07969781e-04 Eh, S=3.57771554e-02, drop
-  mode 8: omega=7.97534273e-03 Eh, g_rms=1.30243945e-07 Eh, S=1.67200288e-08, drop
+  mode 8: omega=7.97534273e-03 Eh, g_rms=1.30243945e-07 Eh, S=1.67200287e-08, drop
   mode 9: omega=7.97408965e-03 Eh, g_rms=1.63568142e-08 Eh, S=2.63829956e-10, drop
   mode 10: omega=7.34162218e-03 Eh, g_rms=1.00335110e-07 Eh, S=1.27203708e-08, drop
-  mode 11: omega=6.40672995e-03 Eh, g_rms=2.15690853e-09 Eh, S=8.84553705e-12, drop
+  mode 11: omega=6.40672995e-03 Eh, g_rms=2.15690851e-09 Eh, S=8.84553687e-12, drop
   mode 12: omega=6.24400635e-03 Eh, g_rms=1.74982271e-03 Eh, S=6.28880451e+00, keep
   mode 13: omega=6.24264608e-03 Eh, g_rms=1.29135855e-04 Eh, S=3.42734283e-02, drop
-  mode 14: omega=5.67338438e-03 Eh, g_rms=7.92072840e-18 Eh, S=1.71780404e-28, drop
-  mode 15: omega=5.58074297e-03 Eh, g_rms=2.93660667e-17 Eh, S=2.48076430e-27, drop
-  mode 16: omega=5.58022002e-03 Eh, g_rms=1.36680978e-17 Eh, S=5.37566496e-28, drop
+  mode 14: omega=5.67338438e-03 Eh, g_rms=7.56707349e-18 Eh, S=1.56783112e-28, drop
+  mode 15: omega=5.58074297e-03 Eh, g_rms=2.85870937e-17 Eh, S=2.35089890e-27, drop
+  mode 16: omega=5.58022002e-03 Eh, g_rms=1.38401782e-17 Eh, S=5.51187553e-28, drop
   mode 17: omega=5.48392371e-03 Eh, g_rms=4.49270595e-08 Eh, S=6.11944141e-09, drop
-  mode 18: omega=5.48198518e-03 Eh, g_rms=5.45257796e-09 Eh, S=9.02319204e-11, drop
+  mode 18: omega=5.48198518e-03 Eh, g_rms=5.45257795e-09 Eh, S=9.02319203e-11, drop
   mode 19: omega=5.21498823e-03 Eh, g_rms=1.09176044e-07 Eh, S=4.20208383e-08, drop
   mode 20: omega=5.04101594e-03 Eh, g_rms=2.32625600e-03 Eh, S=2.11217941e+01, keep
-  mode 21: omega=4.97696329e-03 Eh, g_rms=1.42456020e-17 Eh, S=8.23072903e-28, drop
-  mode 22: omega=4.97692214e-03 Eh, g_rms=2.42443263e-17 Eh, S=2.38400797e-27, drop
-  mode 23: omega=4.41288176e-03 Eh, g_rms=1.12945090e-09 Eh, S=7.42228872e-12, drop
-  mode 24: omega=4.09475943e-03 Eh, g_rms=1.32121986e-17 Eh, S=1.27126186e-27, drop
-  mode 25: omega=3.87146606e-03 Eh, g_rms=3.61707427e-17 Eh, S=1.12734927e-26, drop
+  mode 21: omega=4.97696329e-03 Eh, g_rms=1.63003431e-17 Eh, S=1.07763127e-27, drop
+  mode 22: omega=4.97692214e-03 Eh, g_rms=2.48192945e-17 Eh, S=2.49842507e-27, drop
+  mode 23: omega=4.41288176e-03 Eh, g_rms=1.12945089e-09 Eh, S=7.42228851e-12, drop
+  mode 24: omega=4.09475943e-03 Eh, g_rms=1.31190507e-17 Eh, S=1.25339988e-27, drop
+  mode 25: omega=3.87146606e-03 Eh, g_rms=3.69634899e-17 Eh, S=1.17730658e-26, drop
   mode 26: omega=3.19359031e-03 Eh, g_rms=1.50625266e-04 Eh, S=3.48279613e-01, drop
   mode 27: omega=3.19334324e-03 Eh, g_rms=1.46312510e-03 Eh, S=3.28697287e+01, keep
-  mode 28: omega=2.37822093e-03 Eh, g_rms=9.72158423e-18 Eh, S=3.51307564e-27, drop
-  mode 29: omega=2.37807723e-03 Eh, g_rms=3.63208971e-17 Eh, S=4.90461899e-26, drop
+  mode 28: omega=2.37822093e-03 Eh, g_rms=7.70658681e-18 Eh, S=2.20768732e-27, drop
+  mode 29: omega=2.37807723e-03 Eh, g_rms=3.53295491e-17 Eh, S=4.64053798e-26, drop
   mode 30: omega=7.12422129e-04 Eh, g_rms=6.52567349e-08 Eh, S=5.88855154e-06, drop
-  mode 31: omega=7.08862107e-04 Eh, g_rms=9.52033741e-17 Eh, S=1.27229963e-23, drop
-  mode 32: omega=7.06451256e-04 Eh, g_rms=1.25682811e-16 Eh, S=2.24014004e-23, drop
+  mode 31: omega=7.08862107e-04 Eh, g_rms=9.58998875e-17 Eh, S=1.29098417e-23, drop
+  mode 32: omega=7.06451256e-04 Eh, g_rms=1.26064169e-16 Eh, S=2.25375512e-23, drop
 Selected phonon cutoffs/dimensions: mode 0: cutoff=7, levels=8, mode 1: cutoff=7, levels=8, mode 2: cutoff=7, levels=8, mode 3: cutoff=7, levels=8, mode 4: cutoff=7, levels=8, mode 5: cutoff=7, levels=8
 CF-MKCT backend: CuPy CUDA device cuda:0 (NVIDIA GeForce RTX 5090).
 CF-MKCT selected N_cutoff = 30
 main_total timings:
   molecular data                  : 0.002 s
-  NQS training                    : 60.965 s
-  NQS moment export               : 6.511 s
-  MKCT-NQS spectrum               : 0.503 s
+  NQS training                    : 60.476 s
+  NQS moment export               : 6.489 s
+  MKCT-NQS spectrum               : 0.504 s
 Run result directory: result/benzene_nqs_export_modes/C6H6_sto3g_6_6_pyscf/benzene_nqs_export_full
 Copied NQS training PDF to result/benzene_nqs_export_modes/C6H6_sto3g_6_6_pyscf/benzene_nqs_export_full/C6H6_sto3g_6_6_pyscf_training_electronic_NQS.pdf
 main_total spectra saved in result/benzene_nqs_export_modes/C6H6_sto3g_6_6_pyscf/benzene_nqs_export_full/C6H6_sto3g_6_6_pyscf_spectra_MKCT_NQS_0.001.png
 
-Finished: 2026-08-14T17:24:21+0800
+Finished: 2026-08-14T17:34:34+0800
