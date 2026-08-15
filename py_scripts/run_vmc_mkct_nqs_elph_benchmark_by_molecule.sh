@@ -44,7 +44,7 @@ COMMON_ARGS=(
   --result-root "${RESULT_ROOT}"
   --methods irl old-naqs-vmc
   --sampling-profiles molecule-aware
-  --phonon-variants qubit svd-qubit
+  --phonon-variants svd-qubit
   --svd-full-phonon-levels "${SVD_FULL_PHONON_LEVELS:-8}"
   --svd-encoded-phonon-levels "${SVD_ENCODED_PHONON_LEVELS:-4}"
   --svd-macroiterations "${SVD_MACROITERATIONS:-10}"

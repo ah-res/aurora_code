@@ -1050,7 +1050,7 @@ def main(argv=None):
         "--phonon-variants",
         nargs="+",
         choices=("qubit", "svd-qubit"),
-        default=("qubit", "svd-qubit"),
+        default=("svd-qubit",),
         help=(
             "Benchmark phonon parameterizations. 'qubit' uses the physical "
             "truncated phonon basis as qubit labels; 'svd-qubit' first builds "
