@@ -500,7 +500,10 @@ def _prepare_svd_phonon_encoders(
     cache_path = _svd_encoder_cache_path(data_name, args, result_dir, hr_info=hr_info)
     if args.reuse_existing and cache_path.is_file():
         print(f"{data_name}: reusing SVD phonon encoders from {cache_path}.", flush=True)
-        return _load_saved_encoders(cache_path, n_modes), str(cache_path), None
+        return _load_saved_encoders(cache_path, n_modes), str(cache_path), {
+            "reused_cache": True,
+            "total_elapsed_s": 0.0,
+        }
 
     electronic_hamiltonian, _ = _load_mkct_operators(
         data_name, path_root=args.path_root, use_nqs=False
@@ -512,6 +515,7 @@ def _prepare_svd_phonon_encoders(
         f"macroiterations={args.svd_macroiterations}, backend={args.svd_backend}).",
         flush=True,
     )
+    svd_started = time.perf_counter()
     result = svd_molecular_phonon_encoders(
         electronic_hamiltonian,
         states,
@@ -527,6 +531,18 @@ def _prepare_svd_phonon_encoders(
         force_macroiterations=args.svd_force_macroiterations,
         verbose=True,
         backend=args.svd_backend,
+    )
+    svd_elapsed_s = time.perf_counter() - svd_started
+    result["total_elapsed_s"] = float(result.get("total_elapsed_s", svd_elapsed_s))
+    result["benchmark_elapsed_s"] = float(svd_elapsed_s)
+    macro_count = int(result.get("n_macroiterations", 0))
+    per_macro = (
+        result["total_elapsed_s"] / macro_count if macro_count > 0 else np.nan
+    )
+    print(
+        f"{data_name}: SVD encoder timing: total={result['total_elapsed_s']:.3f} s, "
+        f"macroiterations={macro_count}, mean_per_macro={per_macro:.3f} s.",
+        flush=True,
     )
     save_molecular_phonon_encoder_result(cache_path, result)
     return tuple(result["encoders"]), str(cache_path), result
@@ -710,6 +726,7 @@ def _run_variant(
             SAVE=False,
             path_root=args.path_root,
             n_points=args.n_points,
+            cutoff_tolerance=args.cutoff_tolerance,
             electron_phonon_couplings=couplings,
             electron_phonon_frequencies=frequencies,
             phonon_cutoffs=phonon_cutoffs,
@@ -754,6 +771,7 @@ def _run_variant(
             use_nqs=True,
             electron_phonon_coupling=True,
             elph_nqs_artifact_variant=artifact_variant,
+            cutoff_tolerance=args.cutoff_tolerance,
             return_info=True,
         )
         export_summary.update(info)
@@ -779,10 +797,36 @@ def _run_variant(
     if training_elapsed_s is None:
         training_elapsed_s = export_summary.get("training_elapsed_s")
     training_elapsed_s = np.nan if training_elapsed_s is None else float(training_elapsed_s)
+    mkct_elapsed_s = float(info.get("mkct_elapsed_s", np.nan))
+    mkct_selected_elapsed_s = float(info.get("mkct_selected_elapsed_s", np.nan))
     spectrum_elapsed_s = (
         np.nan
         if not np.isfinite(export_elapsed_s)
         else max(0.0, total_elapsed_s - export_elapsed_s)
+    )
+    svd_elapsed_s = (
+        np.nan
+        if encoder_result is None
+        else float(encoder_result.get("total_elapsed_s", np.nan))
+    )
+    svd_macroiterations = (
+        0 if encoder_result is None else int(encoder_result.get("n_macroiterations", 0))
+    )
+    svd_mean_macro_elapsed_s = (
+        np.nan
+        if svd_macroiterations <= 0 or not np.isfinite(svd_elapsed_s)
+        else svd_elapsed_s / svd_macroiterations
+    )
+    print(
+        f"{data_name} {method} {sampling_profile} {phonon_variant} timing: "
+        f"SVD={svd_elapsed_s:.3f} s "
+        f"({svd_macroiterations} macro, mean={svd_mean_macro_elapsed_s:.3f} s), "
+        f"NQS_training={training_elapsed_s:.3f} s, "
+        f"NQS_export={export_elapsed_s:.3f} s, "
+        f"CF_MKCT_selected={mkct_selected_elapsed_s:.3f} s, "
+        f"CF_MKCT_scan={mkct_elapsed_s:.3f} s, "
+        f"total={total_elapsed_s:.3f} s.",
+        flush=True,
     )
     row = {
         "data_name": data_name,
@@ -794,7 +838,9 @@ def _run_variant(
         "artifact_variant": artifact_variant,
         "encoder_cache": "" if encoder_cache_path is None else str(encoder_cache_path),
         "encoder_converged": "" if encoder_result is None else bool(encoder_result.get("converged", False)),
-        "encoder_macroiterations": "" if encoder_result is None else int(encoder_result.get("n_macroiterations", 0)),
+        "encoder_macroiterations": "" if encoder_result is None else svd_macroiterations,
+        "svd_elapsed_s": svd_elapsed_s,
+        "svd_mean_macro_elapsed_s": svd_mean_macro_elapsed_s,
         "energy": export_summary.get("energy"),
         "dimension": export_summary.get("dimension"),
         "N_cutoff": info.get("N_cutoff"),
@@ -812,6 +858,8 @@ def _run_variant(
         "vmc_optimizer": optimizer,
         "export_elapsed_s": export_elapsed_s,
         "training_elapsed_s": training_elapsed_s,
+        "mkct_elapsed_s": mkct_elapsed_s,
+        "mkct_selected_elapsed_s": mkct_selected_elapsed_s,
         "spectrum_elapsed_s": spectrum_elapsed_s,
         "total_elapsed_s": total_elapsed_s,
         "spectrum_csv": str(spectrum_csv),
@@ -855,6 +903,7 @@ def _run_cached_h2_qubit_variant(
         use_nqs=True,
         electron_phonon_coupling=True,
         elph_nqs_artifact_variant=artifact_variant,
+        cutoff_tolerance=args.cutoff_tolerance,
         return_info=True,
     )
     export_summary.update(info)
@@ -875,7 +924,17 @@ def _run_cached_h2_qubit_variant(
     if training_elapsed_s is None:
         training_elapsed_s = export_summary.get("training_elapsed_s")
     training_elapsed_s = np.nan if training_elapsed_s is None else float(training_elapsed_s)
+    mkct_elapsed_s = float(info.get("mkct_elapsed_s", np.nan))
+    mkct_selected_elapsed_s = float(info.get("mkct_selected_elapsed_s", np.nan))
     spectrum_elapsed_s = max(0.0, total_elapsed_s - training_elapsed_s)
+    print(
+        f"{data_name} {method} {sampling_profile} qubit fallback timing: "
+        f"NQS_training={training_elapsed_s:.3f} s, "
+        f"CF_MKCT_selected={mkct_selected_elapsed_s:.3f} s, "
+        f"CF_MKCT_scan={mkct_elapsed_s:.3f} s, "
+        f"total={total_elapsed_s:.3f} s.",
+        flush=True,
+    )
     row = {
         "data_name": data_name,
         "method": method,
@@ -898,6 +957,8 @@ def _run_cached_h2_qubit_variant(
         "vmc_optimizer": "hybrid-irl",
         "export_elapsed_s": training_elapsed_s,
         "training_elapsed_s": training_elapsed_s,
+        "mkct_elapsed_s": mkct_elapsed_s,
+        "mkct_selected_elapsed_s": mkct_selected_elapsed_s,
         "spectrum_elapsed_s": spectrum_elapsed_s,
         "total_elapsed_s": total_elapsed_s,
         "spectrum_csv": str(spectrum_csv),
@@ -1201,6 +1262,12 @@ def main(argv=None):
     parser.add_argument("--irl-distill-lr", type=float, default=5e-4)
     parser.add_argument("--irl-distill-grad-clip", type=float, default=10.0)
     parser.add_argument("--n-cutoff", type=int, default=None)
+    parser.add_argument(
+        "--cutoff-tolerance",
+        type=float,
+        default=1e-3,
+        help="Mean absolute spectral-change tolerance for automatic CF-MKCT cutoff selection.",
+    )
     parser.add_argument("--xlim", type=float, default=50.0)
     parser.add_argument("--n-points", type=int, default=1000)
     parser.add_argument("--reuse-existing", action="store_true")

@@ -131,7 +131,7 @@ def run_case(args, data_name: str, reorthogonalize: bool):
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-name", action="append", default=None)
-    parser.add_argument("--tolerance", type=float, default=1e-2)
+    parser.add_argument("--tolerance", type=float, default=1e-3)
     parser.add_argument("--max-cutoff", type=int, default=None)
     parser.add_argument("--broadening-eV", type=float, default=0.136)
     parser.add_argument("--energy-max-eV", type=float, default=50.0)

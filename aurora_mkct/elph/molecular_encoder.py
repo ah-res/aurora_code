@@ -6,6 +6,7 @@ import csv
 import gc
 import json
 from pathlib import Path
+import time
 import warnings
 
 import numpy as np
@@ -442,6 +443,7 @@ def svd_molecular_phonon_encoders(
     converged = False
 
     max_macroiterations = int(macroiterations)
+    total_started = time.perf_counter()
     snapshot_targets = set()
     if snapshot_macroiterations is not None:
         snapshot_targets = {
@@ -482,6 +484,7 @@ def svd_molecular_phonon_encoders(
         return relative_spread <= projector_stability_tol, relative_spread
 
     for macro_index in range(max_macroiterations):
+        macro_started = time.perf_counter()
         new_encoders = []
         c_change = 0.0
         raw_c_change = 0.0
@@ -588,10 +591,12 @@ def svd_molecular_phonon_encoders(
         energy_change = (
             np.inf if previous_energy is None else abs(energy - previous_energy)
         )
+        macro_elapsed_s = time.perf_counter() - macro_started
         record = {
             "macroiteration": int(macro_index),
             "energy": float(energy),
             "energy_change": float(energy_change),
+            "elapsed_s": float(macro_elapsed_s),
             "c_change": float(c_change),
             "dC_aligned": float(c_change),
             "raw_c_change": float(raw_c_change),
@@ -623,7 +628,8 @@ def svd_molecular_phonon_encoders(
                 "Molecular ELPH SVD encoder macroiteration "
                 f"{macro_index}: E={energy:.12f}, dE={energy_change:.3e}, "
                 f"dP={projector_change:.3e}, dC={c_change:.3e}, "
-                f"discarded_weight={record['svd_discarded_weight_max']:.3e}"
+                f"discarded_weight={record['svd_discarded_weight_max']:.3e}, "
+                f"elapsed={macro_elapsed_s:.3f} s"
             )
         energy_converged = (
             (not check_energy_convergence)
@@ -699,6 +705,7 @@ def svd_molecular_phonon_encoders(
         "converged": bool(converged),
         "n_macroiterations": int(len(history)),
         "max_macroiterations": int(max_macroiterations),
+        "total_elapsed_s": float(time.perf_counter() - total_started),
         "final_energy_change": float(final_record.get("energy_change", np.nan)),
         "final_projector_change": float(final_record.get("projector_change", np.nan)),
         "final_projector_relative_spread": float(
@@ -818,6 +825,7 @@ def save_molecular_phonon_encoder_result(path, result):
         converged=np.asarray(bool(result.get("converged", False))),
         n_macroiterations=np.asarray(int(result.get("n_macroiterations", 0))),
         max_macroiterations=np.asarray(int(result.get("max_macroiterations", 0))),
+        total_elapsed_s=np.asarray(float(result.get("total_elapsed_s", np.nan))),
         final_energy_change=np.asarray(
             float(result.get("final_energy_change", np.nan))
         ),
@@ -853,6 +861,7 @@ def save_molecular_phonon_encoder_result(path, result):
     history_path = path.with_suffix(".csv")
     fieldnames = [
         "macroiteration",
+        "elapsed_s",
         "energy",
         "energy_change",
         "projector_change",

@@ -54,6 +54,7 @@ COMMON_ARGS=(
   --output-freq "${OUTPUT_FREQ:-100}"
   --phonon-cutoffs "${PHONON_CUTOFFS:-1}"
   --n-points "${N_POINTS:-1000}"
+  --cutoff-tolerance "${CUTOFF_TOLERANCE:-1e-3}"
   --xlim "${XLIM:-50}"
   --max-export-dim "${MAX_EXPORT_DIM:-1000000000}"
   --training-device "${TRAINING_DEVICE:-cuda}"
