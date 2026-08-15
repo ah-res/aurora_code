@@ -271,7 +271,20 @@ def _run_matrix_free_spectrum(data_name: str, args, result_dir: Path):
         "matrix_free_device": matrix_free_device,
         "mkct_actual_backend": getattr(mkct, "actual_backend", "scipy"),
         "clear_gpu_cache_interval": clear_gpu_cache_interval,
-        "history": [(int(order), float(error)) for order, error in history],
+        "history": [
+            {
+                "N_cutoff": int(entry.get("N_cutoff")),
+                "error": float(entry.get("error")),
+                "elapsed_s": float(entry.get("elapsed_s", np.nan)),
+            }
+            if isinstance(entry, dict)
+            else {
+                "N_cutoff": int(entry[0]),
+                "error": float(entry[1]),
+                "elapsed_s": np.nan,
+            }
+            for entry in history
+        ],
         "energy_path": str(energy_path),
         "intensity_path": str(intensity_path),
         "csv_path": str(csv_path),

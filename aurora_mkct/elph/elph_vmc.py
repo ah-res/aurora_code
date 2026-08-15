@@ -2516,6 +2516,10 @@ def export_elph_vmc_nqs_artifacts(
                 track_best_exact_energy=hilbert.size <= 5000,
             )
     training_elapsed_s = time.perf_counter() - started
+    print(
+        f"ELPH VMC NQS training timing: elapsed={training_elapsed_s:.3f} s.",
+        flush=True,
+    )
     training_paths = _save_elph_vmc_training_curve(
         dataset_dir, data_name, opt, artifact_variant
     )
