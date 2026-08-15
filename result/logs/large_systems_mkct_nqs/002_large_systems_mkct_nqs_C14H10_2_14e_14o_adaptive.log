@@ -1,0 +1,89 @@
+Started: 2026-08-14T23:34:52+0800
+Working directory: /data/aurora
+Run label: large_systems_mkct_nqs_C14H10_2_14e_14o_adaptive
+Workflow: generate_mol_data -> NQS train/reuse -> matrix-free MKCT-NQS
+
+Using cached molecular data from ./molecules/C14H10_2_sto3g_14_14_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Large matrix-free MKCT-NQS job: data_name=C14H10_2_sto3g_14_14_pyscf, sector_dimension=11778624, sampling={'n_samps': 5000, 'n_samps_max': 50000, 'n_unq_samps_min': 3432, 'n_unq_samps_max': 5000}, output_freq=100, retrain_nqs=True, checkpoint=data/C14H10_2_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS.pth
+E0814 23:34:53.356312  199476 platform_util.cc:279] Failed to create stream executor for device CUDA:0: : CUDA_ERROR_OUT_OF_MEMORY: out of memory
+Traceback (most recent call last):
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 826, in backends
+    backend = _init_backend(platform)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 910, in _init_backend
+    backend = registration.factory()
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 563, in make_pjrt_c_api_client
+    return xla_client.make_c_api_client(plugin_name, updated_options, None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jaxlib/xla_client.py", line 160, in make_c_api_client
+    return _xla.get_c_api_client(
+           ^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INTERNAL: no supported devices found for platform CUDA
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 189, in _run_module_as_main
+  File "<frozen runpy>", line 112, in _get_module_details
+  File "/data/aurora/aurora_mkct/__init__.py", line 99, in <module>
+    from aurora_mkct.chem import (
+  File "/data/aurora/aurora_mkct/chem/__init__.py", line 23, in <module>
+    from ._run_pyscf import run_pyscf, run_pyscf_pbc
+  File "/data/aurora/aurora_mkct/chem/_run_pyscf.py", line 23, in <module>
+    from aurora_mkct.chem.get_molecular_data import MolecularData
+  File "/data/aurora/aurora_mkct/chem/get_molecular_data.py", line 22, in <module>
+    import aurora_mkct.ops as ops
+  File "/data/aurora/aurora_mkct/ops/__init__.py", line 46, in <module>
+    from .base import PauliStringsBase
+  File "/data/aurora/aurora_mkct/ops/base.py", line 4, in <module>
+    from netket.utils.types import DType, Array
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/netket/__init__.py", line 40, in <module>
+    from .utils import config
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/netket/utils/__init__.py", line 15, in <module>
+    from netket.utils.config_flags import config
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/netket/utils/config_flags.py", line 393, in <module>
+    config.define(
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/netket/utils/config_flags.py", line 115, in define
+    callback(self._values[name])
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/netket/utils/config_flags.py", line 357, in _setup_experimental_sharding
+    (len(jax.devices()),),
+         ^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 1024, in devices
+    return get_backend(backend).devices()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 958, in get_backend
+    return _get_backend_uncached(platform)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 937, in _get_backend_uncached
+    bs = backends()
+         ^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 842, in backends
+    raise RuntimeError(err_msg)
+RuntimeError: Unable to initialize backend 'cuda': INTERNAL: no supported devices found for platform CUDA (you may need to uninstall the failing plugin package, or set JAX_PLATFORMS=cpu to skip this backend.)
+Training command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run -device cuda -o data/C14H10_2_sto3g_14_14_pyscf -m molecules/C14H10_2_sto3g_14_14_pyscf -single_phase -n 1 -output_freq 100 -save_freq -1 -n_samps 5000 -n_samps_max 50000 -n_unq_samps_min 3432 -n_unq_samps_max 5000 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 3000
+Traceback (most recent call last):
+  File "/data/aurora/py_scripts/run_large_systems_mkct_nqs_suite.py", line 411, in main
+    data_name, sampling, spectrum_info, _ = _run_job(
+                                            ^^^^^^^^^
+  File "/data/aurora/py_scripts/run_large_systems_mkct_nqs_suite.py", line 316, in _run_job
+    subprocess.run(
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/ubuntu/miniconda3/envs/mkct/bin/python', '-u', '-m', 'aurora_mkct.nqs.run', '-device', 'cuda', '-o', 'data/C14H10_2_sto3g_14_14_pyscf', '-m', 'molecules/C14H10_2_sto3g_14_14_pyscf', '-single_phase', '-n', '1', '-output_freq', '100', '-save_freq', '-1', '-n_samps', '5000', '-n_samps_max', '50000', '-n_unq_samps_min', '3432', '-n_unq_samps_max', '5000', '-n_layer', '1', '-n_hid', '64', '-n_layer_phase', '1', '-n_hid_phase', '128', '-lr', '0.001', '-lr_lut', '0.001', '-s', '111', '-n_train', '3000']' returned non-zero exit status 1.
+
+Finished: 2026-08-14T23:34:53+0800
+Return code: 1

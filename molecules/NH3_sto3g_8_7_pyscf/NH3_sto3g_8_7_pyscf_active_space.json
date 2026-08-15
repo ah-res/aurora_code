@@ -26,7 +26,7 @@
   "electronic_structure_backend": "pyscf",
   "n_alpha": 4,
   "n_beta": 4,
-  "operator_hf_energy": -55.4547926450429,
+  "operator_hf_energy": -55.45479264504285,
   "orbital_basis": "canonical_mo",
   "periodic_boundary": false,
   "sector_dimension": 1225,

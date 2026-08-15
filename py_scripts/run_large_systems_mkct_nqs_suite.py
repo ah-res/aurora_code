@@ -30,7 +30,7 @@ from run_large_systems_pi_suite import DEFAULT_HR_CUTOFF
 # These optimized geometries are sourced from pyscf_standard/gpu4pyscf_opt_freq.
 # Active spaces keep only the conjugated pi electrons and pi orbitals.
 PI_ACTIVE_MOLECULES = (
-    production.MoleculeSpec("C10H8", 10, 10, DEFAULT_HR_CUTOFF),
+    #production.MoleculeSpec("C10H8", 10, 10, DEFAULT_HR_CUTOFF),
     production.MoleculeSpec("C14H10", 14, 14, DEFAULT_HR_CUTOFF),
     production.MoleculeSpec("C14H10_2", 14, 14, DEFAULT_HR_CUTOFF),
     production.MoleculeSpec("xanthone", 14, 14, DEFAULT_HR_CUTOFF),

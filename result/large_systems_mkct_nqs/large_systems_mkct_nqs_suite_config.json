@@ -2,7 +2,7 @@
   "args": {
     "backend": "pyscf",
     "basis": "sto-3g",
-    "dry_run": true,
+    "dry_run": false,
     "elph_coupling_model": "diagonal",
     "elph_encoder_backend": "cupy",
     "elph_encoder_macroiterations": 50,
@@ -46,7 +46,7 @@
     "nqs_seed": 111,
     "nqs_train_epochs": 3000,
     "phonon_cutoffs": "7",
-    "python_bin": "/home/ah494165/miniforge3/envs/KPNQS/bin/python",
+    "python_bin": "/home/ubuntu/miniconda3/envs/mkct/bin/python",
     "result_root": "result/large_systems_mkct_nqs",
     "retrain_elph_nqs": false,
     "retrain_nqs": true,
@@ -55,22 +55,14 @@
     "spectral_convergence": 0.001,
     "xlim": 50.0
   },
-  "created_at": "2026-08-14T16:45:18+0100",
-  "jobs": 4,
+  "created_at": "2026-08-15T00:41:44+0800",
+  "jobs": 3,
   "matrix_free": true,
   "mkct_nqs_clear_gpu_cache_interval": "1",
   "mkct_nqs_cutoff": null,
   "mkct_nqs_matrix_free_device": "cupy",
-  "mkct_nqs_max_cutoff": null,
+  "mkct_nqs_max_cutoff": "10000",
   "molecules": [
-    {
-      "active_electrons": 10,
-      "active_orbitals": 10,
-      "h2_chain": false,
-      "hr_cutoff": 0.2,
-      "name": "C10H8",
-      "run_fci": false
-    },
     {
       "active_electrons": 14,
       "active_orbitals": 14,
@@ -97,5 +89,5 @@
     }
   ],
   "note": "Electronic MKCT-NQS only; trains/reuses electronic NQS and runs matrix-free CF-MKCT without full NQS ham_sp export.",
-  "root": "/home/ah494165/KPNQS"
+  "root": "/data/aurora"
 }
