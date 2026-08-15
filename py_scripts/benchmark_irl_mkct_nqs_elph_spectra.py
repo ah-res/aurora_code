@@ -128,8 +128,8 @@ def _method_settings(method):
     raise ValueError("method must be 'irl' or 'old-naqs-vmc'.")
 
 
-def _clear_accelerator_caches():
-    """Release Python, Torch CUDA, and CuPy memory pools between benchmark runs."""
+def _clear_accelerator_caches(context="benchmark run"):
+    """Release Python, Torch CUDA, and CuPy/GPU4PySCF memory pools."""
     started = time.perf_counter()
     gc.collect()
     torch_cuda_cleared = False
@@ -148,13 +148,15 @@ def _clear_accelerator_caches():
         cp.cuda.Stream.null.synchronize()
         cp.get_default_memory_pool().free_all_blocks()
         cp.get_default_pinned_memory_pool().free_all_blocks()
+        gc.collect()
         cupy_cleared = True
     except Exception:
         cupy_cleared = False
     elapsed = time.perf_counter() - started
     print(
-        "Cleared accelerator caches after benchmark run: "
-        f"torch_cuda={torch_cuda_cleared}, cupy={cupy_cleared}, "
+        f"Cleared accelerator caches after {context}: "
+        f"torch_cuda={torch_cuda_cleared}, "
+        f"cupy_gpu4pyscf={cupy_cleared}, "
         f"elapsed={elapsed:.3f}s.",
         flush=True,
     )
@@ -162,6 +164,7 @@ def _clear_accelerator_caches():
         "cache_clear_elapsed_s": float(elapsed),
         "torch_cuda_cache_cleared": bool(torch_cuda_cleared),
         "cupy_cache_cleared": bool(cupy_cleared),
+        "gpu4pyscf_cache_cleared": bool(cupy_cleared),
     }
 
 
@@ -272,6 +275,8 @@ def _ensure_molecular_data(data_name, args):
         run_fci=True,
         use_cache=not bool(invalid),
     )
+    # PySCF generation can leave large AO/MO tensors and accelerator pools live.
+    _clear_accelerator_caches("molecular data generation")
     if str(generated) != str(data_name):
         raise ValueError(
             "Generated molecular dataset name did not match requested name: "
@@ -708,7 +713,9 @@ def _run_variant(
     }
     del energy, intensity, info, export_summary
     del sampling, spectrum_csv, spectrum_png
-    cache_info = _clear_accelerator_caches()
+    cache_info = _clear_accelerator_caches(
+        f"{data_name} {method} {sampling_profile} {phonon_variant}"
+    )
     row.update(cache_info)
     return row
 
@@ -793,7 +800,9 @@ def _run_cached_h2_qubit_variant(
     }
     del energy, intensity, info, export_summary
     del sampling, spectrum_csv, spectrum_png
-    cache_info = _clear_accelerator_caches()
+    cache_info = _clear_accelerator_caches(
+        f"{data_name} {method} {sampling_profile} qubit fallback"
+    )
     row.update(cache_info)
     return row
 
@@ -1070,7 +1079,7 @@ def main(argv=None):
             print(f"=== {data_name}: VMC MKCT-NQS-ELPH benchmark ===", flush=True)
             rows.extend(_run_dataset(data_name, args))
         except Exception as exc:
-            cache_info = _clear_accelerator_caches()
+            cache_info = _clear_accelerator_caches(f"{data_name} failure")
             if not args.keep_going:
                 raise
             rows.append(

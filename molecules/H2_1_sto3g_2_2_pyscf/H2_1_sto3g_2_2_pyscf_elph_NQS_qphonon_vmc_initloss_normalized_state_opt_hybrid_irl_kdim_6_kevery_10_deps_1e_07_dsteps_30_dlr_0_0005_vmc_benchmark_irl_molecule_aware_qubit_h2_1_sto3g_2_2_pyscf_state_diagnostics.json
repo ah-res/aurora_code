@@ -1,9 +1,9 @@
 {
-  "delta_E": 0.0036253201731641926,
-  "exact_encoded_energy": -1.151372302343399,
-  "fidelity": 0.9388969819015225,
-  "nqs_energy": -1.1477469821702349,
-  "response_state_error_max": 0.24317428713128494,
-  "response_state_overlap_min": 0.9417404657000753,
-  "variance": 0.0026694003304357228
+  "delta_E": 0.6605823035055244,
+  "exact_encoded_energy": -1.1513723023433995,
+  "fidelity": 0.0452382351540364,
+  "nqs_energy": -0.4907899988378751,
+  "response_state_error_max": 1.1389373574905761,
+  "response_state_overlap_min": 0.12348958399100736,
+  "variance": 0.181147374988849
 }
