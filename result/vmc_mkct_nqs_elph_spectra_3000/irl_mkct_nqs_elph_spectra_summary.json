@@ -3,12 +3,13 @@
     "artifact_label": "vmc_benchmark",
     "couplings_npz_dir": null,
     "data_names": [
-      "H2O_sto3g_8_6_pyscf"
+      "C6H6_sto3g_6_6_pyscf"
     ],
     "elph_coupling_model": "diagonal",
     "generate_missing_mol_data": true,
     "h2_cached_qphonon_fallback": true,
     "hidden_size": "16",
+    "hr_relative_cutoff": 0.01,
     "irl_distill_grad_clip": 10.0,
     "irl_distill_lr": 0.0005,
     "irl_distill_steps": 30,
@@ -19,11 +20,11 @@
     "lr": 0.001,
     "max_export_dim": 1000000000,
     "methods": [
-      "irl",
-      "old-naqs-vmc"
+      "irl"
     ],
     "n_cutoff": null,
     "n_points": 1000,
+    "no_hr_selection": false,
     "no_overlay": false,
     "no_plot": false,
     "output_freq": 100,
@@ -55,80 +56,18 @@
     "unique_min": null,
     "xlim": 50.0
   },
-  "overlays": [
-    {
-      "data_name": "H2O_sto3g_8_6_pyscf",
-      "overlay_png": "/data/aurora/result/vmc_mkct_nqs_elph_spectra_3000/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_molecule_aware_svd_qubit_vmc_irl_overlay.png",
-      "phonon_variant": "svd-qubit",
-      "sampling_profile": "molecule-aware"
-    }
-  ],
+  "overlays": [],
   "rows": [
     {
-      "N_cutoff": 30,
-      "artifact_variant": "qphonon_vmc_enc_f8_r4_h116ac1e9c0a4_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_vmc_benchmark_irl_molecule-aware_svd-qubit_H2O_sto3g_8_6_pyscf",
-      "cache_clear_elapsed_s": 0.2776321280107368,
+      "cache_clear_elapsed_s": 3.2238289339875337,
       "cupy_cache_cleared": true,
-      "data_name": "H2O_sto3g_8_6_pyscf",
-      "diagnostics": null,
-      "dimension": null,
-      "encoder_cache": "/data/aurora/result/vmc_mkct_nqs_elph_spectra_3000/H2O_sto3g_8_6_pyscf/encoders/H2O_sto3g_8_6_pyscf_svd_encoders_f8_r4_m10.npz",
-      "encoder_converged": true,
-      "encoder_macroiterations": 4,
-      "energy": null,
-      "export_elapsed_s": 279.3897051550157,
-      "generated_molecular_data": false,
+      "data_name": "C6H6_sto3g_6_6_pyscf",
+      "error": "CUDA out of memory. Tried to allocate 1.95 GiB. GPU 0 has a total capacity of 31.36 GiB of which 1.78 GiB is free. Including non-PyTorch memory, this process has 29.51 GiB memory in use. Of the allocated memory 5.64 GiB is allocated by PyTorch, and 70.13 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+      "error_type": "OutOfMemoryError",
       "gpu4pyscf_cache_cleared": true,
-      "method": "irl",
-      "phonon_parameterization": "qubit",
       "phonon_variant": "svd-qubit",
-      "samples": 1000,
-      "samples_max": 10000,
-      "sampling_profile": "molecule-aware",
-      "spectrum_csv": "/data/aurora/result/vmc_mkct_nqs_elph_spectra_3000/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_qphonon_vmc_enc_f8_r4_h116ac1e9c0a4_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_vmc_benchmark_irl_molecule-aware_svd-qubit_H2O_sto3g_8_6_pyscf_spectrum.csv",
-      "spectrum_elapsed_s": 0.2236875119851902,
-      "spectrum_png": "/data/aurora/result/vmc_mkct_nqs_elph_spectra_3000/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_qphonon_vmc_enc_f8_r4_h116ac1e9c0a4_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_vmc_benchmark_irl_molecule-aware_svd-qubit_H2O_sto3g_8_6_pyscf_spectrum.png",
-      "status": "ok",
-      "torch_cuda_cache_cleared": true,
-      "total_elapsed_s": 279.6133926670009,
-      "training_elapsed_s": 276.11306847500964,
-      "training_history": "/data/aurora/molecules/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_elph_NQS_qphonon_vmc_enc_f8_r4_h116ac1e9c0a4_initloss_normalized_state_opt_hybrid_irl_kdim_6_kevery_10_deps_1e_07_dsteps_30_dlr_0_0005_vmc_benchmark_irl_molecule_aware_svd_qubit_h2o_sto3g_8_6_pyscf_training_history.csv",
-      "unique_max": 1000,
-      "unique_min": 16,
-      "vmc_optimizer": "hybrid-irl"
-    },
-    {
-      "N_cutoff": 30,
-      "artifact_variant": "mphonon_vmc_enc_f8_r4_h116ac1e9c0a4_initloss_normalized_state_vmc_benchmark_old-naqs-vmc_molecule-aware_svd-qubit_H2O_sto3g_8_6_pyscf",
-      "cache_clear_elapsed_s": 0.2765437460038811,
-      "cupy_cache_cleared": true,
-      "data_name": "H2O_sto3g_8_6_pyscf",
-      "diagnostics": null,
-      "dimension": null,
-      "encoder_cache": "/data/aurora/result/vmc_mkct_nqs_elph_spectra_3000/H2O_sto3g_8_6_pyscf/encoders/H2O_sto3g_8_6_pyscf_svd_encoders_f8_r4_m10.npz",
-      "encoder_converged": true,
-      "encoder_macroiterations": 4,
-      "energy": null,
-      "export_elapsed_s": 77.06538277602522,
-      "generated_molecular_data": false,
-      "gpu4pyscf_cache_cleared": true,
-      "method": "old-naqs-vmc",
-      "phonon_parameterization": "modewise",
-      "phonon_variant": "svd-qubit",
-      "samples": 1000,
-      "samples_max": 10000,
-      "sampling_profile": "molecule-aware",
-      "spectrum_csv": "/data/aurora/result/vmc_mkct_nqs_elph_spectra_3000/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_mphonon_vmc_enc_f8_r4_h116ac1e9c0a4_initloss_normalized_state_vmc_benchmark_old-naqs-vmc_molecule-aware_svd-qubit_H2O_sto3g_8_6_pyscf_spectrum.csv",
-      "spectrum_elapsed_s": 0.221181008964777,
-      "spectrum_png": "/data/aurora/result/vmc_mkct_nqs_elph_spectra_3000/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_mphonon_vmc_enc_f8_r4_h116ac1e9c0a4_initloss_normalized_state_vmc_benchmark_old-naqs-vmc_molecule-aware_svd-qubit_H2O_sto3g_8_6_pyscf_spectrum.png",
-      "status": "ok",
-      "torch_cuda_cache_cleared": true,
-      "total_elapsed_s": 77.28656378499,
-      "training_elapsed_s": 74.9309942679829,
-      "training_history": "/data/aurora/molecules/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_elph_NQS_mphonon_vmc_enc_f8_r4_h116ac1e9c0a4_initloss_normalized_state_vmc_benchmark_old_naqs_vmc_molecule_aware_svd_qubit_h2o_sto3g_8_6_pyscf_training_history.csv",
-      "unique_max": 1000,
-      "unique_min": 16,
-      "vmc_optimizer": "adam"
+      "status": "failed",
+      "torch_cuda_cache_cleared": true
     }
   ]
 }
