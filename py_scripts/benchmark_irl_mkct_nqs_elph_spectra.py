@@ -371,6 +371,80 @@ def _coupling_n_modes(couplings):
     raise ValueError("couplings must be a 1D, 2D, or 3D array.")
 
 
+def _filter_couplings_by_relative_huang_rhys(data_name, args, couplings, frequencies):
+    """Keep modes with Huang-Rhys factor at least cutoff * S_max."""
+    couplings = np.asarray(couplings)
+    frequencies = np.asarray(frequencies, dtype=float).reshape(-1)
+    n_modes = _coupling_n_modes(couplings)
+    if frequencies.size != n_modes:
+        raise ValueError("phonon frequencies must match coupling modes.")
+    cutoffs = parse_phonon_cutoffs(args.phonon_cutoffs, n_modes=n_modes)
+    if args.no_hr_selection:
+        return couplings, frequencies, cutoffs, {
+            "enabled": False,
+            "cutoff": np.nan,
+            "selected": tuple(range(n_modes)),
+            "discarded": (),
+            "s_all": tuple(),
+            "s_max": np.nan,
+        }
+
+    if couplings.ndim == 1:
+        mode_g = np.asarray([np.sqrt(np.mean(np.abs(couplings) ** 2))], dtype=float)
+    elif couplings.ndim == 2:
+        mode_g = np.sqrt(np.mean(np.abs(couplings) ** 2, axis=0))
+    elif couplings.ndim == 3:
+        mode_g = np.sqrt(np.mean(np.abs(couplings) ** 2, axis=(0, 1)))
+    else:
+        raise ValueError("couplings must be a 1D, 2D, or 3D array.")
+
+    s_all = np.zeros(n_modes, dtype=float)
+    positive = frequencies > 0.0
+    s_all[positive] = mode_g[positive] ** 2 / (2.0 * frequencies[positive] ** 3)
+    s_max = float(np.max(s_all, initial=0.0))
+    cutoff = float(args.hr_relative_cutoff)
+    if cutoff < 0.0:
+        raise ValueError("--hr-relative-cutoff must be non-negative.")
+    if s_max <= 0.0:
+        selected = np.arange(n_modes, dtype=int)
+    else:
+        selected = np.flatnonzero(s_all >= cutoff * s_max)
+        if selected.size == 0:
+            selected = np.asarray([int(np.argmax(s_all))], dtype=int)
+    discarded = tuple(index for index in range(n_modes) if index not in set(selected))
+
+    print(
+        f"{data_name}: Huang-Rhys relative mode selection "
+        f"S/S_max >= {cutoff:g}; kept {selected.size}/{n_modes} modes.",
+        flush=True,
+    )
+    print("mode, frequency_cm^-1, S, S/S_max, status", flush=True)
+    for mode_index in np.argsort(s_all)[::-1]:
+        ratio = 0.0 if s_max <= 0.0 else float(s_all[mode_index] / s_max)
+        status = "KEPT" if int(mode_index) in set(selected) else "DISCARDED"
+        print(
+            f"{int(mode_index)}, {frequencies[mode_index] * 219474.6313705:.8f}, "
+            f"{s_all[mode_index]:.12e}, {ratio:.12e}, {status}",
+            flush=True,
+        )
+
+    if couplings.ndim == 1:
+        filtered_couplings = couplings
+    elif couplings.ndim == 2:
+        filtered_couplings = couplings[:, selected]
+    else:
+        filtered_couplings = couplings[:, :, selected]
+    filtered_cutoffs = tuple(int(cutoffs[index]) for index in selected)
+    return filtered_couplings, frequencies[selected], filtered_cutoffs, {
+        "enabled": True,
+        "cutoff": cutoff,
+        "selected": tuple(int(index) for index in selected),
+        "discarded": discarded,
+        "s_all": tuple(float(value) for value in s_all),
+        "s_max": s_max,
+    }
+
+
 def _load_saved_encoders(path, n_modes):
     with np.load(path) as archive:
         if "encoders" not in archive:
@@ -383,7 +457,15 @@ def _load_saved_encoders(path, n_modes):
     return tuple(encoders[index] for index in range(encoders.shape[0]))
 
 
-def _svd_encoder_cache_path(data_name, args, result_dir):
+def _hr_cache_tag(hr_info):
+    if not hr_info or not hr_info.get("enabled"):
+        return "hrnone"
+    selected = "_".join(str(index) for index in hr_info.get("selected", ()))
+    cutoff = str(hr_info.get("cutoff", 0.0)).replace(".", "p").replace("-", "m")
+    return f"hrrel{cutoff}_m{selected or 'none'}"
+
+
+def _svd_encoder_cache_path(data_name, args, result_dir, hr_info=None):
     return (
         Path(result_dir)
         / "encoders"
@@ -391,14 +473,17 @@ def _svd_encoder_cache_path(data_name, args, result_dir):
             f"{data_name}_svd_encoders"
             f"_f{int(args.svd_full_phonon_levels)}"
             f"_r{int(args.svd_encoded_phonon_levels)}"
-            f"_m{int(args.svd_macroiterations)}.npz"
+            f"_m{int(args.svd_macroiterations)}"
+            f"_{_hr_cache_tag(hr_info)}.npz"
         )
     )
 
 
-def _prepare_svd_phonon_encoders(data_name, args, result_dir, couplings, frequencies):
+def _prepare_svd_phonon_encoders(
+    data_name, args, result_dir, couplings, frequencies, phonon_cutoffs, hr_info=None
+):
     n_modes = _coupling_n_modes(couplings)
-    cutoffs = parse_phonon_cutoffs(args.phonon_cutoffs, n_modes=n_modes)
+    cutoffs = parse_phonon_cutoffs(phonon_cutoffs, n_modes=n_modes)
     full_levels = max(int(args.svd_full_phonon_levels), max(cutoffs) + 1)
     encoded_levels = int(args.svd_encoded_phonon_levels)
     if encoded_levels < 1:
@@ -412,7 +497,7 @@ def _prepare_svd_phonon_encoders(data_name, args, result_dir, couplings, frequen
     if encoded_levels > full_levels:
         raise ValueError("SVD encoded levels cannot exceed full phonon levels.")
 
-    cache_path = _svd_encoder_cache_path(data_name, args, result_dir)
+    cache_path = _svd_encoder_cache_path(data_name, args, result_dir, hr_info=hr_info)
     if args.reuse_existing and cache_path.is_file():
         print(f"{data_name}: reusing SVD phonon encoders from {cache_path}.", flush=True)
         return _load_saved_encoders(cache_path, n_modes), str(cache_path), None
@@ -601,6 +686,8 @@ def _run_variant(
     method,
     sampling_profile,
     phonon_variant,
+    phonon_cutoffs,
+    hr_info,
     phonon_encoders=None,
     encoder_cache_path=None,
     encoder_result=None,
@@ -625,7 +712,7 @@ def _run_variant(
             n_points=args.n_points,
             electron_phonon_couplings=couplings,
             electron_phonon_frequencies=frequencies,
-            phonon_cutoffs=args.phonon_cutoffs,
+            phonon_cutoffs=phonon_cutoffs,
             export_if_missing=True,
             overwrite_elph_nqs=not args.reuse_existing,
             elph_nqs_train_epochs=args.train_epochs,
@@ -715,6 +802,12 @@ def _run_variant(
         "samples_max": sampling["samples_max"],
         "unique_min": sampling["unique_min"],
         "unique_max": sampling["unique_max"],
+        "hr_selection_enabled": bool(hr_info.get("enabled", False)),
+        "hr_relative_cutoff": hr_info.get("cutoff", ""),
+        "hr_selected_modes": " ".join(str(index) for index in hr_info.get("selected", ())),
+        "hr_discarded_modes": " ".join(str(index) for index in hr_info.get("discarded", ())),
+        "hr_s_max": hr_info.get("s_max", ""),
+        "n_selected_phonon_modes": _coupling_n_modes(couplings),
         "phonon_parameterization": phonon_parameterization,
         "vmc_optimizer": optimizer,
         "export_elapsed_s": export_elapsed_s,
@@ -831,17 +924,20 @@ def _run_dataset(data_name, args):
 
     try:
         couplings, frequencies = _resolve_couplings(data_name, args)
+        couplings, frequencies, phonon_cutoffs, hr_info = (
+            _filter_couplings_by_relative_huang_rhys(
+                data_name, args, couplings, frequencies
+            )
+        )
     except Exception as exc:
         if data_name.startswith("H2_1") and args.h2_cached_qphonon_fallback:
-            if (
-                "svd-qubit" in args.phonon_variants
-                or "old-naqs-vmc" in args.methods
-            ):
+            if args.phonon_variants != ["qubit"] or args.methods != ["irl"]:
                 print(
                     f"{data_name}: coupling resolution failed; cached H2 fallback "
                     "can only run IRL with the plain qubit variant.",
                     flush=True,
                 )
+                raise
             print(f"{data_name}: coupling resolution failed; using cached H2 fallback ({exc}).")
             rows = []
             for sampling_profile in args.sampling_profiles:
@@ -862,7 +958,13 @@ def _run_dataset(data_name, args):
     encoded = None
     if "svd-qubit" in args.phonon_variants:
         encoded = _prepare_svd_phonon_encoders(
-            data_name, args, result_dir, couplings, frequencies
+            data_name,
+            args,
+            result_dir,
+            couplings,
+            frequencies,
+            phonon_cutoffs,
+            hr_info=hr_info,
         )
     for method in args.methods:
         for sampling_profile in args.sampling_profiles:
@@ -878,6 +980,8 @@ def _run_dataset(data_name, args):
                         method=method,
                         sampling_profile=sampling_profile,
                         phonon_variant="qubit",
+                        phonon_cutoffs=phonon_cutoffs,
+                        hr_info=hr_info,
                     )
                 )
             if encoded is not None:
@@ -893,6 +997,8 @@ def _run_dataset(data_name, args):
                         method=method,
                         sampling_profile=sampling_profile,
                         phonon_variant="svd-qubit",
+                        phonon_cutoffs=phonon_cutoffs,
+                        hr_info=hr_info,
                         phonon_encoders=encoders,
                         encoder_cache_path=encoder_cache_path,
                         encoder_result=encoder_result,
@@ -1066,6 +1172,17 @@ def main(argv=None):
     parser.add_argument("--svd-discarded-weight-tol", type=float, default=1e-6)
     parser.add_argument("--svd-force-macroiterations", action="store_true")
     parser.add_argument("--svd-backend", choices=("scipy", "cupy", "auto"), default="scipy")
+    parser.add_argument(
+        "--hr-relative-cutoff",
+        type=float,
+        default=0.01,
+        help="Keep modes with Huang-Rhys S/S_max at or above this cutoff.",
+    )
+    parser.add_argument(
+        "--no-hr-selection",
+        action="store_true",
+        help="Disable Huang-Rhys relative mode selection.",
+    )
     parser.add_argument("--train-epochs", type=int, default=300)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--seed", type=int, default=0)
