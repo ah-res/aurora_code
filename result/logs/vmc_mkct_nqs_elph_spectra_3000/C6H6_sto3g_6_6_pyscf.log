@@ -1,0 +1,9 @@
+[2026-08-15T12:02:26+08:00] Starting C6H6_sto3g_6_6_pyscf
+Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u /data/aurora/py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py --data-names C6H6_sto3g_6_6_pyscf --path-root /data/aurora/molecules --result-root /data/aurora/result/vmc_mkct_nqs_elph_spectra_3000 --methods irl old-naqs-vmc --sampling-profiles molecule-aware old --phonon-variants qubit svd-qubit --svd-full-phonon-levels 8 --svd-encoded-phonon-levels 4 --svd-macroiterations 10 --svd-backend auto --train-epochs 3000 --output-freq 100 --phonon-cutoffs 1 --n-points 1000 --xlim 50 --training-device cuda C6H6_sto3g_6_6_pyscf
+=== C6H6_sto3g_6_6_pyscf: VMC MKCT-NQS-ELPH benchmark ===
+Cleared accelerator caches after C6H6_sto3g_6_6_pyscf failure: torch_cuda=True, cupy_gpu4pyscf=True, elapsed=0.360s.
+C6H6_sto3g_6_6_pyscf: failed (JaxRuntimeError: RESOURCE_EXHAUSTED: /tmp/tempfile-gt-ubuntu22-04-cmd-v3-2-120gb-25m-99044c31a6ca3fdf-255257-6590e02a31f75; No space left on device
+	Unable to write PTX contents to: /tmp/tempfile-gt-ubuntu22-04-cmd-v3-2-120gb-25m-99044c31a6ca3fdf-255257-6590e02a31f75)
+Manifest: /data/aurora/result/vmc_mkct_nqs_elph_spectra_3000/irl_mkct_nqs_elph_spectra_manifest.csv
+Summary: /data/aurora/result/vmc_mkct_nqs_elph_spectra_3000/irl_mkct_nqs_elph_spectra_summary.json
+[2026-08-15T12:02:50+08:00] Finished C6H6_sto3g_6_6_pyscf
