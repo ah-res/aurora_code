@@ -2126,7 +2126,7 @@ def export_elph_vmc_nqs_artifacts(
     n_unq_samples_min=None,
     n_unq_samples_max=None,
     output_freq=50,
-    max_export_dimension=200000,
+    max_export_dimension=1000000000,
     artifact_variant="qphonon_vmc",
     electronic_initial_state=None,
     init_epochs=0,

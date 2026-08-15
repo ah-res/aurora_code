@@ -34,7 +34,7 @@ def main(argv=None):
     parser.add_argument("--unique-min", type=int, default=100)
     parser.add_argument("--unique-max", type=int, default=10000)
     parser.add_argument("--output-freq", type=int, default=50)
-    parser.add_argument("--max-export-dim", type=int, default=200000)
+    parser.add_argument("--max-export-dim", type=int, default=1000000000)
     parser.add_argument(
         "--phonon-parameterization",
         choices=("qubit", "modewise", "naqs-joint-correction"),
