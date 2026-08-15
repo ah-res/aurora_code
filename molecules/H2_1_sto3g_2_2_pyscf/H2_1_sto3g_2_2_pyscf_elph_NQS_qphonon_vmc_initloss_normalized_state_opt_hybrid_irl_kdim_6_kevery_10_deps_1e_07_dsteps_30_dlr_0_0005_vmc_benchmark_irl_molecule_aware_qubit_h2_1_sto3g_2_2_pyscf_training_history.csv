@@ -1,2 +1,2 @@
 epoch,step,local_energy,local_energy_variance,n_unique_samples,time_s,exact_energy,ritz_energy,distill_loss,krylov_rank
-1,1,-4.9591708183288574e-01,1.5084995329380035e-01,2.4000000000000000e+01,1.9546843133866787e-02,nan,nan,nan,0
+1,1,-4.7317451238632202e-01,1.9067199528217316e-01,2.8000000000000000e+01,2.0734969992190599e-02,nan,nan,nan,0
