@@ -66,13 +66,13 @@ run_dataset() {
   {
     echo "[${start_time}] Starting ${dataset}"
     printf 'Command:'
-    printf ' %q' "${PYTHON_BIN}" -u "${AURORA_ROOT}/py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py" "${dataset}" "${COMMON_ARGS[@]}" "$@"
+    printf ' %q' "${PYTHON_BIN}" -u "${AURORA_ROOT}/py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py" --data-names "${dataset}" "${COMMON_ARGS[@]}" "$@"
     printf '\n'
   } | tee "${log_file}"
 
   set +e
   "${PYTHON_BIN}" -u "${AURORA_ROOT}/py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py" \
-    "${dataset}" "${COMMON_ARGS[@]}" "$@" >> "${log_file}" 2>&1
+    --data-names "${dataset}" "${COMMON_ARGS[@]}" "$@" >> "${log_file}" 2>&1
   status="$?"
   set -e
 

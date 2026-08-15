@@ -988,7 +988,13 @@ def main(argv=None):
             "H2S, NH3, N2, O2, C2, and C6H6."
         )
     )
-    parser.add_argument("data_names", nargs="*", default=list(DEFAULT_DATASETS))
+    parser.add_argument("positional_data_names", nargs="*")
+    parser.add_argument(
+        "--data-names",
+        nargs="+",
+        default=None,
+        help="Explicit dataset names. Prefer this option in shell launchers.",
+    )
     parser.add_argument("--path-root", default="./molecules")
     parser.add_argument("--result-root", default="result/irl_mkct_nqs_elph_spectra")
     parser.add_argument("--artifact-label", default="vmc_benchmark")
@@ -1072,6 +1078,13 @@ def main(argv=None):
         help="Skip VMC-vs-IRL overlay PNGs.",
     )
     args = parser.parse_args(argv)
+    if args.data_names is None:
+        args.data_names = (
+            list(args.positional_data_names)
+            if args.positional_data_names
+            else list(DEFAULT_DATASETS)
+        )
+    del args.positional_data_names
 
     rows = []
     for data_name in args.data_names:
