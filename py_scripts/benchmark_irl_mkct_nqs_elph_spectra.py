@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gc
 import json
 import os
 from pathlib import Path
@@ -125,6 +126,43 @@ def _method_settings(method):
         # intentionally not the newer NAQS joint-correction model.
         return "modewise", "adam"
     raise ValueError("method must be 'irl' or 'old-naqs-vmc'.")
+
+
+def _clear_accelerator_caches():
+    """Release Python, Torch CUDA, and CuPy memory pools between benchmark runs."""
+    started = time.perf_counter()
+    gc.collect()
+    torch_cuda_cleared = False
+    cupy_cleared = False
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+        torch.cuda.empty_cache()
+        try:
+            torch.cuda.ipc_collect()
+        except RuntimeError:
+            pass
+        torch_cuda_cleared = True
+    try:
+        import cupy as cp
+
+        cp.cuda.Stream.null.synchronize()
+        cp.get_default_memory_pool().free_all_blocks()
+        cp.get_default_pinned_memory_pool().free_all_blocks()
+        cupy_cleared = True
+    except Exception:
+        cupy_cleared = False
+    elapsed = time.perf_counter() - started
+    print(
+        "Cleared accelerator caches after benchmark run: "
+        f"torch_cuda={torch_cuda_cleared}, cupy={cupy_cleared}, "
+        f"elapsed={elapsed:.3f}s.",
+        flush=True,
+    )
+    return {
+        "cache_clear_elapsed_s": float(elapsed),
+        "torch_cuda_cache_cleared": bool(torch_cuda_cleared),
+        "cupy_cache_cleared": bool(cupy_cleared),
+    }
 
 
 def _parse_qualified_dataset_name(data_name):
@@ -504,7 +542,7 @@ def _cached_qphonon_h2_export(data_name, args, artifact_variant, sampling):
     with (dataset_dir / elph_nqs_artifact_name(data_name, "state_diagnostics.json", variant=artifact_variant)).open("w") as handle:
         json.dump(diagnostics, handle, indent=2, sort_keys=True)
 
-    return {
+    summary = {
         "artifact_variant": artifact_variant,
         "energy": float(energy),
         "dimension": int(hamiltonian.shape[0]),
@@ -513,6 +551,21 @@ def _cached_qphonon_h2_export(data_name, args, artifact_variant, sampling):
         "diagnostics": diagnostics,
         "used_cached_h2_fallback": True,
     }
+    del (
+        hamiltonian,
+        dipoles,
+        qubit_hamiltonian,
+        qubit_dipoles,
+        electronic_states,
+        hilbert,
+        wavefunction,
+        opt,
+        states,
+        psi0,
+        state_model,
+    )
+    del best_state, diagnostics, training_paths
+    return summary
 
 
 def _run_variant(
@@ -611,6 +664,17 @@ def _run_variant(
             ),
         )
 
+    total_elapsed_s = time.perf_counter() - started
+    export_elapsed_s = float(info.get("elph_nqs_export_elapsed_s", np.nan))
+    training_elapsed_s = export_summary.get("elph_nqs_training_elapsed_s")
+    if training_elapsed_s is None:
+        training_elapsed_s = export_summary.get("training_elapsed_s")
+    training_elapsed_s = np.nan if training_elapsed_s is None else float(training_elapsed_s)
+    spectrum_elapsed_s = (
+        np.nan
+        if not np.isfinite(export_elapsed_s)
+        else max(0.0, total_elapsed_s - export_elapsed_s)
+    )
     row = {
         "data_name": data_name,
         "method": method,
@@ -631,9 +695,10 @@ def _run_variant(
         "unique_max": sampling["unique_max"],
         "phonon_parameterization": phonon_parameterization,
         "vmc_optimizer": optimizer,
-        "training_elapsed_s": export_summary.get("elph_nqs_training_elapsed_s")
-        or export_summary.get("training_elapsed_s"),
-        "total_elapsed_s": time.perf_counter() - started,
+        "export_elapsed_s": export_elapsed_s,
+        "training_elapsed_s": training_elapsed_s,
+        "spectrum_elapsed_s": spectrum_elapsed_s,
+        "total_elapsed_s": total_elapsed_s,
         "spectrum_csv": str(spectrum_csv),
         "spectrum_png": "" if spectrum_png is None else str(spectrum_png),
         "training_history": export_summary.get("elph_nqs_training_history")
@@ -641,6 +706,10 @@ def _run_variant(
         "diagnostics": export_summary.get("elph_nqs_diagnostics")
         or export_summary.get("diagnostics"),
     }
+    del energy, intensity, info, export_summary
+    del sampling, spectrum_csv, spectrum_png
+    cache_info = _clear_accelerator_caches()
+    row.update(cache_info)
     return row
 
 
@@ -684,7 +753,13 @@ def _run_cached_h2_qubit_variant(
             intensity,
             f"{data_name} {method} {sampling_profile} qubit MKCT-NQS-ELPH",
         )
-    return {
+    total_elapsed_s = time.perf_counter() - started
+    training_elapsed_s = export_summary.get("elph_nqs_training_elapsed_s")
+    if training_elapsed_s is None:
+        training_elapsed_s = export_summary.get("training_elapsed_s")
+    training_elapsed_s = np.nan if training_elapsed_s is None else float(training_elapsed_s)
+    spectrum_elapsed_s = max(0.0, total_elapsed_s - training_elapsed_s)
+    row = {
         "data_name": data_name,
         "method": method,
         "sampling_profile": sampling_profile,
@@ -704,9 +779,10 @@ def _run_cached_h2_qubit_variant(
         "unique_max": sampling["unique_max"],
         "phonon_parameterization": "qubit",
         "vmc_optimizer": "hybrid-irl",
-        "training_elapsed_s": export_summary.get("elph_nqs_training_elapsed_s")
-        or export_summary.get("training_elapsed_s"),
-        "total_elapsed_s": time.perf_counter() - started,
+        "export_elapsed_s": training_elapsed_s,
+        "training_elapsed_s": training_elapsed_s,
+        "spectrum_elapsed_s": spectrum_elapsed_s,
+        "total_elapsed_s": total_elapsed_s,
         "spectrum_csv": str(spectrum_csv),
         "spectrum_png": "" if spectrum_png is None else str(spectrum_png),
         "training_history": export_summary.get("elph_nqs_training_history")
@@ -715,6 +791,11 @@ def _run_cached_h2_qubit_variant(
         or export_summary.get("diagnostics"),
         "used_cached_h2_fallback": True,
     }
+    del energy, intensity, info, export_summary
+    del sampling, spectrum_csv, spectrum_png
+    cache_info = _clear_accelerator_caches()
+    row.update(cache_info)
+    return row
 
 
 def _run_dataset(data_name, args):
@@ -791,6 +872,9 @@ def _run_dataset(data_name, args):
                         encoder_result=encoder_result,
                     )
                 )
+    del couplings, frequencies
+    if encoded is not None:
+        del encoded
     return rows
 
 
@@ -876,6 +960,7 @@ def _write_method_overlays(rows, result_root, no_plot=False):
             spectra,
             f"{data_name} {sampling_profile} {phonon_variant}: VMC vs IRL",
         )
+        del spectra
         overlays.append(
             {
                 "data_name": data_name,
@@ -985,6 +1070,7 @@ def main(argv=None):
             print(f"=== {data_name}: VMC MKCT-NQS-ELPH benchmark ===", flush=True)
             rows.extend(_run_dataset(data_name, args))
         except Exception as exc:
+            cache_info = _clear_accelerator_caches()
             if not args.keep_going:
                 raise
             rows.append(
@@ -994,6 +1080,7 @@ def main(argv=None):
                     "status": "failed",
                     "error_type": type(exc).__name__,
                     "error": str(exc),
+                    **cache_info,
                 }
             )
             print(f"{data_name}: failed ({type(exc).__name__}: {exc})", flush=True)
