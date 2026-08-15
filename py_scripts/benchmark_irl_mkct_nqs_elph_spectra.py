@@ -1134,7 +1134,7 @@ def main(argv=None):
         "--methods",
         nargs="+",
         choices=("irl", "old-naqs-vmc"),
-        default=("irl", "old-naqs-vmc"),
+        default=("irl",),
         help=(
             "VMC method families to benchmark. 'irl' uses qubit-label VMC with "
             "the hybrid-IRL optimizer. 'old-naqs-vmc' uses the older modewise "

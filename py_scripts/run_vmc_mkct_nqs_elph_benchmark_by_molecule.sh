@@ -42,7 +42,7 @@ DATASETS=(
 COMMON_ARGS=(
   --path-root "${PATH_ROOT}"
   --result-root "${RESULT_ROOT}"
-  --methods irl old-naqs-vmc
+  --methods irl
   --sampling-profiles molecule-aware
   --phonon-variants svd-qubit
   --svd-full-phonon-levels "${SVD_FULL_PHONON_LEVELS:-8}"
