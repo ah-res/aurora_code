@@ -1,0 +1,51 @@
+[2026-08-15T12:40:12+08:00] Starting NH3_sto3g_8_7_pyscf
+Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u /data/aurora/py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py --data-names NH3_sto3g_8_7_pyscf --path-root /data/aurora/molecules --result-root /data/aurora/result/vmc_mkct_nqs_elph_spectra_3000 --methods irl old-naqs-vmc --sampling-profiles molecule-aware old --phonon-variants qubit svd-qubit --svd-full-phonon-levels 8 --svd-encoded-phonon-levels 4 --svd-macroiterations 10 --svd-backend auto --train-epochs 3000 --output-freq 100 --phonon-cutoffs 1 --n-points 1000 --xlim 50 --training-device cuda NH3_sto3g_8_7_pyscf
+=== NH3_sto3g_8_7_pyscf: VMC MKCT-NQS-ELPH benchmark ===
+NH3_sto3g_8_7_pyscf: building SVD phonon encoders (full=8, retained=4, macroiterations=10, backend=auto).
+Traceback (most recent call last):
+  File "/data/aurora/py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py", line 1150, in <module>
+    main()
+  File "/data/aurora/py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py", line 1110, in main
+    rows.extend(_run_dataset(data_name, args))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py", line 864, in _run_dataset
+    encoded = _prepare_svd_phonon_encoders(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py", line 430, in _prepare_svd_phonon_encoders
+    result = svd_molecular_phonon_encoders(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/aurora_mkct/elph/molecular_encoder.py", line 506, in svd_molecular_phonon_encoders
+    _, half_state = exact_ground_state(
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/data/aurora/aurora_mkct/elph/elph_nqs.py", line 1149, in exact_ground_state
+    values, vectors = spla.eigsh(hamiltonian, k=1, which="SA", v0=v0)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/scipy/sparse/linalg/_eigen/arpack/arpack.py", line 1664, in eigsh
+    ret = eigs(A, k, M=M, sigma=sigma, which=which, v0=v0,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/scipy/sparse/linalg/_eigen/arpack/arpack.py", line 1438, in eigs
+    params.iterate()
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/scipy/sparse/linalg/_eigen/arpack/arpack.py", line 820, in iterate
+    self.workd[yslice] = self.OP(self.workd[xslice])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/scipy/sparse/linalg/_interface.py", line 391, in matvec
+    return self._shared_matvec(x)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/scipy/sparse/linalg/_interface.py", line 353, in _shared_matvec
+    y = self._rmatvec(x) if adjoint else self._matvec(x)
+                                         ^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/scipy/sparse/linalg/_interface.py", line 310, in _matvec
+    return self._matmat(x[..., xp.newaxis])[..., 0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/scipy/sparse/linalg/_interface.py", line 1118, in _matmat
+    return self.A @ X
+           ~~~~~~~^~~
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/scipy/sparse/_base.py", line 1010, in __matmul__
+    return self._matmul_dispatch(other)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/scipy/sparse/_base.py", line 897, in _matmul_dispatch
+    result = self._matmul_vector(other.ravel())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/mkct/lib/python3.12/site-packages/scipy/sparse/_compressed.py", line 395, in _matmul_vector
+    fn(M, N, self.indptr, self.indices, self.data, other, result)
+KeyboardInterrupt
