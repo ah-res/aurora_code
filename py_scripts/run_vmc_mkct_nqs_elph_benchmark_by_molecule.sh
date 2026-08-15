@@ -49,6 +49,7 @@ COMMON_ARGS=(
   --svd-encoded-phonon-levels "${SVD_ENCODED_PHONON_LEVELS:-4}"
   --svd-macroiterations "${SVD_MACROITERATIONS:-10}"
   --svd-backend "${SVD_BACKEND:-auto}"
+  --hr-relative-cutoff "${HR_RELATIVE_CUTOFF:-0.01}"
   --train-epochs "${TRAIN_EPOCHS:-3000}"
   --output-freq "${OUTPUT_FREQ:-100}"
   --phonon-cutoffs "${PHONON_CUTOFFS:-1}"
