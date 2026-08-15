@@ -43,7 +43,7 @@ COMMON_ARGS=(
   --path-root "${PATH_ROOT}"
   --result-root "${RESULT_ROOT}"
   --methods irl old-naqs-vmc
-  --sampling-profiles molecule-aware old
+  --sampling-profiles molecule-aware
   --phonon-variants qubit svd-qubit
   --svd-full-phonon-levels "${SVD_FULL_PHONON_LEVELS:-8}"
   --svd-encoded-phonon-levels "${SVD_ENCODED_PHONON_LEVELS:-4}"
@@ -54,6 +54,7 @@ COMMON_ARGS=(
   --phonon-cutoffs "${PHONON_CUTOFFS:-1}"
   --n-points "${N_POINTS:-1000}"
   --xlim "${XLIM:-50}"
+  --max-export-dim "${MAX_EXPORT_DIM:-1000000000}"
   --training-device "${TRAINING_DEVICE:-cuda}"
 )
 
