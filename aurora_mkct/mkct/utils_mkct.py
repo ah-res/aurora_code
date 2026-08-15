@@ -928,6 +928,7 @@ def cfmkct_autocutoff(
     lanczos_scaling: bool = False,
     mkct_backend: str = "cupy",
     clear_gpu_cache_interval: int = 0,
+    return_timing: bool = False,
 ):
     """Select ``N`` by the convergence procedure used in MKCT.pdf.
 
@@ -975,13 +976,21 @@ def cfmkct_autocutoff(
         model.N_cutoff = int(order)
         model.moments_list = []
         model.betas = []
+        candidate_started = time.perf_counter()
         result, intensity = _normalized_spectrum(
             model, omega_grid, broadening, profile
         )
+        candidate_elapsed_s = time.perf_counter() - candidate_started
         error = np.inf if previous is None else float(
             np.mean(np.abs(intensity - previous))
         )
-        history.append((order, error))
+        history.append(
+            {
+                "N_cutoff": int(order),
+                "error": float(error),
+                "elapsed_s": float(candidate_elapsed_s),
+            }
+        )
         # At the full Hilbert dimension the Krylov representation is exact, so
         # no higher finite convergent exists for a successive-order comparison.
         exact_dimension = order == dimension
@@ -995,12 +1004,30 @@ def cfmkct_autocutoff(
 
     if selected is None:
         tested = ", ".join(
-            f"N={order}: {error:.3e}" if np.isfinite(error) else f"N={order}"
-            for order, error in history
+            (
+                f"N={record['N_cutoff']}: {record['error']:.3e}"
+                if np.isfinite(record["error"])
+                else f"N={record['N_cutoff']}"
+            )
+            for record in history
         )
         raise RuntimeError(
             "CF-MKCT cutoff did not converge to mean absolute change "
             f"{tolerance:.3e} by N={limit}. Tested {tested}."
+        )
+    selected_elapsed_s = next(
+        float(record["elapsed_s"])
+        for record in history
+        if int(record["N_cutoff"]) == int(selected)
+    )
+    if return_timing:
+        return (
+            selected,
+            selected_model,
+            selected_result,
+            selected_intensity,
+            history,
+            selected_elapsed_s,
         )
     return selected, selected_model, selected_result, selected_intensity, history
 
@@ -1015,7 +1042,7 @@ def MKCT_AS(
     broadening_eV: float = 0.136,
     n_points: int = 1000,
     profile: str = "gaussian",
-    cutoff_tolerance: float = 1e-2,
+    cutoff_tolerance: float = 1e-3,
     max_cutoff=None,
     use_nqs: bool = False,
     return_info: bool = False,
@@ -1106,8 +1133,17 @@ def MKCT_AS(
     x_energy = np.linspace(0.0, float(XLIM), int(n_points))
     omega_grid = x_energy / HARTREE_TO_EV
     broadening = None if electron_phonon_coupling else broadening_eV / HARTREE_TO_EV
+    mkct_started = time.perf_counter()
+    mkct_selected_elapsed_s = np.nan
     if N_cutoff is None:
-        N_cutoff, mkct, result, intensity, history = cfmkct_autocutoff(
+        (
+            N_cutoff,
+            mkct,
+            result,
+            intensity,
+            history,
+            mkct_selected_elapsed_s,
+        ) = cfmkct_autocutoff(
             ham_sp,
             dip_sp_XYZ,
             psi0.ravel(),
@@ -1122,10 +1158,10 @@ def MKCT_AS(
             lanczos_scaling=lanczos_scaling,
             mkct_backend=mkct_backend,
             clear_gpu_cache_interval=clear_gpu_cache_interval,
+            return_timing=True,
         )
         print(f"CF-MKCT selected N_cutoff = {N_cutoff}")
     else:
-        history = [(int(N_cutoff), np.nan)]
         mkct = CFMKCT(
             H=ham_sp,
             dip_sp_XYZ=dip_sp_XYZ,
@@ -1138,9 +1174,25 @@ def MKCT_AS(
             backend=mkct_backend,
             clear_gpu_cache_interval=clear_gpu_cache_interval,
         )
+        selected_started = time.perf_counter()
         result, intensity = _normalized_spectrum(
             mkct, omega_grid, broadening, profile
         )
+        mkct_selected_elapsed_s = time.perf_counter() - selected_started
+        history = [
+            {
+                "N_cutoff": int(N_cutoff),
+                "error": np.nan,
+                "elapsed_s": float(mkct_selected_elapsed_s),
+            }
+        ]
+    mkct_elapsed_s = time.perf_counter() - mkct_started
+    print(
+        f"CF-MKCT timing: N_cutoff={int(N_cutoff)}, "
+        f"selected_elapsed={mkct_selected_elapsed_s:.3f} s, "
+        f"scan_elapsed={mkct_elapsed_s:.3f} s.",
+        flush=True,
+    )
     directional = np.asarray(result["directional"], dtype=float)
     maximum = np.max(np.asarray(result["isotropic"], dtype=float))
 
@@ -1178,6 +1230,8 @@ def MKCT_AS(
             "N_cutoff": int(N_cutoff),
             "cutoff_tolerance": float(cutoff_tolerance),
             "history": history,
+            "mkct_elapsed_s": float(mkct_elapsed_s),
+            "mkct_selected_elapsed_s": float(mkct_selected_elapsed_s),
             "use_nqs": bool(use_nqs),
             "electron_phonon_coupling": bool(electron_phonon_coupling),
             "broadening_eV": None if electron_phonon_coupling else float(broadening_eV),
@@ -1214,7 +1268,7 @@ def MKCT_NQS_ELPH_AS(
     SAVE: bool = True,
     path_root: str = "./molecules",
     n_points: int = 1000,
-    cutoff_tolerance: float = 1e-2,
+    cutoff_tolerance: float = 1e-3,
     max_cutoff=None,
     return_info: bool = False,
     electron_phonon_couplings=None,
