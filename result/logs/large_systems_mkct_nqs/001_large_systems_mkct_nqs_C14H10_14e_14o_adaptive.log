@@ -1,0 +1,658 @@
+Started: 2026-08-15T00:41:44+0800
+Working directory: /data/aurora
+Run label: large_systems_mkct_nqs_C14H10_14e_14o_adaptive
+Workflow: generate_mol_data -> NQS train/reuse -> matrix-free MKCT-NQS
+
+Using cached molecular data from ./molecules/C14H10_sto3g_14_14_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Large matrix-free MKCT-NQS job: data_name=C14H10_sto3g_14_14_pyscf, sector_dimension=11778624, sampling={'n_samps': 5000, 'n_samps_max': 50000, 'n_unq_samps_min': 3432, 'n_unq_samps_max': 5000}, output_freq=100, retrain_nqs=True, checkpoint=data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS.pth
+Running experimental script: /data/aurora/aurora_mkct/nqs/_base.py
+Results will be saved to: data/C14H10_sto3g_14_14_pyscf/
+
+script options:
+	molecule_fname : molecules/C14H10_sto3g_14_14_pyscf
+	hamiltonian_fname : None
+	exp_name : data/C14H10_sto3g_14_14_pyscf
+	num_experiments : 1
+	load (pre_trained model) : None
+	continue_experiment : False
+	qubit_ordering : -1
+	lr : 0.001
+	lr_lut : 0.001
+	n_samps : 5000
+	n_samps_max : 50000
+	n_unq_samps_max : 5000
+	n_unq_samps_min : 3432
+	weight_by_psi : False
+	no_mask_psi : False
+	full_mask_psi : False
+	n_train : 3000
+	training_stages : None
+	reset_optimizer_between_stages : False
+	n_pretrain : 0
+	n_lut : 0
+	n_hid : 64
+	n_layer : 1
+	n_hid_phase : 128
+	n_layer_phase : 1
+	output_freq : 100
+	save_freq : -1
+	comb_amp_phase : False
+	no_amp_sym : False
+	phase_sym : False
+	single_phase : True
+	loadH : False
+	overwriteH : False
+	presolveH : False
+	n_excitations_max : -1
+	no_restrictedH : False
+	reset_optimizer : False
+	device : cuda
+	post_training_summary : True
+	verbose : False
+	seed : 111
+
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5...done.
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf_qubit_hamiltonian.pkl...done.
+molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5 has:
+	Hartree-Fock energy of -529.4724847398826 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -529.6175821567131 Hartree.
+	CCSD(T) energy of -529.6205632104088 Hartree.
+	FCI energy of None Hartree.
+
+Hamiltonian for molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5 has:
+	26 qubits (orbitals), with 14 electrons (7/7 alpha/beta).
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf_qubit_dipole_series.pkl...done.
+
+Running experiment 1/1
+
+--- Initialising Hilbert ---
+
+Initialised Hilbert space with N=28, and 11778624 physically valid configurations.
+
+--- Initialising NAQSComplex ---
+
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 14 total electrons ([7]/[7] spin up/down).
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = False
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([26, 27, 24, 25, 22, 23, 20, 21, 18, 19, 16, 17, 14, 15, 12, 13, 10, 11,
+         8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([26, 27, 24, 25, 22, 23, 20, 21, 18, 19, 16, 17, 14, 15, 12, 13, 10, 11,
+         8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([13, 12, 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0])
+self.model2state_permutation_shell : tensor([13, 12, 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0])
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+
+---Preparing Optimizer---
+
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=21951 terms:
+		--> there are 3840 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 6387 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=297 terms:
+		--> there are 135 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 163 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=297 terms:
+		--> there are 135 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 163 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=96 terms:
+		--> there are 48 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 62 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+
+---System summary---
+
+Size of restricted subspace : 11778624.
+Qubit ordering in model : tensor([26, 27, 24, 25, 22, 23, 20, 21, 18, 19, 16, 17, 14, 15, 12, 13, 10, 11,
+         8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+
+ComplexAutoregressiveMachine1D_OrbitalNade(
+  (amp_layers): ModuleList(
+    (0): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=1, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (1): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=2, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (2): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=4, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (3): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=6, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (4): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=8, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (5): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=10, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (6): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=12, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (7): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=14, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (8): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=16, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (9): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=18, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (10): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=20, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (11): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=22, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (12): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=24, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+    (13): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=26, out_features=64, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=64, out_features=5, bias=True)
+        )
+      )
+    )
+  )
+  (phase_layers): ModuleList(
+    (0): OrbitalBlock(
+      (layers): Sequential(
+        (0): Sequential(
+          (0): Linear(in_features=26, out_features=128, bias=True)
+          (1): ReLU()
+        )
+        (1): Sequential(
+          (0): Linear(in_features=128, out_features=4, bias=True)
+        )
+      )
+    )
+  )
+  (amplitude_activation): SoftmaxLogProbAmps()
+)
+
+---modules : parameters---
+
+amp_layers.0.layers.0.0.weight : 64
+amp_layers.0.layers.0.0.bias : 64
+amp_layers.0.layers.1.0.weight : 320
+amp_layers.0.layers.1.0.bias : 5
+amp_layers.1.layers.0.0.weight : 128
+amp_layers.1.layers.0.0.bias : 64
+amp_layers.1.layers.1.0.weight : 320
+amp_layers.1.layers.1.0.bias : 5
+amp_layers.2.layers.0.0.weight : 256
+amp_layers.2.layers.0.0.bias : 64
+amp_layers.2.layers.1.0.weight : 320
+amp_layers.2.layers.1.0.bias : 5
+amp_layers.3.layers.0.0.weight : 384
+amp_layers.3.layers.0.0.bias : 64
+amp_layers.3.layers.1.0.weight : 320
+amp_layers.3.layers.1.0.bias : 5
+amp_layers.4.layers.0.0.weight : 512
+amp_layers.4.layers.0.0.bias : 64
+amp_layers.4.layers.1.0.weight : 320
+amp_layers.4.layers.1.0.bias : 5
+amp_layers.5.layers.0.0.weight : 640
+amp_layers.5.layers.0.0.bias : 64
+amp_layers.5.layers.1.0.weight : 320
+amp_layers.5.layers.1.0.bias : 5
+amp_layers.6.layers.0.0.weight : 768
+amp_layers.6.layers.0.0.bias : 64
+amp_layers.6.layers.1.0.weight : 320
+amp_layers.6.layers.1.0.bias : 5
+amp_layers.7.layers.0.0.weight : 896
+amp_layers.7.layers.0.0.bias : 64
+amp_layers.7.layers.1.0.weight : 320
+amp_layers.7.layers.1.0.bias : 5
+amp_layers.8.layers.0.0.weight : 1024
+amp_layers.8.layers.0.0.bias : 64
+amp_layers.8.layers.1.0.weight : 320
+amp_layers.8.layers.1.0.bias : 5
+amp_layers.9.layers.0.0.weight : 1152
+amp_layers.9.layers.0.0.bias : 64
+amp_layers.9.layers.1.0.weight : 320
+amp_layers.9.layers.1.0.bias : 5
+amp_layers.10.layers.0.0.weight : 1280
+amp_layers.10.layers.0.0.bias : 64
+amp_layers.10.layers.1.0.weight : 320
+amp_layers.10.layers.1.0.bias : 5
+amp_layers.11.layers.0.0.weight : 1408
+amp_layers.11.layers.0.0.bias : 64
+amp_layers.11.layers.1.0.weight : 320
+amp_layers.11.layers.1.0.bias : 5
+amp_layers.12.layers.0.0.weight : 1536
+amp_layers.12.layers.0.0.bias : 64
+amp_layers.12.layers.1.0.weight : 320
+amp_layers.12.layers.1.0.bias : 5
+amp_layers.13.layers.0.0.weight : 1664
+amp_layers.13.layers.0.0.bias : 64
+amp_layers.13.layers.1.0.weight : 320
+amp_layers.13.layers.1.0.bias : 5
+phase_layers.0.layers.0.0.weight : 3328
+phase_layers.0.layers.0.0.bias : 128
+phase_layers.0.layers.1.0.weight : 512
+phase_layers.0.layers.1.0.bias : 4
+
+--> Total trainable params: 21130
+
+
+----------Pre-training NAQS.----------
+
+Pre-flattening NAQS amplitudes...using 22 batch(es) of size of at most 550000.
+done.
+Saving checkpoint data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS.pth....directory already exists:  data/C14H10_sto3g_14_14_pyscf
+directory already exists:  data/C14H10_sto3g_14_14_pyscf
+Saved NAQSComplex wavefunction model to data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS_naqs.pth.
+done.
+
+----------Training NAQS----------
+
+Training NAQS energy.  Samples will be weighted by their frequency.
+Saving checkpoint data/C14H10_sto3g_14_14_pyscf/data/C14H10_sto3g_14_14_pyscf/opt_0steps_NQS.pth....directory already exists:  data/C14H10_sto3g_14_14_pyscf/data/C14H10_sto3g_14_14_pyscf
+directory already exists:  data/C14H10_sto3g_14_14_pyscf/data/C14H10_sto3g_14_14_pyscf
+Saved NAQSComplex wavefunction model to data/C14H10_sto3g_14_14_pyscf/data/C14H10_sto3g_14_14_pyscf/opt_0steps_NQS_naqs.pth.
+done.
+	...1322 unique samples generated --> increasing batch size to 0.1M at epoch 0.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 0.
+Epoch 1 (1 SGD steps with 1.4k samples (1384 unq.) : <E>=N/A, <E_loc>=-526.16290 +/- 0.00000, var(<E_loc>)=0.84179, epoch time=0.01s, total time=1.1s			
+	...1346 unique samples generated --> increasing batch size to 0.1M at epoch 1.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 1.
+	...1285 unique samples generated --> increasing batch size to 0.1M at epoch 2.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 2.
+	...1267 unique samples generated --> increasing batch size to 0.1M at epoch 3.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 3.
+	...1268 unique samples generated --> increasing batch size to 0.1M at epoch 4.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 4.
+	...1355 unique samples generated --> increasing batch size to 0.1M at epoch 5.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 5.
+	...1372 unique samples generated --> increasing batch size to 0.1M at epoch 6.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 6.
+	...1425 unique samples generated --> increasing batch size to 0.1M at epoch 7.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 7.
+	...1458 unique samples generated --> increasing batch size to 0.1M at epoch 8.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 8.
+	...1546 unique samples generated --> increasing batch size to 0.1M at epoch 9.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 9.
+	...1583 unique samples generated --> increasing batch size to 0.1M at epoch 10.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 10.
+	...1629 unique samples generated --> increasing batch size to 0.1M at epoch 11.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 11.
+	...1734 unique samples generated --> increasing batch size to 0.1M at epoch 12.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 12.
+	...1793 unique samples generated --> increasing batch size to 0.1M at epoch 13.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 13.
+	...1819 unique samples generated --> increasing batch size to 0.1M at epoch 14.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 14.
+	...1859 unique samples generated --> increasing batch size to 0.1M at epoch 15.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 15.
+	...1962 unique samples generated --> increasing batch size to 0.1M at epoch 16.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 16.
+	...1894 unique samples generated --> increasing batch size to 0.1M at epoch 17.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 17.
+	...1989 unique samples generated --> increasing batch size to 0.1M at epoch 18.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 18.
+	...1932 unique samples generated --> increasing batch size to 0.1M at epoch 19.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 19.
+	...1938 unique samples generated --> increasing batch size to 0.1M at epoch 20.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 20.
+	...1845 unique samples generated --> increasing batch size to 0.1M at epoch 21.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 21.
+	...1823 unique samples generated --> increasing batch size to 0.1M at epoch 22.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 22.
+	...1780 unique samples generated --> increasing batch size to 0.1M at epoch 23.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 23.
+	...1780 unique samples generated --> increasing batch size to 0.1M at epoch 24.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 24.
+	...1591 unique samples generated --> increasing batch size to 0.1M at epoch 25.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 25.
+	...1528 unique samples generated --> increasing batch size to 0.1M at epoch 26.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 26.
+	...1464 unique samples generated --> increasing batch size to 0.1M at epoch 27.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 27.
+	...1364 unique samples generated --> increasing batch size to 0.1M at epoch 28.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 28.
+	...1320 unique samples generated --> increasing batch size to 0.1M at epoch 29.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 29.
+	...1238 unique samples generated --> increasing batch size to 0.1M at epoch 30.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 30.
+	...1077 unique samples generated --> increasing batch size to 0.1M at epoch 31.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 31.
+	...1048 unique samples generated --> increasing batch size to 0.1M at epoch 32.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 32.
+	...976 unique samples generated --> increasing batch size to 0.1M at epoch 33.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 33.
+	...852 unique samples generated --> increasing batch size to 0.1M at epoch 34.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 34.
+	...826 unique samples generated --> increasing batch size to 0.1M at epoch 35.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 35.
+	...726 unique samples generated --> increasing batch size to 0.1M at epoch 36.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 36.
+	...664 unique samples generated --> increasing batch size to 0.1M at epoch 37.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 37.
+	...649 unique samples generated --> increasing batch size to 0.1M at epoch 38.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 38.
+	...593 unique samples generated --> increasing batch size to 0.1M at epoch 39.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...5001 unique samples generated --> decreasing batch size to 0.0M at epoch 39.
+	...549 unique samples generated --> increasing batch size to 0.1M at epoch 40.
+Epoch 100 (99 SGD steps with 45.2k samples (171 unq.) : <E>=N/A, <E_loc>=-528.72569 +/- 0.92024, var(<E_loc>)=0.08191, epoch time=0.74s, total time=74.7s			
+Epoch 200 (100 SGD steps with 35.7k samples (61 unq.) : <E>=N/A, <E_loc>=-529.47072 +/- 0.00765, var(<E_loc>)=0.01800, epoch time=0.65s, total time=139.5s			
+Epoch 300 (100 SGD steps with 38.0k samples (43 unq.) : <E>=N/A, <E_loc>=-529.48075 +/- 0.00114, var(<E_loc>)=0.00944, epoch time=0.60s, total time=200.0s			
+Epoch 400 (100 SGD steps with 44.1k samples (110 unq.) : <E>=N/A, <E_loc>=-529.48576 +/- 0.00399, var(<E_loc>)=0.07928, epoch time=0.63s, total time=262.7s			
+Epoch 500 (100 SGD steps with 46.9k samples (77 unq.) : <E>=N/A, <E_loc>=-529.49855 +/- 0.00281, var(<E_loc>)=0.00157, epoch time=0.63s, total time=325.9s			
+Epoch 600 (100 SGD steps with 46.3k samples (61 unq.) : <E>=N/A, <E_loc>=-529.50147 +/- 0.00042, var(<E_loc>)=0.00112, epoch time=0.60s, total time=385.5s			
+Epoch 700 (100 SGD steps with 46.6k samples (55 unq.) : <E>=N/A, <E_loc>=-529.50172 +/- 0.00042, var(<E_loc>)=0.00063, epoch time=0.56s, total time=441.2s			
+Epoch 800 (100 SGD steps with 46.4k samples (56 unq.) : <E>=N/A, <E_loc>=-529.50180 +/- 0.00014, var(<E_loc>)=0.00101, epoch time=0.51s, total time=492.4s			
+Epoch 900 (100 SGD steps with 47.9k samples (70 unq.) : <E>=N/A, <E_loc>=-529.50189 +/- 0.00060, var(<E_loc>)=0.00031, epoch time=0.41s, total time=533.3s			
+Epoch 1000 (100 SGD steps with 47.7k samples (58 unq.) : <E>=N/A, <E_loc>=-529.50183 +/- 0.00067, var(<E_loc>)=0.00020, epoch time=0.44s, total time=577.4s			
+Epoch 1100 (100 SGD steps with 48.6k samples (64 unq.) : <E>=N/A, <E_loc>=-529.50197 +/- 0.00071, var(<E_loc>)=0.00027, epoch time=0.41s, total time=618.1s			
+Epoch 1200 (100 SGD steps with 47.2k samples (66 unq.) : <E>=N/A, <E_loc>=-529.50200 +/- 0.00052, var(<E_loc>)=0.09959, epoch time=0.45s, total time=663.0s			
+Epoch 1300 (100 SGD steps with 46.4k samples (58 unq.) : <E>=N/A, <E_loc>=-529.50273 +/- 0.00055, var(<E_loc>)=0.00963, epoch time=0.37s, total time=700.2s			
+Epoch 1400 (100 SGD steps with 45.9k samples (69 unq.) : <E>=N/A, <E_loc>=-529.50284 +/- 0.00036, var(<E_loc>)=0.00010, epoch time=0.33s, total time=733.6s			
+Epoch 1500 (100 SGD steps with 45.2k samples (56 unq.) : <E>=N/A, <E_loc>=-529.50298 +/- 0.00021, var(<E_loc>)=0.00005, epoch time=0.29s, total time=763.0s			
+Epoch 1600 (100 SGD steps with 43.8k samples (60 unq.) : <E>=N/A, <E_loc>=-529.50298 +/- 0.00016, var(<E_loc>)=0.02352, epoch time=0.29s, total time=792.0s			
+Epoch 1700 (100 SGD steps with 44.5k samples (72 unq.) : <E>=N/A, <E_loc>=-529.50296 +/- 0.00015, var(<E_loc>)=0.00026, epoch time=0.24s, total time=815.6s			
+Epoch 1800 (100 SGD steps with 45.1k samples (66 unq.) : <E>=N/A, <E_loc>=-529.50300 +/- 0.00014, var(<E_loc>)=0.00002, epoch time=0.21s, total time=836.7s			
+Epoch 1900 (100 SGD steps with 46.8k samples (67 unq.) : <E>=N/A, <E_loc>=-529.50299 +/- 0.00014, var(<E_loc>)=0.00017, epoch time=0.20s, total time=856.8s			
+Epoch 2000 (100 SGD steps with 47.3k samples (74 unq.) : <E>=N/A, <E_loc>=-529.50305 +/- 0.00017, var(<E_loc>)=0.00016, epoch time=0.22s, total time=878.9s			
+Epoch 2100 (100 SGD steps with 35.3k samples (74 unq.) : <E>=N/A, <E_loc>=-529.50393 +/- 0.00033, var(<E_loc>)=0.00007, epoch time=0.24s, total time=902.8s			
+Epoch 2200 (100 SGD steps with 35.3k samples (67 unq.) : <E>=N/A, <E_loc>=-529.50413 +/- 0.00022, var(<E_loc>)=0.00010, epoch time=0.24s, total time=926.3s			
+Epoch 2300 (100 SGD steps with 37.5k samples (68 unq.) : <E>=N/A, <E_loc>=-529.50416 +/- 0.00027, var(<E_loc>)=0.00001, epoch time=0.19s, total time=945.5s			
+Epoch 2400 (100 SGD steps with 42.6k samples (73 unq.) : <E>=N/A, <E_loc>=-529.50422 +/- 0.00014, var(<E_loc>)=0.00002, epoch time=0.19s, total time=964.5s			
+Epoch 2500 (100 SGD steps with 42.2k samples (73 unq.) : <E>=N/A, <E_loc>=-529.50426 +/- 0.00016, var(<E_loc>)=0.00002, epoch time=0.21s, total time=985.3s			
+Epoch 2600 (100 SGD steps with 44.2k samples (78 unq.) : <E>=N/A, <E_loc>=-529.50428 +/- 0.00015, var(<E_loc>)=0.00002, epoch time=0.21s, total time=1006.5s			
+Epoch 2700 (100 SGD steps with 46.4k samples (77 unq.) : <E>=N/A, <E_loc>=-529.50430 +/- 0.00014, var(<E_loc>)=0.00003, epoch time=0.20s, total time=1026.1s			
+Epoch 2800 (100 SGD steps with 45.0k samples (68 unq.) : <E>=N/A, <E_loc>=-529.50432 +/- 0.00013, var(<E_loc>)=0.00001, epoch time=0.18s, total time=1043.8s			
+Epoch 2900 (100 SGD steps with 46.4k samples (75 unq.) : <E>=N/A, <E_loc>=-529.50430 +/- 0.00015, var(<E_loc>)=0.00004, epoch time=0.19s, total time=1062.4s			
+Epoch 3000 (100 SGD steps with 46.0k samples (74 unq.) : <E>=N/A, <E_loc>=-529.50431 +/- 0.00013, var(<E_loc>)=0.00001, epoch time=0.20s, total time=1082.1s			
+Saving checkpoint data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS.pth....directory already exists:  data/C14H10_sto3g_14_14_pyscf
+directory already exists:  data/C14H10_sto3g_14_14_pyscf
+Saved NAQSComplex wavefunction model to data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS_naqs.pth.
+done.
+Diagonalising sampled Hilbert subspace of size: 73x73...done.
+
+----------Summary----------
+
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+Lowest energy obtained in single step:
+	Minimum VMC energy : 0.00000 Hartree
+	Minimum local energy : -529.50775 Hartree
+
+Using sliding ave. of 25 steps:
+	Minimum VMC energy : 0.00000 Hartree
+	Minimum local energy : -529.50436 Hartree
+46600/11778624 (0.40%) of basis elements sampled at least once.
+
+FCI subspace (73 samps) : -529.50433 Hartree
+
+VMC-----
+	Below Hartree-Fock (-529.47248 Hartree) : True
+	Below CCSD (-529.61758 Hartree) : False
+
+VMC+FCI-----
+	Below Hartree-Fock (-529.47248 Hartree) : True
+	Below CCSD (-529.61758 Hartree) : False
+
+---------------------------
+
+Training command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u -m aurora_mkct.nqs.run -device cuda -o data/C14H10_sto3g_14_14_pyscf -m molecules/C14H10_sto3g_14_14_pyscf -single_phase -n 1 -output_freq 100 -save_freq -1 -n_samps 5000 -n_samps_max 50000 -n_unq_samps_min 3432 -n_unq_samps_max 5000 -n_layer 1 -n_hid 64 -n_layer_phase 1 -n_hid_phase 128 -lr 0.001 -lr_lut 0.001 -s 111 -n_train 3000
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5...done.
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf_qubit_hamiltonian.pkl...done.
+molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5 has:
+	Hartree-Fock energy of -529.4724847398826 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -529.6175821567131 Hartree.
+	CCSD(T) energy of -529.6205632104088 Hartree.
+	FCI energy of None Hartree.
+
+Hamiltonian for molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5 has:
+	26 qubits (orbitals), with 14 electrons (7/7 alpha/beta).
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf_qubit_dipole_series.pkl...done.
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 14 total electrons ([7]/[7] spin up/down).
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = False
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([26, 27, 24, 25, 22, 23, 20, 21, 18, 19, 16, 17, 14, 15, 12, 13, 10, 11,
+         8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([26, 27, 24, 25, 22, 23, 20, 21, 18, 19, 16, 17, 14, 15, 12, 13, 10, 11,
+         8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([13, 12, 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0])
+self.model2state_permutation_shell : tensor([13, 12, 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0])
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=21951 terms:
+		--> there are 3840 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 6387 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=297 terms:
+		--> there are 135 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 163 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=297 terms:
+		--> there are 135 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 163 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=96 terms:
+		--> there are 48 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 62 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+
+----------Loading previous optimizer----------
+
+Loaded NAQSComplex wavefunction from /data/aurora/data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS_naqs.pth.
+Loaded matrix-free NQS checkpoint data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS.pth at epoch 3000.

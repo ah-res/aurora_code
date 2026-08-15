@@ -1,0 +1,8 @@
+{
+  "data_name": "C6H6_sto3g_6_6_pyscf",
+  "full_energy_grid_ev_max": 50.0,
+  "full_energy_grid_ev_min": 0.0,
+  "logs": "result/logs/benzene_nqs_export_modes",
+  "note": "The full row includes retraining plus full export. Sampled rows reuse the saved NQS checkpoint via run_moments -c and do not retrain.",
+  "summary_csv": "result/benzene_nqs_export_modes/benzene_nqs_export_modes_summary.csv"
+}
