@@ -77,8 +77,7 @@ DEFAULT_DATASETS = (
     "NH3_sto3g_8_7_pyscf",
     "N2_sto3g_10_8_pyscf",
     "O2_sto3g_12_8_pyscf",
-    "C2_sto3g_8_8_pyscf",
-    "C6H6_sto3g_6_6_pyscf",
+    "C2_sto3g_8_8_pyscf"
 )
 
 OLD_SAMPLING_DEFAULTS = {
