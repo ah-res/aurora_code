@@ -1039,17 +1039,18 @@ def main(argv=None):
         "--sampling-profiles",
         nargs="+",
         choices=("molecule-aware", "old"),
-        default=("molecule-aware", "old"),
+        default=("molecule-aware",),
         help=(
             "Sampling policies. molecule-aware uses bounded benchmark defaults; "
-            "old uses the historical large-sample defaults from main_total.py."
+            "old uses the historical large-sample defaults from main_total.py "
+            "when explicitly requested."
         ),
     )
     parser.add_argument(
         "--phonon-variants",
         nargs="+",
         choices=("qubit", "svd-qubit"),
-        default=("qubit", "svd-qubit"),
+        default=("svd-qubit",),
         help=(
             "Benchmark phonon parameterizations. 'qubit' uses the physical "
             "truncated phonon basis as qubit labels; 'svd-qubit' first builds "
@@ -1074,7 +1075,7 @@ def main(argv=None):
     parser.add_argument("--unique-min", type=int, default=None)
     parser.add_argument("--unique-max", type=int, default=None)
     parser.add_argument("--output-freq", type=int, default=50)
-    parser.add_argument("--max-export-dim", type=int, default=200000)
+    parser.add_argument("--max-export-dim", type=int, default=1000000000)
     parser.add_argument("--training-device", choices=("auto", "cuda", "cpu", "torch_cpu"), default="auto")
     parser.add_argument("--irl-krylov-dim", type=int, default=6)
     parser.add_argument("--irl-krylov-every", type=int, default=10)
@@ -1144,6 +1145,8 @@ def main(argv=None):
     print(f"Summary: {summary}")
     if overlays:
         print(f"Overlay PNGs: {len(overlays)}")
+    if any(row.get("status") != "ok" for row in rows):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
