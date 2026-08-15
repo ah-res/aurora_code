@@ -19,13 +19,30 @@ import pickle
 import sys
 import time
 
+ROOT = Path(__file__).resolve().parents[1]
+_DEFAULT_CACHE_ROOT = ROOT / "result" / ".benchmark_irl_mkct_nqs_elph_cache"
+os.environ.setdefault("TMPDIR", str(_DEFAULT_CACHE_ROOT / "tmp"))
+os.environ.setdefault("TEMP", os.environ["TMPDIR"])
+os.environ.setdefault("TMP", os.environ["TMPDIR"])
+os.environ.setdefault("MPLCONFIGDIR", str(_DEFAULT_CACHE_ROOT / "matplotlib"))
+os.environ.setdefault("XDG_CACHE_HOME", str(_DEFAULT_CACHE_ROOT / "xdg"))
+os.environ.setdefault("TORCH_HOME", str(_DEFAULT_CACHE_ROOT / "torch"))
+os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.90")
+for _cache_dir in (
+    os.environ["TMPDIR"],
+    os.environ["MPLCONFIGDIR"],
+    os.environ["XDG_CACHE_HOME"],
+    os.environ["TORCH_HOME"],
+):
+    Path(_cache_dir).mkdir(parents=True, exist_ok=True)
+
 import numpy as np
 import scipy.sparse as sp
 import torch
 import h5py
 
 
-ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
