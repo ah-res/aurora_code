@@ -1,5 +1,10 @@
 dataset,status,exit_code,log_file,start_time,end_time
-H2_1_sto3g_2_2_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/H2_1_sto3g_2_2_pyscf.log,2026-08-15T12:04:24+08:00,2026-08-15T12:09:42+08:00
-H2_2_sto3g_4_4_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/H2_2_sto3g_4_4_pyscf.log,2026-08-15T12:09:42+08:00,2026-08-15T12:17:10+08:00
-H2O_sto3g_8_6_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/H2O_sto3g_8_6_pyscf.log,2026-08-15T12:17:10+08:00,2026-08-15T12:26:46+08:00
-H2S_sto3g_8_6_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/H2S_sto3g_8_6_pyscf.log,2026-08-15T12:26:46+08:00,2026-08-15T12:40:12+08:00
+H2_1_sto3g_2_2_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/H2_1_sto3g_2_2_pyscf.log,2026-08-15T17:34:14+08:00,2026-08-15T17:36:13+08:00
+H2_2_sto3g_4_4_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/H2_2_sto3g_4_4_pyscf.log,2026-08-15T17:36:13+08:00,2026-08-15T17:39:48+08:00
+H2O_sto3g_8_6_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/H2O_sto3g_8_6_pyscf.log,2026-08-15T17:39:48+08:00,2026-08-15T17:45:06+08:00
+H2S_sto3g_8_6_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/H2S_sto3g_8_6_pyscf.log,2026-08-15T17:45:06+08:00,2026-08-15T17:50:09+08:00
+NH3_sto3g_8_7_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/NH3_sto3g_8_7_pyscf.log,2026-08-15T17:50:09+08:00,2026-08-15T17:58:23+08:00
+N2_sto3g_10_8_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/N2_sto3g_10_8_pyscf.log,2026-08-15T17:58:23+08:00,2026-08-15T18:03:22+08:00
+O2_sto3g_12_8_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/O2_sto3g_12_8_pyscf.log,2026-08-15T18:03:22+08:00,2026-08-15T18:10:07+08:00
+C2_sto3g_8_8_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/C2_sto3g_8_8_pyscf.log,2026-08-15T18:10:07+08:00,2026-08-15T18:16:16+08:00
+C6H6_sto3g_6_6_pyscf,failed,1,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/C6H6_sto3g_6_6_pyscf.log,2026-08-15T18:16:16+08:00,2026-08-15T20:47:22+08:00

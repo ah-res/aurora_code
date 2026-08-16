@@ -2,13 +2,15 @@
   "config": {
     "artifact_label": "vmc_benchmark",
     "couplings_npz_dir": null,
+    "cutoff_tolerance": 0.001,
     "data_names": [
-      "H2S_sto3g_8_6_pyscf"
+      "C6H6_sto3g_6_6_pyscf"
     ],
     "elph_coupling_model": "diagonal",
     "generate_missing_mol_data": true,
     "h2_cached_qphonon_fallback": true,
     "hidden_size": "16",
+    "hr_relative_cutoff": 0.01,
     "irl_distill_grad_clip": 10.0,
     "irl_distill_lr": 0.0005,
     "irl_distill_steps": 30,
@@ -17,20 +19,19 @@
     "irl_overlap_eps": 1e-07,
     "keep_going": true,
     "lr": 0.001,
-    "max_export_dim": 200000,
+    "max_export_dim": 1000000000,
     "methods": [
-      "irl",
-      "old-naqs-vmc"
+      "irl"
     ],
     "n_cutoff": null,
     "n_points": 1000,
+    "no_hr_selection": false,
     "no_overlay": false,
     "no_plot": false,
     "output_freq": 100,
     "path_root": "/data/aurora/molecules",
     "phonon_cutoffs": "1",
     "phonon_variants": [
-      "qubit",
       "svd-qubit"
     ],
     "result_root": "/data/aurora/result/vmc_mkct_nqs_elph_spectra_3000",
@@ -38,8 +39,7 @@
     "samples": null,
     "samples_max": null,
     "sampling_profiles": [
-      "molecule-aware",
-      "old"
+      "molecule-aware"
     ],
     "seed": 0,
     "svd_backend": "auto",
@@ -60,13 +60,13 @@
   "overlays": [],
   "rows": [
     {
-      "cache_clear_elapsed_s": 0.2691478690248914,
+      "cache_clear_elapsed_s": 3.5392585629888345,
       "cupy_cache_cleared": true,
-      "data_name": "H2S_sto3g_8_6_pyscf",
-      "error": "CUDA out of memory. Tried to allocate 74.51 GiB. GPU 0 has a total capacity of 31.36 GiB of which 30.49 GiB is free. Including non-PyTorch memory, this process has 876.00 MiB memory in use. Of the allocated memory 94.02 MiB is allocated by PyTorch, and 39.98 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+      "data_name": "C6H6_sto3g_6_6_pyscf",
+      "error": "CUDA out of memory. Tried to allocate 1.95 GiB. GPU 0 has a total capacity of 31.36 GiB of which 1.78 GiB is free. Including non-PyTorch memory, this process has 29.51 GiB memory in use. Of the allocated memory 5.64 GiB is allocated by PyTorch, and 70.13 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
       "error_type": "OutOfMemoryError",
       "gpu4pyscf_cache_cleared": true,
-      "phonon_variant": "qubit,svd-qubit",
+      "phonon_variant": "svd-qubit",
       "status": "failed",
       "torch_cuda_cache_cleared": true
     }
