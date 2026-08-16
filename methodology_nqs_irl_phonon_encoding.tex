@@ -1,0 +1,255 @@
+\documentclass[aps,prx,reprint,superscriptaddress,nofootinbib]{revtex4-2}
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+
+\begin{document}
+
+\title{Neural Quantum States and Molecular Phonon Encoding for Electron--Phonon Spectra}
+
+\author{ }
+\affiliation{ }
+
+\date{\today}
+
+\begin{abstract}
+We describe the neural-quantum-state (NQS) and molecular phonon-encoding
+workflow used to generate electron--phonon absorption spectra.  The procedure
+combines Huang--Rhys mode selection, local molecular singular-value-decomposition
+(SVD) phonon encoders, variational Monte Carlo (VMC), and a sampled implicit
+restarted Lanczos (IRL) correction.  The trained encoded NQS is exported on the
+restricted active-space basis and used as the ground-state input to
+continued-fraction memory-kernel theory (CF-MKCT).
+\end{abstract}
+
+\maketitle
+
+\section{Active-Space Electron--Phonon Hamiltonian}
+
+For each molecule we work in a fixed-particle-number electronic active sector.
+The electronic Hamiltonian is represented in a spin-orbital occupation basis,
+and molecular vibrations are described by harmonic normal modes.  The
+electron--phonon Hamiltonian is written schematically as
+\begin{equation}
+  \hat{H}_{\mathrm{el-ph}}
+  =
+  \hat{H}_{\mathrm{el}}
+  +
+  \sum_{\alpha}\omega_{\alpha}\hat{b}_{\alpha}^{\dagger}\hat{b}_{\alpha}
+  +
+  \sum_{\alpha}\hat{G}_{\alpha}
+  \left(\hat{b}_{\alpha}^{\dagger}+\hat{b}_{\alpha}\right),
+\end{equation}
+where $\omega_{\alpha}$ is the vibrational frequency and $\hat{G}_{\alpha}$
+is the active-space electron--phonon coupling operator obtained from the
+molecular electron--phonon tensor.  All subsequent NQS and spectral calculations
+use the same active-space Hamiltonian and dipole operators.
+
+\section{Huang--Rhys Mode Selection}
+
+Before phonon encoding, weakly coupled modes are discarded using a relative
+Huang--Rhys criterion.  For mode $\alpha$, we define an effective scalar coupling
+$g_{\alpha}$ from the root-mean-square norm of the corresponding
+electron--phonon coupling tensor and estimate
+\begin{equation}
+  S_{\alpha} = \frac{g_{\alpha}^{2}}{2\omega_{\alpha}^{3}}.
+\end{equation}
+Modes satisfying
+\begin{equation}
+  \frac{S_{\alpha}}{S_{\max}} \geq 10^{-2},
+  \qquad
+  S_{\max}=\max_{\beta} S_{\beta},
+\end{equation}
+are retained.  The selected mode set is used consistently for SVD encoder
+construction, VMC training, NQS export, and CF-MKCT spectra.
+
+\section{Molecular SVD Phonon Encoding}
+
+Each retained phonon mode is compressed from a full local Fock basis of dimension
+$d_{\mathrm{full}}$ to an encoded local basis of dimension $d_{\mathrm{enc}}$.
+In the current workflow $d_{\mathrm{full}}=8$ and $d_{\mathrm{enc}}=4$ unless
+overridden.  For each mode $\alpha$ we construct an isometry
+\begin{equation}
+  U_{\alpha}\in \mathbb{C}^{d_{\mathrm{full}}\times d_{\mathrm{enc}}},
+  \qquad
+  U_{\alpha}^{\dagger}U_{\alpha}=I.
+\end{equation}
+The encoder is optimized by repeated half-encoded ground-state calculations.
+At a given macroiteration, one mode is expanded to the full local basis while
+the remaining modes are represented in their current encoded bases.  The
+ground state of this half-encoded Hamiltonian is Schmidt decomposed across the
+selected mode bipartition; the leading $d_{\mathrm{enc}}$ Schmidt vectors define
+the updated local encoder.  A Procrustes alignment is applied to remove
+arbitrary gauge rotations between successive macroiterations.
+
+\begin{algorithm}[t]
+\caption{Molecular SVD phonon encoder construction}
+\label{alg:svd-encoding}
+\begin{algorithmic}[1]
+\Require Electronic Hamiltonian $\hat{H}_{\mathrm{el}}$, active-sector basis
+$\mathcal{B}_{\mathrm{el}}$, selected couplings $\{\hat{G}_{\alpha}\}$,
+frequencies $\{\omega_{\alpha}\}$, $d_{\mathrm{full}}$, $d_{\mathrm{enc}}$,
+macroiteration cap $M$.
+\Ensure Local encoders $\{U_{\alpha}\}$.
+\State Initialize each $U_{\alpha}$ from the first $d_{\mathrm{enc}}$ local
+Fock states.
+\For{$m=0,\ldots,M-1$}
+  \For{each retained mode $\alpha$}
+    \State Build the half-encoded Hamiltonian with mode $\alpha$ in the
+    $d_{\mathrm{full}}$ basis and all other modes encoded by current
+    $\{U_{\beta\neq\alpha}\}$.
+    \State Compute its ground state $|\Psi_{\alpha}\rangle$.
+    \State Reshape $|\Psi_{\alpha}\rangle$ across the local mode-$\alpha$
+    bipartition.
+    \State Compute the SVD and retain the leading $d_{\mathrm{enc}}$ left
+    singular vectors.
+    \State Align the retained subspace to the previous $U_{\alpha}$ by a
+    Procrustes rotation.
+    \State Update $U_{\alpha}$ and record discarded Schmidt weight and
+    projector change.
+  \EndFor
+  \State Build the fully encoded Hamiltonian and evaluate its ground-state
+  energy.
+  \If{energy, projector, and discarded-weight criteria are satisfied}
+    \State \textbf{break}
+  \EndIf
+\EndFor
+\State \Return $\{U_{\alpha}\}$.
+\end{algorithmic}
+\end{algorithm}
+
+After encoding, each retained local phonon level is mapped to a qubit label.
+For $d_{\mathrm{enc}}=4$, each retained mode contributes two phonon qubits.
+This qubit representation is used by the ELPH-NQS VMC backend.
+
+\section{Electron--Phonon Neural Quantum State}
+
+The ground state of the encoded electron--phonon Hamiltonian is approximated
+by an autoregressive neural quantum state
+\begin{equation}
+  \psi_{\theta}(x)
+  =
+  \langle x|\Psi_{\theta}\rangle,
+\end{equation}
+where $x=(n_{\mathrm{el}},n_{\mathrm{ph}})$ combines an active-sector
+electronic occupation and encoded phonon-qubit labels.  The electronic portion
+is restricted to the target active-space particle numbers.  The training
+objective is the variational energy
+\begin{equation}
+  E_{\theta}
+  =
+  \frac{\langle \Psi_{\theta}|\hat{H}_{\mathrm{el-ph}}|\Psi_{\theta}\rangle}
+       {\langle \Psi_{\theta}|\Psi_{\theta}\rangle},
+\end{equation}
+estimated by VMC samples drawn from $|\psi_{\theta}(x)|^{2}$.  The current
+workflow does not use a supervised warm start.  Instead, the NQS is optimized
+from its initialized parameters for a fixed number of epochs, typically 3000,
+using molecule-aware sampling bounds.
+
+\section{Hybrid Sampled-IRL VMC}
+
+To improve VMC optimization, the current workflow uses a hybrid sampled
+implicit-restarted-Lanczos (IRL) update.  At regular intervals, the sampled
+configuration support is used to form a compact Krylov subspace from the
+current NQS state and repeated Hamiltonian action.  A generalized eigenproblem
+is solved in this sampled Krylov basis,
+\begin{equation}
+  H_{K}\bm{c} = E_{K} S_{K}\bm{c},
+\end{equation}
+where $H_{K}$ and $S_{K}$ are the sampled Hamiltonian and overlap matrices.
+The lowest Ritz vector defines an improved target state on the sampled support.
+The NQS is then distilled toward this target by gradient descent.
+
+The benchmark settings are $K=6$ Krylov vectors, an IRL update every 10 epochs,
+overlap regularization threshold $10^{-7}$, 30 distillation steps, distillation
+learning rate $5\times 10^{-4}$, and gradient clipping at 10.
+
+\begin{algorithm}[t]
+\caption{Hybrid sampled-IRL VMC training}
+\label{alg:hybrid-irl}
+\begin{algorithmic}[1]
+\Require Encoded Hamiltonian $\hat{H}_{\mathrm{el-ph}}$, NQS
+$\psi_{\theta}$, epoch count $T$, Krylov dimension $K$, IRL period $\tau$.
+\Ensure Trained NQS parameters $\theta$ and exported state.
+\For{$t=1,\ldots,T$}
+  \State Draw molecule-aware samples $x\sim |\psi_{\theta}(x)|^{2}$.
+  \State Estimate local energies and perform a stochastic VMC parameter update.
+  \If{$t$ is a multiple of $\tau$}
+    \State Build sampled Krylov vectors
+    $\{|\phi_{0}\rangle,\hat{H}|\phi_{0}\rangle,\ldots,\hat{H}^{K-1}
+    |\phi_{0}\rangle\}$ on the sampled support.
+    \State Form sampled overlap and Hamiltonian matrices $S_{K}$ and $H_{K}$.
+    \State Solve $H_{K}\bm{c}=E_{K}S_{K}\bm{c}$ for the lowest Ritz vector.
+    \State Construct the sampled target amplitudes from the Ritz vector.
+    \State Distill $\psi_{\theta}$ toward the target amplitudes for a fixed
+    number of gradient steps.
+  \EndIf
+\EndFor
+\State Select the best available trajectory snapshot according to enumerated
+energy diagnostics when feasible.
+\State Enumerate the restricted encoded basis and export $\psi_{\theta}$,
+$\hat{H}_{\mathrm{el-ph}}$, dipoles, and diagnostics.
+\end{algorithmic}
+\end{algorithm}
+
+\section{CF-MKCT Spectral Generation}
+
+The exported NQS ground state is used as the initial state for CF-MKCT
+absorption spectra.  Directional dipole-excited states are propagated through a
+Hermitian Lanczos/Jacobi recurrence, yielding a continued-fraction
+representation of the response.  If no explicit cutoff is supplied, the
+recurrence order is selected by an automatic convergence scan.  Candidate
+orders start at $N=10$ and increase by 20.  At each order, the isotropic
+spectrum is peak-normalized and compared with the previous candidate:
+\begin{equation}
+  \Delta_N =
+  \frac{1}{N_{\omega}}
+  \sum_{i=1}^{N_{\omega}}
+  \left|I_N(\omega_i)-I_{N'}(\omega_i)\right|.
+\end{equation}
+The first candidate satisfying $\Delta_N<10^{-3}$ is selected.  Thus the
+cutoff criterion measures convergence of normalized spectral shape rather than
+absolute oscillator strength.
+
+\begin{algorithm}[t]
+\caption{CF-MKCT automatic cutoff selection}
+\label{alg:cfmkct}
+\begin{algorithmic}[1]
+\Require Exported Hamiltonian $\hat{H}$, ground state $|\Psi_0\rangle$,
+ground energy $E_0$, dipoles $\{\hat{\mu}_{a}\}$, grid $\{\omega_i\}$,
+tolerance $\epsilon=10^{-3}$.
+\Ensure Peak-normalized isotropic spectrum $I(\omega)$ and selected cutoff $N$.
+\State Set candidate sequence $\mathcal{N}=\{10,30,50,\ldots\}$ up to the
+Hilbert-space dimension or requested maximum.
+\State $I_{\mathrm{prev}}\gets \varnothing$.
+\For{$N\in\mathcal{N}$}
+  \State Run the CF-MKCT Lanczos/Jacobi recurrence to order $N$.
+  \State Reconstruct the directional spectra and sum the nonnegative
+  directional contributions.
+  \State Peak-normalize the isotropic spectrum to obtain $I_N(\omega)$.
+  \If{$I_{\mathrm{prev}}\neq\varnothing$}
+    \State Compute
+    $\Delta_N=N_{\omega}^{-1}\sum_i |I_N(\omega_i)-I_{\mathrm{prev}}(\omega_i)|$.
+    \If{$\Delta_N<\epsilon$}
+      \State \Return $I_N(\omega)$ and $N$.
+    \EndIf
+  \EndIf
+  \State $I_{\mathrm{prev}}\gets I_N$.
+\EndFor
+\State \Return the final candidate spectrum and cutoff.
+\end{algorithmic}
+\end{algorithm}
+
+\section{Timing Diagnostics}
+
+The implementation records separate wall-clock timings for the SVD encoder
+stage, each SVD macroiteration, NQS training, full NQS export, the complete
+CF-MKCT cutoff scan, and the finally selected CF-MKCT recurrence.  The latter
+two timings are distinguished as follows: the scan time includes every tested
+candidate cutoff, while the selected-cutoff time measures only the recurrence
+and spectral reconstruction for the cutoff ultimately used in the reported
+spectrum.
+
+\end{document}
