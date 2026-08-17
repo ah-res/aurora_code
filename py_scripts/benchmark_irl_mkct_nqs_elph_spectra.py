@@ -70,14 +70,15 @@ from aurora_mkct.chem.utils_geometry import generate_mol_data
 
 
 DEFAULT_DATASETS = (
-    "H2_1_sto3g_2_2_pyscf",
-    "H2_2_sto3g_4_4_pyscf",
-    "H2O_sto3g_8_6_pyscf",
-    "H2S_sto3g_8_6_pyscf",
-    "NH3_sto3g_8_7_pyscf",
-    "N2_sto3g_10_8_pyscf",
-    "O2_sto3g_12_8_pyscf",
-    "C2_sto3g_8_8_pyscf"
+    #"H2_1_sto3g_2_2_pyscf",
+    #"H2_2_sto3g_4_4_pyscf",
+    #"H2O_sto3g_8_6_pyscf",
+    #"H2S_sto3g_8_6_pyscf",
+    #"NH3_sto3g_8_7_pyscf",
+    #"N2_sto3g_10_8_pyscf",
+    #"O2_sto3g_12_8_pyscf",
+    #"C2_sto3g_8_8_pyscf",
+    "C6H6_sto3g_6_6_pyscf"
 )
 
 OLD_SAMPLING_DEFAULTS = {
@@ -1235,7 +1236,7 @@ def main(argv=None):
     parser.add_argument(
         "--hr-relative-cutoff",
         type=float,
-        default=0.01,
+        default=0.1,
         help="Keep modes with Huang-Rhys S/S_max at or above this cutoff.",
     )
     parser.add_argument(
