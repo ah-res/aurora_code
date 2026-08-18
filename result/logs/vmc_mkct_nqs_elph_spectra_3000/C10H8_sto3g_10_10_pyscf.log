@@ -1,0 +1,24 @@
+[2026-08-18T03:00:01+08:00] Starting C10H8_sto3g_10_10_pyscf
+Command: /home/ubuntu/miniconda3/envs/mkct/bin/python -u /data/aurora/py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py --data-names C10H8_sto3g_10_10_pyscf --path-root /data/aurora/molecules --result-root /data/aurora/result/vmc_mkct_nqs_elph_spectra_3000 --methods irl --sampling-profiles molecule-aware --phonon-variants svd-qubit --svd-full-phonon-levels 8 --svd-encoded-phonon-levels 4 --svd-macroiterations 10 --svd-backend auto --hr-relative-cutoff 0.1 --train-epochs 3000 --output-freq 100 --phonon-cutoffs 1 --n-points 1000 --cutoff-tolerance 1e-3 --xlim 50 --max-export-dim 1000000000 --training-device cuda C10H8_sto3g_10_10_pyscf
+=== C10H8_sto3g_10_10_pyscf: VMC MKCT-NQS-ELPH benchmark ===
+C10H8_sto3g_10_10_pyscf: generating missing/invalid molecular data with mol=C10H8, basis=sto3g, active=(10, 10), backend=pyscf.
+Using optimized geometry from pyscf_standard/gpu4pyscf_opt_freq/C10H8_init/optimized.xyz.
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Cleared accelerator caches after molecular data generation: torch_cuda=True, cupy_gpu4pyscf=True, elapsed=0.268s.
+Cleared accelerator caches after C10H8_sto3g_10_10_pyscf failure: torch_cuda=True, cupy_gpu4pyscf=True, elapsed=0.189s.
+C10H8_sto3g_10_10_pyscf: failed (FileNotFoundError: Molecular data generation finished but required files are still missing or invalid: /data/aurora/molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_ham_sp.pkl, /data/aurora/molecules/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_dip_sp_XYZ.pkl)
+Manifest: /data/aurora/result/vmc_mkct_nqs_elph_spectra_3000/irl_mkct_nqs_elph_spectra_manifest.csv
+Summary: /data/aurora/result/vmc_mkct_nqs_elph_spectra_3000/irl_mkct_nqs_elph_spectra_summary.json
+[2026-08-18T03:00:22+08:00] FAILED C10H8_sto3g_10_10_pyscf; exit_code=1
