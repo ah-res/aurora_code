@@ -28,15 +28,7 @@ export XLA_PYTHON_CLIENT_MEM_FRACTION="${XLA_PYTHON_CLIENT_MEM_FRACTION:-0.90}"
 mkdir -p "${PATH_ROOT}" "${RESULT_ROOT}" "${LOG_ROOT}" "${MPLCONFIGDIR}" "${XDG_CACHE_HOME}" "${TORCH_HOME}" "${TMPDIR}"
 
 DATASETS=(
-  H2_1_sto3g_2_2_pyscf
-  H2_2_sto3g_4_4_pyscf
-  H2O_sto3g_8_6_pyscf
-  H2S_sto3g_8_6_pyscf
-  NH3_sto3g_8_7_pyscf
-  N2_sto3g_10_8_pyscf
-  O2_sto3g_12_8_pyscf
-  C2_sto3g_8_8_pyscf
-  C6H6_sto3g_6_6_pyscf
+  C10H8_sto3g_10_10_pyscf
 )
 
 COMMON_ARGS=(
@@ -49,7 +41,7 @@ COMMON_ARGS=(
   --svd-encoded-phonon-levels "${SVD_ENCODED_PHONON_LEVELS:-4}"
   --svd-macroiterations "${SVD_MACROITERATIONS:-10}"
   --svd-backend "${SVD_BACKEND:-auto}"
-  --hr-relative-cutoff "${HR_RELATIVE_CUTOFF:-0.01}"
+  --hr-relative-cutoff "${HR_RELATIVE_CUTOFF:-0.1}"
   --train-epochs "${TRAIN_EPOCHS:-3000}"
   --output-freq "${OUTPUT_FREQ:-100}"
   --phonon-cutoffs "${PHONON_CUTOFFS:-1}"
