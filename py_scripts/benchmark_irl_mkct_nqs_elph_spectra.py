@@ -209,8 +209,6 @@ def _required_molecular_artifacts(data_name, path_root):
     return (
         dataset_dir / f"{data_name}.hdf5",
         dataset_dir / f"{data_name}_active_space.json",
-        dataset_dir / f"{data_name}_ham_sp.pkl",
-        dataset_dir / f"{data_name}_dip_sp_XYZ.pkl",
         dataset_dir / f"{data_name}_qubit_hamiltonian.pkl",
         dataset_dir / f"{data_name}_qubit_dipole_series.pkl",
     )
@@ -238,12 +236,7 @@ def _invalid_molecular_artifacts(data_name, path_root):
         except Exception as exc:
             invalid.append((json_path, f"{type(exc).__name__}: {exc}"))
 
-    for suffix in (
-        "ham_sp.pkl",
-        "dip_sp_XYZ.pkl",
-        "qubit_hamiltonian.pkl",
-        "qubit_dipole_series.pkl",
-    ):
+    for suffix in ("qubit_hamiltonian.pkl", "qubit_dipole_series.pkl"):
         path = dataset_dir / f"{data_name}_{suffix}"
         if not path.is_file():
             continue
