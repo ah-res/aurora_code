@@ -1,6 +1,7 @@
 """Dataset-level helpers for frequency-domain MKCT spectra."""
 
 import hashlib
+import json
 import os
 import pickle
 import re
@@ -258,6 +259,9 @@ def _load_mkct_operators(
     else:
         hamiltonian_path = prefix + "_ham_sp.pkl"
         dipoles_path = prefix + "_dip_sp_XYZ.pkl"
+        return _load_or_reconstruct_base_mkct_operators(
+            data_name, path_root=path_root
+        )
     for path in (hamiltonian_path, dipoles_path):
         if not os.path.isfile(path):
             raise FileNotFoundError(f"Missing CF-MKCT input: {path}")
@@ -437,6 +441,124 @@ def _load_qubit_operator_artifacts(data_name, path_root="./molecules"):
     with open(dipoles_path, "rb") as handle:
         qubit_dipoles = pickle.load(handle)
     return qubit_hamiltonian, qubit_dipoles
+
+
+def _load_active_space_metadata(data_name, path_root="./molecules"):
+    dataset_dir = os.path.join(path_root, data_name)
+    path = os.path.join(dataset_dir, f"{data_name}_active_space.json")
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"Missing active-space metadata: {path}")
+    with open(path) as handle:
+        return json.load(handle)
+
+
+def _active_space_states_and_full_indices(metadata):
+    import netket as nk
+
+    n_alpha = int(metadata["n_alpha"])
+    n_beta = int(metadata["n_beta"])
+    n_spin_orbitals = 2 * len(metadata["active_orbitals"])
+    hilbert = nk.hilbert.Fock(n_max=1, N=n_spin_orbitals)
+    states = np.asarray(hilbert.all_states(), dtype=np.int8)
+    mask = (
+        (states[:, 0::2].sum(axis=1) == n_alpha)
+        & (states[:, 1::2].sum(axis=1) == n_beta)
+    )
+    sector_states = states[mask]
+    expected = int(metadata.get("sector_dimension", sector_states.shape[0]))
+    if sector_states.shape[0] != expected:
+        raise ValueError("Reconstructed active-space basis does not match metadata.")
+    # Avoid NetKet states_to_numbers here; it may allocate unexpectedly on GPU.
+    weights = (1 << np.arange(n_spin_orbitals - 1, -1, -1, dtype=np.int64))
+    sector_indices = np.asarray(sector_states, dtype=np.int64) @ weights
+    return hilbert, sector_states, np.asarray(sector_indices, dtype=np.intp)
+
+
+def _restricted_sparse_operator_from_qubit(qubit_operator, hilbert, states, indices):
+    from aurora_mkct.ops import PauliStrings
+
+    pauli_operator = PauliStrings.from_aurora_mkct(hilbert, qubit_operator)
+    sections = np.empty(states.shape[0], dtype=np.int32)
+    connected_states, matrix_elements = pauli_operator.get_conn_flattened(
+        states, sections
+    )
+    n_spin_orbitals = states.shape[1]
+    weights = (1 << np.arange(n_spin_orbitals - 1, -1, -1, dtype=np.int64))
+    connected_indices = np.asarray(connected_states, dtype=np.int64) @ weights
+    sector_columns = np.searchsorted(indices, connected_indices)
+    in_sector = sector_columns < indices.size
+    in_sector[in_sector] = indices[sector_columns[in_sector]] == connected_indices[
+        in_sector
+    ]
+    row_counts = np.diff(np.concatenate(([0], sections)))
+    rows = np.repeat(np.arange(states.shape[0]), row_counts)
+    operator = sp.csr_matrix(
+        (
+            np.asarray(matrix_elements[in_sector], dtype=np.complex128),
+            (rows[in_sector], sector_columns[in_sector]),
+        ),
+        shape=(states.shape[0], states.shape[0]),
+        dtype=np.complex128,
+    )
+    return operator
+
+
+def _load_or_reconstruct_base_mkct_operators(data_name, path_root="./molecules"):
+    dataset_dir = os.path.join(path_root, data_name)
+    prefix = os.path.join(dataset_dir, data_name)
+    hamiltonian_path = prefix + "_ham_sp.pkl"
+    dipoles_path = prefix + "_dip_sp_XYZ.pkl"
+    hamiltonian = None
+    dipoles = None
+    fallback_reason = "missing"
+    if os.path.isfile(hamiltonian_path) and os.path.isfile(dipoles_path):
+        try:
+            with open(hamiltonian_path, "rb") as handle:
+                hamiltonian = sp.csr_matrix(pickle.load(handle), dtype=np.complex128)
+            with open(dipoles_path, "rb") as handle:
+                dipoles = [
+                    sp.csr_matrix(operator, dtype=np.complex128)
+                    for operator in pickle.load(handle)
+                ]
+        except (OSError, pickle.UnpicklingError, ValueError, EOFError) as error:
+            fallback_reason = f"unreadable ({type(error).__name__}: {error})"
+            hamiltonian = None
+            dipoles = None
+    if hamiltonian is None or dipoles is None:
+        print(
+            f"Base sparse MKCT artifacts are {fallback_reason}; reconstructing "
+            f"restricted operators for {data_name} from saved qubit operators.",
+            flush=True,
+        )
+        started = time.perf_counter()
+        qubit_hamiltonian, qubit_dipoles = _load_qubit_operator_artifacts(
+            data_name, path_root=path_root
+        )
+        metadata = _load_active_space_metadata(data_name, path_root=path_root)
+        hilbert, states, indices = _active_space_states_and_full_indices(metadata)
+        hamiltonian = _restricted_sparse_operator_from_qubit(
+            qubit_hamiltonian, hilbert, states, indices
+        )
+        dipoles = [
+            _restricted_sparse_operator_from_qubit(dipole, hilbert, states, indices)
+            for dipole in qubit_dipoles
+        ]
+        print(
+            "Reconstructed restricted base MKCT operators "
+            f"for {data_name}: dimension={hamiltonian.shape[0]}, "
+            f"dipoles={len(dipoles)}, elapsed={time.perf_counter() - started:.1f}s.",
+            flush=True,
+        )
+    if hamiltonian.shape[0] != hamiltonian.shape[1]:
+        raise ValueError("The active-space Hamiltonian must be square.")
+    if np.max(np.abs((hamiltonian - hamiltonian.getH()).data), initial=0.0) > 1e-10:
+        raise ValueError("The active-space Hamiltonian is not Hermitian.")
+    if not dipoles or any(dipole.shape != hamiltonian.shape for dipole in dipoles):
+        raise ValueError("Dipoles must match the Hamiltonian shape.")
+    for dipole in dipoles:
+        if np.max(np.abs((dipole - dipole.getH()).data), initial=0.0) > 1e-10:
+            raise ValueError("An active-space dipole is not Hermitian.")
+    return hamiltonian, dipoles
 
 
 def export_mkct_elph_nqs_artifacts(

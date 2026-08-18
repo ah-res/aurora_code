@@ -96,27 +96,88 @@ macroiteration cap $M$.
 \State Initialize each $U_{\alpha}$ from the first $d_{\mathrm{enc}}$ local
 Fock states.
 \For{$m=0,\ldots,M-1$}
-  \For{each retained mode $\alpha$}
-    \State Build the half-encoded Hamiltonian with mode $\alpha$ in the
-    $d_{\mathrm{full}}$ basis and all other modes encoded by current
-    $\{U_{\beta\neq\alpha}\}$.
-    \State Compute its ground state $|\Psi_{\alpha}\rangle$.
-    \State Reshape $|\Psi_{\alpha}\rangle$ across the local mode-$\alpha$
-    bipartition.
-    \State Compute the SVD and retain the leading $d_{\mathrm{enc}}$ left
-    singular vectors.
-    \State Align the retained subspace to the previous $U_{\alpha}$ by a
-    Procrustes rotation.
-    \State Update $U_{\alpha}$ and record discarded Schmidt weight and
-    projector change.
-  \EndFor
-  \State Build the fully encoded Hamiltonian and evaluate its ground-state
-  energy.
+  \State Perform one SVD encoder macroiteration using
+  Algorithm~\ref{alg:svd-macroiteration}.
   \If{energy, projector, and discarded-weight criteria are satisfied}
     \State \textbf{break}
   \EndIf
 \EndFor
 \State \Return $\{U_{\alpha}\}$.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{One SVD phonon-encoder macroiteration}
+\label{alg:svd-macroiteration}
+\begin{algorithmic}[1]
+\Require Current encoders $\{U_{\alpha}^{(m)}\}$, electronic basis
+$\mathcal{B}_{\mathrm{el}}$, selected couplings $\{\hat{G}_{\alpha}\}$,
+frequencies $\{\omega_{\alpha}\}$, $d_{\mathrm{full}}$, $d_{\mathrm{enc}}$.
+\Ensure Updated encoders $\{U_{\alpha}^{(m+1)}\}$ and convergence diagnostics.
+\State Initialize diagnostics
+$\Delta E\gets\infty$, $\Delta P\gets0$, $\Delta C\gets0$, and
+$w_{\mathrm{disc}}\gets0$.
+\For{each retained mode $\alpha$}
+  \State Construct the mixed local dimensions
+  \[
+    d_{\beta}^{(\alpha)} =
+    \begin{cases}
+      d_{\mathrm{full}}, & \beta=\alpha,\\
+      d_{\mathrm{enc}}, & \beta\neq\alpha.
+    \end{cases}
+  \]
+  \State Build the half-encoded Hamiltonian
+  $\hat{H}^{(\alpha)}_{\mathrm{half}}$ using $d_{\alpha}^{(\alpha)}
+  =d_{\mathrm{full}}$ and the current encoders for all $\beta\neq\alpha$.
+  \State Compute the half-encoded ground state
+  $|\Psi^{(\alpha)}_{\mathrm{half}}\rangle$.
+  \State Reshape $|\Psi^{(\alpha)}_{\mathrm{half}}\rangle$ as a matrix
+  $\Psi_{\alpha}$ whose row index is the full local mode-$\alpha$ coordinate
+  and whose column index contains the electronic sector and all other encoded
+  phonon modes.
+  \State Compute
+  \[
+    \Psi_{\alpha}=L_{\alpha}\Sigma_{\alpha}R_{\alpha}^{\dagger}.
+  \]
+  \State Set the raw updated encoder
+  $\widetilde{U}_{\alpha}=L_{\alpha}[:,1:d_{\mathrm{enc}}]$.
+  \State Align $\widetilde{U}_{\alpha}$ to the previous encoder
+  $U_{\alpha}^{(m)}$ by solving
+  \[
+    Q_{\alpha}=\arg\min_{Q^{\dagger}Q=I}
+    \|\widetilde{U}_{\alpha}Q-U_{\alpha}^{(m)}\|_F.
+  \]
+  \State Set
+  $U_{\alpha}^{(m+1)}=\widetilde{U}_{\alpha}Q_{\alpha}$.
+  \State Update
+  \[
+    \Delta C \gets
+    \max\{\Delta C,\|U_{\alpha}^{(m+1)}-U_{\alpha}^{(m)}\|_F\}.
+  \]
+  \State Form projectors
+  $P_{\alpha}^{(m)}=U_{\alpha}^{(m)}U_{\alpha}^{(m)\dagger}$ and
+  $P_{\alpha}^{(m+1)}=U_{\alpha}^{(m+1)}
+  U_{\alpha}^{(m+1)\dagger}$.
+  \State Update
+  \[
+    \Delta P \gets
+    \max\{\Delta P,\|P_{\alpha}^{(m+1)}-P_{\alpha}^{(m)}\|_F\}.
+  \]
+  \State Accumulate the discarded Schmidt weight
+  \[
+    w_{\mathrm{disc}} \gets
+    \max\left\{
+      w_{\mathrm{disc}},
+      \sum_{j>d_{\mathrm{enc}}}\Sigma_{\alpha,jj}^{2}
+    \right\}.
+  \]
+\EndFor
+\State Build the fully encoded Hamiltonian with
+$\{U_{\alpha}^{(m+1)}\}$ and compute its ground-state energy $E^{(m+1)}$.
+\State Set $\Delta E=|E^{(m+1)}-E^{(m)}|$ when $E^{(m)}$ is available.
+\State Record $\Delta E$, $\Delta P$, $\Delta C$, retained/discarded Schmidt
+weights, and the macroiteration wall time.
+\State \Return $\{U_{\alpha}^{(m+1)}\}$ and diagnostics.
 \end{algorithmic}
 \end{algorithm}
 
