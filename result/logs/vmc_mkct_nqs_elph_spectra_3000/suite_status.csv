@@ -1,2 +1,2 @@
 dataset,status,exit_code,log_file,start_time,end_time
-C10H8_sto3g_10_10_pyscf,failed,1,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/C10H8_sto3g_10_10_pyscf.log,2026-08-18T03:00:01+08:00,2026-08-18T03:00:22+08:00
+C10H8_sto3g_10_10_pyscf,ok,0,/data/aurora/result/logs/vmc_mkct_nqs_elph_spectra_3000/C10H8_sto3g_10_10_pyscf.log,2026-08-18T12:29:37+08:00,2026-08-18T15:29:13+08:00
