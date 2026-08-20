@@ -2,7 +2,8 @@
 
 The automatic ``MKCT_AS(N_cutoff=None)`` scan keeps only the selected spectrum.
 This runner mirrors the same linear cutoff sequence but writes the spectrum for
-each tested ``N_cutoff`` so cutoff effects can be inspected directly.
+each tested ``N_cutoff`` so cutoff effects can be inspected directly.  For NH3,
+automatic electronic NQS export disables the molecule-aware sampling heuristic.
 """
 
 import argparse
@@ -48,7 +49,7 @@ def parse_args():
     parser.add_argument("--backend", choices=("pyscf", "psi4"), default="pyscf")
     parser.add_argument("--path-root", default="./molecules")
     parser.add_argument("--result-root", default="result")
-    parser.add_argument("--run-label", default="nh3_mkct_nqs_cutoff_spectra")
+    parser.add_argument("--run-label", default="nh3_mkct_nqs_cutoff_spectra_no_molaware")
     parser.add_argument("--xlim", type=float, default=50.0)
     parser.add_argument("--n-points", type=int, default=1000)
     parser.add_argument("--broadening-ev", type=float, default=0.136)
@@ -71,8 +72,11 @@ def parse_args():
     )
     parser.add_argument(
         "--nqs-artifact-variant",
-        default=None,
-        help="Optional variant label for electronic NQS MKCT artifacts.",
+        default="no_molaware",
+        help=(
+            "Variant label for electronic NQS MKCT artifacts. The default "
+            "keeps non-molecule-aware NH3 artifacts separate from earlier runs."
+        ),
     )
     parser.add_argument(
         "--generate-molecule-data",
@@ -183,6 +187,7 @@ def run_main_total_export(data_name, args):
         f"{args.run_label}_nqs_export",
         "--no-run-mkct",
         "--run-mkct-nqs",
+        "--no-molecule-aware-nqs",
         "--no-run-mkct-elph-qubit",
         "--no-run-mkct-elph-qubit-encoded",
         "--no-run-mkct-nqs-elph",
