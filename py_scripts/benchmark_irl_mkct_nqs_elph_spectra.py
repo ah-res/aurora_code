@@ -543,6 +543,12 @@ def _prepare_svd_phonon_encoders(
 
 def _variant_for_args(args, data_name, method="irl", sampling_profile="molecule-aware"):
     label = args.artifact_label or "vmc_benchmark"
+    if getattr(args, "brief_artifact_names", False):
+        return (
+            f"qv_hs{args.hidden_size.replace(',', 'x')}"
+            f"_k{args.irl_krylov_dim}e{args.irl_krylov_every}"
+            f"_d{args.irl_distill_steps}_{_safe_label(label)}"
+        )
     return (
         f"qphonon_vmc_hs{args.hidden_size.replace(',', 'x')}"
         f"_initloss_normalized_state_opt_hybrid_irl"
@@ -708,10 +714,14 @@ def _run_variant(
     if export_summary is None:
         phonon_parameterization, optimizer = _method_settings(method)
         sampling = _resolve_variant_sampling(args, sampling_profile)
-        label = (
-            f"{args.artifact_label or 'vmc_benchmark'}"
-            f"_{method}_{sampling_profile}_{phonon_variant}_{data_name}"
-        )
+        if getattr(args, "brief_artifact_names", False):
+            # Keep VMC-side artifact filenames below common filesystem limits.
+            label = _safe_label(args.artifact_label or "vmc")
+        else:
+            label = (
+                f"{args.artifact_label or 'vmc_benchmark'}"
+                f"_{method}_{sampling_profile}_{phonon_variant}_{data_name}"
+            )
         energy, intensity, info = MKCT_NQS_ELPH_AS(
             data_name,
             N_cutoff=args.n_cutoff,
@@ -1175,6 +1185,14 @@ def main(argv=None):
     parser.add_argument("--path-root", default="./molecules")
     parser.add_argument("--result-root", default="result/irl_mkct_nqs_elph_spectra")
     parser.add_argument("--artifact-label", default="vmc_benchmark")
+    parser.add_argument(
+        "--brief-artifact-names",
+        action="store_true",
+        help=(
+            "Use compact artifact variants and VMC labels for generated files; "
+            "useful for long ELPH training-history filenames."
+        ),
+    )
     parser.add_argument(
         "--generate-missing-mol-data",
         action=argparse.BooleanOptionalAction,
