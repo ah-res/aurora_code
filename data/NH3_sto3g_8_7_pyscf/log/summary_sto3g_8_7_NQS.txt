@@ -1,25 +1,25 @@
 NQS Torch execution device: Torch CPU.
 Lowest energy obtained in single step:
 	Minimum VMC energy : 0.00000 Hartree
-	Minimum local energy : -55.50073 Hartree
+	Minimum local energy : -55.51801 Hartree
 
 Using sliding ave. of 25 steps:
 	Minimum VMC energy : 0.00000 Hartree
-	Minimum local energy : -55.49860 Hartree
-1132/1225 (92.41%) of basis elements sampled at least once.
+	Minimum local energy : -55.51795 Hartree
+1225/1225 (100.00%) of basis elements sampled at least once.
 
-FCI subspace (49 samps) : -55.49866 Hartree
+FCI subspace (464 samps) : -55.51864 Hartree
 
 VMC-----
 	Below Hartree-Fock (-55.45479 Hartree) : True
 	Below CCSD (-55.52075 Hartree) : False
 	Below FCI (-55.52096 Hartree) : False
 	Not reaching chemical accuracy...
-		NAQS energy : -55.49860 >= -55.51936
+		NAQS energy : -55.51795 >= -55.51936
 
 VMC+FCI-----
 	Below Hartree-Fock (-55.45479 Hartree) : True
 	Below CCSD (-55.52075 Hartree) : False
 	Below FCI (-55.52096 Hartree) : False
 	Not reaching chemical accuracy...
-		NAQS energy : -55.49866 >= -55.51936
+		NAQS energy : -55.51864 >= -55.51936
