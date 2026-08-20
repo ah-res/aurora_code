@@ -1,0 +1,2 @@
+molecule,active_electrons,active_orbitals,data_name,status,failure_reason,seconds
+H2O,8,6,H2O_sto3g_8_6_pyscf,dry_run,,0.000

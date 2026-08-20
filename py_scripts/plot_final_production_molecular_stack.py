@@ -20,6 +20,8 @@ METHODS = (
     ("MKCT", "MKCT", "MKCT"),
     ("MKCT-NQS", "MKCT_NQS", "MKCT-NQS"),
 )
+PLOT_METHOD_ORDER = ("MKCT-NQS-IRL", "MKCT-NQS", "FCI")
+DRAW_METHOD_ORDER = ("FCI", "MKCT-NQS", "MKCT-NQS-IRL")
 
 @dataclass(frozen=True)
 class SpectrumSet:
@@ -69,12 +71,21 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--append-irl-root",
+        type=Path,
+        default=None,
+        help=(
+            "Optional root containing electronic IRL MKCT-NQS spectra to append "
+            "as additional stacked rows."
+        ),
+    )
+    parser.add_argument(
         "--prefer-profile",
         choices=("old", "adaptive"),
-        default="adaptive",
+        default="old",
         help=(
             "Preferred final_prod profile when --allow-profile-fallback is used. "
-            "Default is adaptive for all molecules."
+            "Default is old."
         ),
     )
     parser.add_argument(
@@ -193,6 +204,7 @@ def collect_sets(
     exclude_h2_chain: bool,
     exclude_molecules: tuple[str, ...],
     allow_profile_fallback: bool,
+    append_irl_root: Path | None,
 ) -> list[SpectrumSet]:
     sets: list[SpectrumSet] = []
     excluded = {str(name).strip() for name in exclude_molecules if str(name).strip()}
@@ -220,22 +232,16 @@ def collect_sets(
         if not candidates:
             continue
 
-        adaptive_candidates = [item for item in candidates if item[0] == "adaptive"]
-        if adaptive_candidates:
-            spectra_profile, run_dir, spectra = select_run_dir(adaptive_candidates, "adaptive")
+        # Use the historical old spectra for molecule-wise comparison. H2_n
+        # chains only exist in the adaptive suite, so keep those adaptive.
+        molecule_preference = "adaptive" if is_h2_chain else "old"
+        preferred_candidates = [item for item in candidates if item[0] == molecule_preference]
+        if preferred_candidates:
+            spectra_profile, run_dir, spectra = select_run_dir(preferred_candidates, molecule_preference)
         elif allow_profile_fallback:
-            spectra_profile, run_dir, spectra = select_run_dir(candidates, prefer_profile)
+            spectra_profile, run_dir, spectra = select_run_dir(candidates, molecule_preference)
         else:
             continue
-
-        fci_candidates = [item for item in candidates if item[0] == "old"]
-        if fci_candidates:
-            _, fci_run_dir, fci_spectra = select_run_dir(fci_candidates, "old")
-            if "FCI" in fci_spectra:
-                spectra = dict(spectra)
-                spectra["FCI"] = fci_spectra["FCI"]
-                # Keep metadata from the adaptive run used for the stack.
-                load_metadata(data_name, fci_run_dir)
 
         total_electrons, active_electrons, n_recursions, n_recursion_source = load_metadata(data_name, run_dir)
         sets.append(
@@ -250,6 +256,49 @@ def collect_sets(
                 spectra=spectra,
             )
         )
+
+    if append_irl_root is not None:
+        for dataset_dir in sorted(append_irl_root.glob("*_pyscf")):
+            if not dataset_dir.is_dir():
+                continue
+            data_name = dataset_dir.name
+            molecule = base_molecule(data_name)
+            if molecule in excluded:
+                continue
+            is_h2_chain = re.fullmatch(r"H2_\d+", molecule) is not None
+            if exclude_h2_chain and is_h2_chain:
+                continue
+            irl_dir = dataset_dir / "electronic_irl"
+            irl_csv = irl_dir / f"{data_name}_MKCT_NQS_IRL_spectrum.csv"
+            if not irl_csv.is_file():
+                continue
+            spectra = {"MKCT-NQS-IRL": irl_csv}
+            # Reuse the final-production FCI if present for the same molecule.
+            fci_source = None
+            prod_dir = suite_root / data_name
+            if prod_dir.is_dir():
+                old_runs = [p for p in sorted(prod_dir.glob("final_prod_*")) if run_profile(p) == "old"]
+                if old_runs:
+                    for candidate in old_runs:
+                        matches = sorted(candidate.glob(f"{data_name}_spectral_FCI_[0-9]*.csv"))
+                        if matches:
+                            fci_source = matches[-1]
+                            break
+            if fci_source is not None:
+                spectra["FCI"] = fci_source
+            total_electrons, active_electrons, n_recursions, n_recursion_source = load_metadata(data_name, irl_dir)
+            sets.append(
+                SpectrumSet(
+                    data_name=f"{data_name}_IRL",
+                    run_dir=irl_dir,
+                    label=formula_label(molecule),
+                    total_electrons=total_electrons,
+                    active_electrons=active_electrons,
+                    n_recursions=n_recursions,
+                    n_recursion_source=n_recursion_source,
+                    spectra=spectra,
+                )
+            )
     return sorted(sets, key=order_key)
 
 
@@ -289,14 +338,14 @@ def configure_matplotlib() -> None:
             "mathtext.fontset": "dejavuserif",
             "svg.fonttype": "none",
             "pdf.fonttype": 42,
-            "font.size": 8,
-            "axes.labelsize": 10,
-            "xtick.labelsize": 8,
-            "ytick.labelsize": 9,
-            "legend.fontsize": 8,
-            "axes.linewidth": 0.65,
-            "xtick.major.width": 0.65,
-            "ytick.major.width": 0.65,
+            "font.size": 7.2,
+            "axes.labelsize": 8.8,
+            "xtick.labelsize": 7.4,
+            "ytick.labelsize": 8.1,
+            "legend.fontsize": 6.0,
+            "axes.linewidth": 0.55,
+            "xtick.major.width": 0.55,
+            "ytick.major.width": 0.55,
             "xtick.direction": "in",
             "ytick.direction": "in",
             "xtick.top": True,
@@ -314,15 +363,16 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
     configure_matplotlib()
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    row_gap = 1.06
-    amplitude = 0.94
-    height_cm = max(10.0, 1.25 * len(items) + 2.2)
+    row_gap = 0.94
+    amplitude = 0.78
+    height_cm = max(10.8, 0.92 * len(items) + 2.4)
     fig, ax = plt.subplots(figsize=(width_cm / 2.54, height_cm / 2.54))
 
     styles = {
-        "FCI": {"color": "black", "lw": 0.90, "ls": "--", "zorder": 4},
-        "MKCT": {"color": "#0072B2", "lw": 1.10, "ls": (0, (1.2, 1.1)), "zorder": 7},
+        "FCI": {"color": "#333333", "lw": 0.68, "ls": "--", "alpha": 0.92, "zorder": 3},
+        "FCI-over-IRL": {"color": "#222222", "lw": 0.72, "ls": "--", "alpha": 0.95, "zorder": 8},
         "MKCT-NQS": {"color": "#D55E00", "lw": 0.82, "ls": "-", "zorder": 5},
+        "MKCT-NQS-IRL": {"color": "#009E73", "lw": 1.02, "ls": "-", "alpha": 0.88, "zorder": 6},
     }
     audit_rows = []
     yticks = []
@@ -332,29 +382,35 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
         y0 = (len(items) - 1 - row_index) * row_gap
         yticks.append(y0)
         ylabels.append(item.label)
+        ax.axhline(y0, color="#e6e6e6", lw=0.35, zorder=0)
         curves = normalized_curves(item, xlim)
-        for method, _token, _display in METHODS:
+        for method in DRAW_METHOD_ORDER:
             if method not in curves:
                 continue
+            if method == "FCI" and "MKCT-NQS-IRL" in curves:
+                continue
             energy, intensity = curves[method]
+            if method not in styles:
+                continue
             ax.plot(energy, y0 + amplitude * intensity, label=method, **styles[method])
+        if "MKCT-NQS-IRL" in curves and "FCI" in curves:
+            energy, intensity = curves["FCI"]
+            ax.plot(energy, y0 + amplitude * intensity, label="FCI", **styles["FCI-over-IRL"])
 
         annotation = []
         if item.total_electrons is not None:
             annotation.append(rf"$N_e={item.total_electrons}$")
-        if item.n_recursions is not None:
-            annotation.append(rf"$N_\mathrm{{rec}}={item.n_recursions}$")
         if annotation:
             ax.text(
                 xlim * 0.70,
-                y0 + amplitude * 0.70,
+                y0 + amplitude * 0.74,
                 ", ".join(annotation),
-                color="#8B008B",
-                fontsize=8,
+                color="#5a5a5a",
+                fontsize=7.4,
                 va="center",
             )
 
-        for method, _token, _display in METHODS:
+        for method in PLOT_METHOD_ORDER:
             audit_rows.append(
                 {
                     "data_name": item.data_name,
@@ -374,12 +430,15 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
     for handle, label in zip(handles, labels):
         unique.setdefault(label, handle)
     ax.legend(
-        [unique[label] for label in ("MKCT-NQS", "MKCT", "FCI") if label in unique],
-        [label for label in ("MKCT-NQS", "MKCT", "FCI") if label in unique],
+        [unique[label] for label in PLOT_METHOD_ORDER if label in unique],
+        [label for label in PLOT_METHOD_ORDER if label in unique],
         loc="upper left",
-        bbox_to_anchor=(0.01, 0.995),
+        bbox_to_anchor=(0.00, 1.105),
         borderaxespad=0.0,
-        handlelength=2.6,
+        handlelength=1.7,
+        columnspacing=0.85,
+        labelspacing=0.25,
+        ncol=2,
         frameon=False,
     )
 
@@ -393,13 +452,13 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
     ax.tick_params(axis="x", length=3.5)
     ax.grid(False)
 
-    fig.tight_layout(pad=0.25)
+    fig.tight_layout(pad=0.18, rect=(0.0, 0.0, 1.0, 0.955))
     base = output_dir / prefix
     raster_dpi = dpi
-    fig.savefig(f"{base}.png", dpi=600 if raster_dpi == 600 else raster_dpi)
-    fig.savefig(f"{base}.pdf")
-    fig.savefig(f"{base}.svg")
-    fig.savefig(f"{base}.tiff", dpi=600 if raster_dpi == 600 else raster_dpi)
+    fig.savefig(f"{base}.png", dpi=600 if raster_dpi == 600 else raster_dpi, bbox_inches="tight")
+    fig.savefig(f"{base}.pdf", bbox_inches="tight")
+    fig.savefig(f"{base}.svg", bbox_inches="tight")
+    fig.savefig(f"{base}.tiff", dpi=600 if raster_dpi == 600 else raster_dpi, bbox_inches="tight")
     plt.close(fig)
 
     audit_path = output_dir / f"{prefix}_source_audit.csv"
@@ -425,11 +484,11 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
         "Figure 1 | Final-production molecular spectra stacked by dataset. "
         "Peak-normalized absorption spectra are shown for each final-production "
         "active-space dataset, offset vertically by molecule. Orange solid curves "
-        "denote MKCT-NQS, blue solid curves denote MKCT, and black dashed curves "
-        "denote FCI where an FCI spectral CSV was available. The annotation "
-        "N_e reports the total electron count; N_rec is shown only when the "
-        "electronic MKCT-NQS recursion count is explicitly present in the "
-        "source metadata. Intensities were "
+        "denote MKCT-NQS, green solid curves denote electronic IRL MKCT-NQS, "
+        "and black dashed curves denote FCI where an FCI spectral CSV was "
+        "available. The annotation N_e reports "
+        "the total electron count. "
+        "Intensities were "
         "normalized by the maximum available method intensity within each row; "
         "no image adjustments were applied."
     )
@@ -445,6 +504,7 @@ def main() -> None:
         args.exclude_h2_chain,
         tuple(args.exclude_molecules),
         args.allow_profile_fallback,
+        args.append_irl_root,
     )
     audit_rows = make_plot(items, args.output_dir, args.prefix, args.xlim, args.width_cm, args.dpi)
     missing_fci = sorted({row["data_name"] for row in audit_rows if row["method"] == "FCI" and row["available"] == "False"})
