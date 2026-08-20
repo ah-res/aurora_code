@@ -36,15 +36,15 @@ class MoleculeSpec:
 
 
 REQUESTED_MOLECULES = (
-    MoleculeSpec("H2O", 8, 6, 0.01, run_fci=True),
-    MoleculeSpec("H2S", 8, 6, 0.01, run_fci=True),
-    MoleculeSpec("C2", 8, 8, 0.01, run_fci=True),
-    MoleculeSpec("N2", 10, 8, 0.01, run_fci=True),
-    MoleculeSpec("O2", 12, 8, 0.01, run_fci=True),
+    # MoleculeSpec("H2O", 8, 6, 0.01, run_fci=True),
+    # MoleculeSpec("H2S", 8, 6, 0.01, run_fci=True),
+    # MoleculeSpec("C2", 8, 8, 0.01, run_fci=True),
+    # MoleculeSpec("N2", 10, 8, 0.01, run_fci=True),
+    # MoleculeSpec("O2", 12, 8, 0.01, run_fci=True),
     # C6H6 is intentionally not the frozen-core 30e/30o setting.
-    MoleculeSpec("C6H6", 6, 6, 0.10),
-    MoleculeSpec("NH3", 8, 7, 0.10, run_fci=True),
-    MoleculeSpec("C2H4O", 18, 16, 0.20),
+    # MoleculeSpec("C6H6", 6, 6, 0.10),
+    # MoleculeSpec("NH3", 8, 7, 0.10, run_fci=True),
+    # MoleculeSpec("C2H4O", 18, 16, 0.20),
 )
 
 H2_CHAIN = tuple(
@@ -56,7 +56,7 @@ H2_CHAIN = tuple(
         h2_chain=True,
         run_fci=True,
     )
-    for index in range(1, 2)
+    for index in range(1, 4)
 )
 
 
