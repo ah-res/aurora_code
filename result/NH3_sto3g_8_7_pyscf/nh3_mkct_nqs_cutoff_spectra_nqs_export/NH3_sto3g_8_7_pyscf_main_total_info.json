@@ -1,0 +1,9 @@
+{
+  "data_name": "NH3_sto3g_8_7_pyscf",
+  "structure_name": "NH3",
+  "basis": "sto-3g",
+  "active_electrons": 8,
+  "active_orbitals": 7,
+  "sector_dimension": 1225,
+  "elph_info": {}
+}
