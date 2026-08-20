@@ -1,0 +1,511 @@
+#!/usr/bin/env python
+"""Run electronic hybrid-IRL MKCT-NQS spectra for selected small molecules."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import os
+import pickle
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch import nn
+
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+os.chdir(ROOT)
+
+
+os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache" / "matplotlib"))
+os.environ.setdefault("XDG_CACHE_HOME", str(ROOT / ".cache"))
+os.environ.setdefault("TORCH_HOME", str(ROOT / ".cache" / "torch"))
+os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+for cache_dir in (
+    os.environ["MPLCONFIGDIR"],
+    os.environ["XDG_CACHE_HOME"],
+    os.environ["TORCH_HOME"],
+):
+    Path(cache_dir).mkdir(parents=True, exist_ok=True)
+
+
+from aurora_mkct.chem.utils_geometry import generate_mol_data
+from aurora_mkct.elph.elph_vmc import _run_hybrid_irl, _state_dict_model, _state_energy
+from aurora_mkct.filenames import (
+    active_space_tag,
+    basis_tag,
+    molecule_basis_name,
+    nqs_artifact_name,
+)
+from aurora_mkct.mkct.utils_mkct import MKCT_AS
+from aurora_mkct.nqs.network.network.activations import SoftmaxLogProbAmps
+from aurora_mkct.nqs.network.network.base import InputEncoding, NadeMasking
+from aurora_mkct.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
+from aurora_mkct.nqs.optimizer.energy import PartialSamplingOptimizer
+from aurora_mkct.nqs.optimizer.utils import LogKey
+from aurora_mkct.nqs.utils.hilbert import Encoding, Hilbert
+from aurora_mkct.nqs.utils.system import (
+    load_dipole_series,
+    load_molecule,
+    set_global_seed,
+    torch_execution_summary,
+)
+
+
+@dataclass(frozen=True)
+class MoleculeSpec:
+    name: str
+    active_electrons: int
+    active_orbitals: int
+
+
+DEFAULT_SPECS = (
+    MoleculeSpec("N2", 10, 8),
+    MoleculeSpec("O2", 12, 8),
+    MoleculeSpec("H2O", 8, 6),
+    MoleculeSpec("C2", 8, 8),
+)
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run electronic hybrid-IRL NQS training and MKCT-NQS spectra."
+    )
+    parser.add_argument("--basis", default="sto-3g")
+    parser.add_argument("--backend", choices=("pyscf", "psi4"), default="pyscf")
+    parser.add_argument("--path-root", default="molecules")
+    parser.add_argument("--result-root", default="result/electronic_irl_mkct_nqs_suite")
+    parser.add_argument("--run-label", default="electronic_irl")
+    parser.add_argument("--molecule", action="append", default=[])
+    parser.add_argument("--train-epochs", type=int, default=3000)
+    parser.add_argument("--pretrain-epochs", type=int, default=0)
+    parser.add_argument("--lr", type=float, default=0.001)
+    parser.add_argument("--lr-lut", type=float, default=0.001)
+    parser.add_argument("--seed", type=int, default=111)
+    parser.add_argument("--n-samps", type=int, default=100000)
+    parser.add_argument("--n-samps-max", type=int, default=10000000000)
+    parser.add_argument("--n-unq-samps-min", type=int, default=10000)
+    parser.add_argument("--n-unq-samps-max", type=int, default=100000)
+    parser.add_argument("--n-layer", type=int, default=1)
+    parser.add_argument("--n-hid", type=int, default=64)
+    parser.add_argument("--n-layer-phase", type=int, default=1)
+    parser.add_argument("--n-hid-phase", type=int, default=128)
+    parser.add_argument("--output-freq", type=int, default=50)
+    parser.add_argument("--device", choices=("auto", "cuda", "cpu", "torch_cpu"), default="auto")
+    parser.add_argument("--mkct-backend", choices=("scipy", "cupy", "auto"), default="cupy")
+    parser.add_argument("--xlim", type=float, default=50.0)
+    parser.add_argument("--n-points", type=int, default=1000)
+    parser.add_argument("--broadening-ev", type=float, default=0.136)
+    parser.add_argument("--cutoff-tolerance", type=float, default=1e-3)
+    parser.add_argument("--max-cutoff", type=int, default=None)
+    parser.add_argument("--n-cutoff", type=int, default=None)
+    parser.add_argument("--irl-krylov-dim", type=int, default=6)
+    parser.add_argument("--irl-krylov-every", type=int, default=10)
+    parser.add_argument("--irl-overlap-eps", type=float, default=1e-7)
+    parser.add_argument("--irl-distill-steps", type=int, default=30)
+    parser.add_argument("--irl-distill-lr", type=float, default=5e-4)
+    parser.add_argument("--irl-distill-grad-clip", type=float, default=10.0)
+    parser.add_argument("--artifact-variant", default=None)
+    parser.add_argument("--reuse-existing", action="store_true")
+    parser.add_argument("--keep-going", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--dry-run", action="store_true")
+    return parser.parse_args()
+
+
+def resolve_device(requested: str) -> str:
+    if requested == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    if requested == "cuda" and not torch.cuda.is_available():
+        print("WARNING: CUDA requested but unavailable; using CPU.")
+        return "cpu"
+    return requested
+
+
+def selected_specs(args: argparse.Namespace) -> list[MoleculeSpec]:
+    if not args.molecule:
+        return list(DEFAULT_SPECS)
+    by_name = {spec.name: spec for spec in DEFAULT_SPECS}
+    specs = []
+    for name in args.molecule:
+        if name not in by_name:
+            raise ValueError(
+                f"Unsupported molecule {name!r}; choose from "
+                f"{', '.join(by_name)} or edit DEFAULT_SPECS."
+            )
+        specs.append(by_name[name])
+    return specs
+
+
+def artifact_variant(args: argparse.Namespace) -> str:
+    if args.artifact_variant:
+        return args.artifact_variant
+    return (
+        f"irl_kdim_{args.irl_krylov_dim}_kevery_{args.irl_krylov_every}"
+        f"_dsteps_{args.irl_distill_steps}_{args.run_label}"
+    )
+
+
+def nqs_artifacts_ready(dataset_dir: Path, data_name: str, variant: str) -> bool:
+    required = ("ham_sp.pkl", "dip_sp_XYZ.pkl", "psi0.npy", "e_gs_HSC_NOM.npy")
+    return all(
+        (dataset_dir / nqs_artifact_name(data_name, suffix, variant=variant)).is_file()
+        for suffix in required
+    )
+
+
+def ensure_dataset(spec: MoleculeSpec, args: argparse.Namespace) -> str:
+    return generate_mol_data(
+        spec.name,
+        path_root=args.path_root,
+        basis=args.basis,
+        active_electrons=spec.active_electrons,
+        active_orbitals=spec.active_orbitals,
+        backend=args.backend,
+        run_scf=True,
+        run_mp2=False,
+        run_cisd=False,
+        run_ccsd=False,
+        run_ccsd_t=False,
+        run_fci=False,
+        use_cache=True,
+    )
+
+
+def expected_data_name(spec: MoleculeSpec, args: argparse.Namespace) -> str:
+    return molecule_basis_name(
+        spec.name,
+        args.basis,
+        spec.active_electrons,
+        spec.active_orbitals,
+        backend=args.backend,
+    )
+
+
+def build_optimizer(data_name: str, args: argparse.Namespace, device: str, run_dir: Path):
+    molecule_dir = str(Path(args.path_root) / data_name)
+    molecule, qubit_hamiltonian = load_molecule(molecule_dir, verbose=True)
+    qubit_dipoles = load_dipole_series(molecule_dir)
+    if qubit_dipoles == 0:
+        raise ValueError(f"{data_name} has no dipole operator.")
+
+    n_alpha = molecule.get_n_alpha_electrons()
+    n_beta = molecule.get_n_beta_electrons()
+    hilbert = Hilbert.get(
+        N=molecule.n_qubits,
+        N_alpha=n_alpha,
+        N_beta=n_beta,
+        encoding=Encoding.SIGNED,
+        make_basis=True,
+        verbose=False,
+    )
+    n_hid_phase = args.n_hid if args.n_hid_phase < 0 else args.n_hid_phase
+    n_layer_phase = args.n_layer if args.n_layer_phase < 0 else args.n_layer_phase
+    wavefunction = NAQSComplex_NADE_orbitals(
+        hilbert,
+        device=device,
+        qubit_ordering=-1,
+        masking=NadeMasking.PARTIAL,
+        num_lut=0,
+        input_encoding=InputEncoding.BINARY,
+        amp_hidden_size=[args.n_hid] * args.n_layer,
+        amp_hidden_activation=nn.ReLU,
+        amp_bias=True,
+        phase_hidden_size=[n_hid_phase] * n_layer_phase,
+        phase_hidden_activation=nn.ReLU,
+        phase_bias=True,
+        combined_amp_phase_blocks=True,
+        use_amp_spin_sym=True,
+        use_phase_spin_sym=True,
+        aggregate_phase=True,
+        amp_batch_norm=False,
+        phase_batch_norm=False,
+        batch_norm_momentum=1,
+        amp_activation=SoftmaxLogProbAmps,
+        phase_activation=None,
+        n_alpha_electrons=n_alpha,
+        n_beta_electrons=n_beta,
+    )
+    print(f"NQS Torch execution device: {torch_execution_summary(wavefunction.device)}.")
+
+    opt = PartialSamplingOptimizer(
+        wavefunction=wavefunction,
+        qubit_hamiltonian=qubit_hamiltonian,
+        qubit_dipole_series=qubit_dipoles,
+        pre_compute_H=False,
+        n_electrons=molecule.n_electrons,
+        n_alpha_electrons=n_alpha,
+        n_beta_electrons=n_beta,
+        n_fixed_electrons=None,
+        n_excitations_max=None,
+        reweight_samples_by_psi=False,
+        normalise_psi=True,
+        normalize_grads=False,
+        grad_clip_factor=None,
+        grad_clip_memory_length=50,
+        optimizer=torch.optim.Adam,
+        optimizer_args=[
+            {
+                "lr": args.lr,
+                "betas": (0.9, 0.99),
+                "weight_decay": 0,
+                "eps": 1e-15,
+                "amsgrad": False,
+            },
+            {"lr": args.lr_lut},
+        ],
+        save_loc=str(run_dir),
+        pauli_hamiltonian_fname=None,
+        overwrite_pauli_hamiltonian=False,
+        pauli_hamiltonian_dtype=np.float64,
+        n_samples=args.n_samps,
+        n_samples_max=args.n_samps_max,
+        n_unq_samples_min=args.n_unq_samps_min,
+        n_unq_samples_max=args.n_unq_samps_max,
+        log_exact_energy=False,
+        verbose=False,
+    )
+    basis_name = basis_tag(molecule.basis)
+    run_name = f"{basis_name}_{active_space_tag(molecule.active_electrons_setting, molecule.active_orbitals_setting)}"
+    opt.checkpoint_name = f"energy_optimizer_{run_name}_NQS_irl"
+    return molecule, qubit_dipoles, hilbert, wavefunction, opt
+
+
+def export_nqs_artifacts(
+    data_name: str,
+    args: argparse.Namespace,
+    variant: str,
+    qubit_dipoles,
+    hilbert,
+    wavefunction,
+    opt,
+):
+    molecule_dir = Path(args.path_root) / data_name
+    states, states_idx = hilbert.get_subspace(
+        ret_states=True,
+        ret_idxs=True,
+        use_restricted_idxs=False,
+        **opt.subspace_args,
+    )
+    opt.pauli_hamiltonian.update_H(states_idx, check_unseen=True, assume_unique=True)
+    opt.pauli_hamiltonian.freeze_H()
+    for index in range(len(qubit_dipoles)):
+        opt.pauli_hamiltonian.update_dip_series(
+            index,
+            states_idx,
+            check_unseen=True,
+            assume_unique=True,
+        )
+        opt.pauli_hamiltonian.freeze_dip_series(index)
+
+    with torch.no_grad():
+        psi = wavefunction.psi(states, ret_complex=True)
+    if torch.is_tensor(psi):
+        psi = psi.detach().cpu().numpy()
+    psi = np.asarray(psi, dtype=np.complex128).reshape(-1)
+    psi /= np.sqrt(np.sum(np.abs(psi) ** 2))
+
+    ham_sp = opt.pauli_hamiltonian.get_restricted_H()
+    dip_sp_xyz = [
+        opt.pauli_hamiltonian.get_restricted_dip_series(index)
+        for index in range(len(qubit_dipoles))
+    ]
+    e_gs = np.vdot(psi, ham_sp @ psi)
+    h_scale = math.ceil(abs(e_gs)) + 5
+    misc = np.asarray([e_gs, h_scale, 0], dtype=np.complex128)
+    dipole_expectations = np.asarray([
+        np.vdot(psi, dipole @ psi) for dipole in dip_sp_xyz
+    ])
+
+    with (molecule_dir / nqs_artifact_name(data_name, "ham_sp.pkl", variant=variant)).open("wb") as handle:
+        pickle.dump(ham_sp, handle)
+    with (molecule_dir / nqs_artifact_name(data_name, "dip_sp_XYZ.pkl", variant=variant)).open("wb") as handle:
+        pickle.dump(dip_sp_xyz, handle)
+    np.save(molecule_dir / nqs_artifact_name(data_name, "psi0.npy", variant=variant), psi)
+    np.save(molecule_dir / nqs_artifact_name(data_name, "e_gs_HSC_NOM.npy", variant=variant), misc)
+    np.save(
+        molecule_dir / nqs_artifact_name(data_name, "dipole_expectation.npy", variant=variant),
+        dipole_expectations,
+    )
+    return ham_sp, states, psi, float(np.real(e_gs))
+
+
+def write_spectrum_csv(path: Path, energy, intensity) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["energy_eV", "intensity"])
+        writer.writerows(zip(np.ravel(energy), np.ravel(intensity)))
+
+
+def write_irl_log(path: Path, opt) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=["step", "ritz_energy", "distill_loss", "krylov_rank"],
+        )
+        writer.writeheader()
+        writer.writerows(getattr(opt, "irl_log", []))
+
+
+def run_one(spec: MoleculeSpec, args: argparse.Namespace, variant: str, device: str) -> dict:
+    started = time.perf_counter()
+    row = {
+        "molecule": spec.name,
+        "active_electrons": spec.active_electrons,
+        "active_orbitals": spec.active_orbitals,
+        "status": "ok",
+        "failure_reason": "",
+    }
+    data_name = expected_data_name(spec, args) if args.dry_run else ensure_dataset(spec, args)
+    row["data_name"] = data_name
+    run_dir = Path(args.result_root) / data_name / args.run_label
+    run_dir.mkdir(parents=True, exist_ok=True)
+    dataset_dir = Path(args.path_root) / data_name
+
+    if args.dry_run:
+        row["status"] = "dry_run"
+        row["seconds"] = 0.0
+        return row
+
+    if args.reuse_existing and nqs_artifacts_ready(dataset_dir, data_name, variant):
+        row["training_status"] = "reused_existing_artifacts"
+    else:
+        set_global_seed(args.seed)
+        molecule, qubit_dipoles, hilbert, wavefunction, opt = build_optimizer(
+            data_name, args, device, run_dir
+        )
+        wavefunction.train_model()
+        if args.pretrain_epochs > 0:
+            opt.pre_flatten(
+                args.pretrain_epochs,
+                args.n_samps,
+                optimizer_args={"lr": 1e-3},
+                output_freq=args.output_freq,
+                use_sampling=False,
+                max_batch_size=550000,
+                flatten_phase=False,
+            )
+        ham_sp, states, _, _ = export_nqs_artifacts(
+            data_name,
+            args,
+            variant,
+            qubit_dipoles,
+            hilbert,
+            wavefunction,
+            opt,
+        )
+        _run_hybrid_irl(
+            opt,
+            wavefunction,
+            ham_sp,
+            states,
+            args.train_epochs,
+            args.lr,
+            args.output_freq,
+            args.irl_krylov_dim,
+            args.irl_krylov_every,
+            args.irl_overlap_eps,
+            args.irl_distill_steps,
+            args.irl_distill_lr,
+            args.irl_distill_grad_clip,
+            track_best_local_energy=True,
+            track_best_exact_energy=False,
+        )
+        best_state = getattr(opt, "best_exact_energy_state_dict", None)
+        if best_state is None:
+            best_state = getattr(opt, "best_local_energy_state_dict", None)
+        if best_state is not None:
+            _state_dict_model(wavefunction.model).load_state_dict(best_state)
+        ham_sp, _, psi, nqs_energy = export_nqs_artifacts(
+            data_name,
+            args,
+            variant,
+            qubit_dipoles,
+            hilbert,
+            wavefunction,
+            opt,
+        )
+        row["nqs_energy"] = nqs_energy
+        row["nqs_energy_check"] = _state_energy(psi, ham_sp)
+        opt.save(quiet=True)
+        write_irl_log(run_dir / f"{data_name}_electronic_irl_log.csv", opt)
+        row["training_status"] = "trained_hybrid_irl"
+
+    spectrum = MKCT_AS(
+        data_name,
+        N_cutoff=args.n_cutoff,
+        XLIM=args.xlim,
+        SAVE=False,
+        path_root=args.path_root,
+        broadening_eV=args.broadening_ev,
+        n_points=args.n_points,
+        cutoff_tolerance=args.cutoff_tolerance,
+        max_cutoff=args.max_cutoff,
+        use_nqs=True,
+        return_info=True,
+        nqs_artifact_variant=variant,
+        mkct_backend=args.mkct_backend,
+    )
+    energy, intensity, info = spectrum
+    spectrum_path = run_dir / f"{data_name}_MKCT_NQS_IRL_spectrum.csv"
+    write_spectrum_csv(spectrum_path, energy, intensity)
+    with (run_dir / f"{data_name}_MKCT_NQS_IRL_info.json").open("w") as handle:
+        json.dump(info, handle, indent=2, sort_keys=True, default=str)
+
+    row["artifact_variant"] = variant
+    row["spectrum_csv"] = str(spectrum_path)
+    row["seconds"] = f"{time.perf_counter() - started:.3f}"
+    return row
+
+
+def write_manifest(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    keys = []
+    for row in rows:
+        for key in row:
+            if key not in keys:
+                keys.append(key)
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=keys)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main() -> None:
+    args = parse_args()
+    variant = artifact_variant(args)
+    device = resolve_device(args.device)
+    rows = []
+    for spec in selected_specs(args):
+        try:
+            print(f"\n=== {spec.name}: electronic hybrid-IRL MKCT-NQS ===", flush=True)
+            rows.append(run_one(spec, args, variant, device))
+        except Exception as error:
+            row = {
+                "molecule": spec.name,
+                "active_electrons": spec.active_electrons,
+                "active_orbitals": spec.active_orbitals,
+                "status": "failed",
+                "failure_reason": f"{type(error).__name__}: {error}",
+            }
+            rows.append(row)
+            print(f"FAILED {spec.name}: {row['failure_reason']}", flush=True)
+            if not args.keep_going:
+                break
+    manifest = Path(args.result_root) / f"{args.run_label}_manifest.csv"
+    write_manifest(manifest, rows)
+    print(f"\nSuite manifest: {manifest}")
+    print(f"Results root: {args.result_root}")
+
+
+if __name__ == "__main__":
+    main()
