@@ -1,0 +1,9 @@
+{
+  "data_name": "N2_sto3g_10_8_pyscf",
+  "structure_name": "N2",
+  "basis": "sto-3g",
+  "active_electrons": 10,
+  "active_orbitals": 8,
+  "sector_dimension": 3136,
+  "elph_info": {}
+}

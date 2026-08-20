@@ -26,9 +26,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${REPO_ROOT}"
 
-PYTHON_BIN="${PYTHON_BIN:-/home/ubuntu/miniconda3/envs/mkct/bin/python}"
-RESULT_ROOT="${RESULT_ROOT:-result/final_production_suite}"
-LOG_ROOT="${LOG_ROOT:-result/logs/final_production_suite}"
+PYTHON_BIN="${PYTHON_BIN:-/home/ubuntu/miniconda3/envs/aurora/bin/python}"
+RESULT_ROOT="${RESULT_ROOT:-result/final_production_suite_tight}"
+LOG_ROOT="${LOG_ROOT:-result/logs/final_production_suite_tight}"
 
 export MPLCONFIGDIR="${MPLCONFIGDIR:-${RESULT_ROOT}/.matplotlib}"
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
