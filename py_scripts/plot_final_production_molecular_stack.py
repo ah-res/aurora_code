@@ -40,8 +40,10 @@ class SpectrumSet:
     data_name: str
     run_dir: Path
     label: str
+    total_electrons: int | None
     active_electrons: int | None
-    ground_energy: float | None
+    n_recursions: int | None
+    n_recursion_source: str
     spectra: dict[str, Path]
 
 
@@ -70,6 +72,15 @@ def parse_args() -> argparse.Namespace:
         "--exclude-h2-chain",
         action="store_true",
         help="Exclude H2_1, H2_2, ... chain datasets from the stack.",
+    )
+    parser.add_argument(
+        "--exclude-molecules",
+        nargs="*",
+        default=(),
+        help=(
+            "Base molecule names to exclude, for example C2 O2. Names are "
+            "matched before the _sto3g_ active-space suffix."
+        ),
     )
     parser.add_argument(
         "--prefer-profile",
@@ -102,7 +113,7 @@ def base_molecule(data_name: str) -> str:
 def formula_label(name: str) -> str:
     """Format simple chemical formulas while leaving active-space text out."""
     if name.startswith("H2_"):
-        return rf"H$_2$-{name.split('_', 1)[1]}"
+        return rf"(H$_2$)$_{name.split('_', 1)[1]}$"
 
     def repl(match: re.Match[str]) -> str:
         element = match.group(1)
@@ -130,37 +141,74 @@ def run_profile(run_dir: Path) -> str:
     return "unknown"
 
 
-def load_metadata(data_name: str, run_dir: Path) -> tuple[int | None, float | None]:
+def read_recursion_count(payload: object) -> int | None:
+    if not isinstance(payload, dict):
+        return None
+    for key in ("N_cutoff", "n_recursions", "N_rec", "n_rec"):
+        value = payload.get(key)
+        if value is not None:
+            return int(value)
+    return None
+
+
+def load_electronic_recursion_count(data_name: str, run_dir: Path) -> tuple[int | None, str]:
+    """Load electronic MKCT-NQS recursion metadata when an explicit sidecar exists."""
+    patterns = (
+        f"{data_name}*MKCT_NQS*info*.json",
+        f"{data_name}*mkct*nqs*info*.json",
+        f"{data_name}*recursion*.json",
+    )
+    for pattern in patterns:
+        for path in sorted(run_dir.glob(pattern)):
+            if "elph" in path.name.lower():
+                continue
+            with path.open() as handle:
+                payload = json.load(handle)
+            n_recursions = read_recursion_count(payload)
+            if n_recursions is not None:
+                return n_recursions, str(path)
+    return None, "not saved for electronic MKCT-NQS"
+
+
+def load_metadata(data_name: str, run_dir: Path) -> tuple[int | None, int | None, int | None, str]:
     info_path = run_dir / f"{data_name}_main_total_info.json"
+    total_electrons = None
     active_electrons = None
-    ground_energy = None
     if info_path.exists():
         with info_path.open() as handle:
             info = json.load(handle)
         active_electrons = info.get("active_electrons")
+        total_electrons = info.get("total_electrons")
 
     active_path = Path("molecules") / data_name / f"{data_name}_active_space.json"
     if active_path.exists():
         with active_path.open() as handle:
             active = json.load(handle)
         active_electrons = active.get("active_electrons", active_electrons)
-        # Use the same FCI active-space ground energy for all method overlays.
-        ground_energy = active.get("active_fci_energy")
-    return active_electrons, ground_energy
+        total_electrons = active.get("total_electrons", total_electrons)
+
+    # Do not read N_cutoff from main_total_info["elph_info"] here; those values
+    # describe ELPH workflows and are not the electronic MKCT-NQS spectra plotted.
+    n_recursions, n_recursion_source = load_electronic_recursion_count(data_name, run_dir)
+    return total_electrons, active_electrons, n_recursions, n_recursion_source
 
 
 def collect_sets(
     suite_root: Path,
     prefer_profile: str,
     exclude_h2_chain: bool,
+    exclude_molecules: tuple[str, ...],
     allow_profile_fallback: bool,
 ) -> list[SpectrumSet]:
     sets: list[SpectrumSet] = []
+    excluded = {str(name).strip() for name in exclude_molecules if str(name).strip()}
     for dataset_dir in sorted(suite_root.glob("*_pyscf")):
         if not dataset_dir.is_dir():
             continue
         data_name = dataset_dir.name
         molecule = base_molecule(data_name)
+        if molecule in excluded:
+            continue
         is_h2_chain = re.fullmatch(r"H2_\d+", molecule) is not None
         if exclude_h2_chain and is_h2_chain:
             continue
@@ -187,14 +235,16 @@ def collect_sets(
 
         candidates.sort(key=lambda item: (item[0] != prefer_profile, item[0], item[1].name))
         _profile, run_dir, spectra = candidates[0]
-        active_electrons, ground_energy = load_metadata(data_name, run_dir)
+        total_electrons, active_electrons, n_recursions, n_recursion_source = load_metadata(data_name, run_dir)
         sets.append(
             SpectrumSet(
                 data_name=data_name,
                 run_dir=run_dir,
                 label=formula_label(molecule),
+                total_electrons=total_electrons,
                 active_electrons=active_electrons,
-                ground_energy=ground_energy,
+                n_recursions=n_recursions,
+                n_recursion_source=n_recursion_source,
                 spectra=spectra,
             )
         )
@@ -288,10 +338,10 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
             ax.plot(energy, y0 + amplitude * intensity, label=method, **styles[method])
 
         annotation = []
-        if item.active_electrons is not None:
-            annotation.append(rf"$N_e={item.active_electrons}$")
-        if item.ground_energy is not None:
-            annotation.append(rf"$e_g={item.ground_energy:.4f}$")
+        if item.total_electrons is not None:
+            annotation.append(rf"$N_e={item.total_electrons}$")
+        if item.n_recursions is not None:
+            annotation.append(rf"$N_\mathrm{{rec}}={item.n_recursions}$")
         if annotation:
             ax.text(
                 xlim * 0.70,
@@ -310,6 +360,10 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
                     "method": method,
                     "csv": str(item.spectra.get(method, "")),
                     "available": str(method in item.spectra),
+                    "total_electrons": "" if item.total_electrons is None else str(item.total_electrons),
+                    "active_electrons": "" if item.active_electrons is None else str(item.active_electrons),
+                    "n_recursions": "" if item.n_recursions is None else str(item.n_recursions),
+                    "n_recursion_source": item.n_recursion_source,
                 }
             )
 
@@ -348,7 +402,20 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
 
     audit_path = output_dir / f"{prefix}_source_audit.csv"
     with audit_path.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["data_name", "run_dir", "method", "csv", "available"])
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=[
+                "data_name",
+                "run_dir",
+                "method",
+                "csv",
+                "available",
+                "total_electrons",
+                "active_electrons",
+                "n_recursions",
+                "n_recursion_source",
+            ],
+        )
         writer.writeheader()
         writer.writerows(audit_rows)
 
@@ -357,7 +424,10 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
         "Peak-normalized absorption spectra are shown for each final-production "
         "active-space dataset, offset vertically by molecule. Orange solid curves "
         "denote MKCT-NQS, blue solid curves denote MKCT, and black dashed curves "
-        "denote FCI where an FCI spectral CSV was available. Intensities were "
+        "denote FCI where an FCI spectral CSV was available. The annotation "
+        "N_e reports the total electron count; N_rec is shown only when the "
+        "electronic MKCT-NQS recursion count is explicitly present in the "
+        "source metadata. Intensities were "
         "normalized by the maximum available method intensity within each row; "
         "no image adjustments were applied."
     )
@@ -371,6 +441,7 @@ def main() -> None:
         args.suite_root,
         args.prefer_profile,
         args.exclude_h2_chain,
+        tuple(args.exclude_molecules),
         args.allow_profile_fallback,
     )
     audit_rows = make_plot(items, args.output_dir, args.prefix, args.xlim, args.width_cm, args.dpi)
