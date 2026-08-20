@@ -12,7 +12,7 @@
     37,
     38
   ],
-  "basis": "sto3g",
+  "basis": "sto-3g",
   "completed_calculations": {
     "ccsd": false,
     "ccsd_t": false,

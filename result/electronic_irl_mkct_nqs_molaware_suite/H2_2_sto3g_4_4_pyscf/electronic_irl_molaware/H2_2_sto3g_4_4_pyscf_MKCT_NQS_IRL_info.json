@@ -1,0 +1,38 @@
+{
+  "N_cutoff": 36,
+  "broadening_eV": 0.136,
+  "cutoff_tolerance": 1e-06,
+  "electron_phonon_coupling": false,
+  "elph_eigsh_maxiter": null,
+  "elph_eigsh_tol": null,
+  "elph_nqs_artifact_variant": null,
+  "history": [
+    {
+      "N_cutoff": 10,
+      "elapsed_s": 0.003922137999325059,
+      "error": Infinity
+    },
+    {
+      "N_cutoff": 30,
+      "elapsed_s": 0.008938006998505443,
+      "error": 6.548395164406453e-05
+    },
+    {
+      "N_cutoff": 36,
+      "elapsed_s": 0.012311792001128197,
+      "error": 2.6244671889884287e-18
+    }
+  ],
+  "lanczos_center": 0.0,
+  "lanczos_scale": 1.0,
+  "lanczos_scaling": false,
+  "mkct_actual_backend": "cupy",
+  "mkct_backend": "cupy",
+  "mkct_elapsed_s": 0.026494797002669657,
+  "mkct_selected_elapsed_s": 0.012311792001128197,
+  "moment_alpha": false,
+  "moment_alpha_basis": "raw",
+  "nqs_artifact_variant": "molaware_irl_kdim_6_kevery_10_dsteps_30_electronic_irl_molaware",
+  "use_nqs": true,
+  "workflow": "mkct_NQS"
+}

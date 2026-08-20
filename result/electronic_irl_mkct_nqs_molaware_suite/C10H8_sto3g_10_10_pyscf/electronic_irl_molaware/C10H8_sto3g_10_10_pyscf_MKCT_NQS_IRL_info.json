@@ -1,0 +1,198 @@
+{
+  "N_cutoff": 690,
+  "broadening_eV": 0.136,
+  "cutoff_tolerance": 1e-06,
+  "electron_phonon_coupling": false,
+  "elph_eigsh_maxiter": null,
+  "elph_eigsh_tol": null,
+  "elph_nqs_artifact_variant": null,
+  "history": [
+    {
+      "N_cutoff": 10,
+      "elapsed_s": 0.022111096001026453,
+      "error": Infinity
+    },
+    {
+      "N_cutoff": 30,
+      "elapsed_s": 0.0642217000022356,
+      "error": 0.01598172866288448
+    },
+    {
+      "N_cutoff": 50,
+      "elapsed_s": 0.10942774000068312,
+      "error": 0.004839697316994912
+    },
+    {
+      "N_cutoff": 70,
+      "elapsed_s": 0.15081141300106538,
+      "error": 0.0033881101796749123
+    },
+    {
+      "N_cutoff": 90,
+      "elapsed_s": 0.19512035799925798,
+      "error": 0.00264672495590586
+    },
+    {
+      "N_cutoff": 110,
+      "elapsed_s": 0.24941407500227797,
+      "error": 0.002254653369532997
+    },
+    {
+      "N_cutoff": 130,
+      "elapsed_s": 0.3152947660018981,
+      "error": 0.0020932170024126205
+    },
+    {
+      "N_cutoff": 150,
+      "elapsed_s": 0.38720240199836553,
+      "error": 0.0016404069283460598
+    },
+    {
+      "N_cutoff": 170,
+      "elapsed_s": 0.46329898800104274,
+      "error": 0.001321910152319307
+    },
+    {
+      "N_cutoff": 190,
+      "elapsed_s": 0.5436990499983949,
+      "error": 0.0012257299273057175
+    },
+    {
+      "N_cutoff": 210,
+      "elapsed_s": 0.6282809570002428,
+      "error": 0.0010694832629557299
+    },
+    {
+      "N_cutoff": 230,
+      "elapsed_s": 0.7162966759970004,
+      "error": 0.0010316334342334713
+    },
+    {
+      "N_cutoff": 250,
+      "elapsed_s": 0.8053133569992497,
+      "error": 0.0008156764474991559
+    },
+    {
+      "N_cutoff": 270,
+      "elapsed_s": 0.9041137359999993,
+      "error": 0.0006615445303981126
+    },
+    {
+      "N_cutoff": 290,
+      "elapsed_s": 1.0015061649974086,
+      "error": 0.000555775218717279
+    },
+    {
+      "N_cutoff": 310,
+      "elapsed_s": 1.104955943999812,
+      "error": 0.0004614729481216108
+    },
+    {
+      "N_cutoff": 330,
+      "elapsed_s": 1.217313760000252,
+      "error": 0.0003615827497087038
+    },
+    {
+      "N_cutoff": 350,
+      "elapsed_s": 1.329008288001205,
+      "error": 0.0002618893746479525
+    },
+    {
+      "N_cutoff": 370,
+      "elapsed_s": 1.4482965719980712,
+      "error": 0.00022123611880164821
+    },
+    {
+      "N_cutoff": 390,
+      "elapsed_s": 1.579474788999505,
+      "error": 0.00017872841866276308
+    },
+    {
+      "N_cutoff": 410,
+      "elapsed_s": 1.72808841600272,
+      "error": 0.00012708128578491233
+    },
+    {
+      "N_cutoff": 430,
+      "elapsed_s": 1.8277792269982456,
+      "error": 8.840367201364447e-05
+    },
+    {
+      "N_cutoff": 450,
+      "elapsed_s": 1.966598086997692,
+      "error": 6.717675442244405e-05
+    },
+    {
+      "N_cutoff": 470,
+      "elapsed_s": 2.1048855940025533,
+      "error": 5.205247029334379e-05
+    },
+    {
+      "N_cutoff": 490,
+      "elapsed_s": 2.2473419239977375,
+      "error": 3.97159687159564e-05
+    },
+    {
+      "N_cutoff": 510,
+      "elapsed_s": 2.3986533879979106,
+      "error": 2.78036041750429e-05
+    },
+    {
+      "N_cutoff": 530,
+      "elapsed_s": 2.5592251760026556,
+      "error": 1.951528959016875e-05
+    },
+    {
+      "N_cutoff": 550,
+      "elapsed_s": 2.7109492020026664,
+      "error": 1.278309381923061e-05
+    },
+    {
+      "N_cutoff": 570,
+      "elapsed_s": 2.89028704500015,
+      "error": 9.16093227441461e-06
+    },
+    {
+      "N_cutoff": 590,
+      "elapsed_s": 3.04204166099953,
+      "error": 6.946692735499571e-06
+    },
+    {
+      "N_cutoff": 610,
+      "elapsed_s": 3.2147157869985676,
+      "error": 4.737725813279476e-06
+    },
+    {
+      "N_cutoff": 630,
+      "elapsed_s": 3.389598132998799,
+      "error": 3.017247010214381e-06
+    },
+    {
+      "N_cutoff": 650,
+      "elapsed_s": 3.5841336250014137,
+      "error": 2.172469281300213e-06
+    },
+    {
+      "N_cutoff": 670,
+      "elapsed_s": 3.7431472220014257,
+      "error": 1.3623834556568509e-06
+    },
+    {
+      "N_cutoff": 690,
+      "elapsed_s": 3.9294661300009466,
+      "error": 8.880878052980323e-07
+    }
+  ],
+  "lanczos_center": 0.0,
+  "lanczos_scale": 1.0,
+  "lanczos_scaling": false,
+  "mkct_actual_backend": "cupy",
+  "mkct_backend": "cupy",
+  "mkct_elapsed_s": 54.83996231199853,
+  "mkct_selected_elapsed_s": 3.9294661300009466,
+  "moment_alpha": false,
+  "moment_alpha_basis": "raw",
+  "nqs_artifact_variant": "molaware_irl_kdim_6_kevery_10_dsteps_30_electronic_irl_molaware",
+  "use_nqs": true,
+  "workflow": "mkct_NQS"
+}
