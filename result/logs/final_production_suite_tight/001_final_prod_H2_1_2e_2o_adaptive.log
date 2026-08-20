@@ -1,4 +1,4 @@
-Started: 2026-08-20T13:06:14+0800
+Started: 2026-08-20T14:18:28+0800
 Working directory: /home/ubuntu/aurora
 Run label: final_prod_H2_1_2e_2o_adaptive
 Command: /home/ubuntu/miniconda3/envs/aurora/bin/python -u py_scripts/main_total.py --mol-name H2_1 --basis sto-3g --active-electrons 2 --active-orbitals 2 --backend pyscf --result-root result/final_production_suite_tight --run-label final_prod_H2_1_2e_2o_adaptive --xlim 50.0 --n-points 1000 --spectral-convergence 1e-06 --run-mkct --run-mkct-nqs --run-mkct-elph-qubit --run-mkct-elph-qubit-encoded --run-mkct-nqs-elph --run-mkct-nqs-elph-encoded --no-run-naqs-joint-elph --molecule-aware-nqs --retrain-nqs --retrain-elph-nqs --nqs-device cuda --nqs-moments-device cupy --elph-vmc-training-device cuda --nqs-train-epochs 3000 --nqs-seed 111 --nqs-lr 0.001 --nqs-lr-lut 0.001 --nqs-save-freq -1 --n-layer 1 --n-hid 64 --n-layer-phase 1 --n-hid-phase 128 --phonon-cutoffs 7 --mkct-backend cupy --elph-mode-hr-cutoff 0.01 --elph-coupling-model diagonal --elph-qubit-mkct-cutoff 70 --elph-qubit-ground-backend cupy --elph-qubit-pauli-materializer direct --elph-qubit-pauli-chunk-size auto --elph-qubit-pauli-memory-fraction 0.1 --elph-qubit-pauli-memory-limit-gb 8.0 --encoded-full-phonon-levels 8 --encoded-phonon-levels 4 --elph-encoder-strategy svd --elph-encoder-backend cupy --elph-encoder-macroiterations 50 --elph-nqs-backend vmc --elph-nqs-qubit-phonons --elph-nqs-hidden-size 16 --elph-nqs-train-epochs 3000 --elph-vmc-train-epochs 3000 --elph-vmc-exact-init-epochs 0 --naqs-joint-elph-exact-init-epochs 0 --elph-nqs-lr 0.001 --elph-nqs-seed 0 --elph-vmc-optimizer adam --elph-vmc-irl-krylov-dim 6 --elph-vmc-irl-krylov-every 10 --elph-vmc-irl-overlap-eps 1e-07 --elph-vmc-irl-distill-steps 30 --elph-vmc-irl-distill-lr 0.0005 --elph-vmc-irl-distill-grad-clip 10.0 --elph-vmc-output-freq 50 --elph-vmc-max-export-dim 1000000000 --elph-nqs-max-enumerated-dim 1000000000 --elph-vmc-phonon-parameterization modewise --run-fci --no-run-mkct-elph-qubit --no-run-mkct-elph-qubit-encoded --no-run-mkct-nqs-elph --no-run-mkct-nqs-elph-encoded --no-run-naqs-joint-elph
@@ -210,9 +210,9 @@ directory already exists:  data/H2_1_sto3g_2_2_pyscf/data/H2_1_sto3g_2_2_pyscf
 Saved NAQSComplex wavefunction model to data/H2_1_sto3g_2_2_pyscf/data/H2_1_sto3g_2_2_pyscf/opt_0steps_NQS_naqs.pth.
 done.
 Epoch 1 (1 SGD steps with 259.0 samples (4 unq.) : <E>=N/A, <E_loc>=-0.52835 +/- 0.00000, var(<E_loc>)=0.14077, epoch time=0.00s, total time=0.4s			
-Epoch 1000 (999 SGD steps with 811.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.08570 +/- 0.07092, var(<E_loc>)=0.00000, epoch time=0.01s, total time=5.5s			
-Epoch 2000 (1000 SGD steps with 883.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.10115 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.01s, total time=10.7s			
-Epoch 3000 (1000 SGD steps with 882.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.10115 +/- 0.00003, var(<E_loc>)=0.00000, epoch time=0.01s, total time=15.8s			
+Epoch 1000 (999 SGD steps with 811.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.08570 +/- 0.07092, var(<E_loc>)=0.00000, epoch time=0.01s, total time=5.7s			
+Epoch 2000 (1000 SGD steps with 883.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.10115 +/- 0.00004, var(<E_loc>)=0.00000, epoch time=0.01s, total time=11.0s			
+Epoch 3000 (1000 SGD steps with 882.0 samples (2 unq.) : <E>=N/A, <E_loc>=-1.10115 +/- 0.00003, var(<E_loc>)=0.00000, epoch time=0.01s, total time=16.3s			
 Saving checkpoint data/H2_1_sto3g_2_2_pyscf/energy_optimizer_sto3g_2_2_NQS.pth....directory already exists:  data/H2_1_sto3g_2_2_pyscf
 directory already exists:  data/H2_1_sto3g_2_2_pyscf
 Saved NAQSComplex wavefunction model to data/H2_1_sto3g_2_2_pyscf/energy_optimizer_sto3g_2_2_NQS_naqs.pth.
@@ -444,21 +444,21 @@ Selected phonon cutoffs/dimensions: mode 0: cutoff=7, levels=8
 Solving electronic MKCT ground state with CuPy/cupyx on cuda:0.
 CF-MKCT backend: CuPy CUDA device cuda:0 (NVIDIA GeForce RTX 5090).
 CF-MKCT selected N_cutoff = 4
-CF-MKCT timing: N_cutoff=4, selected_elapsed=0.023 s, scan_elapsed=0.024 s.
+CF-MKCT timing: N_cutoff=4, selected_elapsed=0.024 s, scan_elapsed=0.025 s.
 CF-MKCT backend: CuPy CUDA device cuda:0 (NVIDIA GeForce RTX 5090).
 CF-MKCT selected N_cutoff = 4
 CF-MKCT timing: N_cutoff=4, selected_elapsed=0.002 s, scan_elapsed=0.003 s.
 main_total timings:
   molecular data                  : 0.002 s
-  NQS training                    : 20.582 s
-  NQS moment export               : 4.657 s
-  FCI spectrum                    : 0.149 s
-  MKCT spectrum                   : 0.370 s
+  NQS training                    : 21.287 s
+  NQS moment export               : 4.814 s
+  FCI spectrum                    : 0.161 s
+  MKCT spectrum                   : 0.387 s
   MKCT-NQS spectrum               : 0.003 s
 Run result directory: result/final_production_suite_tight/H2_1_sto3g_2_2_pyscf/final_prod_H2_1_2e_2o_adaptive
 Copied NQS training PDF to result/final_production_suite_tight/H2_1_sto3g_2_2_pyscf/final_prod_H2_1_2e_2o_adaptive/H2_1_sto3g_2_2_pyscf_training_electronic_NQS.pdf
 main_total spectra saved in result/final_production_suite_tight/H2_1_sto3g_2_2_pyscf/final_prod_H2_1_2e_2o_adaptive/H2_1_sto3g_2_2_pyscf_spectra_FCI_MKCT_MKCT_NQS_1e-06.png
 main_total subplot spectra saved in result/final_production_suite_tight/H2_1_sto3g_2_2_pyscf/final_prod_H2_1_2e_2o_adaptive/H2_1_sto3g_2_2_pyscf_spectra_subplots_FCI_MKCT_MKCT_NQS_1e-06.png
 
-Finished: 2026-08-20T13:06:44+0800
+Finished: 2026-08-20T14:19:00+0800
 Return code: 0
