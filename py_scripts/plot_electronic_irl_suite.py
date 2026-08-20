@@ -50,6 +50,11 @@ def parse_args() -> argparse.Namespace:
         help="Directory for figure exports and audit CSV.",
     )
     parser.add_argument("--prefix", default="electronic_irl_suite_against_fci")
+    parser.add_argument(
+        "--run-label",
+        default="electronic_irl",
+        help="Per-dataset run directory containing the IRL spectrum CSV.",
+    )
     parser.add_argument("--xlim", type=float, default=50.0)
     parser.add_argument(
         "--exclude-h2-chain",
@@ -175,6 +180,7 @@ def collect_sets(
     suite_root: Path,
     fci_root: Path,
     *,
+    run_label: str = "electronic_irl",
     exclude_h2_chain: bool = False,
     exclude_molecules: set[str] | None = None,
 ) -> list[SpectrumSet]:
@@ -186,14 +192,14 @@ def collect_sets(
         data_name = dataset_dir.name
         if should_exclude(data_name, exclude_h2_chain=exclude_h2_chain, exclude_molecules=exclude_molecules):
             continue
-        run_dirs = [p for p in sorted(dataset_dir.glob("electronic_irl")) if p.is_dir()]
+        run_dirs = [p for p in sorted(dataset_dir.glob(run_label)) if p.is_dir()]
         if not run_dirs:
             continue
         run_dir = run_dirs[0]
         spectra = {}
         irl_csv = run_dir / f"{data_name}_MKCT_NQS_IRL_spectrum.csv"
         if irl_csv.is_file():
-            spectra["MKCT-NQS"] = irl_csv
+            spectra["MKCT-NQS-IRL"] = irl_csv
         fci_csv = find_fci_csv(fci_root, data_name)
         if fci_csv is not None:
             spectra["FCI"] = fci_csv
@@ -261,8 +267,8 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
     fig, ax = plt.subplots(figsize=(width_cm / 2.54, height_cm / 2.54))
 
     styles = {
-        "FCI": {"color": "#222222", "lw": 0.95, "ls": "--", "alpha": 0.90, "zorder": 5},
-        "MKCT-NQS": {"color": "#D55E00", "lw": 0.85, "ls": "-", "zorder": 6},
+        "FCI": {"color": "#222222", "lw": 0.72, "ls": "--", "alpha": 0.95, "zorder": 7},
+        "MKCT-NQS-IRL": {"color": "#009E73", "lw": 1.02, "ls": "-", "alpha": 0.88, "zorder": 6},
     }
     audit_rows = []
     yticks = []
@@ -272,7 +278,7 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
         y0 = (len(items) - 1 - row_index) * row_gap
         yticks.append(y0)
         ylabels.append(item.label)
-        for method in ("MKCT-NQS", "FCI"):
+        for method in ("MKCT-NQS-IRL", "FCI"):
             path = item.spectra.get(method)
             if path is None:
                 continue
@@ -299,7 +305,7 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
                 "active_electrons": "" if item.active_electrons is None else str(item.active_electrons),
                 "n_recursions": "" if item.n_recursions is None else str(item.n_recursions),
                 "n_recursion_source": item.n_recursion_source,
-                "mkct_nqs_csv": str(item.spectra.get("MKCT-NQS", "")),
+                "mkct_nqs_irl_csv": str(item.spectra.get("MKCT-NQS-IRL", "")),
                 "fci_csv": str(item.spectra.get("FCI", "")),
                 "fci_available": str("FCI" in item.spectra),
             }
@@ -310,8 +316,8 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
     for handle, label in zip(handles, labels):
         unique.setdefault(label, handle)
     ax.legend(
-        [unique[label] for label in ("MKCT-NQS", "FCI") if label in unique],
-        [label for label in ("MKCT-NQS", "FCI") if label in unique],
+        [unique[label] for label in ("MKCT-NQS-IRL", "FCI") if label in unique],
+        [label for label in ("MKCT-NQS-IRL", "FCI") if label in unique],
         loc="upper left",
         bbox_to_anchor=(0.01, 0.995),
         borderaxespad=0.0,
@@ -347,7 +353,7 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
                 "active_electrons",
                 "n_recursions",
                 "n_recursion_source",
-                "mkct_nqs_csv",
+                "mkct_nqs_irl_csv",
                 "fci_csv",
                 "fci_available",
             ],
@@ -370,6 +376,7 @@ def main() -> None:
     items = collect_sets(
         args.suite_root,
         args.fci_root,
+        run_label=args.run_label,
         exclude_h2_chain=args.exclude_h2_chain,
         exclude_molecules=set(args.exclude_molecules),
     )

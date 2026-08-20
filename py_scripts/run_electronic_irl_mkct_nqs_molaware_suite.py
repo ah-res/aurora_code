@@ -25,6 +25,20 @@ from aurora_mkct.chem.utils_geometry import generate_mol_data
 from py_scripts.nevergrad_nqs_search import resolve_sampling_defaults
 
 
+DEFAULT_SPECS = (
+    base.MoleculeSpec("H2_1", 2, 2),
+    base.MoleculeSpec("H2_2", 4, 4),
+    base.MoleculeSpec("H2_3", 6, 6),
+    base.MoleculeSpec("N2", 10, 8),
+    base.MoleculeSpec("H2O", 8, 6),
+    base.MoleculeSpec("H2S", 8, 6),
+    base.MoleculeSpec("NH3", 8, 7),
+    base.MoleculeSpec("C6H6", 6, 6),
+    base.MoleculeSpec("C10H8", 10, 10),
+    base.MoleculeSpec("C14H10", 14, 14),
+)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
@@ -94,6 +108,21 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--keep-going", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
+
+
+def selected_specs(args: argparse.Namespace) -> list[base.MoleculeSpec]:
+    if not args.molecule:
+        return list(DEFAULT_SPECS)
+    by_name = {spec.name: spec for spec in DEFAULT_SPECS}
+    specs = []
+    for name in args.molecule:
+        if name not in by_name:
+            raise ValueError(
+                f"Unsupported molecule {name!r}; choose from "
+                f"{', '.join(by_name)} or edit DEFAULT_SPECS."
+            )
+        specs.append(by_name[name])
+    return specs
 
 
 def artifact_variant(args: argparse.Namespace) -> str:
@@ -243,7 +272,7 @@ def main() -> None:
     variant = artifact_variant(args)
     device = base.resolve_device(args.device)
     rows = []
-    for spec in base.selected_specs(args):
+    for spec in selected_specs(args):
         try:
             print(f"\n=== {spec.name}: molecule-aware electronic hybrid-IRL MKCT-NQS ===", flush=True)
             rows.append(run_one(spec, args, variant, device))
