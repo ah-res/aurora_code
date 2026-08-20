@@ -1,0 +1,73 @@
+{
+  "N_cutoff": 190,
+  "broadening_eV": 0.136,
+  "cutoff_tolerance": 1e-06,
+  "electron_phonon_coupling": false,
+  "elph_eigsh_maxiter": null,
+  "elph_eigsh_tol": null,
+  "elph_nqs_artifact_variant": null,
+  "history": [
+    {
+      "N_cutoff": 10,
+      "elapsed_s": 0.03072173699911218,
+      "error": Infinity
+    },
+    {
+      "N_cutoff": 30,
+      "elapsed_s": 0.009553358999255579,
+      "error": 0.000542615853015609
+    },
+    {
+      "N_cutoff": 50,
+      "elapsed_s": 0.018201917002443224,
+      "error": 0.00020757569225161304
+    },
+    {
+      "N_cutoff": 70,
+      "elapsed_s": 0.025003939001180697,
+      "error": 7.52517230011534e-05
+    },
+    {
+      "N_cutoff": 90,
+      "elapsed_s": 0.03230693300065468,
+      "error": 4.5183638646104185e-05
+    },
+    {
+      "N_cutoff": 110,
+      "elapsed_s": 0.039789081001799786,
+      "error": 3.5107272276880324e-05
+    },
+    {
+      "N_cutoff": 130,
+      "elapsed_s": 0.04620820299896877,
+      "error": 2.9633687625049053e-05
+    },
+    {
+      "N_cutoff": 150,
+      "elapsed_s": 0.05321649599864031,
+      "error": 1.0886014272568103e-05
+    },
+    {
+      "N_cutoff": 170,
+      "elapsed_s": 0.06039907299782499,
+      "error": 2.474976271269895e-06
+    },
+    {
+      "N_cutoff": 190,
+      "elapsed_s": 0.0692009499980486,
+      "error": 5.531658194804666e-07
+    }
+  ],
+  "lanczos_center": 0.0,
+  "lanczos_scale": 1.0,
+  "lanczos_scaling": false,
+  "mkct_actual_backend": "cupy",
+  "mkct_backend": "cupy",
+  "mkct_elapsed_s": 0.38616049000120256,
+  "mkct_selected_elapsed_s": 0.0692009499980486,
+  "moment_alpha": false,
+  "moment_alpha_basis": "raw",
+  "nqs_artifact_variant": "molaware_irl_kdim_6_kevery_10_dsteps_30_electronic_irl_molaware",
+  "use_nqs": true,
+  "workflow": "mkct_NQS"
+}

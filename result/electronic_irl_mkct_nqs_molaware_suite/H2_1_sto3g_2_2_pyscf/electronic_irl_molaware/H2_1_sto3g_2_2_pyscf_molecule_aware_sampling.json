@@ -1,0 +1,10 @@
+{
+  "lr_lut": 0.001,
+  "molecule_aware_sampling": true,
+  "n_samps": 1000,
+  "n_samps_max": 10000,
+  "n_unq_samps_max": 4,
+  "n_unq_samps_min": 2,
+  "output_freq": 1000,
+  "sector_dimension": 4
+}
