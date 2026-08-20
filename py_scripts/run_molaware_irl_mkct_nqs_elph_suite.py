@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PYTHON = "/home/ah494165/miniforge3/envs/KPNQS/bin/python"
+PYTHON = "/home/ubuntu/miniconda3/envs/aurora/bin/python"
 
 DEFAULT_DATA_NAMES = (
     "H2_1_sto3g_2_2_pyscf",

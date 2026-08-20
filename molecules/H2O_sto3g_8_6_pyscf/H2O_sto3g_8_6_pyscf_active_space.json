@@ -1,7 +1,6 @@
 {
-  "active_ccsd_t_energy": -75.0154008344384,
   "active_electrons": 8,
-  "active_fci_energy": -75.01545350419603,
+  "active_fci_energy": -75.01545350419607,
   "active_orbitals": [
     1,
     2,
@@ -10,10 +9,10 @@
     5,
     6
   ],
-  "basis": "sto-3g",
+  "basis": "sto3g",
   "completed_calculations": {
     "ccsd": false,
-    "ccsd_t": true,
+    "ccsd_t": false,
     "cisd": false,
     "fci": true,
     "mp2": false,
