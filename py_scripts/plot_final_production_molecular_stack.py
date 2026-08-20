@@ -71,10 +71,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--prefer-profile",
         choices=("old", "adaptive"),
-        default="old",
+        default="adaptive",
         help=(
             "Preferred final_prod profile when --allow-profile-fallback is used. "
-            "By default, non-H2 molecules are restricted to old and H2_n to adaptive."
+            "Default is adaptive for all molecules."
         ),
     )
     parser.add_argument(
@@ -124,6 +124,15 @@ def run_profile(run_dir: Path) -> str:
     if name.endswith("_adaptive"):
         return "adaptive"
     return "unknown"
+
+
+def select_run_dir(candidates: list[tuple[str, Path, dict[str, Path]]], preferred: str) -> tuple[str, Path, dict[str, Path]]:
+    """Choose a run directory, preferring the requested profile."""
+    preferred_matches = [item for item in candidates if item[0] == preferred]
+    if preferred_matches:
+        candidates = preferred_matches
+    candidates.sort(key=lambda item: (item[0] != preferred, item[0], item[1].name))
+    return candidates[0]
 
 
 def read_recursion_count(payload: object) -> int | None:
@@ -211,15 +220,23 @@ def collect_sets(
         if not candidates:
             continue
 
-        required_profile = "adaptive" if is_h2_chain else "old"
-        restricted = [item for item in candidates if item[0] == required_profile]
-        if restricted:
-            candidates = restricted
-        elif not allow_profile_fallback:
+        adaptive_candidates = [item for item in candidates if item[0] == "adaptive"]
+        if adaptive_candidates:
+            spectra_profile, run_dir, spectra = select_run_dir(adaptive_candidates, "adaptive")
+        elif allow_profile_fallback:
+            spectra_profile, run_dir, spectra = select_run_dir(candidates, prefer_profile)
+        else:
             continue
 
-        candidates.sort(key=lambda item: (item[0] != prefer_profile, item[0], item[1].name))
-        _profile, run_dir, spectra = candidates[0]
+        fci_candidates = [item for item in candidates if item[0] == "old"]
+        if fci_candidates:
+            _, fci_run_dir, fci_spectra = select_run_dir(fci_candidates, "old")
+            if "FCI" in fci_spectra:
+                spectra = dict(spectra)
+                spectra["FCI"] = fci_spectra["FCI"]
+                # Keep metadata from the adaptive run used for the stack.
+                load_metadata(data_name, fci_run_dir)
+
         total_electrons, active_electrons, n_recursions, n_recursion_source = load_metadata(data_name, run_dir)
         sets.append(
             SpectrumSet(
