@@ -21,20 +21,6 @@ METHODS = (
     ("MKCT-NQS", "MKCT_NQS", "MKCT-NQS"),
 )
 
-PREFERRED_ORDER = (
-    "H2O",
-    "NH3",
-    "C2",
-    "N2",
-    "O2",
-    "H2S",
-    "C6H6",
-    "H2_3",
-    "H2_2",
-    "H2_1",
-)
-
-
 @dataclass(frozen=True)
 class SpectrumSet:
     data_name: str
@@ -124,12 +110,11 @@ def formula_label(name: str) -> str:
 
 
 def order_key(item: SpectrumSet) -> tuple[int, str]:
-    molecule = base_molecule(item.data_name)
-    try:
-        rank = PREFERRED_ORDER.index(molecule)
-    except ValueError:
-        rank = len(PREFERRED_ORDER)
-    return rank, item.data_name
+    # Sort by total electron count so smaller systems are plotted at the top.
+    # Fall back to the active-space dataset name for stable ordering when a
+    # total electron count is unavailable from metadata.
+    electron_rank = item.total_electrons if item.total_electrons is not None else 10**9
+    return electron_rank, item.data_name
 
 
 def run_profile(run_dir: Path) -> str:
