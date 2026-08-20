@@ -1,0 +1,16 @@
+index,molecule,active_electrons,active_orbitals,nqs_profile,hr_cutoff,run_fci,run_exact_elph,status,returncode,seconds,run_label,log_file
+1,H2_1,2,2,adaptive,0.01,True,True,ok,0,30.319690,final_prod_H2_1_2e_2o_adaptive,result/logs/final_production_suite_tight/001_final_prod_H2_1_2e_2o_adaptive.log
+2,H2O,8,6,old,0.01,True,True,ok,0,65.979584,final_prod_H2O_8e_6o_old,result/logs/final_production_suite_tight/002_final_prod_H2O_8e_6o_old.log
+3,H2O,8,6,adaptive,0.01,False,False,ok,0,53.912595,final_prod_H2O_8e_6o_adaptive,result/logs/final_production_suite_tight/003_final_prod_H2O_8e_6o_adaptive.log
+4,H2S,8,6,old,0.01,True,True,ok,0,63.772808,final_prod_H2S_8e_6o_old,result/logs/final_production_suite_tight/004_final_prod_H2S_8e_6o_old.log
+5,H2S,8,6,adaptive,0.01,False,False,ok,0,53.838388,final_prod_H2S_8e_6o_adaptive,result/logs/final_production_suite_tight/005_final_prod_H2S_8e_6o_adaptive.log
+6,C2,8,8,old,0.01,True,True,ok,0,141.029923,final_prod_C2_8e_8o_old,result/logs/final_production_suite_tight/006_final_prod_C2_8e_8o_old.log
+7,C2,8,8,adaptive,0.01,False,False,ok,0,89.076935,final_prod_C2_8e_8o_adaptive,result/logs/final_production_suite_tight/007_final_prod_C2_8e_8o_adaptive.log
+8,N2,10,8,old,0.01,True,True,ok,0,121.848465,final_prod_N2_10e_8o_old,result/logs/final_production_suite_tight/008_final_prod_N2_10e_8o_old.log
+9,N2,10,8,adaptive,0.01,False,False,ok,0,79.507651,final_prod_N2_10e_8o_adaptive,result/logs/final_production_suite_tight/009_final_prod_N2_10e_8o_adaptive.log
+10,O2,12,8,old,0.01,True,True,ok,0,99.570663,final_prod_O2_12e_8o_old,result/logs/final_production_suite_tight/010_final_prod_O2_12e_8o_old.log
+11,O2,12,8,adaptive,0.01,False,False,ok,0,75.136405,final_prod_O2_12e_8o_adaptive,result/logs/final_production_suite_tight/011_final_prod_O2_12e_8o_adaptive.log
+12,C6H6,6,6,old,0.1,False,True,ok,0,77.477387,final_prod_C6H6_6e_6o_old,result/logs/final_production_suite_tight/012_final_prod_C6H6_6e_6o_old.log
+13,C6H6,6,6,adaptive,0.1,False,False,ok,0,63.439510,final_prod_C6H6_6e_6o_adaptive,result/logs/final_production_suite_tight/013_final_prod_C6H6_6e_6o_adaptive.log
+14,NH3,8,7,old,0.1,True,True,ok,0,88.136056,final_prod_NH3_8e_7o_old,result/logs/final_production_suite_tight/014_final_prod_NH3_8e_7o_old.log
+15,NH3,8,7,adaptive,0.1,False,False,ok,0,66.200786,final_prod_NH3_8e_7o_adaptive,result/logs/final_production_suite_tight/015_final_prod_NH3_8e_7o_adaptive.log
