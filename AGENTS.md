@@ -146,6 +146,34 @@ following behavior unless the user explicitly requests a change.
 - Summing `abs()` instead was tested for NH3 and was numerically identical because
   all 134,400 Jackson-spectrum samples were nonnegative.
 
+### Current plotting defaults
+
+- Use Python/matplotlib for manuscript-style spectra unless the user explicitly
+  asks for another backend. Prefer a single-column width of 8.5 cm for stacked
+  spectra unless the requested figure is too dense to read at that size.
+- For final-production molecular stack plots, use old final-production data for
+  all non-H2-chain molecules. Use adaptive data only for `H2_1`, `H2_2`, `H2_3`,
+  etc., because old H2-chain data is not available.
+- When comparing electronic IRL MKCT-NQS against previous references, take FCI
+  curves from `result/final_production_suite_tight`, preferring old FCI runs
+  when present. Keep FCI optional when generating new molecule-aware IRL spectra.
+- Unless the user explicitly requests them, exclude `C2` and `O2` from manuscript
+  stack plots because the current singlet-state definitions were flagged as
+  poorly defined.
+- Unless explicitly requested, do not plot bare `MKCT` curves in the molecular
+  stack. Show only `FCI`, `MKCT-NQS`, and `MKCT-NQS-IRL` curves.
+- Do not annotate `N_rec` or `e_g` in stack plots. Annotate only total electron
+  count as `N_e`. Format H2-chain labels as `(H2)_n` in matplotlib math text.
+- For IRL rows, draw FCI above the green `MKCT-NQS-IRL` curve so the FCI
+  reference remains visible; keep the IRL line slightly thicker and partially
+  transparent so it is still visible under the FCI overlay.
+- Keep FCI visually present but not dominant: use a dark gray dashed line with
+  moderate linewidth and alpha rather than a heavy black curve. Use accessible
+  method colors: green for `MKCT-NQS-IRL`, orange for `MKCT-NQS`, and gray/black
+  dashed for `FCI`.
+- The default molecule-aware electronic IRL suite order is `H2_1`, `H2_2`,
+  `H2_3`, `N2`, `H2O`, `H2S`, `NH3`, `C6H6`, `C10H8`, `C14H10`.
+
 ### Publication-code diagnosis
 
 Algorithmic issue status:
