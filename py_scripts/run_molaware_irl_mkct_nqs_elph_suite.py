@@ -39,7 +39,11 @@ def parse_args() -> argparse.Namespace:
         "--result-root",
         default="result/molaware_irl_mkct_nqs_elph_suite",
     )
-    parser.add_argument("--artifact-label", default="molaware_irl_no_supervised")
+    parser.add_argument(
+        "--artifact-label",
+        default="ma",
+        help="Short prefix for generated VMC artifact labels.",
+    )
     parser.add_argument("--train-epochs", type=int, default=3000)
     parser.add_argument("--cutoff-tolerance", type=float, default=1e-6)
     parser.add_argument("--phonon-cutoffs", default="1")
@@ -77,6 +81,7 @@ def command_for(
     *,
     hr_relative_cutoff: float,
     result_suffix: str,
+    artifact_suffix: str,
 ) -> list[str]:
     result_root = str(Path(args.result_root) / result_suffix)
     command = [
@@ -90,7 +95,8 @@ def command_for(
         "--result-root",
         result_root,
         "--artifact-label",
-        f"{args.artifact_label}_{result_suffix}",
+        f"{args.artifact_label}{artifact_suffix}",
+        "--brief-artifact-names",
         "--methods",
         "irl",
         "--sampling-profiles",
@@ -153,12 +159,14 @@ def main() -> None:
             DEFAULT_DATA_NAMES,
             hr_relative_cutoff=args.hr_relative_cutoff,
             result_suffix="hr_0p01",
+            artifact_suffix="001",
         ),
         command_for(
             args,
             AROMATIC_DATA_NAMES,
             hr_relative_cutoff=args.aromatic_hr_relative_cutoff,
             result_suffix="hr_0p10_aromatic",
+            artifact_suffix="010",
         ),
     ]
     print("Commands:")
