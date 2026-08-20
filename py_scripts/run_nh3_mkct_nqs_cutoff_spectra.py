@@ -49,7 +49,7 @@ def parse_args():
     parser.add_argument("--backend", choices=("pyscf", "psi4"), default="pyscf")
     parser.add_argument("--path-root", default="./molecules")
     parser.add_argument("--result-root", default="result")
-    parser.add_argument("--run-label", default="nh3_mkct_nqs_cutoff_spectra_no_molaware")
+    parser.add_argument("--run-label", default="C2_mkct_nqs_cutoff_spectra_no_molaware")
     parser.add_argument("--xlim", type=float, default=50.0)
     parser.add_argument("--n-points", type=int, default=1000)
     parser.add_argument("--broadening-ev", type=float, default=0.136)
