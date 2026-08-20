@@ -1,0 +1,357 @@
+/home/ubuntu/miniconda3/envs/aurora/lib/python3.12/site-packages/jaxlib/plugin_support.py:91: RuntimeWarning: JAX plugin jax_cuda13_plugin version 0.11.1 is installed, but it is not compatible with the installed jaxlib version 0.10.2, so it will not be used.
+  warnings.warn(
+
+=== N2: molecule-aware electronic hybrid-IRL MKCT-NQS ===
+Using cached molecular data from molecules/N2_sto3g_10_8_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Molecule-aware IRL sampling: D=3136, n_samps=5000, n_samps_max=50000, n_unq_samps_min=56, n_unq_samps_max=3136, output_freq=1000, lr_lut=0.001
+Using cached molecular data from molecules/N2_sto3g_10_8_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf.hdf5...done.
+Loading molecule from molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_qubit_hamiltonian.pkl...done.
+molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf.hdf5 has:
+	Hartree-Fock energy of -107.49896754458416 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -107.65579082095327 Hartree.
+	CCSD(T) energy of -107.65755807027881 Hartree.
+	FCI energy of -107.65991610962242 Hartree.
+
+Hamiltonian for molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf.hdf5 has:
+	16 qubits (orbitals), with 10 electrons (5/5 alpha/beta).
+Loading molecule from molecules/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_qubit_dipole_series.pkl...done.
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 10 total electrons ([5]/[5] spin up/down).
+	Using combined amplitude and phase blocks:
+		--> defaulting to amp network params for these blocks.
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = True
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([7, 6, 5, 4, 3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([7, 6, 5, 4, 3, 2, 1, 0])
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1177 terms:
+		--> there are 213 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 573 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+Training ELPH VMC with hybrid sampled Krylov/IRL: epochs=3000, krylov_dim=6, krylov_every=10, distill_steps=30.
+Hybrid-IRL epoch 1 (1 SGD steps, 714 unq.): <E_loc>=-105.21444 +/- 0.00000, var(<E_loc>)=1.11181, ritz=nan, distill=nan, epoch time=0.00s, elapsed=0.1s
+	...55 unique samples generated --> increasing batch size to 0.1M at epoch 68.
+Hybrid-IRL epoch 1000 (999 SGD steps, 57 unq.): <E_loc>=-107.56086 +/- 0.28207, var(<E_loc>)=0.00045, ritz=nan, distill=nan, epoch time=0.03s, elapsed=27.5s
+Hybrid-IRL epoch 2000 (1000 SGD steps, 74 unq.): <E_loc>=-107.64935 +/- 0.00144, var(<E_loc>)=0.00171, ritz=nan, distill=nan, epoch time=0.02s, elapsed=26.7s
+Hybrid-IRL epoch 3000 (1000 SGD steps, 83 unq.): <E_loc>=-107.65162 +/- 0.00115, var(<E_loc>)=0.00010, ritz=nan, distill=nan, epoch time=0.02s, elapsed=26.1s
+CF-MKCT backend: CuPy CUDA device cuda:0 (NVIDIA GeForce RTX 5090).
+CF-MKCT selected N_cutoff = 230
+CF-MKCT timing: N_cutoff=230, selected_elapsed=0.236 s, scan_elapsed=1.789 s.
+
+=== O2: molecule-aware electronic hybrid-IRL MKCT-NQS ===
+Using cached molecular data from molecules/O2_sto3g_12_8_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Molecule-aware IRL sampling: D=784, n_samps=5000, n_samps_max=50000, n_unq_samps_min=28, n_unq_samps_max=784, output_freq=1000, lr_lut=0.001
+Using cached molecular data from molecules/O2_sto3g_12_8_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from molecules/O2_sto3g_12_8_pyscf/O2_sto3g_12_8_pyscf.hdf5...done.
+Loading molecule from molecules/O2_sto3g_12_8_pyscf/O2_sto3g_12_8_pyscf_qubit_hamiltonian.pkl...done.
+molecules/O2_sto3g_12_8_pyscf/O2_sto3g_12_8_pyscf.hdf5 has:
+	Hartree-Fock energy of -147.5513317948942 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of None Hartree.
+	CCSD(T) energy of None Hartree.
+	FCI energy of None Hartree.
+
+Hamiltonian for molecules/O2_sto3g_12_8_pyscf/O2_sto3g_12_8_pyscf.hdf5 has:
+	16 qubits (orbitals), with 12 electrons (6/6 alpha/beta).
+Loading molecule from molecules/O2_sto3g_12_8_pyscf/O2_sto3g_12_8_pyscf_qubit_dipole_series.pkl...done.
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 12 total electrons ([6]/[6] spin up/down).
+	Using combined amplitude and phase blocks:
+		--> defaulting to amp network params for these blocks.
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = True
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([7, 6, 5, 4, 3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([7, 6, 5, 4, 3, 2, 1, 0])
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=825 terms:
+		--> there are 137 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 487 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=24 terms:
+		--> there are 12 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 24 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 30 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 30 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+Training ELPH VMC with hybrid sampled Krylov/IRL: epochs=3000, krylov_dim=6, krylov_every=10, distill_steps=30.
+Hybrid-IRL epoch 1 (1 SGD steps, 282 unq.): <E_loc>=-146.66959 +/- 0.00000, var(<E_loc>)=0.47590, ritz=nan, distill=nan, epoch time=0.00s, elapsed=0.0s
+	...25 unique samples generated --> increasing batch size to 0.1M at epoch 120.
+Hybrid-IRL epoch 1000 (999 SGD steps, 23 unq.): <E_loc>=-147.66237 +/- 0.10971, var(<E_loc>)=0.00002, ritz=nan, distill=nan, epoch time=0.03s, elapsed=27.7s
+Hybrid-IRL epoch 2000 (1000 SGD steps, 25 unq.): <E_loc>=-147.69784 +/- 0.00079, var(<E_loc>)=0.00015, ritz=nan, distill=nan, epoch time=0.03s, elapsed=27.4s
+Hybrid-IRL epoch 3000 (1000 SGD steps, 27 unq.): <E_loc>=-147.69859 +/- 0.00065, var(<E_loc>)=0.00005, ritz=nan, distill=nan, epoch time=0.02s, elapsed=26.9s
+CF-MKCT backend: CuPy CUDA device cuda:0 (NVIDIA GeForce RTX 5090).
+CF-MKCT selected N_cutoff = 150
+CF-MKCT timing: N_cutoff=150, selected_elapsed=0.155 s, scan_elapsed=0.677 s.
+
+=== H2O: molecule-aware electronic hybrid-IRL MKCT-NQS ===
+Using cached molecular data from molecules/H2O_sto3g_8_6_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Molecule-aware IRL sampling: D=225, n_samps=5000, n_samps_max=50000, n_unq_samps_min=15, n_unq_samps_max=225, output_freq=1000, lr_lut=0.001
+Using cached molecular data from molecules/H2O_sto3g_8_6_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from molecules/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf.hdf5...done.
+Loading molecule from molecules/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_qubit_hamiltonian.pkl...done.
+molecules/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf.hdf5 has:
+	Hartree-Fock energy of -74.96444758277032 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of -75.01533205605215 Hartree.
+	CCSD(T) energy of -75.0154008344384 Hartree.
+	FCI energy of -75.01545350419603 Hartree.
+
+Hamiltonian for molecules/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf.hdf5 has:
+	12 qubits (orbitals), with 8 electrons (4/4 alpha/beta).
+Loading molecule from molecules/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_qubit_dipole_series.pkl...done.
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 8 total electrons ([4]/[4] spin up/down).
+	Using combined amplitude and phase blocks:
+		--> defaulting to amp network params for these blocks.
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = True
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([5, 4, 3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([5, 4, 3, 2, 1, 0])
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=803 terms:
+		--> there are 104 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 319 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+Training ELPH VMC with hybrid sampled Krylov/IRL: epochs=3000, krylov_dim=6, krylov_every=10, distill_steps=30.
+Hybrid-IRL epoch 1 (1 SGD steps, 175 unq.): <E_loc>=-73.40971 +/- 0.00000, var(<E_loc>)=0.84360, ritz=nan, distill=nan, epoch time=0.00s, elapsed=0.0s
+	...13 unique samples generated --> increasing batch size to 0.1M at epoch 73.
+Hybrid-IRL epoch 1000 (999 SGD steps, 23 unq.): <E_loc>=-74.97227 +/- 0.16301, var(<E_loc>)=0.00006, ritz=nan, distill=nan, epoch time=0.02s, elapsed=22.7s
+Hybrid-IRL epoch 2000 (1000 SGD steps, 23 unq.): <E_loc>=-75.01411 +/- 0.00053, var(<E_loc>)=0.00021, ritz=nan, distill=nan, epoch time=0.02s, elapsed=22.7s
+Hybrid-IRL epoch 3000 (1000 SGD steps, 25 unq.): <E_loc>=-75.01465 +/- 0.00035, var(<E_loc>)=0.00016, ritz=nan, distill=nan, epoch time=0.02s, elapsed=22.7s
+CF-MKCT backend: CuPy CUDA device cuda:0 (NVIDIA GeForce RTX 5090).
+CF-MKCT selected N_cutoff = 130
+CF-MKCT timing: N_cutoff=130, selected_elapsed=0.135 s, scan_elapsed=0.512 s.
+
+=== C2: molecule-aware electronic hybrid-IRL MKCT-NQS ===
+Using cached molecular data from molecules/C2_sto3g_8_8_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Molecule-aware IRL sampling: D=4900, n_samps=5000, n_samps_max=50000, n_unq_samps_min=70, n_unq_samps_max=4900, output_freq=1000, lr_lut=0.001
+Using cached molecular data from molecules/C2_sto3g_8_8_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from molecules/C2_sto3g_8_8_pyscf/C2_sto3g_8_8_pyscf.hdf5...done.
+Loading molecule from molecules/C2_sto3g_8_8_pyscf/C2_sto3g_8_8_pyscf_qubit_hamiltonian.pkl...done.
+molecules/C2_sto3g_8_8_pyscf/C2_sto3g_8_8_pyscf.hdf5 has:
+	Hartree-Fock energy of -74.42085974331279 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of None Hartree.
+	CCSD(T) energy of None Hartree.
+	FCI energy of None Hartree.
+
+Hamiltonian for molecules/C2_sto3g_8_8_pyscf/C2_sto3g_8_8_pyscf.hdf5 has:
+	16 qubits (orbitals), with 8 electrons (4/4 alpha/beta).
+Loading molecule from molecules/C2_sto3g_8_8_pyscf/C2_sto3g_8_8_pyscf_qubit_dipole_series.pkl...done.
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 8 total electrons ([4]/[4] spin up/down).
+	Using combined amplitude and phase blocks:
+		--> defaulting to amp network params for these blocks.
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = True
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([14, 15, 12, 13, 10, 11,  8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([7, 6, 5, 4, 3, 2, 1, 0])
+self.model2state_permutation_shell : tensor([7, 6, 5, 4, 3, 2, 1, 0])
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1177 terms:
+		--> there are 213 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 573 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=32 terms:
+		--> there are 16 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 28 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=49 terms:
+		--> there are 17 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+Training ELPH VMC with hybrid sampled Krylov/IRL: epochs=3000, krylov_dim=6, krylov_every=10, distill_steps=30.
+Hybrid-IRL epoch 1 (1 SGD steps, 862 unq.): <E_loc>=-72.27588 +/- 0.00000, var(<E_loc>)=0.94631, ritz=nan, distill=nan, epoch time=0.00s, elapsed=0.0s
+	...69 unique samples generated --> increasing batch size to 0.1M at epoch 219.
+Hybrid-IRL epoch 1000 (999 SGD steps, 83 unq.): <E_loc>=-74.47646 +/- 0.25312, var(<E_loc>)=0.00150, ritz=nan, distill=nan, epoch time=0.03s, elapsed=28.1s
+Hybrid-IRL epoch 2000 (1000 SGD steps, 71 unq.): <E_loc>=-74.54509 +/- 0.00378, var(<E_loc>)=0.00003, ritz=nan, distill=nan, epoch time=0.02s, elapsed=26.6s
+Hybrid-IRL epoch 3000 (1000 SGD steps, 79 unq.): <E_loc>=-74.54546 +/- 0.00028, var(<E_loc>)=0.00071, ritz=nan, distill=nan, epoch time=0.02s, elapsed=26.1s
+CF-MKCT backend: CuPy CUDA device cuda:0 (NVIDIA GeForce RTX 5090).
+CF-MKCT selected N_cutoff = 450
+CF-MKCT timing: N_cutoff=450, selected_elapsed=0.464 s, scan_elapsed=5.512 s.
+
+Suite manifest: result/electronic_irl_mkct_nqs_molaware_suite/electronic_irl_molaware_manifest.csv
+Results root: result/electronic_irl_mkct_nqs_molaware_suite
