@@ -429,3 +429,8 @@ directory already exists:  data/C2H4O_sto3g_18_16_pyscf/data/C2H4O_sto3g_18_16_p
 Saved NAQSComplex wavefunction model to data/C2H4O_sto3g_18_16_pyscf/data/C2H4O_sto3g_18_16_pyscf/opt_0steps_NQS_naqs.pth.
 done.
 Epoch 1 (1 SGD steps with 27.6k samples (27133 unq.) : <E>=N/A, <E_loc>=-135.17474 +/- 0.00000, var(<E_loc>)=17.93064, epoch time=4.95s, total time=123.7s			
+Epoch 25 (24 SGD steps with 79.6k samples (19851 unq.) : <E>=N/A, <E_loc>=-139.77171 +/- 2.43993, var(<E_loc>)=9.61912, epoch time=73.60s, total time=1963.6s			
+	...9970 unique samples generated --> increasing batch size to 1.0M at epoch 31.
+MaxBatchSizeExceededError
+MaxBatchSizeExceededError
+	...100001 unique samples generated --> decreasing batch size to 0.1M at epoch 31.

@@ -1,0 +1,9 @@
+{
+  "data_name": "H2_3_sto3g_6_6_pyscf",
+  "structure_name": "H2_3",
+  "basis": "sto-3g",
+  "active_electrons": 6,
+  "active_orbitals": 6,
+  "sector_dimension": 400,
+  "elph_info": {}
+}
