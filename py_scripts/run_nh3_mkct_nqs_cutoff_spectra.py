@@ -41,10 +41,10 @@ def parse_args():
             "name is constructed from the molecule arguments."
         ),
     )
-    parser.add_argument("--mol-name", default="NH3")
+    parser.add_argument("--mol-name", default="C2")
     parser.add_argument("--basis", default="sto-3g")
     parser.add_argument("--active-electrons", type=int, default=8)
-    parser.add_argument("--active-orbitals", type=int, default=7)
+    parser.add_argument("--active-orbitals", type=int, default=8)
     parser.add_argument("--backend", choices=("pyscf", "psi4"), default="pyscf")
     parser.add_argument("--path-root", default="./molecules")
     parser.add_argument("--result-root", default="result")
@@ -55,7 +55,7 @@ def parse_args():
     parser.add_argument(
         "--target-convergence",
         type=float,
-        default=1e-4,
+        default=1e-6,
         help="Successive-spectrum MAE target for stopping the scan.",
     )
     parser.add_argument(
