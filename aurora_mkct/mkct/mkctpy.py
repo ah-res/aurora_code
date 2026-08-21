@@ -63,8 +63,10 @@ class CFMKCT:
         clear_gpu_cache_interval: CuPy Lanczos-step interval for releasing
             unused memory-pool blocks. ``0`` disables explicit cache cleanup.
         reorthogonalization_chunk_size: Maximum number of Krylov vectors to
-            project at once during reorthogonalization. CuPy may reduce this
-            further based on currently available device memory.
+            project at once during reorthogonalization. Use ``0`` to disable
+            chunking and project against the full current Krylov basis.
+            CuPy may reduce positive values further based on currently
+            available device memory.
         reorthogonalization_memory_fraction: Fraction of currently free GPU
             memory available to one reorthogonalization projection chunk.
     """
@@ -193,8 +195,8 @@ class CFMKCT:
         if self.clear_gpu_cache_interval < 0:
             raise ValueError("clear_gpu_cache_interval must be nonnegative.")
         self.reorthogonalization_chunk_size = int(self.reorthogonalization_chunk_size)
-        if self.reorthogonalization_chunk_size < 1:
-            raise ValueError("reorthogonalization_chunk_size must be positive.")
+        if self.reorthogonalization_chunk_size < 0:
+            raise ValueError("reorthogonalization_chunk_size must be nonnegative.")
         self.reorthogonalization_memory_fraction = float(
             self.reorthogonalization_memory_fraction
         )
@@ -239,7 +241,7 @@ class CFMKCT:
         self._cp.get_default_pinned_memory_pool().free_all_blocks()
 
     def _reorthogonalization_chunk_length(self, n_basis, vector):
-        if self.actual_backend != "cupy":
+        if self.actual_backend != "cupy" or self.reorthogonalization_chunk_size == 0:
             return int(n_basis)
         bytes_per_vector = int(vector.size) * int(vector.dtype.itemsize)
         try:
