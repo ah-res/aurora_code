@@ -1,0 +1,9 @@
+{
+  "delta_E": 0.10979064126038907,
+  "exact_encoded_energy": -107.81739121067548,
+  "fidelity": 0.8162002436838117,
+  "nqs_energy": -107.70760056941509,
+  "response_state_error_max": 0.48582404286369807,
+  "response_state_overlap_min": 0.777901949605512,
+  "variance": 0.2092495428296388
+}
