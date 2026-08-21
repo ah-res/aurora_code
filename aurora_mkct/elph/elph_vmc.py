@@ -1540,9 +1540,21 @@ def _run_hybrid_irl(
     distill_grad_clip,
     track_best_local_energy=False,
     track_best_exact_energy=False,
+    best_energy_window_steps=None,
 ):
     """Run VMC steps with periodic sampled Krylov/Ritz distillation."""
     del lr
+    total_epochs = int(n_epochs)
+    if best_energy_window_steps is None:
+        best_energy_start_step = opt.n_steps + 1
+        opt.best_energy_window_steps = None
+    else:
+        best_energy_window_steps = max(1, int(best_energy_window_steps))
+        best_energy_start_step = opt.n_steps + max(
+            1, total_epochs - best_energy_window_steps + 1
+        )
+        opt.best_energy_window_steps = best_energy_window_steps
+    opt.best_energy_window_start_step = int(best_energy_start_step)
     if track_best_local_energy:
         opt.best_local_energy = np.inf
         opt.best_local_energy_step = None
@@ -1554,10 +1566,17 @@ def _run_hybrid_irl(
     opt.irl_log = []
     print(
         "Training ELPH VMC with hybrid sampled Krylov/IRL: "
-        f"epochs={int(n_epochs)}, krylov_dim={int(krylov_dim)}, "
+        f"epochs={total_epochs}, krylov_dim={int(krylov_dim)}, "
         f"krylov_every={int(krylov_every)}, distill_steps={int(distill_steps)}.",
         flush=True,
     )
+    if best_energy_window_steps is not None:
+        print(
+            "ELPH VMC export best-energy tracking window: "
+            f"last {best_energy_window_steps} steps "
+            f"(eligible from step {best_energy_start_step}).",
+            flush=True,
+        )
 
     run_time_at_last_log = opt.run_time
     steps_at_last_log = opt.n_steps
@@ -1604,7 +1623,7 @@ def _run_hybrid_irl(
             return sample_with_adaptation(action)
         return states, counts, probs, log_psi
 
-    for _ in range(int(n_epochs)):
+    for _ in range(total_epochs):
         step_started = time.perf_counter()
         states, counts, _, log_psi = sample_with_adaptation()
         weights = counts.float() / counts.sum().float()
@@ -1627,6 +1646,7 @@ def _run_hybrid_irl(
         state_model = _state_dict_model(wavefunction.model)
         if (
             track_best_local_energy
+            and opt.n_steps >= best_energy_start_step
             and np.isfinite(local_energy)
             and local_energy < opt.best_local_energy
         ):
@@ -1677,6 +1697,7 @@ def _run_hybrid_irl(
             exact_snapshot_energy = _state_energy(psi_snapshot, ham_sp)
             if (
                 np.isfinite(exact_snapshot_energy)
+                and opt.n_steps >= best_energy_start_step
                 and exact_snapshot_energy < opt.best_exact_energy
             ):
                 opt.best_exact_energy = float(exact_snapshot_energy)
@@ -2152,6 +2173,7 @@ def export_elph_vmc_nqs_artifacts(
     torch_compile=False,
     torch_compile_mode="default",
     training_device="auto",
+    compute_exact_diagnostics=False,
 ):
     """Train ELPH-NQS with VMC sampling and export MKCT-compatible artifacts."""
     if vmc_optimizer not in {"adam", "amsgrad", "sampled-sr", "hybrid-irl"}:
@@ -2485,7 +2507,7 @@ def export_elph_vmc_nqs_artifacts(
                 save_final=False,
                 output_freq=int(output_freq),
                 track_best_local_energy=True,
-                track_best_exact_energy=hilbert.size <= 5000,
+                track_best_exact_energy=False,
             )
         elif vmc_optimizer == "sampled-sr":
             _run_sampled_sr(
@@ -2513,7 +2535,8 @@ def export_elph_vmc_nqs_artifacts(
                 float(irl_distill_lr),
                 float(irl_distill_grad_clip),
                 track_best_local_energy=True,
-                track_best_exact_energy=hilbert.size <= 5000,
+                track_best_exact_energy=False,
+                best_energy_window_steps=1000,
             )
     training_elapsed_s = time.perf_counter() - started
     print(
@@ -2540,45 +2563,41 @@ def export_elph_vmc_nqs_artifacts(
     final_energy = _state_energy(final_psi0, ham_sp)
     psi0 = final_psi0
     energy = final_energy
-    best_exact_state_dict = getattr(opt, "best_exact_energy_state_dict", None)
-    if best_exact_state_dict is not None:
-        best_exact_energy = getattr(opt, "best_exact_energy", np.nan)
-        best_exact_step = getattr(opt, "best_exact_energy_step", None)
-        state_model.load_state_dict(best_exact_state_dict)
+    resolved_sampling["export_frame_policy"] = "best_sampled_local_energy_last_1000"
+    resolved_sampling["export_frame_window_start_step"] = int(
+        getattr(opt, "best_energy_window_start_step", 1)
+    )
+    resolved_sampling["export_frame_source"] = "final"
+    resolved_sampling["export_frame_step"] = int(opt.n_steps)
+    resolved_sampling["export_frame_sampled_E_loc"] = np.nan
+    resolved_sampling["export_frame_exact_E"] = float(final_energy)
+    resolved_sampling["final_exact_E"] = float(final_energy)
+    best_state_dict = getattr(opt, "best_local_energy_state_dict", None)
+    if best_state_dict is not None:
+        state_model.load_state_dict(best_state_dict)
         psi0 = wavefunction.normalized_psi(states)
         energy = _state_energy(psi0, ham_sp)
-        print(
-            "ELPH VMC export selected best enumerated trajectory snapshot: "
-            f"step={best_exact_step}, "
-            f"tracked_exact_E={best_exact_energy:.12f}, "
-            f"export_exact_E={energy:.12f}."
-        )
-    best_state_dict = getattr(opt, "best_local_energy_state_dict", None)
-    if best_exact_state_dict is None and best_state_dict is not None:
-        state_model.load_state_dict(best_state_dict)
-        best_psi0 = wavefunction.normalized_psi(states)
-        best_energy = _state_energy(best_psi0, ham_sp)
         best_local_energy = getattr(opt, "best_local_energy", np.nan)
         best_step = getattr(opt, "best_local_energy_step", None)
-        # Local-energy minima are stochastic, so accept a snapshot only when its exact variational energy improves.
-        if best_energy <= final_energy:
-            psi0 = best_psi0
-            energy = best_energy
-            print(
-                "ELPH VMC export selected best sampled trajectory snapshot: "
-                f"step={best_step}, "
-                f"sampled_E_loc={best_local_energy:.12f}, "
-                f"exact_E={best_energy:.12f}."
-            )
-        else:
-            state_model.load_state_dict(final_state_dict)
-            print(
-                "ELPH VMC export kept final trajectory snapshot: "
-                f"final_exact_E={final_energy:.12f}, "
-                f"best_sampled_step={best_step}, "
-                f"best_sampled_E_loc={best_local_energy:.12f}, "
-                f"best_sampled_exact_E={best_energy:.12f}."
-            )
+        resolved_sampling["export_frame_source"] = "sampled_local_energy_window"
+        resolved_sampling["export_frame_step"] = None if best_step is None else int(best_step)
+        resolved_sampling["export_frame_sampled_E_loc"] = float(best_local_energy)
+        resolved_sampling["export_frame_exact_E"] = float(energy)
+        print(
+            "ELPH VMC export selected best sampled-local-energy trajectory snapshot: "
+            f"step={best_step}, "
+            f"window_start={resolved_sampling['export_frame_window_start_step']}, "
+            f"sampled_E_loc={best_local_energy:.12f}, "
+            f"export_E={energy:.12f}."
+        )
+    else:
+        state_model.load_state_dict(final_state_dict)
+        print(
+            "ELPH VMC export kept final trajectory snapshot: "
+            f"final_step={opt.n_steps}, "
+            f"final_E={final_energy:.12f}; "
+            "no eligible sampled-local-energy frame was recorded."
+        )
     export_probe = _sample_unique_probe(wavefunction, opt.n_samples)
     resolved_sampling["export_probe_n_samples"] = int(export_probe["n_samples"])
     resolved_sampling["export_probe_unique"] = export_probe["unique"]
@@ -2592,16 +2611,38 @@ def export_elph_vmc_nqs_artifacts(
         _lift_electronic_sparse_operator_to_hilbert(dipole, hilbert)
         for dipole in electronic_sparse_dipoles
     ]
-    diagnostics = _exact_state_quality_diagnostics(psi0, ham_sp, dipoles)
-    print(
-        "ELPH VMC exact-state diagnostics: "
-        f"delta_E={diagnostics['delta_E']:.3e}, "
-        f"variance={diagnostics['variance']:.3e}, "
-        f"fidelity={diagnostics['fidelity']:.8f}, "
-        "response_state_error_max="
-        f"{diagnostics['response_state_error_max']:.3e}.",
-        flush=True,
-    )
+    if compute_exact_diagnostics:
+        diagnostics = _exact_state_quality_diagnostics(psi0, ham_sp, dipoles)
+        print(
+            "ELPH VMC exact-state diagnostics: "
+            f"delta_E={diagnostics['delta_E']:.3e}, "
+            f"variance={diagnostics['variance']:.3e}, "
+            f"fidelity={diagnostics['fidelity']:.8f}, "
+            "response_state_error_max="
+            f"{diagnostics['response_state_error_max']:.3e}.",
+            flush=True,
+        )
+    else:
+        diagnostics = {
+            "exact_state_diagnostics": False,
+            "reason": "disabled to avoid exact diagonalization during ELPH VMC export",
+            "nqs_energy": float(energy),
+            "variance": _state_variance(psi0, ham_sp),
+            "export_frame": {
+                "policy": resolved_sampling["export_frame_policy"],
+                "window_start_step": resolved_sampling["export_frame_window_start_step"],
+                "source": resolved_sampling["export_frame_source"],
+                "step": resolved_sampling["export_frame_step"],
+                "sampled_E_loc": resolved_sampling["export_frame_sampled_E_loc"],
+                "export_E": resolved_sampling["export_frame_exact_E"],
+            },
+        }
+        print(
+            "ELPH VMC exact-state diagnostics skipped; "
+            f"nqs_energy={diagnostics['nqs_energy']:.12f}, "
+            f"variance={diagnostics['variance']:.3e}.",
+            flush=True,
+        )
 
     hamiltonian_path = os.path.join(
         dataset_dir,

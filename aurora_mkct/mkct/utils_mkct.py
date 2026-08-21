@@ -608,6 +608,7 @@ def export_mkct_elph_nqs_artifacts(
     vmc_torch_compile: bool = False,
     vmc_torch_compile_mode: str = "default",
     vmc_training_device: str = "auto",
+    vmc_compute_exact_diagnostics: bool = False,
 ):
     """Build molecular MKCT-ELPH operators and export ELPH-NQS caches.
 
@@ -786,6 +787,7 @@ def export_mkct_elph_nqs_artifacts(
             torch_compile=vmc_torch_compile,
             torch_compile_mode=vmc_torch_compile_mode,
             training_device=vmc_training_device,
+            compute_exact_diagnostics=vmc_compute_exact_diagnostics,
         )
         return {
             "data_name": str(data_name),
@@ -1439,6 +1441,7 @@ def MKCT_NQS_ELPH_AS(
     elph_vmc_torch_compile: bool = False,
     elph_vmc_torch_compile_mode: str = "default",
     elph_vmc_training_device: str = "auto",
+    elph_vmc_compute_exact_diagnostics: bool = False,
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
@@ -1624,6 +1627,7 @@ def MKCT_NQS_ELPH_AS(
             vmc_torch_compile=elph_vmc_torch_compile,
             vmc_torch_compile_mode=elph_vmc_torch_compile_mode,
             vmc_training_device=elph_vmc_training_device,
+            vmc_compute_exact_diagnostics=elph_vmc_compute_exact_diagnostics,
         )
         export_elapsed_s = time.perf_counter() - started
     if export_summary is not None and export_summary.get("export_skipped", False):
@@ -1708,4 +1712,5 @@ def MKCT_NQS_ELPH_AS(
                 "training_curve_pdf"
             )
             result[2]["elph_nqs_sampling"] = export_summary.get("sampling")
+            result[2]["elph_nqs_diagnostics"] = export_summary.get("diagnostics")
     return result

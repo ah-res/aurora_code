@@ -10,14 +10,14 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PYTHON = "/home/ubuntu/miniconda3/envs/aurora/bin/python"
+PYTHON = "/home/ah494165/miniforge3/envs/KPNQS/bin/python"
 
 DEFAULT_DATA_NAMES = (
-    "H2_1_sto3g_2_2_pyscf",
-    "N2_sto3g_10_8_pyscf",
-    "H2O_sto3g_8_6_pyscf",
-    "H2S_sto3g_8_6_pyscf",
-    "NH3_sto3g_8_7_pyscf",
+    #"H2_1_sto3g_2_2_pyscf",
+    #"N2_sto3g_10_8_pyscf",
+    #"H2O_sto3g_8_6_pyscf",
+    #"H2S_sto3g_8_6_pyscf",
+    #"NH3_sto3g_8_7_pyscf",
 )
 
 AROMATIC_DATA_NAMES = (
@@ -141,6 +141,7 @@ def command_for(
         str(args.irl_distill_lr),
         "--irl-distill-grad-clip",
         str(args.irl_distill_grad_clip),
+        "--no-compute-exact-diagnostics",
     ]
     if args.reuse_existing:
         command.append("--reuse-existing")

@@ -56,11 +56,11 @@ from aurora_mkct.elph import (
 from aurora_mkct.elph.elph_vmc import (
     ElphQubitHilbert,
     ElphQubitWavefunction,
-    _exact_state_quality_diagnostics,
     _run_hybrid_irl,
     _save_elph_vmc_training_curve,
     _state_dict_model,
     _state_energy,
+    _state_variance,
 )
 from aurora_mkct.elph.hamiltonian import load_active_space_states
 from aurora_mkct.filenames import elph_nqs_artifact_name
@@ -313,6 +313,25 @@ def _write_spectrum_csv(path, energy, intensity):
         writer = csv.writer(handle)
         writer.writerow(["energy_eV", "intensity"])
         writer.writerows(zip(energy, intensity))
+
+
+def _write_cfmkct_history_csv(path, history):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    history = list(history or [])
+    fieldnames = sorted({key for row in history for key in row})
+    if not fieldnames:
+        fieldnames = ["N_cutoff", "error", "elapsed_s", "converged"]
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(history)
+
+
+def _write_molecular_log(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True, default=str) + "\n"
+    )
 
 
 def _plot_spectrum(path, energy, intensity, title):
@@ -635,7 +654,8 @@ def _cached_qphonon_h2_export(data_name, args, artifact_variant, sampling):
         args.irl_distill_lr,
         args.irl_distill_grad_clip,
         track_best_local_energy=True,
-        track_best_exact_energy=hilbert.size <= 5000,
+        track_best_exact_energy=False,
+        best_energy_window_steps=1000,
     )
     training_elapsed_s = time.perf_counter() - started
     training_paths = _save_elph_vmc_training_curve(
@@ -643,14 +663,34 @@ def _cached_qphonon_h2_export(data_name, args, artifact_variant, sampling):
     )
 
     state_model = _state_dict_model(wavefunction.model)
-    best_state = getattr(opt, "best_exact_energy_state_dict", None)
-    if best_state is None:
-        best_state = getattr(opt, "best_local_energy_state_dict", None)
+    best_state = getattr(opt, "best_local_energy_state_dict", None)
     if best_state is not None:
         state_model.load_state_dict(best_state)
     psi0 = wavefunction.normalized_psi(states)
     energy = _state_energy(psi0, hamiltonian)
-    diagnostics = _exact_state_quality_diagnostics(psi0, hamiltonian, dipoles)
+    export_frame = {
+        "policy": "best_sampled_local_energy_last_1000",
+        "window_start_step": int(getattr(opt, "best_energy_window_start_step", 1)),
+        "source": "sampled_local_energy_window" if best_state is not None else "final",
+        "step": (
+            int(getattr(opt, "best_local_energy_step", opt.n_steps))
+            if best_state is not None
+            else int(opt.n_steps)
+        ),
+        "sampled_E_loc": (
+            float(getattr(opt, "best_local_energy", np.nan))
+            if best_state is not None
+            else np.nan
+        ),
+        "export_E": float(energy),
+    }
+    diagnostics = {
+        "exact_state_diagnostics": False,
+        "reason": "disabled to avoid exact diagonalization during ELPH VMC export",
+        "nqs_energy": float(energy),
+        "variance": _state_variance(psi0, hamiltonian),
+        "export_frame": export_frame,
+    }
 
     with (dataset_dir / elph_nqs_artifact_name(data_name, "ham_sp.pkl", variant=artifact_variant)).open("wb") as handle:
         pickle.dump(hamiltonian, handle)
@@ -671,6 +711,7 @@ def _cached_qphonon_h2_export(data_name, args, artifact_variant, sampling):
         "training_elapsed_s": float(training_elapsed_s),
         "training_history": training_paths.get("training_history"),
         "diagnostics": diagnostics,
+        "sampling": {"export_frame": export_frame},
         "used_cached_h2_fallback": True,
     }
     del (
@@ -759,6 +800,7 @@ def _run_variant(
             elph_vmc_irl_distill_grad_clip=args.irl_distill_grad_clip,
             elph_vmc_artifact_label=label,
             elph_vmc_training_device=args.training_device,
+            elph_vmc_compute_exact_diagnostics=args.compute_exact_diagnostics,
             return_info=True,
         )
         artifact_variant = info["elph_nqs_artifact_variant"]
@@ -820,6 +862,23 @@ def _run_variant(
         if svd_macroiterations <= 0 or not np.isfinite(svd_elapsed_s)
         else svd_elapsed_s / svd_macroiterations
     )
+    cfmkct_history = list(info.get("history", []) or [])
+    log_dir = result_dir / data_name
+    molecular_log_json = log_dir / f"{data_name}_{artifact_variant}_molecular_log.json"
+    cfmkct_history_csv = log_dir / f"{data_name}_{artifact_variant}_cfmkct_history.csv"
+    _write_cfmkct_history_csv(cfmkct_history_csv, cfmkct_history)
+    sampling_payload = (
+        export_summary.get("elph_nqs_sampling")
+        or export_summary.get("sampling")
+        or {}
+    )
+    export_frame_nested = sampling_payload.get("export_frame", {})
+    sampling_payload = (
+        export_summary.get("elph_nqs_sampling")
+        or export_summary.get("sampling")
+        or {}
+    )
+    export_frame_nested = sampling_payload.get("export_frame", {})
     print(
         f"{data_name} {method} {sampling_profile} {phonon_variant} timing: "
         f"SVD={svd_elapsed_s:.3f} s "
@@ -847,6 +906,10 @@ def _run_variant(
         "energy": export_summary.get("energy"),
         "dimension": export_summary.get("dimension"),
         "N_cutoff": info.get("N_cutoff"),
+        "cfmkct_recurrences_used": info.get("N_cutoff"),
+        "cfmkct_reoccurence_used": info.get("N_cutoff"),
+        "cfmkct_history_csv": str(cfmkct_history_csv),
+        "molecular_log_json": str(molecular_log_json),
         "samples": sampling["samples"],
         "samples_max": sampling["samples_max"],
         "unique_min": sampling["unique_min"],
@@ -871,7 +934,59 @@ def _run_variant(
         or export_summary.get("training_history"),
         "diagnostics": export_summary.get("elph_nqs_diagnostics")
         or export_summary.get("diagnostics"),
+        "export_frame": sampling_payload,
+        "export_frame_policy": sampling_payload.get("export_frame_policy")
+        or export_frame_nested.get("policy", ""),
+        "export_frame_source": sampling_payload.get("export_frame_source")
+        or export_frame_nested.get("source", ""),
+        "export_frame_step": sampling_payload.get("export_frame_step")
+        or export_frame_nested.get("step", ""),
+        "export_frame_sampled_E_loc": sampling_payload.get("export_frame_sampled_E_loc")
+        or export_frame_nested.get("sampled_E_loc", ""),
+        "export_frame_E": sampling_payload.get("export_frame_exact_E")
+        or export_frame_nested.get("export_E", ""),
     }
+    _write_molecular_log(
+        molecular_log_json,
+        {
+            "data_name": data_name,
+            "method": method,
+            "sampling_profile": sampling_profile,
+            "phonon_variant": phonon_variant,
+            "artifact_variant": artifact_variant,
+            "status": "ok",
+            "timing": {
+                "svd_elapsed_s": svd_elapsed_s,
+                "svd_macroiterations": svd_macroiterations,
+                "svd_mean_macro_elapsed_s": svd_mean_macro_elapsed_s,
+                "training_elapsed_s": training_elapsed_s,
+                "export_elapsed_s": export_elapsed_s,
+                "mkct_selected_elapsed_s": mkct_selected_elapsed_s,
+                "mkct_elapsed_s": mkct_elapsed_s,
+                "spectrum_elapsed_s": spectrum_elapsed_s,
+                "total_elapsed_s": total_elapsed_s,
+            },
+            "cfmkct": {
+                "N_cutoff": info.get("N_cutoff"),
+                "recurrences_used": info.get("N_cutoff"),
+                "reoccurence_used": info.get("N_cutoff"),
+                "cutoff_tolerance": info.get("cutoff_tolerance"),
+                "history": cfmkct_history,
+                "history_csv": str(cfmkct_history_csv),
+            },
+            "elph_vmc": {
+                "training_history": row["training_history"],
+                "diagnostics": row["diagnostics"],
+                "sampling": row["export_frame"],
+            },
+            "paths": {
+                "spectrum_csv": str(spectrum_csv),
+                "spectrum_png": "" if spectrum_png is None else str(spectrum_png),
+                "molecular_log_json": str(molecular_log_json),
+            },
+            "row": row,
+        },
+    )
     del energy, intensity, info, export_summary
     del sampling, spectrum_csv, spectrum_png
     cache_info = _clear_accelerator_caches(
@@ -930,6 +1045,11 @@ def _run_cached_h2_qubit_variant(
     mkct_elapsed_s = float(info.get("mkct_elapsed_s", np.nan))
     mkct_selected_elapsed_s = float(info.get("mkct_selected_elapsed_s", np.nan))
     spectrum_elapsed_s = max(0.0, total_elapsed_s - training_elapsed_s)
+    cfmkct_history = list(info.get("history", []) or [])
+    log_dir = result_dir / data_name
+    molecular_log_json = log_dir / f"{data_name}_{artifact_variant}_molecular_log.json"
+    cfmkct_history_csv = log_dir / f"{data_name}_{artifact_variant}_cfmkct_history.csv"
+    _write_cfmkct_history_csv(cfmkct_history_csv, cfmkct_history)
     print(
         f"{data_name} {method} {sampling_profile} qubit fallback timing: "
         f"NQS_training={training_elapsed_s:.3f} s, "
@@ -952,6 +1072,10 @@ def _run_cached_h2_qubit_variant(
         "energy": export_summary.get("energy"),
         "dimension": export_summary.get("dimension"),
         "N_cutoff": info.get("N_cutoff"),
+        "cfmkct_recurrences_used": info.get("N_cutoff"),
+        "cfmkct_reoccurence_used": info.get("N_cutoff"),
+        "cfmkct_history_csv": str(cfmkct_history_csv),
+        "molecular_log_json": str(molecular_log_json),
         "samples": sampling["samples"],
         "samples_max": sampling["samples_max"],
         "unique_min": sampling["unique_min"],
@@ -970,8 +1094,57 @@ def _run_cached_h2_qubit_variant(
         or export_summary.get("training_history"),
         "diagnostics": export_summary.get("elph_nqs_diagnostics")
         or export_summary.get("diagnostics"),
+        "export_frame": sampling_payload,
+        "export_frame_policy": sampling_payload.get("export_frame_policy")
+        or export_frame_nested.get("policy", ""),
+        "export_frame_source": sampling_payload.get("export_frame_source")
+        or export_frame_nested.get("source", ""),
+        "export_frame_step": sampling_payload.get("export_frame_step")
+        or export_frame_nested.get("step", ""),
+        "export_frame_sampled_E_loc": sampling_payload.get("export_frame_sampled_E_loc")
+        or export_frame_nested.get("sampled_E_loc", ""),
+        "export_frame_E": sampling_payload.get("export_frame_exact_E")
+        or export_frame_nested.get("export_E", ""),
         "used_cached_h2_fallback": True,
     }
+    _write_molecular_log(
+        molecular_log_json,
+        {
+            "data_name": data_name,
+            "method": method,
+            "sampling_profile": sampling_profile,
+            "phonon_variant": "qubit",
+            "artifact_variant": artifact_variant,
+            "status": "ok",
+            "timing": {
+                "training_elapsed_s": training_elapsed_s,
+                "export_elapsed_s": training_elapsed_s,
+                "mkct_selected_elapsed_s": mkct_selected_elapsed_s,
+                "mkct_elapsed_s": mkct_elapsed_s,
+                "spectrum_elapsed_s": spectrum_elapsed_s,
+                "total_elapsed_s": total_elapsed_s,
+            },
+            "cfmkct": {
+                "N_cutoff": info.get("N_cutoff"),
+                "recurrences_used": info.get("N_cutoff"),
+                "reoccurence_used": info.get("N_cutoff"),
+                "cutoff_tolerance": info.get("cutoff_tolerance"),
+                "history": cfmkct_history,
+                "history_csv": str(cfmkct_history_csv),
+            },
+            "elph_vmc": {
+                "training_history": row["training_history"],
+                "diagnostics": row["diagnostics"],
+                "sampling": row["export_frame"],
+            },
+            "paths": {
+                "spectrum_csv": str(spectrum_csv),
+                "spectrum_png": "" if spectrum_png is None else str(spectrum_png),
+                "molecular_log_json": str(molecular_log_json),
+            },
+            "row": row,
+        },
+    )
     del energy, intensity, info, export_summary
     del sampling, spectrum_csv, spectrum_png
     cache_info = _clear_accelerator_caches(
@@ -1272,6 +1445,12 @@ def main(argv=None):
     parser.add_argument("--irl-distill-steps", type=int, default=30)
     parser.add_argument("--irl-distill-lr", type=float, default=5e-4)
     parser.add_argument("--irl-distill-grad-clip", type=float, default=10.0)
+    parser.add_argument(
+        "--compute-exact-diagnostics",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+        help="Enable exact diagonalization diagnostics for exported ELPH VMC states.",
+    )
     parser.add_argument("--n-cutoff", type=int, default=None)
     parser.add_argument(
         "--cutoff-tolerance",
