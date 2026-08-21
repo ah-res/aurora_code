@@ -46,6 +46,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--train-epochs", type=int, default=3000)
     parser.add_argument("--cutoff-tolerance", type=float, default=1e-6)
+    parser.add_argument(
+        "--mkct-reorthogonalize",
+        type=int,
+        default=1,
+        help="Lanczos steps per full CF-MKCT reorthogonalization.",
+    )
     parser.add_argument("--phonon-cutoffs", default="1")
     parser.add_argument(
         "--elph-coupling-model",
@@ -122,6 +128,8 @@ def command_for(
         str(args.train_epochs),
         "--cutoff-tolerance",
         str(args.cutoff_tolerance),
+        "--mkct-reorthogonalize",
+        str(args.mkct_reorthogonalize),
         "--phonon-cutoffs",
         args.phonon_cutoffs,
         "--elph-coupling-model",

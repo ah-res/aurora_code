@@ -557,6 +557,9 @@ def _prepare_svd_phonon_encoders(
         flush=True,
     )
     save_molecular_phonon_encoder_result(cache_path, result)
+    result["post_svd_cache_clear"] = _clear_accelerator_caches(
+        f"{data_name} SVD encoder construction"
+    )
     return tuple(result["encoders"]), str(cache_path), result
 
 
@@ -811,6 +814,7 @@ def _run_variant(
             elph_vmc_training_device=args.training_device,
             elph_vmc_compute_exact_diagnostics=args.compute_exact_diagnostics,
             elph_vmc_export_frame_policy=args.export_frame_policy,
+            reorthogonalize=args.mkct_reorthogonalize,
             return_info=True,
         )
         artifact_variant = info["elph_nqs_artifact_variant"]
@@ -827,6 +831,7 @@ def _run_variant(
             electron_phonon_coupling=True,
             elph_nqs_artifact_variant=artifact_variant,
             cutoff_tolerance=args.cutoff_tolerance,
+            reorthogonalize=args.mkct_reorthogonalize,
             return_info=True,
         )
         export_summary.update(info)
@@ -916,6 +921,7 @@ def _run_variant(
         "energy": export_summary.get("energy"),
         "dimension": export_summary.get("dimension"),
         "N_cutoff": info.get("N_cutoff"),
+        "mkct_reorthogonalize": info.get("reorthogonalize", args.mkct_reorthogonalize),
         "cfmkct_recurrences_used": info.get("N_cutoff"),
         "cfmkct_reoccurence_used": info.get("N_cutoff"),
         "cfmkct_history_csv": str(cfmkct_history_csv),
@@ -980,6 +986,9 @@ def _run_variant(
                 "N_cutoff": info.get("N_cutoff"),
                 "recurrences_used": info.get("N_cutoff"),
                 "reoccurence_used": info.get("N_cutoff"),
+                "reorthogonalize": info.get(
+                    "reorthogonalize", args.mkct_reorthogonalize
+                ),
                 "cutoff_tolerance": info.get("cutoff_tolerance"),
                 "history": cfmkct_history,
                 "history_csv": str(cfmkct_history_csv),
@@ -1032,6 +1041,7 @@ def _run_cached_h2_qubit_variant(
         electron_phonon_coupling=True,
         elph_nqs_artifact_variant=artifact_variant,
         cutoff_tolerance=args.cutoff_tolerance,
+        reorthogonalize=args.mkct_reorthogonalize,
         return_info=True,
     )
     export_summary.update(info)
@@ -1082,6 +1092,7 @@ def _run_cached_h2_qubit_variant(
         "energy": export_summary.get("energy"),
         "dimension": export_summary.get("dimension"),
         "N_cutoff": info.get("N_cutoff"),
+        "mkct_reorthogonalize": info.get("reorthogonalize", args.mkct_reorthogonalize),
         "cfmkct_recurrences_used": info.get("N_cutoff"),
         "cfmkct_reoccurence_used": info.get("N_cutoff"),
         "cfmkct_history_csv": str(cfmkct_history_csv),
@@ -1138,6 +1149,9 @@ def _run_cached_h2_qubit_variant(
                 "N_cutoff": info.get("N_cutoff"),
                 "recurrences_used": info.get("N_cutoff"),
                 "reoccurence_used": info.get("N_cutoff"),
+                "reorthogonalize": info.get(
+                    "reorthogonalize", args.mkct_reorthogonalize
+                ),
                 "cutoff_tolerance": info.get("cutoff_tolerance"),
                 "history": cfmkct_history,
                 "history_csv": str(cfmkct_history_csv),
@@ -1468,6 +1482,15 @@ def main(argv=None):
         help="Choose which optimized ELPH VMC frame is exported for spectra.",
     )
     parser.add_argument("--n-cutoff", type=int, default=None)
+    parser.add_argument(
+        "--mkct-reorthogonalize",
+        type=int,
+        default=1,
+        help=(
+            "Lanczos steps per full CF-MKCT reorthogonalization. "
+            "The default 1 applies strict full reorthogonalization."
+        ),
+    )
     parser.add_argument(
         "--cutoff-tolerance",
         type=float,
