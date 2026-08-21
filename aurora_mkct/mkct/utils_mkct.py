@@ -1330,7 +1330,7 @@ def MKCT_AS(
         reorthogonalize: Lanczos steps per full reorthogonalization. ``1`` is
             strict full reorthogonalization.
         reorthogonalization_chunk_size: Maximum number of Krylov vectors per
-            full-reorthogonalization projection chunk.
+            full-reorthogonalization projection chunk. ``0`` disables chunking.
         reorthogonalization_memory_fraction: Maximum fraction of currently free
             GPU memory used to choose a projection chunk.
 

@@ -107,6 +107,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--cutoff-tolerance", type=float, default=1e-3)
     parser.add_argument("--max-cutoff", type=int, default=None)
     parser.add_argument("--n-cutoff", type=int, default=None)
+    parser.add_argument(
+        "--mkct-reorthogonalization-chunk-size",
+        type=int,
+        default=64,
+        help="Maximum Krylov vectors per CF-MKCT reorthogonalization chunk; 0 disables chunking.",
+    )
+    parser.add_argument(
+        "--mkct-reorthogonalization-memory-fraction",
+        type=float,
+        default=0.20,
+        help="Maximum fraction of free GPU memory for one CF-MKCT projection chunk.",
+    )
     parser.add_argument("--irl-krylov-dim", type=int, default=6)
     parser.add_argument("--irl-krylov-every", type=int, default=10)
     parser.add_argument("--irl-overlap-eps", type=float, default=1e-7)
@@ -454,6 +466,8 @@ def run_one(spec: MoleculeSpec, args: argparse.Namespace, variant: str, device: 
         return_info=True,
         nqs_artifact_variant=variant,
         mkct_backend=args.mkct_backend,
+        reorthogonalization_chunk_size=args.mkct_reorthogonalization_chunk_size,
+        reorthogonalization_memory_fraction=args.mkct_reorthogonalization_memory_fraction,
     )
     energy, intensity, info = spectrum
     spectrum_path = run_dir / f"{data_name}_MKCT_NQS_IRL_spectrum.csv"

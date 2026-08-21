@@ -37,6 +37,10 @@ DEFAULT_SPECS = (
     base.MoleculeSpec("C10H8", 10, 10),
     base.MoleculeSpec("C14H10", 14, 14),
 )
+MOLECULE_CUTOFF_TOLERANCE = {
+    "C6H6": 1e-3,
+    "C10H8": 1e-3,
+}
 
 
 def parse_args() -> argparse.Namespace:
@@ -85,6 +89,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--cutoff-tolerance", type=float, default=1e-6)
     parser.add_argument("--max-cutoff", type=int, default=None)
     parser.add_argument("--n-cutoff", type=int, default=None)
+    parser.add_argument(
+        "--mkct-reorthogonalization-chunk-size",
+        type=int,
+        default=0,
+        help="Maximum Krylov vectors per CF-MKCT reorthogonalization chunk; 0 disables chunking.",
+    )
+    parser.add_argument(
+        "--mkct-reorthogonalization-memory-fraction",
+        type=float,
+        default=0.20,
+        help="Maximum fraction of free GPU memory for one CF-MKCT projection chunk.",
+    )
     parser.add_argument("--irl-krylov-dim", type=int, default=6)
     parser.add_argument("--irl-krylov-every", type=int, default=10)
     parser.add_argument("--irl-overlap-eps", type=float, default=1e-7)
@@ -191,6 +207,10 @@ def resolve_molecule_aware_args(
     return resolved, record
 
 
+def resolve_cutoff_tolerance(spec: base.MoleculeSpec, args: argparse.Namespace) -> float:
+    return float(MOLECULE_CUTOFF_TOLERANCE.get(spec.name, args.cutoff_tolerance))
+
+
 def write_fci_spectrum(data_name: str, args: argparse.Namespace, run_dir: Path) -> str:
     energy, intensity = FCI_AS(
         data_name,
@@ -232,6 +252,9 @@ def run_one(
 
     sector_dimension = load_sector_dimension(data_name, args)
     resolved_args, sampling_record = resolve_molecule_aware_args(args, sector_dimension)
+    # Benzene and naphthalene use a looser MKCT scan criterion to avoid
+    # spending most of the suite time on low-value high-cutoff candidates.
+    resolved_args.cutoff_tolerance = resolve_cutoff_tolerance(spec, args)
     with (run_dir / f"{data_name}_molecule_aware_sampling.json").open("w") as handle:
         json.dump(sampling_record, handle, indent=2, sort_keys=True)
     print(
@@ -247,6 +270,10 @@ def run_one(
     )
 
     row.update(sampling_record)
+    row["cutoff_tolerance"] = resolved_args.cutoff_tolerance
+    row["mkct_reorthogonalization_chunk_size"] = (
+        resolved_args.mkct_reorthogonalization_chunk_size
+    )
     row.update(base.run_one(spec, resolved_args, variant, device))
     if args.run_fci:
         row["fci_spectrum_csv"] = write_fci_spectrum(data_name, args, run_dir)
