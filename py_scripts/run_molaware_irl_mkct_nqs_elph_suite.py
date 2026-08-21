@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PYTHON = "/home/ah494165/miniforge3/envs/KPNQS/bin/python"
+PYTHON = "/home/ubuntu/miniconda3/envs/aurora/bin/python"
 
 DEFAULT_DATA_NAMES = (
     #"H2_1_sto3g_2_2_pyscf",
@@ -155,13 +155,13 @@ def command_for(
 def main() -> None:
     args = parse_args()
     commands = [
-        command_for(
-            args,
-            DEFAULT_DATA_NAMES,
-            hr_relative_cutoff=args.hr_relative_cutoff,
-            result_suffix="hr_0p01",
-            artifact_suffix="001",
-        ),
+        #command_for(
+        #    args,
+        #    DEFAULT_DATA_NAMES,
+        #    hr_relative_cutoff=args.hr_relative_cutoff,
+        #    result_suffix="hr_0p01",
+        #    artifact_suffix="001",
+        #),
         command_for(
             args,
             AROMATIC_DATA_NAMES,

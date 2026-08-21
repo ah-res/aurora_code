@@ -1,0 +1,16 @@
+Commands:
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -u py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py --data-names --path-root ./molecules --result-root result/molaware_irl_mkct_nqs_elph_suite/hr_0p01 --artifact-label ma001 --brief-artifact-names --methods irl --sampling-profiles molecule-aware --phonon-variants svd-qubit --svd-full-phonon-levels 8 --svd-encoded-phonon-levels 4 --train-epochs 3000 --cutoff-tolerance 1e-06 --phonon-cutoffs 1 --elph-coupling-model diagonal --hr-relative-cutoff 0.01 --hidden-size 16 --training-device auto --xlim 50.0 --n-points 1000 --output-freq 50 --max-export-dim 1000000000 --irl-krylov-dim 6 --irl-krylov-every 10 --irl-overlap-eps 1e-07 --irl-distill-steps 30 --irl-distill-lr 0.0005 --irl-distill-grad-clip 10.0 --no-compute-exact-diagnostics
+/home/ah494165/miniforge3/envs/KPNQS/bin/python -u py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py --data-names C6H6_sto3g_6_6_pyscf C10H8_sto3g_10_10_pyscf --path-root ./molecules --result-root result/molaware_irl_mkct_nqs_elph_suite/hr_0p10_aromatic --artifact-label ma010 --brief-artifact-names --methods irl --sampling-profiles molecule-aware --phonon-variants svd-qubit --svd-full-phonon-levels 8 --svd-encoded-phonon-levels 4 --train-epochs 3000 --cutoff-tolerance 1e-06 --phonon-cutoffs 1 --elph-coupling-model diagonal --hr-relative-cutoff 0.1 --hidden-size 16 --training-device auto --xlim 50.0 --n-points 1000 --output-freq 50 --max-export-dim 1000000000 --irl-krylov-dim 6 --irl-krylov-every 10 --irl-overlap-eps 1e-07 --irl-distill-steps 30 --irl-distill-lr 0.0005 --irl-distill-grad-clip 10.0 --no-compute-exact-diagnostics
+Traceback (most recent call last):
+  File "/home/ubuntu/aurora/py_scripts/run_molaware_irl_mkct_nqs_elph_suite.py", line 186, in <module>
+    main()
+  File "/home/ubuntu/aurora/py_scripts/run_molaware_irl_mkct_nqs_elph_suite.py", line 182, in main
+    subprocess.run(command, cwd=ROOT, env=env, check=True)
+  File "/home/ubuntu/miniconda3/envs/aurora/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/miniconda3/envs/aurora/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/home/ubuntu/miniconda3/envs/aurora/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/home/ah494165/miniforge3/envs/KPNQS/bin/python'
