@@ -2174,6 +2174,7 @@ def export_elph_vmc_nqs_artifacts(
     torch_compile_mode="default",
     training_device="auto",
     compute_exact_diagnostics=False,
+    export_frame_policy="best_sampled_local_energy_last_1000",
 ):
     """Train ELPH-NQS with VMC sampling and export MKCT-compatible artifacts."""
     if vmc_optimizer not in {"adam", "amsgrad", "sampled-sr", "hybrid-irl"}:
@@ -2190,6 +2191,12 @@ def export_elph_vmc_nqs_artifacts(
         raise ValueError(
             "vmc_sampler must be one of 'direct', 'connected', "
             "'procedural-connected', or 'local-metropolis'."
+        )
+    valid_export_frame_policies = {"final", "best_sampled_local_energy_last_1000"}
+    if export_frame_policy not in valid_export_frame_policies:
+        raise ValueError(
+            "export_frame_policy must be one of: "
+            f"{', '.join(sorted(valid_export_frame_policies))}."
         )
     resolved_training_device = _resolve_torch_training_device(training_device)
     valid_parameterizations = {"qubit", "modewise", "naqs-joint-correction"}
@@ -2520,6 +2527,11 @@ def export_elph_vmc_nqs_artifacts(
                 int(output_freq),
             )
         else:
+            best_energy_window_steps = (
+                1000
+                if export_frame_policy == "best_sampled_local_energy_last_1000"
+                else None
+            )
             _run_hybrid_irl(
                 opt,
                 wavefunction,
@@ -2534,9 +2546,9 @@ def export_elph_vmc_nqs_artifacts(
                 int(irl_distill_steps),
                 float(irl_distill_lr),
                 float(irl_distill_grad_clip),
-                track_best_local_energy=True,
+                track_best_local_energy=best_energy_window_steps is not None,
                 track_best_exact_energy=False,
-                best_energy_window_steps=1000,
+                best_energy_window_steps=best_energy_window_steps,
             )
     training_elapsed_s = time.perf_counter() - started
     print(
@@ -2563,7 +2575,7 @@ def export_elph_vmc_nqs_artifacts(
     final_energy = _state_energy(final_psi0, ham_sp)
     psi0 = final_psi0
     energy = final_energy
-    resolved_sampling["export_frame_policy"] = "best_sampled_local_energy_last_1000"
+    resolved_sampling["export_frame_policy"] = str(export_frame_policy)
     resolved_sampling["export_frame_window_start_step"] = int(
         getattr(opt, "best_energy_window_start_step", 1)
     )
@@ -2573,7 +2585,10 @@ def export_elph_vmc_nqs_artifacts(
     resolved_sampling["export_frame_exact_E"] = float(final_energy)
     resolved_sampling["final_exact_E"] = float(final_energy)
     best_state_dict = getattr(opt, "best_local_energy_state_dict", None)
-    if best_state_dict is not None:
+    if (
+        export_frame_policy == "best_sampled_local_energy_last_1000"
+        and best_state_dict is not None
+    ):
         state_model.load_state_dict(best_state_dict)
         psi0 = wavefunction.normalized_psi(states)
         energy = _state_energy(psi0, ham_sp)
@@ -2596,7 +2611,7 @@ def export_elph_vmc_nqs_artifacts(
             "ELPH VMC export kept final trajectory snapshot: "
             f"final_step={opt.n_steps}, "
             f"final_E={final_energy:.12f}; "
-            "no eligible sampled-local-energy frame was recorded."
+            f"policy={export_frame_policy}."
         )
     export_probe = _sample_unique_probe(wavefunction, opt.n_samples)
     resolved_sampling["export_probe_n_samples"] = int(export_probe["n_samples"])

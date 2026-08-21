@@ -88,6 +88,7 @@ class CFMKCT:
     clear_gpu_cache_interval: int = 0
     lanczos_center: float = field(init=False, default=0.0)
     lanczos_scale: float = field(init=False, default=1.0)
+    _incremental_jacobi_states: list[dict] = field(init=False, default_factory=list)
 
     def __post_init__(self) -> None:
         matrix_free = not sp.issparse(self.H)
@@ -232,7 +233,97 @@ class CFMKCT:
         self.C0s = np.asarray(weights)
         self.moments_list = []
         self.betas = []
+        self._incremental_jacobi_states = []
         return self.phis
+
+    def _supports_incremental_jacobi(self) -> bool:
+        return not self.UCMC and not self.moment_alpha
+
+    def reset_incremental_jacobi(self) -> None:
+        """Clear cached Lanczos state used by incremental cutoff scans."""
+        self.moments_list = []
+        self.betas = []
+        self._incremental_jacobi_states = []
+
+    def _initial_incremental_jacobi_state(self, phi, weight):
+        xp = self._array_module(phi)
+        q = phi / np.sqrt(weight)
+        return {
+            "q": q,
+            "q_previous": xp.zeros_like(q),
+            "beta_previous": 0.0,
+            "basis": [],
+            "moments": [],
+            "betas": [],
+            "complete": False,
+        }
+
+    def ensure_jacobi_cutoff(self, target_cutoff: int) -> tuple[list[np.ndarray], list[np.ndarray]]:
+        """Extend Jacobi coefficients to ``target_cutoff`` without restarting."""
+        target_cutoff = int(target_cutoff)
+        if not 1 <= target_cutoff <= self.H.shape[0]:
+            raise ValueError("target_cutoff must be between 1 and the Hilbert dimension.")
+        self.N_cutoff = target_cutoff
+        if not self._supports_incremental_jacobi():
+            self.build_jacobi()
+            return self.moments_list, self.betas
+        if not self.phis:
+            self.build_phi()
+        if not self._incremental_jacobi_states:
+            if self.lanczos_scaling:
+                self.lanczos_center, self.lanczos_scale = self._resolve_lanczos_scaling()
+            else:
+                self.lanczos_center, self.lanczos_scale = 0.0, 1.0
+            self._incremental_jacobi_states = [
+                self._initial_incremental_jacobi_state(phi, weight)
+                for phi, weight in zip(self.phis, self.C0s)
+            ]
+
+        use_scaled_recurrence = self.lanczos_scaling
+        for state in self._incremental_jacobi_states:
+            while len(state["moments"]) < target_cutoff and not state["complete"]:
+                index = len(state["moments"])
+                q = state["q"]
+                q_previous = state["q_previous"]
+                beta_previous = state["beta_previous"]
+                xp = self._array_module(q)
+                state["basis"].append(q.copy())
+                if use_scaled_recurrence:
+                    residual = self._scaled_operator(
+                        q, self.lanczos_center, self.lanczos_scale
+                    )
+                    residual -= beta_previous * q_previous
+                else:
+                    residual = self._matvec(q) - self.E0 * q - beta_previous * q_previous
+                moment = self._to_float(xp.vdot(q, residual))
+                residual -= moment * q
+                if (
+                    self.reorthogonalize
+                    and (index + 1) % self.reorthogonalize == 0
+                ):
+                    active_basis = xp.stack(state["basis"], axis=0)
+                    residual -= (active_basis.conj() @ residual) @ active_basis
+                beta = self._to_float(xp.linalg.norm(residual))
+                state["moments"].append(self.lanczos_center + self.lanczos_scale * moment)
+                self._maybe_clear_gpu_cache(index)
+                if beta <= self.norm_tol:
+                    state["complete"] = True
+                    break
+                state["betas"].append(self.lanczos_scale * beta)
+                state["q_previous"] = q
+                state["q"] = residual / beta
+                state["beta_previous"] = beta
+                if len(state["moments"]) == target_cutoff:
+                    break
+
+        self.moments_list = [
+            np.asarray(state["moments"]) for state in self._incremental_jacobi_states
+        ]
+        self.betas = [
+            np.asarray(state["betas"][: max(0, len(state["moments"]) - 1)])
+            for state in self._incremental_jacobi_states
+        ]
+        return self.moments_list, self.betas
 
     def _chebyshev_moments(self, krylov_state, count, E_c, L):
         """Calculate known moments q_n=<T_n((H-E0-E_c)/L)>."""
