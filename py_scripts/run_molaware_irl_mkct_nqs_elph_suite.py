@@ -56,6 +56,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--aromatic-hr-relative-cutoff", type=float, default=0.1)
     parser.add_argument("--svd-full-phonon-levels", type=int, default=8)
     parser.add_argument("--svd-encoded-phonon-levels", type=int, default=4)
+    parser.add_argument("--svd-backend", choices=("scipy", "cupy", "auto"), default="cupy")
     parser.add_argument("--hidden-size", default="16")
     parser.add_argument("--training-device", choices=("auto", "cuda", "cpu", "torch_cpu"), default="auto")
     parser.add_argument("--xlim", type=float, default=50.0)
@@ -83,6 +84,8 @@ def command_for(
     result_suffix: str,
     artifact_suffix: str,
 ) -> list[str]:
+    if not data_names:
+        return []
     result_root = str(Path(args.result_root) / result_suffix)
     command = [
         args.python_bin,
@@ -107,6 +110,8 @@ def command_for(
         str(args.svd_full_phonon_levels),
         "--svd-encoded-phonon-levels",
         str(args.svd_encoded_phonon_levels),
+        "--svd-backend",
+        args.svd_backend,
         "--train-epochs",
         str(args.train_epochs),
         "--cutoff-tolerance",
@@ -172,6 +177,8 @@ def main() -> None:
     ]
     print("Commands:")
     for command in commands:
+        if not command:
+            continue
         print(" ".join(command))
     if args.dry_run:
         return
@@ -179,6 +186,8 @@ def main() -> None:
     env.setdefault("PYTHONDONTWRITEBYTECODE", "1")
     env.setdefault("MPLCONFIGDIR", str(ROOT / ".cache" / "matplotlib"))
     for command in commands:
+        if not command:
+            continue
         subprocess.run(command, cwd=ROOT, env=env, check=True)
 
 
