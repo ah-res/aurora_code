@@ -62,6 +62,11 @@ class CFMKCT:
             Hamiltonian and map the coefficients back to Hartree units.
         clear_gpu_cache_interval: CuPy Lanczos-step interval for releasing
             unused memory-pool blocks. ``0`` disables explicit cache cleanup.
+        reorthogonalization_chunk_size: Maximum number of Krylov vectors to
+            project at once during reorthogonalization. CuPy may reduce this
+            further based on currently available device memory.
+        reorthogonalization_memory_fraction: Fraction of currently free GPU
+            memory available to one reorthogonalization projection chunk.
     """
 
     H: sp.csr_matrix
@@ -86,9 +91,12 @@ class CFMKCT:
     scaling_safety: float = 1e-8
     backend: str = "cupy"
     clear_gpu_cache_interval: int = 0
+    reorthogonalization_chunk_size: int = 64
+    reorthogonalization_memory_fraction: float = 0.20
     lanczos_center: float = field(init=False, default=0.0)
     lanczos_scale: float = field(init=False, default=1.0)
     _incremental_jacobi_states: list[dict] = field(init=False, default_factory=list)
+    _reported_reorthogonalization_chunking: bool = field(init=False, default=False)
 
     def __post_init__(self) -> None:
         matrix_free = not sp.issparse(self.H)
@@ -184,6 +192,16 @@ class CFMKCT:
         self.clear_gpu_cache_interval = int(self.clear_gpu_cache_interval)
         if self.clear_gpu_cache_interval < 0:
             raise ValueError("clear_gpu_cache_interval must be nonnegative.")
+        self.reorthogonalization_chunk_size = int(self.reorthogonalization_chunk_size)
+        if self.reorthogonalization_chunk_size < 1:
+            raise ValueError("reorthogonalization_chunk_size must be positive.")
+        self.reorthogonalization_memory_fraction = float(
+            self.reorthogonalization_memory_fraction
+        )
+        if not 0.0 < self.reorthogonalization_memory_fraction <= 1.0:
+            raise ValueError(
+                "reorthogonalization_memory_fraction must be in the interval (0, 1]."
+            )
 
     def _array_module(self, array):
         if self.actual_backend == "cupy" and isinstance(array, self._cp.ndarray):
@@ -219,6 +237,56 @@ class CFMKCT:
         self._cp.cuda.Stream.null.synchronize()
         self._cp.get_default_memory_pool().free_all_blocks()
         self._cp.get_default_pinned_memory_pool().free_all_blocks()
+
+    def _reorthogonalization_chunk_length(self, n_basis, vector):
+        if self.actual_backend != "cupy":
+            return int(n_basis)
+        bytes_per_vector = int(vector.size) * int(vector.dtype.itemsize)
+        try:
+            free_bytes, _ = self._cp.cuda.runtime.memGetInfo()
+            budget = int(float(free_bytes) * self.reorthogonalization_memory_fraction)
+            # Account for the stacked block and BLAS work buffers conservatively.
+            memory_limited = max(1, budget // max(1, 4 * bytes_per_vector))
+        except Exception:
+            memory_limited = self.reorthogonalization_chunk_size
+        return int(
+            max(
+                1,
+                min(
+                    int(n_basis),
+                    self.reorthogonalization_chunk_size,
+                    memory_limited,
+                ),
+            )
+        )
+
+    def _project_out_basis(self, residual, basis, xp, step_index):
+        n_basis = len(basis)
+        if n_basis == 0:
+            return residual
+        chunk_size = self._reorthogonalization_chunk_length(n_basis, residual)
+        for start in range(0, n_basis, chunk_size):
+            stop = min(start + chunk_size, n_basis)
+            if isinstance(basis, list):
+                active_basis = xp.stack(basis[start:stop], axis=0)
+            else:
+                active_basis = basis[start:stop]
+            projection = active_basis.conj() @ residual
+            residual -= projection @ active_basis
+            del projection
+            del active_basis
+        if self.actual_backend == "cupy" and chunk_size < n_basis and (
+            not self._reported_reorthogonalization_chunking
+        ):
+            print(
+                "CF-MKCT reorthogonalization: using chunked full projection "
+                f"(chunk_size={chunk_size}, n_basis={n_basis}).",
+                flush=True,
+            )
+            self._reported_reorthogonalization_chunking = True
+        self._clear_gpu_reorthogonalization_temporaries()
+        self._maybe_clear_gpu_cache(step_index)
+        return residual
 
     def build_phi(self) -> list[np.ndarray]:
         """Build centered dipole-excited states, excluding the elastic line."""
@@ -308,12 +376,9 @@ class CFMKCT:
                     self.reorthogonalize
                     and (index + 1) % self.reorthogonalize == 0
                 ):
-                    active_basis = xp.stack(state["basis"], axis=0)
-                    projection = active_basis.conj() @ residual
-                    residual -= projection @ active_basis
-                    del projection
-                    del active_basis
-                    self._clear_gpu_reorthogonalization_temporaries()
+                    residual = self._project_out_basis(
+                        residual, state["basis"], xp, index
+                    )
                 beta = self._to_float(xp.linalg.norm(residual))
                 state["moments"].append(self.lanczos_center + self.lanczos_scale * moment)
                 self._maybe_clear_gpu_cache(index)
@@ -734,14 +799,9 @@ class CFMKCT:
                         self.reorthogonalize
                         and (index + 1) % self.reorthogonalize == 0
                     ):
-                        # Project against all generated Krylov vectors in one
-                        # BLAS-backed operation at the requested step interval.
-                        active_basis = basis[:index + 1]
-                        projection = active_basis.conj() @ residual
-                        residual -= projection @ active_basis
-                        del projection
-                        del active_basis
-                        self._clear_gpu_reorthogonalization_temporaries()
+                        residual = self._project_out_basis(
+                            residual, basis[:index + 1], xp, index
+                        )
                     beta = self._to_float(xp.linalg.norm(residual))  # coupling strength β_n = ||r_n||
                     moments.append(self.lanczos_center + self.lanczos_scale * moment)
                     self._maybe_clear_gpu_cache(index)
