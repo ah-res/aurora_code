@@ -609,6 +609,7 @@ def export_mkct_elph_nqs_artifacts(
     vmc_torch_compile_mode: str = "default",
     vmc_training_device: str = "auto",
     vmc_compute_exact_diagnostics: bool = False,
+    vmc_export_frame_policy: str = "best_sampled_local_energy_last_1000",
 ):
     """Build molecular MKCT-ELPH operators and export ELPH-NQS caches.
 
@@ -788,6 +789,7 @@ def export_mkct_elph_nqs_artifacts(
             torch_compile_mode=vmc_torch_compile_mode,
             training_device=vmc_training_device,
             compute_exact_diagnostics=vmc_compute_exact_diagnostics,
+            export_frame_policy=vmc_export_frame_policy,
         )
         return {
             "data_name": str(data_name),
@@ -1053,6 +1055,7 @@ def cfmkct_autocutoff(
     mkct_backend: str = "cupy",
     clear_gpu_cache_interval: int = 0,
     return_timing: bool = False,
+    progress_interval: int = 100,
 ):
     """Select ``N`` by the convergence procedure used in MKCT.pdf.
 
@@ -1084,6 +1087,8 @@ def cfmkct_autocutoff(
     selected_model = None
     selected_result = None
     selected_intensity = None
+    progress_interval = max(0, int(progress_interval))
+    next_progress = CUTOFF_START
     model = CFMKCT(
         H=hamiltonian,
         dip_sp_XYZ=dipoles,
@@ -1096,11 +1101,21 @@ def cfmkct_autocutoff(
         backend=mkct_backend,
         clear_gpu_cache_interval=clear_gpu_cache_interval,
     )
+    incremental_scan = model._supports_incremental_jacobi()
+    if incremental_scan:
+        print(
+            "CF-MKCT cutoff scan: reusing Lanczos/Jacobi recurrence across "
+            "increasing N_cutoff checks.",
+            flush=True,
+        )
     for order in candidates:
         model.N_cutoff = int(order)
-        model.moments_list = []
-        model.betas = []
         candidate_started = time.perf_counter()
+        if incremental_scan:
+            model.ensure_jacobi_cutoff(order)
+        else:
+            model.moments_list = []
+            model.betas = []
         result, intensity = _normalized_spectrum(
             model, omega_grid, broadening, profile
         )
@@ -1115,6 +1130,17 @@ def cfmkct_autocutoff(
                 "elapsed_s": float(candidate_elapsed_s),
             }
         )
+        if progress_interval > 0 and int(order) >= next_progress:
+            error_text = "n/a" if not np.isfinite(error) else f"{error:.3e}"
+            print(
+                "CF-MKCT scan progress: "
+                f"N_cutoff={int(order)}/{int(limit)}, "
+                f"mean_abs_change={error_text}, "
+                f"elapsed={candidate_elapsed_s:.3f} s.",
+                flush=True,
+            )
+            while next_progress <= int(order):
+                next_progress += progress_interval
         # At the full Hilbert dimension the Krylov representation is exact, so
         # no higher finite convergent exists for a successive-order comparison.
         exact_dimension = order == dimension
@@ -1442,6 +1468,7 @@ def MKCT_NQS_ELPH_AS(
     elph_vmc_torch_compile_mode: str = "default",
     elph_vmc_training_device: str = "auto",
     elph_vmc_compute_exact_diagnostics: bool = False,
+    elph_vmc_export_frame_policy: str = "best_sampled_local_energy_last_1000",
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
@@ -1628,6 +1655,7 @@ def MKCT_NQS_ELPH_AS(
             vmc_torch_compile_mode=elph_vmc_torch_compile_mode,
             vmc_training_device=elph_vmc_training_device,
             vmc_compute_exact_diagnostics=elph_vmc_compute_exact_diagnostics,
+            vmc_export_frame_policy=elph_vmc_export_frame_policy,
         )
         export_elapsed_s = time.perf_counter() - started
     if export_summary is not None and export_summary.get("export_skipped", False):

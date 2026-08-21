@@ -69,6 +69,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--irl-distill-steps", type=int, default=30)
     parser.add_argument("--irl-distill-lr", type=float, default=5e-4)
     parser.add_argument("--irl-distill-grad-clip", type=float, default=10.0)
+    parser.add_argument(
+        "--export-frame-policy",
+        choices=("final", "best_sampled_local_energy_last_1000"),
+        default="final",
+        help="Choose which optimized ELPH VMC frame is exported for spectra.",
+    )
     parser.add_argument("--reuse-existing", action="store_true")
     parser.add_argument("--keep-going", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--no-plot", action="store_true")
@@ -146,6 +152,8 @@ def command_for(
         str(args.irl_distill_lr),
         "--irl-distill-grad-clip",
         str(args.irl_distill_grad_clip),
+        "--export-frame-policy",
+        args.export_frame_policy,
         "--no-compute-exact-diagnostics",
     ]
     if args.reuse_existing:

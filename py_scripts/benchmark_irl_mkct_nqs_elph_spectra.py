@@ -653,9 +653,14 @@ def _cached_qphonon_h2_export(data_name, args, artifact_variant, sampling):
         args.irl_distill_steps,
         args.irl_distill_lr,
         args.irl_distill_grad_clip,
-        track_best_local_energy=True,
+        track_best_local_energy=args.export_frame_policy
+        == "best_sampled_local_energy_last_1000",
         track_best_exact_energy=False,
-        best_energy_window_steps=1000,
+        best_energy_window_steps=(
+            1000
+            if args.export_frame_policy == "best_sampled_local_energy_last_1000"
+            else None
+        ),
     )
     training_elapsed_s = time.perf_counter() - started
     training_paths = _save_elph_vmc_training_curve(
@@ -664,22 +669,26 @@ def _cached_qphonon_h2_export(data_name, args, artifact_variant, sampling):
 
     state_model = _state_dict_model(wavefunction.model)
     best_state = getattr(opt, "best_local_energy_state_dict", None)
-    if best_state is not None:
+    use_best_state = (
+        args.export_frame_policy == "best_sampled_local_energy_last_1000"
+        and best_state is not None
+    )
+    if use_best_state:
         state_model.load_state_dict(best_state)
     psi0 = wavefunction.normalized_psi(states)
     energy = _state_energy(psi0, hamiltonian)
     export_frame = {
-        "policy": "best_sampled_local_energy_last_1000",
+        "policy": args.export_frame_policy,
         "window_start_step": int(getattr(opt, "best_energy_window_start_step", 1)),
-        "source": "sampled_local_energy_window" if best_state is not None else "final",
+        "source": "sampled_local_energy_window" if use_best_state else "final",
         "step": (
             int(getattr(opt, "best_local_energy_step", opt.n_steps))
-            if best_state is not None
+            if use_best_state
             else int(opt.n_steps)
         ),
         "sampled_E_loc": (
             float(getattr(opt, "best_local_energy", np.nan))
-            if best_state is not None
+            if use_best_state
             else np.nan
         ),
         "export_E": float(energy),
@@ -801,6 +810,7 @@ def _run_variant(
             elph_vmc_artifact_label=label,
             elph_vmc_training_device=args.training_device,
             elph_vmc_compute_exact_diagnostics=args.compute_exact_diagnostics,
+            elph_vmc_export_frame_policy=args.export_frame_policy,
             return_info=True,
         )
         artifact_variant = info["elph_nqs_artifact_variant"]
@@ -1450,6 +1460,12 @@ def main(argv=None):
         action=argparse.BooleanOptionalAction,
         default=False,
         help="Enable exact diagonalization diagnostics for exported ELPH VMC states.",
+    )
+    parser.add_argument(
+        "--export-frame-policy",
+        choices=("final", "best_sampled_local_energy_last_1000"),
+        default="best_sampled_local_energy_last_1000",
+        help="Choose which optimized ELPH VMC frame is exported for spectra.",
     )
     parser.add_argument("--n-cutoff", type=int, default=None)
     parser.add_argument(
