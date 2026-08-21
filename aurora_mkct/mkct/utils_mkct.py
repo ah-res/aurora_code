@@ -1,6 +1,7 @@
 """Dataset-level helpers for frequency-domain MKCT spectra."""
 
 import hashlib
+import gc
 import json
 import os
 import pickle
@@ -31,6 +32,76 @@ from aurora_mkct.mkct.mkctpy import CFMKCT, _cupy_sparse_modules
 HARTREE_TO_EV = 27.211386245988
 CUTOFF_START = 10
 CUTOFF_STEP = 20
+
+
+def _clear_accelerator_memory(context: str = "MKCT") -> dict[str, object]:
+    """Release cached Torch/CuPy allocator blocks before memory-heavy MKCT work."""
+    started = time.perf_counter()
+    gc.collect()
+    torch_info = None
+    cupy_info = None
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+            allocated_before = int(torch.cuda.memory_allocated())
+            reserved_before = int(torch.cuda.memory_reserved())
+            torch.cuda.empty_cache()
+            try:
+                torch.cuda.ipc_collect()
+            except RuntimeError:
+                pass
+            torch.cuda.synchronize()
+            torch_info = {
+                "available": True,
+                "allocated_before": allocated_before,
+                "reserved_before": reserved_before,
+                "allocated_after": int(torch.cuda.memory_allocated()),
+                "reserved_after": int(torch.cuda.memory_reserved()),
+            }
+    except Exception as error:
+        torch_info = {"available": False, "error": str(error)}
+
+    try:
+        import cupy as cp
+
+        cp.cuda.Stream.null.synchronize()
+        free_before, total = cp.cuda.runtime.memGetInfo()
+        pool = cp.get_default_memory_pool()
+        pinned_pool = cp.get_default_pinned_memory_pool()
+        pool_used_before = int(pool.used_bytes())
+        pool_total_before = int(pool.total_bytes())
+        pool.free_all_blocks()
+        pinned_pool.free_all_blocks()
+        cp.cuda.Stream.null.synchronize()
+        free_after, _ = cp.cuda.runtime.memGetInfo()
+        cupy_info = {
+            "available": True,
+            "free_before": int(free_before),
+            "free_after": int(free_after),
+            "total": int(total),
+            "pool_used_before": pool_used_before,
+            "pool_total_before": pool_total_before,
+            "pool_used_after": int(pool.used_bytes()),
+            "pool_total_after": int(pool.total_bytes()),
+        }
+    except Exception as error:
+        cupy_info = {"available": False, "error": str(error)}
+
+    elapsed = time.perf_counter() - started
+    print(
+        "Cleared accelerator memory before/after "
+        f"{context}: torch={torch_info is not None}, "
+        f"cupy={cupy_info is not None}, elapsed={elapsed:.3f} s.",
+        flush=True,
+    )
+    return {
+        "context": context,
+        "elapsed_s": float(elapsed),
+        "torch": torch_info,
+        "cupy": cupy_info,
+    }
 
 
 def _solve_sparse_ground_state(
@@ -1054,6 +1125,7 @@ def cfmkct_autocutoff(
     lanczos_scaling: bool = False,
     mkct_backend: str = "cupy",
     clear_gpu_cache_interval: int = 0,
+    reorthogonalize: int = 1,
     return_timing: bool = False,
     progress_interval: int = 100,
 ):
@@ -1100,6 +1172,7 @@ def cfmkct_autocutoff(
         lanczos_scaling=lanczos_scaling,
         backend=mkct_backend,
         clear_gpu_cache_interval=clear_gpu_cache_interval,
+        reorthogonalize=reorthogonalize,
     )
     incremental_scan = model._supports_incremental_jacobi()
     if incremental_scan:
@@ -1209,6 +1282,7 @@ def MKCT_AS(
     lanczos_scaling: bool = False,
     mkct_backend: str = "cupy",
     clear_gpu_cache_interval: int = 0,
+    reorthogonalize: int = 1,
 ):
     """Compute a normalized frequency-domain MKCT absorption spectrum.
 
@@ -1247,6 +1321,8 @@ def MKCT_AS(
             and map the Jacobi coefficients back to Hartree units.
         mkct_backend: ``"cupy"``, ``"auto"``, or ``"scipy"`` backend for
             sparse ground-state solves and CF-MKCT sparse matvec recurrences.
+        reorthogonalize: Lanczos steps per full reorthogonalization. ``1`` is
+            strict full reorthogonalization.
 
     Returns:
         The excitation-energy grid in eV and peak-normalized isotropic spectrum.
@@ -1283,6 +1359,9 @@ def MKCT_AS(
     x_energy = np.linspace(0.0, float(XLIM), int(n_points))
     omega_grid = x_energy / HARTREE_TO_EV
     broadening = None if electron_phonon_coupling else broadening_eV / HARTREE_TO_EV
+    pre_mkct_cache_clear = _clear_accelerator_memory(
+        f"CF-MKCT construction for {data_name}"
+    )
     mkct_started = time.perf_counter()
     mkct_selected_elapsed_s = np.nan
     if N_cutoff is None:
@@ -1308,6 +1387,7 @@ def MKCT_AS(
             lanczos_scaling=lanczos_scaling,
             mkct_backend=mkct_backend,
             clear_gpu_cache_interval=clear_gpu_cache_interval,
+            reorthogonalize=reorthogonalize,
             return_timing=True,
         )
         print(f"CF-MKCT selected N_cutoff = {N_cutoff}")
@@ -1323,6 +1403,7 @@ def MKCT_AS(
             lanczos_scaling=lanczos_scaling,
             backend=mkct_backend,
             clear_gpu_cache_interval=clear_gpu_cache_interval,
+            reorthogonalize=reorthogonalize,
         )
         selected_started = time.perf_counter()
         result, intensity = _normalized_spectrum(
@@ -1375,6 +1456,16 @@ def MKCT_AS(
             intensity,
         )
 
+    mkct_lanczos_center = float(mkct.lanczos_center)
+    mkct_lanczos_scale = float(mkct.lanczos_scale)
+    mkct_actual_backend = getattr(mkct, "actual_backend", "scipy")
+    if hasattr(mkct, "reset_incremental_jacobi"):
+        mkct.reset_incremental_jacobi()
+    del mkct
+    post_mkct_cache_clear = _clear_accelerator_memory(
+        f"CF-MKCT completion for {data_name}"
+    )
+
     if return_info:
         info = {
             "N_cutoff": int(N_cutoff),
@@ -1388,10 +1479,13 @@ def MKCT_AS(
             "moment_alpha": bool(moment_alpha),
             "moment_alpha_basis": moment_alpha_basis,
             "lanczos_scaling": bool(lanczos_scaling),
-            "lanczos_center": float(mkct.lanczos_center),
-            "lanczos_scale": float(mkct.lanczos_scale),
+            "lanczos_center": mkct_lanczos_center,
+            "lanczos_scale": mkct_lanczos_scale,
             "mkct_backend": mkct_backend,
-            "mkct_actual_backend": getattr(mkct, "actual_backend", "scipy"),
+            "mkct_actual_backend": mkct_actual_backend,
+            "reorthogonalize": int(reorthogonalize),
+            "pre_mkct_cache_clear": pre_mkct_cache_clear,
+            "post_mkct_cache_clear": post_mkct_cache_clear,
             "workflow": _mkct_workflow_tag(use_nqs, electron_phonon_coupling),
             "elph_nqs_artifact_variant": (
                 elph_nqs_artifact_variant if electron_phonon_coupling else None
@@ -1472,6 +1566,7 @@ def MKCT_NQS_ELPH_AS(
     moment_alpha: bool = False,
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
+    reorthogonalize: int = 1,
 ):
     """Run MKCT with an exported electron-phonon NQS ground state.
 
@@ -1658,6 +1753,9 @@ def MKCT_NQS_ELPH_AS(
             vmc_export_frame_policy=elph_vmc_export_frame_policy,
         )
         export_elapsed_s = time.perf_counter() - started
+    post_export_cache_clear = _clear_accelerator_memory(
+        f"ELPH-NQS export for {data_name}"
+    )
     if export_summary is not None and export_summary.get("export_skipped", False):
         info = {
             "N_cutoff": None,
@@ -1669,6 +1767,7 @@ def MKCT_NQS_ELPH_AS(
             "moment_alpha": bool(moment_alpha),
             "moment_alpha_basis": moment_alpha_basis,
             "lanczos_scaling": bool(lanczos_scaling),
+            "reorthogonalize": int(reorthogonalize),
             "lanczos_center": np.nan,
             "lanczos_scale": np.nan,
             "workflow": "mkct_NQS_elph",
@@ -1684,6 +1783,7 @@ def MKCT_NQS_ELPH_AS(
             ),
             "elph_nqs_training_elapsed_s": 0.0,
             "elph_nqs_sampling": export_summary.get("sampling"),
+            "post_elph_export_cache_clear": post_export_cache_clear,
         }
         print(
             "Skipping MKCT-NQS-ELPH spectrum because ELPH VMC artifact export "
@@ -1712,6 +1812,7 @@ def MKCT_NQS_ELPH_AS(
         moment_alpha=moment_alpha,
         moment_alpha_basis=moment_alpha_basis,
         lanczos_scaling=lanczos_scaling,
+        reorthogonalize=reorthogonalize,
     )
     if return_info:
         result[2]["elph_nqs_artifact_variant"] = artifact_variant
@@ -1719,6 +1820,7 @@ def MKCT_NQS_ELPH_AS(
         result[2]["elph_nqs_exported"] = export_summary is not None
         result[2]["elph_nqs_backend"] = elph_nqs_backend
         result[2]["elph_nqs_export_elapsed_s"] = float(export_elapsed_s)
+        result[2]["post_elph_export_cache_clear"] = post_export_cache_clear
         result[2]["elph_nqs_encoding_elapsed_s"] = (
             0.0
             if export_summary is None

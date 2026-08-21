@@ -213,6 +213,13 @@ class CFMKCT:
         self._cp.get_default_memory_pool().free_all_blocks()
         self._cp.get_default_pinned_memory_pool().free_all_blocks()
 
+    def _clear_gpu_reorthogonalization_temporaries(self):
+        if self.actual_backend != "cupy":
+            return
+        self._cp.cuda.Stream.null.synchronize()
+        self._cp.get_default_memory_pool().free_all_blocks()
+        self._cp.get_default_pinned_memory_pool().free_all_blocks()
+
     def build_phi(self) -> list[np.ndarray]:
         """Build centered dipole-excited states, excluding the elastic line."""
         self.phis = []
@@ -302,7 +309,11 @@ class CFMKCT:
                     and (index + 1) % self.reorthogonalize == 0
                 ):
                     active_basis = xp.stack(state["basis"], axis=0)
-                    residual -= (active_basis.conj() @ residual) @ active_basis
+                    projection = active_basis.conj() @ residual
+                    residual -= projection @ active_basis
+                    del projection
+                    del active_basis
+                    self._clear_gpu_reorthogonalization_temporaries()
                 beta = self._to_float(xp.linalg.norm(residual))
                 state["moments"].append(self.lanczos_center + self.lanczos_scale * moment)
                 self._maybe_clear_gpu_cache(index)
@@ -726,9 +737,11 @@ class CFMKCT:
                         # Project against all generated Krylov vectors in one
                         # BLAS-backed operation at the requested step interval.
                         active_basis = basis[:index + 1]
-                        residual -= (
-                            active_basis.conj() @ residual
-                        ) @ active_basis
+                        projection = active_basis.conj() @ residual
+                        residual -= projection @ active_basis
+                        del projection
+                        del active_basis
+                        self._clear_gpu_reorthogonalization_temporaries()
                     beta = self._to_float(xp.linalg.norm(residual))  # coupling strength β_n = ||r_n||
                     moments.append(self.lanczos_center + self.lanczos_scale * moment)
                     self._maybe_clear_gpu_cache(index)
