@@ -815,6 +815,10 @@ def _run_variant(
             elph_vmc_compute_exact_diagnostics=args.compute_exact_diagnostics,
             elph_vmc_export_frame_policy=args.export_frame_policy,
             reorthogonalize=args.mkct_reorthogonalize,
+            reorthogonalization_chunk_size=args.mkct_reorthogonalization_chunk_size,
+            reorthogonalization_memory_fraction=(
+                args.mkct_reorthogonalization_memory_fraction
+            ),
             return_info=True,
         )
         artifact_variant = info["elph_nqs_artifact_variant"]
@@ -832,6 +836,10 @@ def _run_variant(
             elph_nqs_artifact_variant=artifact_variant,
             cutoff_tolerance=args.cutoff_tolerance,
             reorthogonalize=args.mkct_reorthogonalize,
+            reorthogonalization_chunk_size=args.mkct_reorthogonalization_chunk_size,
+            reorthogonalization_memory_fraction=(
+                args.mkct_reorthogonalization_memory_fraction
+            ),
             return_info=True,
         )
         export_summary.update(info)
@@ -922,6 +930,14 @@ def _run_variant(
         "dimension": export_summary.get("dimension"),
         "N_cutoff": info.get("N_cutoff"),
         "mkct_reorthogonalize": info.get("reorthogonalize", args.mkct_reorthogonalize),
+        "mkct_reorthogonalization_chunk_size": info.get(
+            "reorthogonalization_chunk_size",
+            args.mkct_reorthogonalization_chunk_size,
+        ),
+        "mkct_reorthogonalization_memory_fraction": info.get(
+            "reorthogonalization_memory_fraction",
+            args.mkct_reorthogonalization_memory_fraction,
+        ),
         "cfmkct_recurrences_used": info.get("N_cutoff"),
         "cfmkct_reoccurence_used": info.get("N_cutoff"),
         "cfmkct_history_csv": str(cfmkct_history_csv),
@@ -989,6 +1005,14 @@ def _run_variant(
                 "reorthogonalize": info.get(
                     "reorthogonalize", args.mkct_reorthogonalize
                 ),
+                "reorthogonalization_chunk_size": info.get(
+                    "reorthogonalization_chunk_size",
+                    args.mkct_reorthogonalization_chunk_size,
+                ),
+                "reorthogonalization_memory_fraction": info.get(
+                    "reorthogonalization_memory_fraction",
+                    args.mkct_reorthogonalization_memory_fraction,
+                ),
                 "cutoff_tolerance": info.get("cutoff_tolerance"),
                 "history": cfmkct_history,
                 "history_csv": str(cfmkct_history_csv),
@@ -1042,6 +1066,10 @@ def _run_cached_h2_qubit_variant(
         elph_nqs_artifact_variant=artifact_variant,
         cutoff_tolerance=args.cutoff_tolerance,
         reorthogonalize=args.mkct_reorthogonalize,
+        reorthogonalization_chunk_size=args.mkct_reorthogonalization_chunk_size,
+        reorthogonalization_memory_fraction=(
+            args.mkct_reorthogonalization_memory_fraction
+        ),
         return_info=True,
     )
     export_summary.update(info)
@@ -1093,6 +1121,14 @@ def _run_cached_h2_qubit_variant(
         "dimension": export_summary.get("dimension"),
         "N_cutoff": info.get("N_cutoff"),
         "mkct_reorthogonalize": info.get("reorthogonalize", args.mkct_reorthogonalize),
+        "mkct_reorthogonalization_chunk_size": info.get(
+            "reorthogonalization_chunk_size",
+            args.mkct_reorthogonalization_chunk_size,
+        ),
+        "mkct_reorthogonalization_memory_fraction": info.get(
+            "reorthogonalization_memory_fraction",
+            args.mkct_reorthogonalization_memory_fraction,
+        ),
         "cfmkct_recurrences_used": info.get("N_cutoff"),
         "cfmkct_reoccurence_used": info.get("N_cutoff"),
         "cfmkct_history_csv": str(cfmkct_history_csv),
@@ -1151,6 +1187,14 @@ def _run_cached_h2_qubit_variant(
                 "reoccurence_used": info.get("N_cutoff"),
                 "reorthogonalize": info.get(
                     "reorthogonalize", args.mkct_reorthogonalize
+                ),
+                "reorthogonalization_chunk_size": info.get(
+                    "reorthogonalization_chunk_size",
+                    args.mkct_reorthogonalization_chunk_size,
+                ),
+                "reorthogonalization_memory_fraction": info.get(
+                    "reorthogonalization_memory_fraction",
+                    args.mkct_reorthogonalization_memory_fraction,
                 ),
                 "cutoff_tolerance": info.get("cutoff_tolerance"),
                 "history": cfmkct_history,
@@ -1492,6 +1536,24 @@ def main(argv=None):
         ),
     )
     parser.add_argument(
+        "--mkct-reorthogonalization-chunk-size",
+        type=int,
+        default=64,
+        help=(
+            "Maximum number of Krylov vectors per CF-MKCT full-"
+            "reorthogonalization projection chunk."
+        ),
+    )
+    parser.add_argument(
+        "--mkct-reorthogonalization-memory-fraction",
+        type=float,
+        default=0.20,
+        help=(
+            "Maximum fraction of currently free GPU memory used for one "
+            "CF-MKCT reorthogonalization projection chunk."
+        ),
+    )
+    parser.add_argument(
         "--cutoff-tolerance",
         type=float,
         default=1e-3,
@@ -1499,7 +1561,17 @@ def main(argv=None):
     )
     parser.add_argument("--xlim", type=float, default=50.0)
     parser.add_argument("--n-points", type=int, default=1000)
-    parser.add_argument("--reuse-existing", action="store_true")
+    parser.add_argument(
+        "--reuse-existing",
+        "--reuse-existing-models",
+        "--no-force-retrain",
+        action="store_true",
+        dest="reuse_existing",
+        help=(
+            "Reuse matching SVD and ELPH-NQS artifacts when available; "
+            "train/export only missing artifacts."
+        ),
+    )
     parser.add_argument("--keep-going", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--h2-cached-qphonon-fallback", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--no-plot", action="store_true")

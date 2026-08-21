@@ -52,6 +52,18 @@ def parse_args() -> argparse.Namespace:
         default=1,
         help="Lanczos steps per full CF-MKCT reorthogonalization.",
     )
+    parser.add_argument(
+        "--mkct-reorthogonalization-chunk-size",
+        type=int,
+        default=64,
+        help="Maximum Krylov vectors per CF-MKCT reorthogonalization chunk.",
+    )
+    parser.add_argument(
+        "--mkct-reorthogonalization-memory-fraction",
+        type=float,
+        default=0.20,
+        help="Maximum fraction of free GPU memory for one CF-MKCT projection chunk.",
+    )
     parser.add_argument("--phonon-cutoffs", default="1")
     parser.add_argument(
         "--elph-coupling-model",
@@ -81,7 +93,17 @@ def parse_args() -> argparse.Namespace:
         default="final",
         help="Choose which optimized ELPH VMC frame is exported for spectra.",
     )
-    parser.add_argument("--reuse-existing", action="store_true")
+    parser.add_argument(
+        "--reuse-existing",
+        "--reuse-existing-models",
+        "--no-force-retrain",
+        action="store_true",
+        dest="reuse_existing",
+        help=(
+            "Reuse matching SVD and ELPH-NQS artifacts when available; "
+            "train/export only missing artifacts."
+        ),
+    )
     parser.add_argument("--keep-going", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--no-plot", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
@@ -130,6 +152,10 @@ def command_for(
         str(args.cutoff_tolerance),
         "--mkct-reorthogonalize",
         str(args.mkct_reorthogonalize),
+        "--mkct-reorthogonalization-chunk-size",
+        str(args.mkct_reorthogonalization_chunk_size),
+        "--mkct-reorthogonalization-memory-fraction",
+        str(args.mkct_reorthogonalization_memory_fraction),
         "--phonon-cutoffs",
         args.phonon_cutoffs,
         "--elph-coupling-model",

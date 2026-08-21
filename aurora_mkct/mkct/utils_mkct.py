@@ -1126,6 +1126,8 @@ def cfmkct_autocutoff(
     mkct_backend: str = "cupy",
     clear_gpu_cache_interval: int = 0,
     reorthogonalize: int = 1,
+    reorthogonalization_chunk_size: int = 64,
+    reorthogonalization_memory_fraction: float = 0.20,
     return_timing: bool = False,
     progress_interval: int = 100,
 ):
@@ -1173,6 +1175,8 @@ def cfmkct_autocutoff(
         backend=mkct_backend,
         clear_gpu_cache_interval=clear_gpu_cache_interval,
         reorthogonalize=reorthogonalize,
+        reorthogonalization_chunk_size=reorthogonalization_chunk_size,
+        reorthogonalization_memory_fraction=reorthogonalization_memory_fraction,
     )
     incremental_scan = model._supports_incremental_jacobi()
     if incremental_scan:
@@ -1283,6 +1287,8 @@ def MKCT_AS(
     mkct_backend: str = "cupy",
     clear_gpu_cache_interval: int = 0,
     reorthogonalize: int = 1,
+    reorthogonalization_chunk_size: int = 64,
+    reorthogonalization_memory_fraction: float = 0.20,
 ):
     """Compute a normalized frequency-domain MKCT absorption spectrum.
 
@@ -1323,6 +1329,10 @@ def MKCT_AS(
             sparse ground-state solves and CF-MKCT sparse matvec recurrences.
         reorthogonalize: Lanczos steps per full reorthogonalization. ``1`` is
             strict full reorthogonalization.
+        reorthogonalization_chunk_size: Maximum number of Krylov vectors per
+            full-reorthogonalization projection chunk.
+        reorthogonalization_memory_fraction: Maximum fraction of currently free
+            GPU memory used to choose a projection chunk.
 
     Returns:
         The excitation-energy grid in eV and peak-normalized isotropic spectrum.
@@ -1388,6 +1398,8 @@ def MKCT_AS(
             mkct_backend=mkct_backend,
             clear_gpu_cache_interval=clear_gpu_cache_interval,
             reorthogonalize=reorthogonalize,
+            reorthogonalization_chunk_size=reorthogonalization_chunk_size,
+            reorthogonalization_memory_fraction=reorthogonalization_memory_fraction,
             return_timing=True,
         )
         print(f"CF-MKCT selected N_cutoff = {N_cutoff}")
@@ -1404,6 +1416,8 @@ def MKCT_AS(
             backend=mkct_backend,
             clear_gpu_cache_interval=clear_gpu_cache_interval,
             reorthogonalize=reorthogonalize,
+            reorthogonalization_chunk_size=reorthogonalization_chunk_size,
+            reorthogonalization_memory_fraction=reorthogonalization_memory_fraction,
         )
         selected_started = time.perf_counter()
         result, intensity = _normalized_spectrum(
@@ -1484,6 +1498,10 @@ def MKCT_AS(
             "mkct_backend": mkct_backend,
             "mkct_actual_backend": mkct_actual_backend,
             "reorthogonalize": int(reorthogonalize),
+            "reorthogonalization_chunk_size": int(reorthogonalization_chunk_size),
+            "reorthogonalization_memory_fraction": float(
+                reorthogonalization_memory_fraction
+            ),
             "pre_mkct_cache_clear": pre_mkct_cache_clear,
             "post_mkct_cache_clear": post_mkct_cache_clear,
             "workflow": _mkct_workflow_tag(use_nqs, electron_phonon_coupling),
@@ -1567,6 +1585,8 @@ def MKCT_NQS_ELPH_AS(
     moment_alpha_basis: str = "raw",
     lanczos_scaling: bool = False,
     reorthogonalize: int = 1,
+    reorthogonalization_chunk_size: int = 64,
+    reorthogonalization_memory_fraction: float = 0.20,
 ):
     """Run MKCT with an exported electron-phonon NQS ground state.
 
@@ -1768,6 +1788,10 @@ def MKCT_NQS_ELPH_AS(
             "moment_alpha_basis": moment_alpha_basis,
             "lanczos_scaling": bool(lanczos_scaling),
             "reorthogonalize": int(reorthogonalize),
+            "reorthogonalization_chunk_size": int(reorthogonalization_chunk_size),
+            "reorthogonalization_memory_fraction": float(
+                reorthogonalization_memory_fraction
+            ),
             "lanczos_center": np.nan,
             "lanczos_scale": np.nan,
             "workflow": "mkct_NQS_elph",
@@ -1813,6 +1837,8 @@ def MKCT_NQS_ELPH_AS(
         moment_alpha_basis=moment_alpha_basis,
         lanczos_scaling=lanczos_scaling,
         reorthogonalize=reorthogonalize,
+        reorthogonalization_chunk_size=reorthogonalization_chunk_size,
+        reorthogonalization_memory_fraction=reorthogonalization_memory_fraction,
     )
     if return_info:
         result[2]["elph_nqs_artifact_variant"] = artifact_variant
