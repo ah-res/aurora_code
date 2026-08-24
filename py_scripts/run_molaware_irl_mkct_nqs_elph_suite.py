@@ -21,7 +21,7 @@ DEFAULT_DATA_NAMES = (
 )
 
 AROMATIC_DATA_NAMES = (
-    "C6H6_sto3g_6_6_pyscf",
+    #"C6H6_sto3g_6_6_pyscf",
     "C10H8_sto3g_10_10_pyscf",
 )
 
@@ -45,13 +45,7 @@ def parse_args() -> argparse.Namespace:
         help="Short prefix for generated VMC artifact labels.",
     )
     parser.add_argument("--train-epochs", type=int, default=3000)
-    parser.add_argument("--cutoff-tolerance", type=float, default=1e-6)
-    parser.add_argument(
-        "--aromatic-cutoff-tolerance",
-        type=float,
-        default=1e-3,
-        help="CF-MKCT convergence tolerance for C6H6/C10H8 aromatic runs.",
-    )
+    parser.add_argument("--cutoff-tolerance", type=float, default=1e-3)
     parser.add_argument(
         "--mkct-reorthogonalize",
         type=int,
@@ -61,8 +55,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--mkct-reorthogonalization-chunk-size",
         type=int,
-        default=0,
-        help="Maximum Krylov vectors per CF-MKCT reorthogonalization chunk; 0 disables chunking.",
+        default=512,
+        help="Maximum Krylov vectors per CF-MKCT reorthogonalization chunk.",
     )
     parser.add_argument(
         "--mkct-reorthogonalization-memory-fraction",
@@ -121,7 +115,6 @@ def command_for(
     data_names: tuple[str, ...],
     *,
     hr_relative_cutoff: float,
-    cutoff_tolerance: float,
     result_suffix: str,
     artifact_suffix: str,
 ) -> list[str]:
@@ -156,7 +149,7 @@ def command_for(
         "--train-epochs",
         str(args.train_epochs),
         "--cutoff-tolerance",
-        str(cutoff_tolerance),
+        str(args.cutoff_tolerance),
         "--mkct-reorthogonalize",
         str(args.mkct_reorthogonalize),
         "--mkct-reorthogonalization-chunk-size",
@@ -213,17 +206,15 @@ def main() -> None:
         #    args,
         #    DEFAULT_DATA_NAMES,
         #    hr_relative_cutoff=args.hr_relative_cutoff,
-        #    cutoff_tolerance=args.cutoff_tolerance,
         #    result_suffix="hr_0p01",
         #    artifact_suffix="001",
         #),
         command_for(
             args,
             AROMATIC_DATA_NAMES,
-            hr_relative_cutoff=args.aromatic_hr_relative_cutoff,
-            cutoff_tolerance=args.aromatic_cutoff_tolerance,
-            result_suffix="hr_0p10_aromatic",
-            artifact_suffix="010",
+            hr_relative_cutoff=0.2,
+            result_suffix="hr_0p20_aromatic",
+            artifact_suffix="020",
         ),
     ]
     print("Commands:")
