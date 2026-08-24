@@ -47,6 +47,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--train-epochs", type=int, default=3000)
     parser.add_argument("--cutoff-tolerance", type=float, default=1e-6)
     parser.add_argument(
+        "--aromatic-cutoff-tolerance",
+        type=float,
+        default=1e-3,
+        help="CF-MKCT convergence tolerance for C6H6/C10H8 aromatic runs.",
+    )
+    parser.add_argument(
         "--mkct-reorthogonalize",
         type=int,
         default=1,
@@ -55,8 +61,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--mkct-reorthogonalization-chunk-size",
         type=int,
-        default=64,
-        help="Maximum Krylov vectors per CF-MKCT reorthogonalization chunk.",
+        default=0,
+        help="Maximum Krylov vectors per CF-MKCT reorthogonalization chunk; 0 disables chunking.",
     )
     parser.add_argument(
         "--mkct-reorthogonalization-memory-fraction",
@@ -115,6 +121,7 @@ def command_for(
     data_names: tuple[str, ...],
     *,
     hr_relative_cutoff: float,
+    cutoff_tolerance: float,
     result_suffix: str,
     artifact_suffix: str,
 ) -> list[str]:
@@ -149,7 +156,7 @@ def command_for(
         "--train-epochs",
         str(args.train_epochs),
         "--cutoff-tolerance",
-        str(args.cutoff_tolerance),
+        str(cutoff_tolerance),
         "--mkct-reorthogonalize",
         str(args.mkct_reorthogonalize),
         "--mkct-reorthogonalization-chunk-size",
@@ -206,6 +213,7 @@ def main() -> None:
         #    args,
         #    DEFAULT_DATA_NAMES,
         #    hr_relative_cutoff=args.hr_relative_cutoff,
+        #    cutoff_tolerance=args.cutoff_tolerance,
         #    result_suffix="hr_0p01",
         #    artifact_suffix="001",
         #),
@@ -213,6 +221,7 @@ def main() -> None:
             args,
             AROMATIC_DATA_NAMES,
             hr_relative_cutoff=args.aromatic_hr_relative_cutoff,
+            cutoff_tolerance=args.aromatic_cutoff_tolerance,
             result_suffix="hr_0p10_aromatic",
             artifact_suffix="010",
         ),

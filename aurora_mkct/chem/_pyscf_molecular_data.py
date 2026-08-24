@@ -69,7 +69,7 @@ class PyscfMolecularData(MolecularData):
 
     @property
     def two_body_integrals(self):
-        """A 4-dimension array for electron repulsion integrals in the MO
+        r"""A 4-dimension array for electron repulsion integrals in the MO
         representation.  The integrals are computed as
         h[p,q,r,s]=\int \phi_p(x)* \phi_q(y)* V_{elec-elec} \phi_r(y) \phi_s(x) dxdy
         """
