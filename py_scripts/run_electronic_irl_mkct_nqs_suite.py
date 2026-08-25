@@ -406,7 +406,7 @@ def run_matrix_free_spectrum(
         use_amp_spin_sym=True,
         use_phase_spin_sym=True,
         aggregate_phase=True,
-        chunk_size=4096,
+        chunk_size=8192,
         matrix_free_device=matrix_free_device,
         psi_batch_size=50000,
         checkpoint_name=checkpoint_name,
