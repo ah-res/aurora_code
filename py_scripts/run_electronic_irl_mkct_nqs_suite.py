@@ -390,7 +390,8 @@ def run_matrix_free_spectrum(
     matrix_free_device = "cupy" if args.mkct_backend == "cupy" else args.mkct_backend
     hamiltonian, dipoles, psi, nqs_energy = build_matrix_free_nqs_mkct_data(
         str(molecule_dir),
-        exp_name=str(Path("data") / data_name),
+        # Hybrid-IRL checkpoints are saved in the per-run result directory.
+        exp_name=str(run_dir),
         lr=args.lr,
         lr_lut=args.lr_lut,
         n_samps=args.n_samps,
