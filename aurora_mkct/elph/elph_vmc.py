@@ -1673,11 +1673,9 @@ def _run_hybrid_irl(
         if next_samples == int(opt.n_samples):
             return states, counts, probs, log_psi
 
-        # Keep the completed low-unique sample if the bounded retry exceeds
-        # max_batch_size; do not keep bisecting inside one epoch.
-        log_psi = log_psi.detach()
+        # Keep this completed low-unique sample as a differentiable fallback
+        # if the bounded retry exceeds max_batch_size.
         retry_state = states, counts, probs, log_psi
-        del states, counts, probs, log_psi
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
         opt.n_samples = next_samples
