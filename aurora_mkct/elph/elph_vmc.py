@@ -1556,9 +1556,13 @@ def _run_hybrid_irl(
     track_best_local_energy=False,
     track_best_exact_energy=False,
     best_energy_window_steps=None,
+    sample_adaptation_mode="legacy",
 ):
     """Run VMC steps with periodic sampled Krylov/Ritz distillation."""
     del lr
+    sample_adaptation_mode = str(sample_adaptation_mode)
+    if sample_adaptation_mode not in {"legacy", "stable"}:
+        raise ValueError("sample_adaptation_mode must be 'legacy' or 'stable'.")
     total_epochs = int(n_epochs)
     if best_energy_window_steps is None:
         best_energy_start_step = opt.n_steps + 1
@@ -1597,7 +1601,7 @@ def _run_hybrid_irl(
     steps_at_last_log = opt.n_steps
     started = time.perf_counter()
 
-    def sample_with_adaptation(last_action=0):
+    def sample_with_adaptation_legacy(last_action=0):
         action = 0
         try:
             sampled = wavefunction.sample(
@@ -1635,8 +1639,74 @@ def _run_hybrid_irl(
                 del states, counts, probs, log_psi
                 if torch.cuda.is_available():
                     torch.cuda.empty_cache()
-            return sample_with_adaptation(action)
+            return sample_with_adaptation_legacy(action)
         return states, counts, probs, log_psi
+
+    def sample_with_adaptation_stable():
+        lower_bound, upper_bound = None, None
+        last_completed = None
+        last_error = None
+
+        while True:
+            try:
+                sampled = wavefunction.sample(
+                    opt.n_samples,
+                    max_batch_size=opt.n_unq_samples_max,
+                )
+                states, counts, probs, log_psi = sampled
+                n_unique, completed = len(states), True
+                last_completed = states, counts, probs, log_psi
+            except MaxBatchSizeExceededError as exc:
+                states = counts = probs = log_psi = None
+                n_unique, completed = opt.n_unq_samples_max + 1, False
+                last_error = exc
+
+            if completed and opt.n_unq_samples_min <= n_unique <= opt.n_unq_samples_max:
+                return states, counts, probs, log_psi
+
+            current = int(opt.n_samples)
+            if n_unique < opt.n_unq_samples_min:
+                lower_bound = current
+                if upper_bound is None:
+                    next_samples = min(current * 2, opt.n_samples_max)
+                else:
+                    next_samples = min((current + upper_bound) // 2, opt.n_samples_max)
+                direction = "increasing"
+            else:
+                upper_bound = current
+                if lower_bound is None:
+                    next_samples = max((current + 1) // 2, 1)
+                else:
+                    next_samples = max((lower_bound + current) // 2, 1)
+                direction = "decreasing"
+
+            next_samples = int(next_samples)
+            if next_samples == current:
+                if completed:
+                    return states, counts, probs, log_psi
+                if last_completed is not None:
+                    return last_completed
+                raise last_error
+
+            if completed:
+                # Stable mode retries with bounded sample counts to avoid
+                # decade-step oscillations around max_batch_size.
+                log_psi = log_psi.detach()
+                del states, counts, probs, log_psi
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+
+            opt.n_samples = next_samples
+            print(
+                f"\t...{n_unique} unique samples generated --> {direction} "
+                f"batch size to {opt.n_samples} samples at epoch {opt.n_epochs}.",
+                flush=True,
+            )
+
+    def sample_with_adaptation(last_action=0):
+        if sample_adaptation_mode == "stable":
+            return sample_with_adaptation_stable()
+        return sample_with_adaptation_legacy(last_action)
 
     for _ in range(total_epochs):
         step_started = time.perf_counter()

@@ -109,6 +109,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--irl-distill-lr", type=float, default=5e-4)
     parser.add_argument("--irl-distill-grad-clip", type=float, default=10.0)
     parser.add_argument(
+        "--sample-adaptation-mode",
+        choices=("legacy", "stable"),
+        default="legacy",
+        help=(
+            "Sampler batch-size adaptation policy. legacy preserves the current "
+            "x10 and /10 retries; stable uses bounded retries to avoid oscillation."
+        ),
+    )
+    parser.add_argument(
         "--large-sector-mode",
         choices=("full", "matrix-free", "auto"),
         default="full",
@@ -223,6 +232,7 @@ def resolve_molecule_aware_args(
         "lr_lut": resolved.lr_lut,
         "large_sector_mode": resolved.large_sector_mode,
         "full_export_sector_dim_max": int(resolved.full_export_sector_dim_max),
+        "sample_adaptation_mode": resolved.sample_adaptation_mode,
     }
     return resolved, record
 

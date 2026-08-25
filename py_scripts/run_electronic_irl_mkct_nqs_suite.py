@@ -129,6 +129,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--irl-distill-lr", type=float, default=5e-4)
     parser.add_argument("--irl-distill-grad-clip", type=float, default=10.0)
     parser.add_argument(
+        "--sample-adaptation-mode",
+        choices=("legacy", "stable"),
+        default="legacy",
+        help=(
+            "Sampler batch-size adaptation policy. legacy preserves the current "
+            "x10 and /10 retries; stable uses bounded retries to avoid oscillation."
+        ),
+    )
+    parser.add_argument(
         "--large-sector-mode",
         choices=("auto", "full", "matrix-free"),
         default="full",
@@ -301,6 +310,7 @@ def build_optimizer(data_name: str, args: argparse.Namespace, device: str, run_d
         n_samples_max=args.n_samps_max,
         n_unq_samples_min=args.n_unq_samps_min,
         n_unq_samples_max=args.n_unq_samps_max,
+        sample_adaptation_mode=args.sample_adaptation_mode,
         log_exact_energy=False,
         verbose=False,
     )
@@ -504,6 +514,7 @@ def run_one(spec: MoleculeSpec, args: argparse.Namespace, variant: str, device: 
         use_matrix_free = resolve_large_sector_mode(args, hilbert_size)
     row["large_sector_mode"] = args.large_sector_mode
     row["full_export_sector_dim_max"] = int(args.full_export_sector_dim_max)
+    row["sample_adaptation_mode"] = args.sample_adaptation_mode
     if hilbert_size is not None:
         row["sector_dimension"] = int(hilbert_size)
 
@@ -565,6 +576,7 @@ def run_one(spec: MoleculeSpec, args: argparse.Namespace, variant: str, device: 
             args.irl_distill_grad_clip,
             track_best_local_energy=True,
             track_best_exact_energy=False,
+            sample_adaptation_mode=args.sample_adaptation_mode,
         )
         best_state = getattr(opt, "best_exact_energy_state_dict", None)
         if best_state is None:
