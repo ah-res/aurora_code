@@ -282,6 +282,7 @@ def build_matrix_free_nqs_mkct_data(
     chunk_size=4096,
     matrix_free_device="cpu",
     psi_batch_size=50000,
+    checkpoint_name=None,
     seed=-1,
     verbose=False,
 ):
@@ -421,7 +422,9 @@ def build_matrix_free_nqs_mkct_data(
         f"{basis_tag(molecule.basis)}_"
         f"{active_space_tag(molecule.active_electrons_setting, molecule.active_orbitals_setting)}"
     )
-    opt.checkpoint_name = nqs_tagged_stem(f"energy_optimizer_{run_name}")
+    if checkpoint_name is None:
+        checkpoint_name = nqs_tagged_stem(f"energy_optimizer_{run_name}")
+    opt.checkpoint_name = checkpoint_name
     print("\n----------Loading previous optimizer----------\n", flush=True)
     started = time.perf_counter()
     checkpoint_path = Path(exp_name) / f"{opt.checkpoint_name}.pth"

@@ -1433,18 +1433,33 @@ def _sampled_hybrid_irl_target(
     n_samples,
     krylov_dim,
     overlap_eps,
+    opt=None,
 ):
     """Build the lowest sampled Ritz target used by the hybrid IRL correction."""
     states, counts, _, log_psi = wavefunction.sample(int(n_samples))
     device = wavefunction.device
     weights = counts.to(dtype=torch.float64, device=device)
     weights = weights / weights.sum().clamp_min(torch.finfo(weights.dtype).tiny)
-    restricted_idxs = wavefunction.hilbert.state2idx(states, use_restricted_idxs=True)
-    restricted_idxs = np.ravel(wavefunction.hilbert.to_idx_array(restricted_idxs))
 
     log_psi = log_psi.detach()
     psi = torch.exp(torch.complex(log_psi[:, 0], log_psi[:, 1]))
-    sampled_h = ham_sp[restricted_idxs, :][:, restricted_idxs]
+    if ham_sp is None:
+        if opt is None:
+            raise RuntimeError("dynamic hybrid IRL target requires an optimizer.")
+        # Large electronic sectors cannot materialize ham_sp; cache only the
+        # sampled rows needed for this Ritz target.
+        state_idxs = wavefunction.hilbert.state2idx(states, use_restricted_idxs=False)
+        state_idxs = np.ravel(wavefunction.hilbert.to_idx_array(state_idxs))
+        opt.pauli_hamiltonian.update_H(
+            state_idxs,
+            check_unseen=True,
+            assume_unique=True,
+        )
+        sampled_h = opt.pauli_hamiltonian.get_H(state_idxs)
+    else:
+        restricted_idxs = wavefunction.hilbert.state2idx(states, use_restricted_idxs=True)
+        restricted_idxs = np.ravel(wavefunction.hilbert.to_idx_array(restricted_idxs))
+        sampled_h = ham_sp[restricted_idxs, :][:, restricted_idxs]
     h_psi = sampled_h @ psi.detach().cpu().numpy().astype(np.complex128)
     denominator = psi.detach().cpu().numpy().astype(np.complex128)
     denominator = np.where(np.abs(denominator) > 1e-300, denominator, 1e-300)
@@ -1670,6 +1685,7 @@ def _run_hybrid_irl(
                     opt.n_samples,
                     int(krylov_dim),
                     float(krylov_overlap_eps),
+                    opt=opt,
                 )
                 distill_loss = _distill_hybrid_irl_target(
                     wavefunction,

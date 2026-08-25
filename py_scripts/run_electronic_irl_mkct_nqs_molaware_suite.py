@@ -108,6 +108,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--irl-distill-steps", type=int, default=30)
     parser.add_argument("--irl-distill-lr", type=float, default=5e-4)
     parser.add_argument("--irl-distill-grad-clip", type=float, default=10.0)
+    parser.add_argument(
+        "--large-sector-mode",
+        choices=("full", "matrix-free", "auto"),
+        default="full",
+        help=(
+            "How to handle sectors too large for full NQS artifact export. "
+            "full keeps the original full ham_sp export; matrix-free uses "
+            "sampled dynamic IRL targets and matrix-free CF-MKCT; auto switches "
+            "according to --full-export-sector-dim-max."
+        ),
+    )
+    parser.add_argument(
+        "--full-export-sector-dim-max",
+        type=int,
+        default=base.FULL_EXPORT_SECTOR_DIM_MAX,
+        help="Largest sector dimension allowed to use full export when --large-sector-mode auto.",
+    )
     parser.add_argument("--artifact-variant", default=None)
     parser.add_argument("--reuse-existing", action="store_true")
     parser.add_argument(
@@ -204,6 +221,8 @@ def resolve_molecule_aware_args(
         "n_unq_samps_max": resolved.n_unq_samps_max,
         "output_freq": resolved.output_freq,
         "lr_lut": resolved.lr_lut,
+        "large_sector_mode": resolved.large_sector_mode,
+        "full_export_sector_dim_max": int(resolved.full_export_sector_dim_max),
     }
     return resolved, record
 

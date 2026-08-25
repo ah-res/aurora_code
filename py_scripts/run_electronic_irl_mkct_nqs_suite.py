@@ -45,7 +45,9 @@ from aurora_mkct.filenames import (
     molecule_basis_name,
     nqs_artifact_name,
 )
-from aurora_mkct.mkct.utils_mkct import MKCT_AS
+from aurora_mkct.mkct.mkctpy import CFMKCT
+from aurora_mkct.mkct.nqs_operator import build_matrix_free_nqs_mkct_data
+from aurora_mkct.mkct.utils_mkct import HARTREE_TO_EV, MKCT_AS, cfmkct_autocutoff
 from aurora_mkct.nqs.network.network.activations import SoftmaxLogProbAmps
 from aurora_mkct.nqs.network.network.base import InputEncoding, NadeMasking
 from aurora_mkct.nqs.network.wavefunction import NAQSComplex_NADE_orbitals
@@ -73,6 +75,7 @@ DEFAULT_SPECS = (
     MoleculeSpec("H2O", 8, 6),
     MoleculeSpec("C2", 8, 8),
 )
+FULL_EXPORT_SECTOR_DIM_MAX = 100000
 
 
 def parse_args() -> argparse.Namespace:
@@ -125,6 +128,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--irl-distill-steps", type=int, default=30)
     parser.add_argument("--irl-distill-lr", type=float, default=5e-4)
     parser.add_argument("--irl-distill-grad-clip", type=float, default=10.0)
+    parser.add_argument(
+        "--large-sector-mode",
+        choices=("auto", "full", "matrix-free"),
+        default="full",
+        help=(
+            "How to handle electronic sectors too large for full NQS artifact "
+            "export. full keeps the original full ham_sp export; auto uses "
+            "--full-export-sector-dim-max; matrix-free uses sampled dynamic IRL "
+            "targets and matrix-free CF-MKCT."
+        ),
+    )
+    parser.add_argument(
+        "--full-export-sector-dim-max",
+        type=int,
+        default=FULL_EXPORT_SECTOR_DIM_MAX,
+        help="Largest sector dimension allowed to use full NQS artifact export in auto mode.",
+    )
     parser.add_argument("--artifact-variant", default=None)
     parser.add_argument("--reuse-existing", action="store_true")
     parser.add_argument("--keep-going", action=argparse.BooleanOptionalAction, default=True)
@@ -349,6 +369,94 @@ def export_nqs_artifacts(
     return ham_sp, states, psi, float(np.real(e_gs))
 
 
+def run_matrix_free_spectrum(
+    data_name: str,
+    args: argparse.Namespace,
+    variant: str,
+    run_dir: Path,
+    checkpoint_name: str | None = None,
+) -> tuple[np.ndarray, np.ndarray, dict]:
+    molecule_dir = Path(args.path_root) / data_name
+    matrix_free_device = "cupy" if args.mkct_backend == "cupy" else args.mkct_backend
+    hamiltonian, dipoles, psi, nqs_energy = build_matrix_free_nqs_mkct_data(
+        str(molecule_dir),
+        exp_name=str(Path("data") / data_name),
+        lr=args.lr,
+        lr_lut=args.lr_lut,
+        n_samps=args.n_samps,
+        n_samps_max=args.n_samps_max,
+        n_unq_samps_min=args.n_unq_samps_min,
+        n_unq_samps_max=args.n_unq_samps_max,
+        n_hid=args.n_hid,
+        n_layer=args.n_layer,
+        n_hid_phase=args.n_hid_phase,
+        n_layer_phase=args.n_layer_phase,
+        comb_amp_phase=True,
+        use_amp_spin_sym=True,
+        use_phase_spin_sym=True,
+        aggregate_phase=True,
+        chunk_size=4096,
+        matrix_free_device=matrix_free_device,
+        psi_batch_size=50000,
+        checkpoint_name=checkpoint_name,
+        seed=args.seed,
+    )
+    energy = np.linspace(0.0, float(args.xlim), int(args.n_points))
+    omega_grid = energy / HARTREE_TO_EV
+    broadening = float(args.broadening_ev) / HARTREE_TO_EV
+    if args.n_cutoff is not None:
+        mkct = CFMKCT(
+            H=hamiltonian,
+            dip_sp_XYZ=dipoles,
+            N_cutoff=int(args.n_cutoff),
+            psi0=psi,
+            E0=nqs_energy,
+            backend=args.mkct_backend,
+            reorthogonalization_chunk_size=args.mkct_reorthogonalization_chunk_size,
+            reorthogonalization_memory_fraction=args.mkct_reorthogonalization_memory_fraction,
+        )
+        result = mkct.spectrum(omega_grid, broadening=broadening)
+        raw = np.asarray(result["isotropic"], dtype=float)
+        max_intensity = np.max(raw)
+        if not np.isfinite(max_intensity) or max_intensity <= mkct.norm_tol:
+            raise ValueError("matrix-free spectrum has no finite positive intensity.")
+        intensity = raw / max_intensity
+        history = [{"N_cutoff": int(args.n_cutoff), "error": np.nan}]
+    else:
+        n_cutoff, mkct, result, intensity, history = cfmkct_autocutoff(
+            hamiltonian,
+            dipoles,
+            psi,
+            nqs_energy,
+            omega_grid,
+            broadening,
+            tolerance=float(args.cutoff_tolerance),
+            max_cutoff=args.max_cutoff,
+            mkct_backend=args.mkct_backend,
+            reorthogonalization_chunk_size=args.mkct_reorthogonalization_chunk_size,
+            reorthogonalization_memory_fraction=args.mkct_reorthogonalization_memory_fraction,
+        )
+    info = {
+        "artifact_variant": variant,
+        "matrix_free": True,
+        "nqs_energy": float(nqs_energy),
+        "N_cutoff": int(n_cutoff),
+        "lanczos_center": float(mkct.lanczos_center),
+        "lanczos_scale": float(mkct.lanczos_scale),
+        "mkct_actual_backend": getattr(mkct, "actual_backend", "scipy"),
+        "history": history,
+    }
+    return energy, np.asarray(intensity, dtype=float), info
+
+
+def resolve_large_sector_mode(args: argparse.Namespace, sector_dimension: int) -> bool:
+    if args.large_sector_mode == "full":
+        return False
+    if args.large_sector_mode == "matrix-free":
+        return True
+    return int(sector_dimension) > int(args.full_export_sector_dim_max)
+
+
 def write_spectrum_csv(path: Path, energy, intensity) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="") as handle:
@@ -388,13 +496,28 @@ def run_one(spec: MoleculeSpec, args: argparse.Namespace, variant: str, device: 
         row["seconds"] = 0.0
         return row
 
-    if args.reuse_existing and nqs_artifacts_ready(dataset_dir, data_name, variant):
+    use_matrix_free = hilbert_size = None
+    metadata_path = dataset_dir / f"{data_name}_active_space.json"
+    if metadata_path.is_file():
+        with metadata_path.open() as handle:
+            hilbert_size = int(json.load(handle)["sector_dimension"])
+        use_matrix_free = resolve_large_sector_mode(args, hilbert_size)
+    row["large_sector_mode"] = args.large_sector_mode
+    row["full_export_sector_dim_max"] = int(args.full_export_sector_dim_max)
+    if hilbert_size is not None:
+        row["sector_dimension"] = int(hilbert_size)
+
+    if (not use_matrix_free) and args.reuse_existing and nqs_artifacts_ready(dataset_dir, data_name, variant):
         row["training_status"] = "reused_existing_artifacts"
     else:
         set_global_seed(args.seed)
         molecule, qubit_dipoles, hilbert, wavefunction, opt = build_optimizer(
             data_name, args, device, run_dir
         )
+        if hilbert_size is None:
+            hilbert_size = int(hilbert.size)
+            use_matrix_free = resolve_large_sector_mode(args, hilbert_size)
+            row["sector_dimension"] = int(hilbert_size)
         wavefunction.train_model()
         if args.pretrain_epochs > 0:
             opt.pre_flatten(
@@ -406,15 +529,26 @@ def run_one(spec: MoleculeSpec, args: argparse.Namespace, variant: str, device: 
                 max_batch_size=550000,
                 flatten_phase=False,
             )
-        ham_sp, states, _, _ = export_nqs_artifacts(
-            data_name,
-            args,
-            variant,
-            qubit_dipoles,
-            hilbert,
-            wavefunction,
-            opt,
-        )
+        if use_matrix_free:
+            print(
+                "Using dynamic sampled Hamiltonian targets for hybrid IRL; "
+                f"large_sector_mode={args.large_sector_mode}, "
+                f"sector_dimension={hilbert_size}, "
+                f"full_export_sector_dim_max={args.full_export_sector_dim_max}.",
+                flush=True,
+            )
+            ham_sp = None
+            states = None
+        else:
+            ham_sp, states, _, _ = export_nqs_artifacts(
+                data_name,
+                args,
+                variant,
+                qubit_dipoles,
+                hilbert,
+                wavefunction,
+                opt,
+            )
         _run_hybrid_irl(
             opt,
             wavefunction,
@@ -437,39 +571,55 @@ def run_one(spec: MoleculeSpec, args: argparse.Namespace, variant: str, device: 
             best_state = getattr(opt, "best_local_energy_state_dict", None)
         if best_state is not None:
             _state_dict_model(wavefunction.model).load_state_dict(best_state)
-        ham_sp, _, psi, nqs_energy = export_nqs_artifacts(
-            data_name,
-            args,
-            variant,
-            qubit_dipoles,
-            hilbert,
-            wavefunction,
-            opt,
-        )
-        row["nqs_energy"] = nqs_energy
-        row["nqs_energy_check"] = _state_energy(psi, ham_sp)
         opt.save(quiet=True)
+        if use_matrix_free:
+            row["nqs_energy"] = ""
+            row["nqs_energy_check"] = ""
+        else:
+            ham_sp, _, psi, nqs_energy = export_nqs_artifacts(
+                data_name,
+                args,
+                variant,
+                qubit_dipoles,
+                hilbert,
+                wavefunction,
+                opt,
+            )
+            row["nqs_energy"] = nqs_energy
+            row["nqs_energy_check"] = _state_energy(psi, ham_sp)
         write_irl_log(run_dir / f"{data_name}_electronic_irl_log.csv", opt)
         row["training_status"] = "trained_hybrid_irl"
 
-    spectrum = MKCT_AS(
-        data_name,
-        N_cutoff=args.n_cutoff,
-        XLIM=args.xlim,
-        SAVE=False,
-        path_root=args.path_root,
-        broadening_eV=args.broadening_ev,
-        n_points=args.n_points,
-        cutoff_tolerance=args.cutoff_tolerance,
-        max_cutoff=args.max_cutoff,
-        use_nqs=True,
-        return_info=True,
-        nqs_artifact_variant=variant,
-        mkct_backend=args.mkct_backend,
-        reorthogonalization_chunk_size=args.mkct_reorthogonalization_chunk_size,
-        reorthogonalization_memory_fraction=args.mkct_reorthogonalization_memory_fraction,
-    )
-    energy, intensity, info = spectrum
+    if use_matrix_free:
+        checkpoint_name = f"energy_optimizer_{basis_tag(args.basis)}_{active_space_tag(spec.active_electrons, spec.active_orbitals)}_NQS_irl"
+        energy, intensity, info = run_matrix_free_spectrum(
+            data_name,
+            args,
+            variant,
+            run_dir,
+            checkpoint_name=checkpoint_name,
+        )
+        row["nqs_energy"] = info["nqs_energy"]
+        row["nqs_energy_check"] = info["nqs_energy"]
+    else:
+        spectrum = MKCT_AS(
+            data_name,
+            N_cutoff=args.n_cutoff,
+            XLIM=args.xlim,
+            SAVE=False,
+            path_root=args.path_root,
+            broadening_eV=args.broadening_ev,
+            n_points=args.n_points,
+            cutoff_tolerance=args.cutoff_tolerance,
+            max_cutoff=args.max_cutoff,
+            use_nqs=True,
+            return_info=True,
+            nqs_artifact_variant=variant,
+            mkct_backend=args.mkct_backend,
+            reorthogonalization_chunk_size=args.mkct_reorthogonalization_chunk_size,
+            reorthogonalization_memory_fraction=args.mkct_reorthogonalization_memory_fraction,
+        )
+        energy, intensity, info = spectrum
     spectrum_path = run_dir / f"{data_name}_MKCT_NQS_IRL_spectrum.csv"
     write_spectrum_csv(spectrum_path, energy, intensity)
     with (run_dir / f"{data_name}_MKCT_NQS_IRL_info.json").open("w") as handle:
