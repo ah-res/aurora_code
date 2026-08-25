@@ -1,0 +1,225 @@
+
+=== C14H10: molecule-aware electronic hybrid-IRL MKCT-NQS ===
+Using cached molecular data from molecules/C14H10_sto3g_14_14_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Molecule-aware IRL sampling: D=11778624, n_samps=5000, n_samps_max=50000, n_unq_samps_min=3432, n_unq_samps_max=5000, output_freq=1000, lr_lut=0.001, large_sector_mode=matrix-free, sample_adaptation_mode=stable
+Using cached molecular data from molecules/C14H10_sto3g_14_14_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Electronic IRL execution mode: large_sector_mode=matrix-free, use_matrix_free=True, sample_adaptation_mode=stable.
+
+------------------------------------------
+	Setting global seed using 111.
+------------------------------------------
+
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5...done.
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf_qubit_hamiltonian.pkl...done.
+molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5 has:
+	Hartree-Fock energy of -529.4724847398821 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of None Hartree.
+	CCSD(T) energy of None Hartree.
+	FCI energy of None Hartree.
+
+Hamiltonian for molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5 has:
+	26 qubits (orbitals), with 14 electrons (7/7 alpha/beta).
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf_qubit_dipole_series.pkl...done.
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 14 total electrons ([7]/[7] spin up/down).
+	Using combined amplitude and phase blocks:
+		--> defaulting to amp network params for these blocks.
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = True
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([26, 27, 24, 25, 22, 23, 20, 21, 18, 19, 16, 17, 14, 15, 12, 13, 10, 11,
+         8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([26, 27, 24, 25, 22, 23, 20, 21, 18, 19, 16, 17, 14, 15, 12, 13, 10, 11,
+         8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([13, 12, 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0])
+self.model2state_permutation_shell : tensor([13, 12, 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0])
+NQS Torch execution device: Torch CUDA device cuda:0 (NVIDIA GeForce RTX 5090, compute capability 12.0).
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=21951 terms:
+		--> there are 3840 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 6387 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=297 terms:
+		--> there are 135 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 163 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=297 terms:
+		--> there are 135 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 163 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=96 terms:
+		--> there are 48 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 62 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+Using dynamic sampled Hamiltonian targets for hybrid IRL; large_sector_mode=matrix-free, sector_dimension=11778624, full_export_sector_dim_max=100000.
+Training ELPH VMC with hybrid sampled Krylov/IRL: epochs=3000, krylov_dim=6, krylov_every=10, distill_steps=30.
+	...1208 unique samples generated --> increasing batch size to 10000 samples at epoch 0.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 0.
+Hybrid-IRL epoch 1 (1 SGD steps, 1208 unq.): <E_loc>=-526.33728 +/- 0.00000, var(<E_loc>)=0.68891, ritz=nan, distill=nan, epoch time=0.00s, elapsed=1.1s
+	...1194 unique samples generated --> increasing batch size to 10000 samples at epoch 1.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 1.
+	...1236 unique samples generated --> increasing batch size to 10000 samples at epoch 2.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 2.
+	...1216 unique samples generated --> increasing batch size to 10000 samples at epoch 3.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 3.
+	...1296 unique samples generated --> increasing batch size to 10000 samples at epoch 4.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 4.
+	...1314 unique samples generated --> increasing batch size to 10000 samples at epoch 5.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 5.
+	...1438 unique samples generated --> increasing batch size to 10000 samples at epoch 6.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 6.
+	...1433 unique samples generated --> increasing batch size to 10000 samples at epoch 7.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 7.
+	...1561 unique samples generated --> increasing batch size to 10000 samples at epoch 8.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 8.
+	...1648 unique samples generated --> increasing batch size to 10000 samples at epoch 9.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 9.
+	...1791 unique samples generated --> increasing batch size to 10000 samples at epoch 10.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 10.
+	...1887 unique samples generated --> increasing batch size to 10000 samples at epoch 11.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 11.
+	...2011 unique samples generated --> increasing batch size to 10000 samples at epoch 12.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 12.
+	...2079 unique samples generated --> increasing batch size to 10000 samples at epoch 13.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 13.
+	...2211 unique samples generated --> increasing batch size to 10000 samples at epoch 14.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 14.
+	...2329 unique samples generated --> increasing batch size to 10000 samples at epoch 15.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 15.
+	...2327 unique samples generated --> increasing batch size to 10000 samples at epoch 16.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 16.
+	...2371 unique samples generated --> increasing batch size to 10000 samples at epoch 17.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 17.
+	...2456 unique samples generated --> increasing batch size to 10000 samples at epoch 18.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 18.
+	...2494 unique samples generated --> increasing batch size to 10000 samples at epoch 19.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 19.
+	...2433 unique samples generated --> increasing batch size to 10000 samples at epoch 20.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 20.
+	...2441 unique samples generated --> increasing batch size to 10000 samples at epoch 21.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 21.
+	...2378 unique samples generated --> increasing batch size to 10000 samples at epoch 22.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 22.
+	...2329 unique samples generated --> increasing batch size to 10000 samples at epoch 23.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 23.
+	...2283 unique samples generated --> increasing batch size to 10000 samples at epoch 24.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 24.
+	...2185 unique samples generated --> increasing batch size to 10000 samples at epoch 25.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 25.
+	...2132 unique samples generated --> increasing batch size to 10000 samples at epoch 26.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 5000 samples at epoch 26.
+	...1977 unique samples generated --> increasing batch size to 10000 samples at epoch 27.
+	...3175 unique samples generated --> increasing batch size to 20000 samples at epoch 28.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 10000 samples at epoch 28.
+	...3057 unique samples generated --> increasing batch size to 20000 samples at epoch 29.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 10000 samples at epoch 29.
+	...2928 unique samples generated --> increasing batch size to 20000 samples at epoch 30.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 10000 samples at epoch 30.
+	...2672 unique samples generated --> increasing batch size to 20000 samples at epoch 31.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 10000 samples at epoch 31.
+	...2430 unique samples generated --> increasing batch size to 20000 samples at epoch 32.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 10000 samples at epoch 32.
+	...2290 unique samples generated --> increasing batch size to 20000 samples at epoch 33.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 10000 samples at epoch 33.
+	...2106 unique samples generated --> increasing batch size to 20000 samples at epoch 34.
+	...3160 unique samples generated --> increasing batch size to 40000 samples at epoch 35.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 20000 samples at epoch 35.
+	...2938 unique samples generated --> increasing batch size to 40000 samples at epoch 36.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 20000 samples at epoch 36.
+	...2639 unique samples generated --> increasing batch size to 40000 samples at epoch 37.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 20000 samples at epoch 37.
+	...2485 unique samples generated --> increasing batch size to 40000 samples at epoch 38.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 20000 samples at epoch 38.
+	...2323 unique samples generated --> increasing batch size to 40000 samples at epoch 39.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 20000 samples at epoch 39.
+	...2140 unique samples generated --> increasing batch size to 40000 samples at epoch 40.
+	...3077 unique samples generated --> increasing batch size to 50000 samples at epoch 41.
+	...>5000 unique samples generated --> using previous completed sample and setting next batch size to 25000 samples at epoch 41.
+	...1977 unique samples generated --> increasing batch size to 50000 samples at epoch 42.
+Hybrid-IRL epoch 1000 (999 SGD steps, 119 unq.): <E_loc>=-529.42734 +/- 0.36742, var(<E_loc>)=0.00111, ritz=nan, distill=nan, epoch time=0.96s, elapsed=1050.0s
+Hybrid-IRL epoch 2000 (1000 SGD steps, 139 unq.): <E_loc>=-529.52564 +/- 0.00163, var(<E_loc>)=0.00074, ritz=nan, distill=nan, epoch time=0.62s, elapsed=678.9s
+Hybrid-IRL epoch 3000 (1000 SGD steps, 130 unq.): <E_loc>=-529.52697 +/- 0.00023, var(<E_loc>)=0.00016, ritz=nan, distill=nan, epoch time=0.40s, elapsed=437.6s
+Starting matrix-free MKCT-NQS data build: molecule=molecules/C14H10_sto3g_14_14_pyscf, exp_name=data/C14H10_sto3g_14_14_pyscf, matrix_free_device=cupy, chunk_size=4096, psi_batch_size=50000.
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5...done.
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf_qubit_hamiltonian.pkl...done.
+molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5 has:
+	Hartree-Fock energy of -529.4724847398821 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of None Hartree.
+	CCSD(T) energy of None Hartree.
+	FCI energy of None Hartree.
+
+Hamiltonian for molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5 has:
+	26 qubits (orbitals), with 14 electrons (7/7 alpha/beta).
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf_qubit_dipole_series.pkl...done.
+Loaded molecule operators for matrix-free MKCT-NQS in 0.0s.
+Constructed restricted Hilbert basis for matrix-free MKCT-NQS: size=11778624, qubits=28.
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 14 total electrons ([7]/[7] spin up/down).
+	Using combined amplitude and phase blocks:
+		--> defaulting to amp network params for these blocks.
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = True
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([26, 27, 24, 25, 22, 23, 20, 21, 18, 19, 16, 17, 14, 15, 12, 13, 10, 11,
+         8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([26, 27, 24, 25, 22, 23, 20, 21, 18, 19, 16, 17, 14, 15, 12, 13, 10, 11,
+         8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([13, 12, 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0])
+self.model2state_permutation_shell : tensor([13, 12, 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0])
+Constructed NAQS wavefunction shell for matrix-free MKCT-NQS in 0.0s.
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=21951 terms:
+		--> there are 3840 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 6387 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=297 terms:
+		--> there are 135 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 163 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=297 terms:
+		--> there are 135 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 163 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=96 terms:
+		--> there are 48 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 62 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+
+----------Loading previous optimizer----------
+
+FAILED C14H10: FileNotFoundError: Missing NQS checkpoint: data/C14H10_sto3g_14_14_pyscf/energy_optimizer_sto3g_14_14_NQS_irl.pth
+
+Suite manifest: result/electronic_irl_mkct_nqs_molaware_suite/electronic_irl_molaware_manifest.csv
+Results root: result/electronic_irl_mkct_nqs_molaware_suite
