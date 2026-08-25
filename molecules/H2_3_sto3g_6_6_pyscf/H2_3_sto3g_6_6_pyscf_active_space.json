@@ -1,7 +1,5 @@
 {
-  "active_ccsd_t_energy": -3.2360948674134513,
   "active_electrons": 6,
-  "active_fci_energy": -3.236066279892342,
   "active_orbitals": [
     0,
     1,
@@ -13,9 +11,9 @@
   "basis": "sto-3g",
   "completed_calculations": {
     "ccsd": false,
-    "ccsd_t": true,
+    "ccsd_t": false,
     "cisd": false,
-    "fci": true,
+    "fci": false,
     "mp2": false,
     "scf": true
   },
@@ -23,7 +21,7 @@
   "electronic_structure_backend": "pyscf",
   "n_alpha": 3,
   "n_beta": 3,
-  "operator_hf_energy": -3.135532213966258,
+  "operator_hf_energy": -3.1355322139663233,
   "orbital_basis": "canonical_mo",
   "periodic_boundary": false,
   "sector_dimension": 400,
