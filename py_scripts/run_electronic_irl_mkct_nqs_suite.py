@@ -517,6 +517,13 @@ def run_one(spec: MoleculeSpec, args: argparse.Namespace, variant: str, device: 
     row["sample_adaptation_mode"] = args.sample_adaptation_mode
     if hilbert_size is not None:
         row["sector_dimension"] = int(hilbert_size)
+    print(
+        "Electronic IRL execution mode: "
+        f"large_sector_mode={args.large_sector_mode}, "
+        f"use_matrix_free={bool(use_matrix_free)}, "
+        f"sample_adaptation_mode={args.sample_adaptation_mode}.",
+        flush=True,
+    )
 
     if (not use_matrix_free) and args.reuse_existing and nqs_artifacts_ready(dataset_dir, data_name, variant):
         row["training_status"] = "reused_existing_artifacts"

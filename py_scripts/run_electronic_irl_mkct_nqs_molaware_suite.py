@@ -295,7 +295,9 @@ def run_one(
         f"n_unq_samps_min={sampling_record['n_unq_samps_min']}, "
         f"n_unq_samps_max={sampling_record['n_unq_samps_max']}, "
         f"output_freq={sampling_record['output_freq']}, "
-        f"lr_lut={sampling_record['lr_lut']}",
+        f"lr_lut={sampling_record['lr_lut']}, "
+        f"large_sector_mode={sampling_record['large_sector_mode']}, "
+        f"sample_adaptation_mode={sampling_record['sample_adaptation_mode']}",
         flush=True,
     )
 
