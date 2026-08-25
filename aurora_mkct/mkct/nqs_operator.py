@@ -29,6 +29,8 @@ from aurora_mkct.nqs.utils.system import load_dipole_series, load_molecule
 def _as_numpy(array):
     if torch.is_tensor(array):
         return array.detach().cpu().numpy()
+    if type(array).__module__.startswith("cupy."):
+        return array.get()
     return np.asarray(array)
 
 
@@ -534,7 +536,7 @@ def build_matrix_free_nqs_mkct_data(
     )
     started = time.perf_counter()
     print("Evaluating matrix-free NQS ground-state energy.", flush=True)
-    energy = np.vdot(psi0, hamiltonian @ psi0)
+    energy = np.vdot(psi0, _as_numpy(hamiltonian @ psi0))
     print(
         "Finished matrix-free MKCT-NQS data build: "
         f"E0={float(np.real(energy)):.8f} Hartree, "
