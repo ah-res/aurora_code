@@ -86,12 +86,12 @@ def base_molecule(data_name: str) -> str:
 
 def formula_label(name: str) -> str:
     if name.startswith("H2_"):
-        return rf"(H$_2$)$_{name.split('_', 1)[1]}$"
+        return rf"(H$_{{2}}$)$_{{{name.split('_', 1)[1]}}}$"
 
     def repl(match: re.Match[str]) -> str:
         element = match.group(1)
         number = match.group(2)
-        return rf"{element}$_{number}$" if number else element
+        return rf"{element}$_{{{number}}}$" if number else element
 
     return re.sub(r"([A-Z][a-z]?)(\d*)", repl, name)
 
@@ -200,6 +200,10 @@ def collect_sets(
         irl_csv = run_dir / f"{data_name}_MKCT_NQS_IRL_spectrum.csv"
         if irl_csv.is_file():
             spectra["MKCT-NQS-IRL"] = irl_csv
+        else:
+            # A run directory can exist before the spectrum is generated; do not
+            # create an empty row when plotting completed IRL spectra.
+            continue
         fci_csv = find_fci_csv(fci_root, data_name)
         if fci_csv is not None:
             spectra["FCI"] = fci_csv
@@ -233,9 +237,9 @@ def normalize_curve(energy: np.ndarray, intensity: np.ndarray, xlim: float) -> t
 def configure_matplotlib() -> None:
     mpl.rcParams.update(
         {
-            "font.family": "serif",
-            "font.serif": ["Times New Roman", "Times", "DejaVu Serif", "serif"],
-            "mathtext.fontset": "dejavuserif",
+            "font.family": "sans-serif",
+            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"],
+            "mathtext.fontset": "dejavusans",
             "svg.fonttype": "none",
             "pdf.fonttype": 42,
             "font.size": 8,
@@ -293,7 +297,7 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
                 xlim * 0.72,
                 y0 + amplitude * 0.70,
                 ", ".join(annotation),
-                color="#8B008B",
+                color="#5a5a5a",
                 fontsize=8,
                 va="center",
             )
@@ -315,13 +319,15 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
     unique = {}
     for handle, label in zip(handles, labels):
         unique.setdefault(label, handle)
-    ax.legend(
+    fig.legend(
         [unique[label] for label in ("MKCT-NQS-IRL", "FCI") if label in unique],
         [label for label in ("MKCT-NQS-IRL", "FCI") if label in unique],
-        loc="upper left",
-        bbox_to_anchor=(0.01, 0.995),
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.995),
         borderaxespad=0.0,
-        handlelength=2.6,
+        handlelength=2.0,
+        columnspacing=1.0,
+        ncol=2,
         frameon=False,
     )
 
@@ -334,7 +340,7 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
     ax.tick_params(axis="y", length=0)
     ax.tick_params(axis="x", length=3.5)
     ax.grid(False)
-    fig.tight_layout(pad=0.25)
+    fig.tight_layout(pad=0.25, rect=(0.0, 0.0, 1.0, 0.94))
 
     base = output_dir / prefix
     fig.savefig(f"{base}.png", dpi=dpi)
@@ -362,11 +368,13 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
         writer.writerows(audit_rows)
 
     caption = (
-        "Figure 1 | Electronic IRL spectra against FCI. Peak-normalized "
-        "absorption spectra from the electronic IRL suite are stacked by "
-        "molecule with FCI overlays taken from the old final-production "
-        "results when available. Smaller electron counts are plotted toward "
-        "the top. No image adjustments were applied."
+        "Figure 1 | Electronic IRL MKCT-NQS spectra against FCI. "
+        "Peak-normalized absorption spectra from completed non-ELPH electronic "
+        "IRL MKCT-NQS runs are stacked by molecule, excluding C2 and O2. "
+        "Green solid curves denote IRL MKCT-NQS, and black dashed curves "
+        "denote FCI references from the final-production suite where available. "
+        "Smaller electron counts are plotted toward the top. No image "
+        "adjustments were applied."
     )
     (output_dir / f"{prefix}_caption.txt").write_text(caption + "\n")
 

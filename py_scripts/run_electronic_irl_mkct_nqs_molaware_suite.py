@@ -26,20 +26,21 @@ from py_scripts.nevergrad_nqs_search import resolve_sampling_defaults
 
 
 DEFAULT_SPECS = (
-    base.MoleculeSpec("H2_1", 2, 2),
-    base.MoleculeSpec("H2_2", 4, 4),
-    base.MoleculeSpec("H2_3", 6, 6),
-    base.MoleculeSpec("N2", 10, 8),
-    base.MoleculeSpec("H2O", 8, 6),
-    base.MoleculeSpec("H2S", 8, 6),
-    base.MoleculeSpec("NH3", 8, 7),
-    base.MoleculeSpec("C6H6", 6, 6),
-    base.MoleculeSpec("C10H8", 10, 10),
+    #base.MoleculeSpec("H2_1", 2, 2),
+    #base.MoleculeSpec("H2_2", 4, 4),
+    #base.MoleculeSpec("H2_3", 6, 6),
+    #base.MoleculeSpec("N2", 10, 8),
+    #base.MoleculeSpec("H2O", 8, 6),
+    #base.MoleculeSpec("H2S", 8, 6),
+    #base.MoleculeSpec("NH3", 8, 7),
+    #base.MoleculeSpec("C6H6", 6, 6),
+    #base.MoleculeSpec("C10H8", 10, 10),
     base.MoleculeSpec("C14H10", 14, 14),
 )
 MOLECULE_CUTOFF_TOLERANCE = {
     "C6H6": 1e-3,
     "C10H8": 1e-3,
+    "C14H10": 1e-3,
 }
 
 
