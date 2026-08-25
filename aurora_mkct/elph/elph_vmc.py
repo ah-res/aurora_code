@@ -1643,65 +1643,63 @@ def _run_hybrid_irl(
         return states, counts, probs, log_psi
 
     def sample_with_adaptation_stable():
-        lower_bound, upper_bound = None, None
-        last_completed = None
-        last_error = None
-
-        while True:
-            try:
-                sampled = wavefunction.sample(
-                    opt.n_samples,
-                    max_batch_size=opt.n_unq_samples_max,
-                )
-                states, counts, probs, log_psi = sampled
-                n_unique, completed = len(states), True
-                last_completed = states, counts, probs, log_psi
-            except MaxBatchSizeExceededError as exc:
-                states = counts = probs = log_psi = None
-                n_unique, completed = opt.n_unq_samples_max + 1, False
-                last_error = exc
-
-            if completed and opt.n_unq_samples_min <= n_unique <= opt.n_unq_samples_max:
-                return states, counts, probs, log_psi
-
-            current = int(opt.n_samples)
-            if n_unique < opt.n_unq_samples_min:
-                lower_bound = current
-                if upper_bound is None:
-                    next_samples = min(current * 2, opt.n_samples_max)
-                else:
-                    next_samples = min((current + upper_bound) // 2, opt.n_samples_max)
-                direction = "increasing"
-            else:
-                upper_bound = current
-                if lower_bound is None:
-                    next_samples = max((current + 1) // 2, 1)
-                else:
-                    next_samples = max((lower_bound + current) // 2, 1)
-                direction = "decreasing"
-
-            next_samples = int(next_samples)
-            if next_samples == current:
-                if completed:
-                    return states, counts, probs, log_psi
-                if last_completed is not None:
-                    return last_completed
-                raise last_error
-
-            if completed:
-                # Stable mode retries with bounded sample counts to avoid
-                # decade-step oscillations around max_batch_size.
-                log_psi = log_psi.detach()
-                del states, counts, probs, log_psi
-                if torch.cuda.is_available():
-                    torch.cuda.empty_cache()
-
+        try:
+            sampled = wavefunction.sample(
+                opt.n_samples,
+                max_batch_size=opt.n_unq_samples_max,
+            )
+            states, counts, probs, log_psi = sampled
+        except MaxBatchSizeExceededError:
+            next_samples = int(max((int(opt.n_samples) + 1) // 2, 1))
+            if next_samples == int(opt.n_samples):
+                raise
             opt.n_samples = next_samples
             print(
-                f"\t...{n_unique} unique samples generated --> {direction} "
-                f"batch size to {opt.n_samples} samples at epoch {opt.n_epochs}.",
+                f"\t...>{opt.n_unq_samples_max} unique samples generated --> "
+                f"decreasing batch size to {opt.n_samples} samples at epoch {opt.n_epochs}.",
                 flush=True,
             )
+            return wavefunction.sample(
+                opt.n_samples,
+                max_batch_size=opt.n_unq_samples_max,
+            )
+
+        n_unique = len(states)
+        if n_unique >= opt.n_unq_samples_min:
+            return states, counts, probs, log_psi
+
+        next_samples = int(min(max(int(opt.n_samples) * 2, int(opt.n_samples) + 1),
+                               opt.n_samples_max))
+        if next_samples == int(opt.n_samples):
+            return states, counts, probs, log_psi
+
+        # Keep the completed low-unique sample if the bounded retry exceeds
+        # max_batch_size; do not keep bisecting inside one epoch.
+        log_psi = log_psi.detach()
+        retry_state = states, counts, probs, log_psi
+        del states, counts, probs, log_psi
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        opt.n_samples = next_samples
+        print(
+            f"\t...{n_unique} unique samples generated --> increasing "
+            f"batch size to {opt.n_samples} samples at epoch {opt.n_epochs}.",
+            flush=True,
+        )
+        try:
+            return wavefunction.sample(
+                opt.n_samples,
+                max_batch_size=opt.n_unq_samples_max,
+            )
+        except MaxBatchSizeExceededError:
+            opt.n_samples = int(max(opt.n_unq_samples_min, opt.n_samples // 2))
+            print(
+                f"\t...>{opt.n_unq_samples_max} unique samples generated --> "
+                f"using previous completed sample and setting next batch size "
+                f"to {opt.n_samples} samples at epoch {opt.n_epochs}.",
+                flush=True,
+            )
+            return retry_state
 
     def sample_with_adaptation(last_action=0):
         if sample_adaptation_mode == "stable":
