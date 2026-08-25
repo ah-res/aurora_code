@@ -7,7 +7,7 @@ import argparse
 import csv
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import matplotlib as mpl
@@ -21,7 +21,7 @@ METHODS = (
     ("MKCT-NQS", "MKCT_NQS", "MKCT-NQS"),
 )
 PLOT_METHOD_ORDER = ("MKCT-NQS-IRL", "MKCT-NQS", "FCI")
-DRAW_METHOD_ORDER = ("FCI", "MKCT-NQS", "MKCT-NQS-IRL")
+DRAW_METHOD_ORDER = ("MKCT-NQS", "MKCT-NQS-IRL", "FCI")
 
 @dataclass(frozen=True)
 class SpectrumSet:
@@ -71,12 +71,33 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--methods",
+        nargs="+",
+        choices=("FCI", "MKCT", "MKCT-NQS", "MKCT-NQS-IRL"),
+        default=list(PLOT_METHOD_ORDER),
+        help="Methods to include in the stack. Default keeps existing behavior.",
+    )
+    parser.add_argument(
         "--append-irl-root",
         type=Path,
         default=None,
         help=(
             "Optional root containing electronic IRL MKCT-NQS spectra to append "
             "as additional stacked rows."
+        ),
+    )
+    parser.add_argument(
+        "--append-irl-run-label",
+        default="electronic_irl",
+        help="Run directory name under each appended IRL dataset.",
+    )
+    parser.add_argument(
+        "--append-irl-molecules",
+        nargs="*",
+        default=(),
+        help=(
+            "Optional base molecule names to append from --append-irl-root, "
+            "for example C10H8."
         ),
     )
     parser.add_argument(
@@ -110,12 +131,12 @@ def base_molecule(data_name: str) -> str:
 def formula_label(name: str) -> str:
     """Format simple chemical formulas while leaving active-space text out."""
     if name.startswith("H2_"):
-        return rf"(H$_2$)$_{name.split('_', 1)[1]}$"
+        return rf"(H$_{{2}}$)$_{{{name.split('_', 1)[1]}}}$"
 
     def repl(match: re.Match[str]) -> str:
         element = match.group(1)
         number = match.group(2)
-        return rf"{element}$_{number}$" if number else element
+        return rf"{element}$_{{{number}}}$" if number else element
 
     return re.sub(r"([A-Z][a-z]?)(\d*)", repl, name)
 
@@ -126,6 +147,15 @@ def order_key(item: SpectrumSet) -> tuple[int, str]:
     # total electron count is unavailable from metadata.
     electron_rank = item.total_electrons if item.total_electrons is not None else 10**9
     return electron_rank, item.data_name
+
+
+def english_list(items: tuple[str, ...] | list[str]) -> str:
+    """Format short caption lists without repeated conjunctions."""
+    if len(items) <= 1:
+        return "".join(items)
+    if len(items) == 2:
+        return " and ".join(items)
+    return ", ".join(items[:-1]) + ", and " + items[-1]
 
 
 def run_profile(run_dir: Path) -> str:
@@ -205,9 +235,14 @@ def collect_sets(
     exclude_molecules: tuple[str, ...],
     allow_profile_fallback: bool,
     append_irl_root: Path | None,
+    methods: tuple[str, ...],
+    append_irl_run_label: str,
+    append_irl_molecules: tuple[str, ...],
 ) -> list[SpectrumSet]:
     sets: list[SpectrumSet] = []
     excluded = {str(name).strip() for name in exclude_molecules if str(name).strip()}
+    selected_methods = set(methods)
+    appended = {str(name).strip() for name in append_irl_molecules if str(name).strip()}
     for dataset_dir in sorted(suite_root.glob("*_pyscf")):
         if not dataset_dir.is_dir():
             continue
@@ -223,6 +258,8 @@ def collect_sets(
         for run_dir in sorted(dataset_dir.glob("final_prod_*")):
             spectra = {}
             for method, token, _label in METHODS:
+                if method not in selected_methods:
+                    continue
                 # Match the electronic spectra exactly; do not pick ELPH variants.
                 matches = sorted(run_dir.glob(f"{data_name}_spectral_{token}_[0-9]*.csv"))
                 if matches:
@@ -263,16 +300,20 @@ def collect_sets(
                 continue
             data_name = dataset_dir.name
             molecule = base_molecule(data_name)
+            if appended and molecule not in appended:
+                continue
             if molecule in excluded:
                 continue
             is_h2_chain = re.fullmatch(r"H2_\d+", molecule) is not None
             if exclude_h2_chain and is_h2_chain:
                 continue
-            irl_dir = dataset_dir / "electronic_irl"
+            irl_dir = dataset_dir / append_irl_run_label
             irl_csv = irl_dir / f"{data_name}_MKCT_NQS_IRL_spectrum.csv"
             if not irl_csv.is_file():
                 continue
             spectra = {"MKCT-NQS-IRL": irl_csv}
+            if "MKCT-NQS-IRL" not in selected_methods:
+                continue
             # Reuse the final-production FCI if present for the same molecule.
             fci_source = None
             prod_dir = suite_root / data_name
@@ -287,18 +328,37 @@ def collect_sets(
             if fci_source is not None:
                 spectra["FCI"] = fci_source
             total_electrons, active_electrons, n_recursions, n_recursion_source = load_metadata(data_name, irl_dir)
-            sets.append(
-                SpectrumSet(
-                    data_name=f"{data_name}_IRL",
-                    run_dir=irl_dir,
-                    label=formula_label(molecule),
-                    total_electrons=total_electrons,
-                    active_electrons=active_electrons,
-                    n_recursions=n_recursions,
-                    n_recursion_source=n_recursion_source,
-                    spectra=spectra,
+            for index, existing in enumerate(sets):
+                if base_molecule(existing.data_name) != molecule:
+                    continue
+                # Overlay appended IRL spectra on an existing molecular row
+                # instead of duplicating the molecule in the stacked plot.
+                merged_spectra = dict(existing.spectra)
+                merged_spectra.update(spectra)
+                sets[index] = replace(
+                    existing,
+                    n_recursions=existing.n_recursions if existing.n_recursions is not None else n_recursions,
+                    n_recursion_source=(
+                        existing.n_recursion_source
+                        if existing.n_recursions is not None
+                        else n_recursion_source
+                    ),
+                    spectra=merged_spectra,
                 )
-            )
+                break
+            else:
+                sets.append(
+                    SpectrumSet(
+                        data_name=f"{data_name}_IRL",
+                        run_dir=irl_dir,
+                        label=formula_label(molecule),
+                        total_electrons=total_electrons,
+                        active_electrons=active_electrons,
+                        n_recursions=n_recursions,
+                        n_recursion_source=n_recursion_source,
+                        spectra=spectra,
+                    )
+                )
     return sorted(sets, key=order_key)
 
 
@@ -332,10 +392,9 @@ def normalized_curves(item: SpectrumSet, xlim: float) -> dict[str, tuple[np.ndar
 def configure_matplotlib() -> None:
     mpl.rcParams.update(
         {
-            "font.family": "serif",
-            "font.serif": ["Times New Roman", "Times", "DejaVu Serif", "serif"],
+            "font.family": "sans-serif",
             "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"],
-            "mathtext.fontset": "dejavuserif",
+            "mathtext.fontset": "dejavusans",
             "svg.fonttype": "none",
             "pdf.fonttype": 42,
             "font.size": 7.2,
@@ -356,7 +415,17 @@ def configure_matplotlib() -> None:
     )
 
 
-def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: float, width_cm: float, dpi: int) -> list[dict[str, str]]:
+def make_plot(
+    items: list[SpectrumSet],
+    output_dir: Path,
+    prefix: str,
+    xlim: float,
+    width_cm: float,
+    dpi: int,
+    methods: tuple[str, ...],
+    exclude_molecules: tuple[str, ...],
+    append_irl_molecules: tuple[str, ...],
+) -> list[dict[str, str]]:
     if not items:
         raise RuntimeError("No final-production spectra were found.")
 
@@ -369,10 +438,10 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
     fig, ax = plt.subplots(figsize=(width_cm / 2.54, height_cm / 2.54))
 
     styles = {
-        "FCI": {"color": "#333333", "lw": 0.68, "ls": "--", "alpha": 0.92, "zorder": 3},
+        "FCI": {"color": "#333333", "lw": 0.68, "ls": "--", "alpha": 0.92, "zorder": 8},
         "FCI-over-IRL": {"color": "#222222", "lw": 0.72, "ls": "--", "alpha": 0.95, "zorder": 8},
-        "MKCT-NQS": {"color": "#D55E00", "lw": 0.82, "ls": "-", "zorder": 5},
-        "MKCT-NQS-IRL": {"color": "#009E73", "lw": 1.02, "ls": "-", "alpha": 0.88, "zorder": 6},
+        "MKCT-NQS": {"color": "#D55E00", "lw": 1.02, "ls": "--", "zorder": 5},
+        "MKCT-NQS-IRL": {"color": "#009E73", "lw": 0.74, "ls": "-", "alpha": 0.88, "zorder": 6},
     }
     audit_rows = []
     yticks = []
@@ -385,6 +454,8 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
         ax.axhline(y0, color="#e6e6e6", lw=0.35, zorder=0)
         curves = normalized_curves(item, xlim)
         for method in DRAW_METHOD_ORDER:
+            if method not in methods:
+                continue
             if method not in curves:
                 continue
             if method == "FCI" and "MKCT-NQS-IRL" in curves:
@@ -393,7 +464,7 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
             if method not in styles:
                 continue
             ax.plot(energy, y0 + amplitude * intensity, label=method, **styles[method])
-        if "MKCT-NQS-IRL" in curves and "FCI" in curves:
+        if "MKCT-NQS-IRL" in methods and "MKCT-NQS-IRL" in curves and "FCI" in curves:
             energy, intensity = curves["FCI"]
             ax.plot(energy, y0 + amplitude * intensity, label="FCI", **styles["FCI-over-IRL"])
 
@@ -411,6 +482,8 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
             )
 
         for method in PLOT_METHOD_ORDER:
+            if method not in methods:
+                continue
             audit_rows.append(
                 {
                     "data_name": item.data_name,
@@ -429,16 +502,16 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
     unique = {}
     for handle, label in zip(handles, labels):
         unique.setdefault(label, handle)
-    ax.legend(
-        [unique[label] for label in PLOT_METHOD_ORDER if label in unique],
-        [label for label in PLOT_METHOD_ORDER if label in unique],
-        loc="upper left",
-        bbox_to_anchor=(0.00, 1.105),
+    fig.legend(
+        [unique[label] for label in PLOT_METHOD_ORDER if label in methods and label in unique],
+        [label for label in PLOT_METHOD_ORDER if label in methods and label in unique],
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.995),
         borderaxespad=0.0,
         handlelength=1.7,
         columnspacing=0.85,
         labelspacing=0.25,
-        ncol=2,
+        ncol=max(1, min(3, len(methods))),
         frameon=False,
     )
 
@@ -452,7 +525,7 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
     ax.tick_params(axis="x", length=3.5)
     ax.grid(False)
 
-    fig.tight_layout(pad=0.18, rect=(0.0, 0.0, 1.0, 0.955))
+    fig.tight_layout(pad=0.18, rect=(0.0, 0.0, 1.0, 0.94))
     base = output_dir / prefix
     raster_dpi = dpi
     fig.savefig(f"{base}.png", dpi=600 if raster_dpi == 600 else raster_dpi, bbox_inches="tight")
@@ -480,13 +553,29 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
         writer.writeheader()
         writer.writerows(audit_rows)
 
+    method_text = english_list(list(methods))
+    excluded_text = " Excluded datasets: " + ", ".join(exclude_molecules) + "." if exclude_molecules else ""
+    appended_text = (
+        " Appended molecule-aware IRL datasets: " + english_list(list(append_irl_molecules)) + "."
+        if append_irl_molecules
+        else ""
+    )
+    curve_descriptions = []
+    if "MKCT-NQS" in methods:
+        curve_descriptions.append("Orange dashed curves denote MKCT-NQS")
+    if "MKCT-NQS-IRL" in methods:
+        curve_descriptions.append("green solid curves denote electronic IRL MKCT-NQS")
+    if "FCI" in methods:
+        curve_descriptions.append(
+            "black dashed curves denote FCI where the corresponding spectral CSV was available"
+        )
     caption = (
         "Figure 1 | Final-production molecular spectra stacked by dataset. "
         "Peak-normalized absorption spectra are shown for each final-production "
-        "active-space dataset, offset vertically by molecule. Orange solid curves "
-        "denote MKCT-NQS, green solid curves denote electronic IRL MKCT-NQS, "
-        "and black dashed curves denote FCI where an FCI spectral CSV was "
-        "available. The annotation N_e reports "
+        f"active-space dataset, offset vertically by molecule, for {method_text}. "
+        f"{english_list(curve_descriptions)}."
+        f"{appended_text}"
+        f"{excluded_text} The annotation N_e reports "
         "the total electron count. "
         "Intensities were "
         "normalized by the maximum available method intensity within each row; "
@@ -505,8 +594,21 @@ def main() -> None:
         tuple(args.exclude_molecules),
         args.allow_profile_fallback,
         args.append_irl_root,
+        tuple(args.methods),
+        args.append_irl_run_label,
+        tuple(args.append_irl_molecules),
     )
-    audit_rows = make_plot(items, args.output_dir, args.prefix, args.xlim, args.width_cm, args.dpi)
+    audit_rows = make_plot(
+        items,
+        args.output_dir,
+        args.prefix,
+        args.xlim,
+        args.width_cm,
+        args.dpi,
+        tuple(args.methods),
+        tuple(args.exclude_molecules),
+        tuple(args.append_irl_molecules),
+    )
     missing_fci = sorted({row["data_name"] for row in audit_rows if row["method"] == "FCI" and row["available"] == "False"})
     print(f"Plotted {len(items)} stacked datasets.")
     if missing_fci:

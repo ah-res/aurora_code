@@ -71,6 +71,15 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--include-molecules",
+        nargs="*",
+        default=(),
+        help=(
+            "Optional base molecule names to include, for example N2 H2O. "
+            "When set, all other molecules are skipped before exclusions."
+        ),
+    )
+    parser.add_argument(
         "--width-cm",
         type=float,
         default=8.5,
@@ -183,13 +192,18 @@ def collect_sets(
     run_label: str = "electronic_irl",
     exclude_h2_chain: bool = False,
     exclude_molecules: set[str] | None = None,
+    include_molecules: set[str] | None = None,
 ) -> list[SpectrumSet]:
     exclude_molecules = set(exclude_molecules or ())
+    include_molecules = set(include_molecules or ())
     sets: list[SpectrumSet] = []
     for dataset_dir in sorted(suite_root.glob("*_pyscf")):
         if not dataset_dir.is_dir():
             continue
         data_name = dataset_dir.name
+        molecule = base_molecule(data_name)
+        if include_molecules and molecule not in include_molecules:
+            continue
         if should_exclude(data_name, exclude_h2_chain=exclude_h2_chain, exclude_molecules=exclude_molecules):
             continue
         run_dirs = [p for p in sorted(dataset_dir.glob(run_label)) if p.is_dir()]
@@ -246,7 +260,7 @@ def configure_matplotlib() -> None:
             "axes.labelsize": 10,
             "xtick.labelsize": 8,
             "ytick.labelsize": 9,
-            "legend.fontsize": 8,
+            "legend.fontsize": 7.5,
             "axes.linewidth": 0.65,
             "xtick.major.width": 0.65,
             "ytick.major.width": 0.65,
@@ -260,14 +274,23 @@ def configure_matplotlib() -> None:
     )
 
 
-def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: float, width_cm: float, dpi: int) -> None:
+def make_plot(
+    items: list[SpectrumSet],
+    output_dir: Path,
+    prefix: str,
+    xlim: float,
+    width_cm: float,
+    dpi: int,
+    include_molecules: tuple[str, ...],
+    exclude_molecules: tuple[str, ...],
+) -> None:
     if not items:
         raise RuntimeError("No electronic IRL spectra were found.")
     configure_matplotlib()
     output_dir.mkdir(parents=True, exist_ok=True)
     row_gap = 1.06
     amplitude = 0.94
-    height_cm = max(10.0, 1.25 * len(items) + 2.2)
+    height_cm = max(4.7, 1.25 * len(items) + 2.2)
     fig, ax = plt.subplots(figsize=(width_cm / 2.54, height_cm / 2.54))
 
     styles = {
@@ -323,7 +346,7 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
         [unique[label] for label in ("MKCT-NQS-IRL", "FCI") if label in unique],
         [label for label in ("MKCT-NQS-IRL", "FCI") if label in unique],
         loc="upper center",
-        bbox_to_anchor=(0.5, 0.995),
+        bbox_to_anchor=(0.5, 0.985),
         borderaxespad=0.0,
         handlelength=2.0,
         columnspacing=1.0,
@@ -340,7 +363,7 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
     ax.tick_params(axis="y", length=0)
     ax.tick_params(axis="x", length=3.5)
     ax.grid(False)
-    fig.tight_layout(pad=0.25, rect=(0.0, 0.0, 1.0, 0.94))
+    fig.tight_layout(pad=0.25, rect=(0.0, 0.0, 1.0, 0.88))
 
     base = output_dir / prefix
     fig.savefig(f"{base}.png", dpi=dpi)
@@ -367,10 +390,18 @@ def make_plot(items: list[SpectrumSet], output_dir: Path, prefix: str, xlim: flo
         writer.writeheader()
         writer.writerows(audit_rows)
 
+    if include_molecules:
+        subset_text = "Only " + " and ".join(include_molecules) + " are shown. "
+    elif exclude_molecules:
+        subset_text = "Excluding " + " and ".join(exclude_molecules) + ". "
+    else:
+        subset_text = ""
+
     caption = (
         "Figure 1 | Electronic IRL MKCT-NQS spectra against FCI. "
         "Peak-normalized absorption spectra from completed non-ELPH electronic "
-        "IRL MKCT-NQS runs are stacked by molecule, excluding C2 and O2. "
+        "IRL MKCT-NQS runs are stacked by molecule. "
+        f"{subset_text}"
         "Green solid curves denote IRL MKCT-NQS, and black dashed curves "
         "denote FCI references from the final-production suite where available. "
         "Smaller electron counts are plotted toward the top. No image "
@@ -387,8 +418,18 @@ def main() -> None:
         run_label=args.run_label,
         exclude_h2_chain=args.exclude_h2_chain,
         exclude_molecules=set(args.exclude_molecules),
+        include_molecules=set(args.include_molecules),
     )
-    make_plot(items, args.output_dir, args.prefix, args.xlim, args.width_cm, args.dpi)
+    make_plot(
+        items,
+        args.output_dir,
+        args.prefix,
+        args.xlim,
+        args.width_cm,
+        args.dpi,
+        tuple(args.include_molecules),
+        tuple(args.exclude_molecules),
+    )
     print(f"Plotted {len(items)} electronic IRL datasets.")
     print(f"Figure prefix: {args.output_dir / args.prefix}")
 
