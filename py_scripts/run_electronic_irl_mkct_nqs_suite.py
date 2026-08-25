@@ -202,6 +202,18 @@ def nqs_artifacts_ready(dataset_dir: Path, data_name: str, variant: str) -> bool
     )
 
 
+def irl_checkpoint_name(args: argparse.Namespace, spec: MoleculeSpec) -> str:
+    return (
+        f"energy_optimizer_{basis_tag(args.basis)}_"
+        f"{active_space_tag(spec.active_electrons, spec.active_orbitals)}_NQS_irl"
+    )
+
+
+def irl_checkpoint_ready(run_dir: Path, args: argparse.Namespace, spec: MoleculeSpec) -> bool:
+    # Matrix-free reuse reloads the optimizer checkpoint from the per-run directory.
+    return (run_dir / f"{irl_checkpoint_name(args, spec)}.pth").is_file()
+
+
 def ensure_dataset(spec: MoleculeSpec, args: argparse.Namespace) -> str:
     return generate_mol_data(
         spec.name,
@@ -526,7 +538,10 @@ def run_one(spec: MoleculeSpec, args: argparse.Namespace, variant: str, device: 
         flush=True,
     )
 
-    if (not use_matrix_free) and args.reuse_existing and nqs_artifacts_ready(dataset_dir, data_name, variant):
+    checkpoint_name = irl_checkpoint_name(args, spec)
+    if use_matrix_free and args.reuse_existing and irl_checkpoint_ready(run_dir, args, spec):
+        row["training_status"] = "reused_existing_irl_checkpoint"
+    elif (not use_matrix_free) and args.reuse_existing and nqs_artifacts_ready(dataset_dir, data_name, variant):
         row["training_status"] = "reused_existing_artifacts"
     else:
         set_global_seed(args.seed)
@@ -611,7 +626,6 @@ def run_one(spec: MoleculeSpec, args: argparse.Namespace, variant: str, device: 
         row["training_status"] = "trained_hybrid_irl"
 
     if use_matrix_free:
-        checkpoint_name = f"energy_optimizer_{basis_tag(args.basis)}_{active_space_tag(spec.active_electrons, spec.active_orbitals)}_NQS_irl"
         energy, intensity, info = run_matrix_free_spectrum(
             data_name,
             args,
