@@ -81,6 +81,9 @@ was not run. Report the test result briefly, including some numerical data.
 
 ## Scientific and API constraints
 
+- Before interpreting saved result artifacts, timing histories, generated plots,
+  or provenance-sensitive data, read `data_info.md` and apply its artifact
+  provenance notes.
 - Preserve complex dtypes and conjugation conventions in quantum-state operations.
 - SciPy eigensolvers return arrays even when `k=1`; normalize scalar API results at
   the boundary when callers expect a single energy.
@@ -149,14 +152,20 @@ following behavior unless the user explicitly requests a change.
 ### Current plotting defaults
 
 - Use Python/matplotlib for manuscript-style spectra unless the user explicitly
-  asks for another backend. Prefer a single-column width of 8.5 cm for stacked
-  spectra unless the requested figure is too dense to read at that size.
+  asks for another backend. For molecular stack spectra, preserve the previous
+  PRX-serif spectrum width of about 8.89 cm unless the user explicitly requests
+  a different width.
+- Use compact serif typography for manuscript stack plots: `font.family="serif"`,
+  `font.serif=["Times New Roman", "Times", "DejaVu Serif", "serif"]`, and
+  `mathtext.fontset="dejavuserif"`. Keep labels, ticks, legends, and `N_e`
+  annotations restrained enough for single-column figures.
 - For final-production molecular stack plots, use old final-production data for
   all non-H2-chain molecules. Use adaptive data only for `H2_1`, `H2_2`, `H2_3`,
   etc., because old H2-chain data is not available.
 - When comparing electronic IRL MKCT-NQS against previous references, take FCI
-  curves from `result/final_production_suite_tight`, preferring old FCI runs
-  when present. Keep FCI optional when generating new molecule-aware IRL spectra.
+  curves from `result/final_production_suite_tight_electroniconly`, preferring
+  old FCI runs when present. Keep FCI optional when generating new molecule-aware
+  IRL spectra.
 - Unless the user explicitly requests them, exclude `C2` and `O2` from manuscript
   stack plots because the current singlet-state definitions were flagged as
   poorly defined.
@@ -171,6 +180,10 @@ following behavior unless the user explicitly requests a change.
   moderate linewidth and alpha rather than a heavy black curve. Use accessible
   method colors: green for `MKCT-NQS-IRL`, orange for `MKCT-NQS`, and gray/black
   dashed for `FCI`.
+- When both the final-production molecular stack and the molecule-aware IRL
+  comparison are needed in the same deliverable, merge them into one figure with
+  separate matplotlib subplots labeled `a` and `b` instead of exporting two
+  standalone stack plots.
 - The default molecule-aware electronic IRL suite order is `H2_1`, `H2_2`,
   `H2_3`, `N2`, `H2O`, `H2S`, `NH3`, `C6H6`, `C10H8`, `C14H10`.
 

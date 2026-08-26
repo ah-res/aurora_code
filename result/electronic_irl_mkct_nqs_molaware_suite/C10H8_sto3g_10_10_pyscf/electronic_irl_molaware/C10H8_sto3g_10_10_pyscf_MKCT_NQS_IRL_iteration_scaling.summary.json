@@ -1,0 +1,17 @@
+{
+  "backend": "cupy",
+  "candidate_time_big_o": "O(N^1.47)",
+  "candidate_time_power_law_exponent": 1.4699284174721972,
+  "candidate_time_power_law_prefactor_s": 0.0002505060683490814,
+  "cumulative_scan_big_o": "O(N^2.27)",
+  "cumulative_scan_power_law_exponent": 2.2731600028913213,
+  "cumulative_scan_power_law_prefactor_s": 1.7664941955951653e-05,
+  "fit_min_cutoff": 70,
+  "fit_point_count": 32,
+  "info_json": "result/electronic_irl_mkct_nqs_molaware_suite/C10H8_sto3g_10_10_pyscf/electronic_irl_molaware/C10H8_sto3g_10_10_pyscf_MKCT_NQS_IRL_info.json",
+  "reported_mkct_elapsed_s": 54.83996231199853,
+  "selected_N_cutoff": 690,
+  "selected_candidate_elapsed_s": 3.9294661300009466,
+  "sum_history_elapsed_s": 54.57207244900201,
+  "timing_provenance": "2026-08-20 artifact generated before no-restart cutoff scans; history entries are full candidate calculations."
+}

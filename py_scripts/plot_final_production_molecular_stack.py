@@ -22,6 +22,8 @@ METHODS = (
 )
 PLOT_METHOD_ORDER = ("MKCT-NQS-IRL", "MKCT-NQS", "FCI")
 DRAW_METHOD_ORDER = ("MKCT-NQS", "MKCT-NQS-IRL", "FCI")
+ANNOTATION_FONT_SIZE = 6.4
+ANNOTATION_LINE_SPACING = 1.22
 
 @dataclass(frozen=True)
 class SpectrumSet:
@@ -389,6 +391,71 @@ def normalized_curves(item: SpectrumSet, xlim: float) -> dict[str, tuple[np.ndar
     return {method: (energy, intensity / max_intensity) for method, (energy, intensity) in raw.items()}
 
 
+def curve_mae(
+    reference: tuple[np.ndarray, np.ndarray],
+    target: tuple[np.ndarray, np.ndarray],
+) -> float | None:
+    """Mean absolute deviation of plotted spectra after grid alignment."""
+    ref_energy, ref_intensity = reference
+    target_energy, target_intensity = target
+    if ref_energy.size == 0 or target_energy.size == 0:
+        return None
+    lo = max(float(np.nanmin(ref_energy)), float(np.nanmin(target_energy)))
+    hi = min(float(np.nanmax(ref_energy)), float(np.nanmax(target_energy)))
+    mask = (ref_energy >= lo) & (ref_energy <= hi)
+    if np.count_nonzero(mask) < 2:
+        return None
+    aligned_target = np.interp(ref_energy[mask], target_energy, target_intensity)
+    return float(np.mean(np.abs(aligned_target - ref_intensity[mask])))
+
+
+def peak_energy(curve: tuple[np.ndarray, np.ndarray]) -> float | None:
+    energy, intensity = curve
+    if energy.size == 0 or intensity.size == 0:
+        return None
+    finite = np.isfinite(energy) & np.isfinite(intensity)
+    if not np.any(finite):
+        return None
+    energy = energy[finite]
+    intensity = intensity[finite]
+    return float(energy[int(np.nanargmax(intensity))])
+
+
+def peak_delta_ev(
+    reference: tuple[np.ndarray, np.ndarray],
+    target: tuple[np.ndarray, np.ndarray],
+) -> float | None:
+    reference_peak = peak_energy(reference)
+    target_peak = peak_energy(target)
+    if reference_peak is None or target_peak is None:
+        return None
+    return float(target_peak - reference_peak)
+
+
+def fci_mae_labels(
+    curves: dict[str, tuple[np.ndarray, np.ndarray]],
+    methods: tuple[str, ...],
+) -> list[str]:
+    labels = []
+    reference = curves.get("FCI")
+    if reference is None:
+        return labels
+    for method, short_label in (("MKCT-NQS", "NQS"), ("MKCT-NQS-IRL", "IRL")):
+        if method not in methods or method not in curves:
+            continue
+        mae = curve_mae(reference, curves[method])
+        peak_delta = peak_delta_ev(reference, curves[method])
+        if (
+            mae is not None
+            and np.isfinite(mae)
+            and peak_delta is not None
+            and np.isfinite(peak_delta)
+        ):
+            labels.append(rf"$\mathrm{{MAE}}={mae:.3f}$")
+            labels.append(rf"pk $\Delta$ E={peak_delta:+.2f} eV")
+    return labels
+
+
 def configure_matplotlib() -> None:
     mpl.rcParams.update(
         {
@@ -434,9 +501,9 @@ def make_plot(
     configure_matplotlib()
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    row_gap = 0.94
-    amplitude = 0.78
-    height_cm = max(10.8, 0.92 * len(items) + 2.4)
+    row_gap = 1.52
+    amplitude = 0.62
+    height_cm = max(17.4, 1.52 * len(items) + 3.4)
     fig, ax = plt.subplots(figsize=(width_cm / 2.54, height_cm / 2.54))
 
     styles = {
@@ -473,14 +540,17 @@ def make_plot(
         annotation = []
         if item.total_electrons is not None:
             annotation.append(rf"$N_e={item.total_electrons}$")
+        mae_labels = fci_mae_labels(curves, methods)
+        annotation.extend(mae_labels)
         if annotation:
             ax.text(
-                xlim * 0.70,
-                y0 + amplitude * 0.74,
-                ", ".join(annotation),
+                xlim * 0.72,
+                y0 + row_gap * 0.62,
+                "\n".join(annotation),
                 color="#5a5a5a",
-                fontsize=7.4,
-                va="center",
+                fontsize=ANNOTATION_FONT_SIZE,
+                va="top",
+                linespacing=ANNOTATION_LINE_SPACING,
             )
 
         for method in PLOT_METHOD_ORDER:
@@ -518,7 +588,7 @@ def make_plot(
     )
 
     ax.set_xlim(0.0, xlim)
-    ax.set_ylim(-0.08, (len(items) - 1) * row_gap + amplitude + 0.08)
+    ax.set_ylim(-0.02, (len(items) - 1) * row_gap + row_gap * 0.72)
     ax.set_xlabel("Energy (eV)")
     ax.set_yticks(yticks)
     ax.set_yticklabels(ylabels)
