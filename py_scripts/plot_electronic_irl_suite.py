@@ -15,6 +15,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
+DEFAULT_STACK_WIDTH_CM = 8.89
+ANNOTATION_FONT_SIZE = 6.4
+ANNOTATION_LINE_SPACING = 1.22
+
+
 @dataclass(frozen=True)
 class SpectrumSet:
     data_name: str
@@ -40,7 +45,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--fci-root",
         type=Path,
-        default=Path("result/final_production_suite_tight"),
+        default=Path("result/final_production_suite_tight_electroniconly"),
         help="Root containing old final-production FCI spectra.",
     )
     parser.add_argument(
@@ -82,10 +87,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--width-cm",
         type=float,
-        default=8.5,
-        help="Figure width in centimeters. Default is a single-column figure.",
+        default=DEFAULT_STACK_WIDTH_CM,
+        help=(
+            "Figure width in centimeters. Default matches the previous "
+            "PRX-serif molecular-stack spectrum width."
+        ),
     )
     parser.add_argument("--dpi", type=int, default=600)
+    parser.add_argument(
+        "--plot-only",
+        action="store_true",
+        help="Regenerate figure files without rewriting caption or source-audit CSV.",
+    )
     return parser.parse_args()
 
 
@@ -248,19 +261,61 @@ def normalize_curve(energy: np.ndarray, intensity: np.ndarray, xlim: float) -> t
     return energy, intensity / float(np.nanmax(intensity))
 
 
+def curve_mae(
+    reference: tuple[np.ndarray, np.ndarray],
+    target: tuple[np.ndarray, np.ndarray],
+) -> float | None:
+    """Mean absolute deviation of plotted spectra after grid alignment."""
+    ref_energy, ref_intensity = reference
+    target_energy, target_intensity = target
+    if ref_energy.size == 0 or target_energy.size == 0:
+        return None
+    lo = max(float(np.nanmin(ref_energy)), float(np.nanmin(target_energy)))
+    hi = min(float(np.nanmax(ref_energy)), float(np.nanmax(target_energy)))
+    mask = (ref_energy >= lo) & (ref_energy <= hi)
+    if np.count_nonzero(mask) < 2:
+        return None
+    aligned_target = np.interp(ref_energy[mask], target_energy, target_intensity)
+    return float(np.mean(np.abs(aligned_target - ref_intensity[mask])))
+
+
+def peak_energy(curve: tuple[np.ndarray, np.ndarray]) -> float | None:
+    energy, intensity = curve
+    if energy.size == 0 or intensity.size == 0:
+        return None
+    finite = np.isfinite(energy) & np.isfinite(intensity)
+    if not np.any(finite):
+        return None
+    energy = energy[finite]
+    intensity = intensity[finite]
+    return float(energy[int(np.nanargmax(intensity))])
+
+
+def peak_delta_ev(
+    reference: tuple[np.ndarray, np.ndarray],
+    target: tuple[np.ndarray, np.ndarray],
+) -> float | None:
+    reference_peak = peak_energy(reference)
+    target_peak = peak_energy(target)
+    if reference_peak is None or target_peak is None:
+        return None
+    return float(target_peak - reference_peak)
+
+
 def configure_matplotlib() -> None:
     mpl.rcParams.update(
         {
-            "font.family": "sans-serif",
+            "font.family": "serif",
+            "font.serif": ["Times New Roman", "Times", "DejaVu Serif", "serif"],
             "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"],
-            "mathtext.fontset": "dejavusans",
+            "mathtext.fontset": "dejavuserif",
             "svg.fonttype": "none",
             "pdf.fonttype": 42,
-            "font.size": 8,
-            "axes.labelsize": 10,
-            "xtick.labelsize": 8,
-            "ytick.labelsize": 9,
-            "legend.fontsize": 7.5,
+            "font.size": 7.5,
+            "axes.labelsize": 8.5,
+            "xtick.labelsize": 7.5,
+            "ytick.labelsize": 8.0,
+            "legend.fontsize": 7.0,
             "axes.linewidth": 0.65,
             "xtick.major.width": 0.65,
             "ytick.major.width": 0.65,
@@ -283,14 +338,15 @@ def make_plot(
     dpi: int,
     include_molecules: tuple[str, ...],
     exclude_molecules: tuple[str, ...],
+    plot_only: bool = False,
 ) -> None:
     if not items:
         raise RuntimeError("No electronic IRL spectra were found.")
     configure_matplotlib()
     output_dir.mkdir(parents=True, exist_ok=True)
-    row_gap = 1.06
-    amplitude = 0.94
-    height_cm = max(4.7, 1.25 * len(items) + 2.2)
+    row_gap = 1.20
+    amplitude = 0.70
+    height_cm = max(5.3, 1.28 * len(items) + 2.7)
     fig, ax = plt.subplots(figsize=(width_cm / 2.54, height_cm / 2.54))
 
     styles = {
@@ -305,24 +361,38 @@ def make_plot(
         y0 = (len(items) - 1 - row_index) * row_gap
         yticks.append(y0)
         ylabels.append(item.label)
+        curves = {}
         for method in ("MKCT-NQS-IRL", "FCI"):
             path = item.spectra.get(method)
             if path is None:
                 continue
             energy, intensity = read_spectrum(path)
             energy, intensity = normalize_curve(energy, intensity, xlim)
+            curves[method] = (energy, intensity)
             ax.plot(energy, y0 + amplitude * intensity, label=method, **styles[method])
         annotation = []
         if item.total_electrons is not None:
             annotation.append(rf"$N_e={item.total_electrons}$")
+        if "FCI" in curves and "MKCT-NQS-IRL" in curves:
+            mae = curve_mae(curves["FCI"], curves["MKCT-NQS-IRL"])
+            peak_delta = peak_delta_ev(curves["FCI"], curves["MKCT-NQS-IRL"])
+            if (
+                mae is not None
+                and np.isfinite(mae)
+                and peak_delta is not None
+                and np.isfinite(peak_delta)
+            ):
+                annotation.append(rf"$\mathrm{{MAE}}={mae:.3f}$")
+                annotation.append(rf"pk $\Delta$ E={peak_delta:+.2f} eV")
         if annotation:
             ax.text(
-                xlim * 0.72,
-                y0 + amplitude * 0.70,
-                ", ".join(annotation),
+                xlim * 0.73,
+                y0 + amplitude * 1.00,
+                "\n".join(annotation),
                 color="#5a5a5a",
-                fontsize=8,
-                va="center",
+                fontsize=ANNOTATION_FONT_SIZE,
+                va="top",
+                linespacing=ANNOTATION_LINE_SPACING,
             )
         audit_rows.append(
             {
@@ -355,7 +425,7 @@ def make_plot(
     )
 
     ax.set_xlim(0.0, xlim)
-    ax.set_ylim(-0.08, (len(items) - 1) * row_gap + amplitude + 0.08)
+    ax.set_ylim(-0.02, (len(items) - 1) * row_gap + amplitude + 0.08)
     ax.set_xlabel("Energy (eV)")
     ax.set_yticks(yticks)
     ax.set_yticklabels(ylabels)
@@ -371,6 +441,9 @@ def make_plot(
     fig.savefig(f"{base}.svg")
     fig.savefig(f"{base}.tiff", dpi=dpi)
     plt.close(fig)
+
+    if plot_only:
+        return
 
     with (output_dir / f"{prefix}_source_audit.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(
@@ -429,6 +502,7 @@ def main() -> None:
         args.dpi,
         tuple(args.include_molecules),
         tuple(args.exclude_molecules),
+        plot_only=args.plot_only,
     )
     print(f"Plotted {len(items)} electronic IRL datasets.")
     print(f"Figure prefix: {args.output_dir / args.prefix}")

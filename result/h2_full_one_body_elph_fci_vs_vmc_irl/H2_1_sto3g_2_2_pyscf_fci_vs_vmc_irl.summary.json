@@ -1,0 +1,10 @@
+{
+  "fci_source_rows": 31,
+  "vmc_source_rows": 1000,
+  "fci_peak_energy_ev": 26.985610000674807,
+  "vmc_peak_energy_ev": 26.976976976976978,
+  "delta_peak_ev_vmc_minus_fci": -0.008633023697829145,
+  "gaussian_visual_broadening_sigma_ev": 0.15,
+  "rmse_vmc_vs_gaussian_broadened_fci_on_vmc_grid": 0.11947855761957014,
+  "output_stem": "result/h2_full_one_body_elph_fci_vs_vmc_irl/H2_1_sto3g_2_2_pyscf_fci_vs_vmc_irl"
+}

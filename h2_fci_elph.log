@@ -1,0 +1,83 @@
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Huang-Rhys mode selection (cutoff=0.01, total_S=9.62275619e+01, target=9.52652863e+01)
+mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
+0, 2322.60329908, 1.510256816410e-02, 9.622756193693e+01, 9.622756193693e+01, KEPT
+1, 2031.01607577, 6.636294239112e-18, 2.778652092119e-29, 9.622756193693e+01, DISCARDED
+2, 2031.01607577, 4.570646280805e-19, 1.318068957973e-31, 9.622756193693e+01, DISCARDED
+Dense Pauli materializer for Hamiltonian: dim=32, terms=78.
+  Hamiltonian: processed Pauli term 1/78.
+  Hamiltonian: processed Pauli term 78/78.
+Dense Pauli materializer for dipole_0: dim=32, terms=9.
+  dipole_0: processed Pauli term 1/9.
+  dipole_0: processed Pauli term 9/9.
+Saved dense full-one-body ELPH FCI spectrum for H2_1_sto3g_2_2_pyscf: dim=32, E0=-1.280612692690, output=result/h2_full_one_body_elph_fci_spectra/H2_1_sto3g_2_2_pyscf/full_one_body_elph_fci.
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Huang-Rhys mode selection (cutoff=0.01, total_S=3.00749118e+02, target=2.97741626e+02)
+mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
+6, 1517.31433625, 1.087641588651e-02, 1.790061353494e+02, 1.790061353494e+02, KEPT
+1, 2317.26611206, 1.511519864110e-02, 9.705613115605e+01, 2.760622665054e+02, KEPT
+0, 2540.58857535, 8.751305913895e-03, 2.468685110320e+01, 3.007491176086e+02, KEPT
+2, 1969.52433909, 3.260195696618e-18, 7.354044819747e-30, 3.007491176086e+02, DISCARDED
+4, 1892.67847686, 2.841158112820e-18, 6.293369995675e-30, 3.007491176086e+02, DISCARDED
+5, 1892.67847686, 2.158366450859e-18, 3.631974765030e-30, 3.007491176086e+02, DISCARDED
+3, 1969.52433909, 1.696481755065e-18, 1.991302868894e-30, 3.007491176086e+02, DISCARDED
+Dense Pauli materializer for Hamiltonian: dim=18432, terms=794.
+  Hamiltonian: processed Pauli term 1/794.
+  Hamiltonian: processed Pauli term 250/794.
+  Hamiltonian: processed Pauli term 500/794.
+  Hamiltonian: processed Pauli term 750/794.
+  Hamiltonian: processed Pauli term 794/794.
+Dense Pauli materializer for dipole_0: dim=18432, terms=25.
+  dipole_0: processed Pauli term 1/25.
+  dipole_0: processed Pauli term 25/25.
+FAILED H2_2: MemoryError: 
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Huang-Rhys mode selection (cutoff=0.01, total_S=1.08731945e+03, target=1.07644625e+03)
+mode, frequency_cm^-1, g_hartree, S, cumulative_S, status
+10, 984.17199671, 1.103316634461e-02, 6.750101608385e+02, 6.750101608385e+02, KEPT
+9, 1401.42809471, 1.354804483485e-02, 3.525037817688e+02, 1.027513942607e+03, KEPT
+2, 2006.75488462, 6.231662481951e-03, 2.540082655992e+01, 1.052914769167e+03, KEPT
+1, 2593.22488329, 8.645052294246e-03, 2.265362451592e+01, 1.075568393683e+03, KEPT
+0, 2660.73123197, 6.471104940261e-03, 1.175105481751e+01, 1.087319448501e+03, KEPT
+6, 1919.27561937, 1.041926865104e-17, 8.116810780051e-29, 1.087319448501e+03, DISCARDED
+4, 1927.41694488, 9.721411835793e-18, 6.976773992838e-29, 1.087319448501e+03, DISCARDED
+3, 1927.41694488, 8.881227168215e-18, 5.822934814873e-29, 1.087319448501e+03, DISCARDED
+5, 1919.27561937, 6.586578117091e-18, 3.243625033596e-29, 1.087319448501e+03, DISCARDED
+7, 1794.90483749, 1.775752462268e-18, 2.882461770620e-30, 1.087319448501e+03, DISCARDED
+8, 1794.90483749, 1.379129542749e-18, 1.738636642921e-30, 1.087319448501e+03, DISCARDED

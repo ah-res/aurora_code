@@ -206,17 +206,17 @@ class CFMKCT:
             )
 
     def _array_module(self, array):
-        if self.actual_backend == "cupy" and isinstance(array, self._cp.ndarray):
+        if type(array).__module__.startswith("cupy."):
             return self._cp
         return np
 
     def _to_numpy(self, array):
-        if self.actual_backend == "cupy" and isinstance(array, self._cp.ndarray):
-            return self._cp.asnumpy(array)
+        if type(array).__module__.startswith("cupy."):
+            return array.get()
         return np.asarray(array)
 
     def _to_float(self, value):
-        if self.actual_backend == "cupy" and isinstance(value, self._cp.ndarray):
+        if type(value).__module__.startswith("cupy."):
             value = value.get()
         return float(np.real(value))
 
@@ -916,7 +916,7 @@ class CFMKCT:
                 values = 2.0 * np.pi * weights @ kernel
             else:
                 raise ValueError("profile must be 'gaussian' or 'lorentzian'.")
-            directional.append(np.asarray(values, dtype=float))
+            directional.append(np.asarray(self._to_numpy(values), dtype=float))
         directional = np.asarray(directional)
         return {"omega": omega_grid, "directional": directional,
                 "isotropic": np.sum(np.maximum(directional, 0.0), axis=0),

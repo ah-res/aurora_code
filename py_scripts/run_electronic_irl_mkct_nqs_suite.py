@@ -439,7 +439,7 @@ def run_matrix_free_spectrum(
             reorthogonalization_memory_fraction=args.mkct_reorthogonalization_memory_fraction,
         )
         result = mkct.spectrum(omega_grid, broadening=broadening)
-        raw = np.asarray(result["isotropic"], dtype=float)
+        raw = np.asarray(as_numpy_array(result["isotropic"]), dtype=float)
         max_intensity = np.max(raw)
         if not np.isfinite(max_intensity) or max_intensity <= mkct.norm_tol:
             raise ValueError("matrix-free spectrum has no finite positive intensity.")
@@ -469,7 +469,7 @@ def run_matrix_free_spectrum(
         "mkct_actual_backend": getattr(mkct, "actual_backend", "scipy"),
         "history": history,
     }
-    return energy, np.asarray(intensity, dtype=float), info
+    return energy, np.asarray(as_numpy_array(intensity), dtype=float), info
 
 
 def resolve_large_sector_mode(args: argparse.Namespace, sector_dimension: int) -> bool:
@@ -478,6 +478,12 @@ def resolve_large_sector_mode(args: argparse.Namespace, sector_dimension: int) -
     if args.large_sector_mode == "matrix-free":
         return True
     return int(sector_dimension) > int(args.full_export_sector_dim_max)
+
+
+def as_numpy_array(value):
+    if type(value).__module__.startswith("cupy."):
+        return value.get()
+    return np.asarray(value)
 
 
 def write_spectrum_csv(path: Path, energy, intensity) -> None:
