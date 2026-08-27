@@ -1,0 +1,41 @@
+[2026-08-27T14:19:22+0800] Starting H2O_sto3g_8_6_pyscf, cutoff_tolerance=1e-6
+Mode: non-encoded, no SVD, no warm-start, HR cutoff 0.01, phonon occupations 0..7.
+Benchmark runtime: python=/home/ubuntu/miniconda3/envs/aurora/bin/python; root=/home/ubuntu/aurora; aurora_mkct=/home/ubuntu/aurora/aurora_mkct/__init__.py
+=== H2O_sto3g_8_6_pyscf: VMC MKCT-NQS-ELPH benchmark ===
+H2O_sto3g_8_6_pyscf: Huang-Rhys relative mode selection S/S_max >= 0.01; kept 2/3 modes.
+mode, frequency_cm^-1, S, S/S_max, status
+2, 2079.83945234, 7.951744731195e+01, 1.000000000000e+00, KEPT
+1, 4353.38174095, 1.616302299787e+01, 2.032638564775e-01, KEPT
+0, 4647.64053681, 6.015344093991e-09, 7.564810362174e-11, DISCARDED
+ELPH VMC Torch training device: cuda.
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=1121 terms:
+		--> there are 110 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 477 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=71 terms:
+		--> there are 31 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 43 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...subnetwork None...done.
+Resolved ELPH VMC sampling: D=14400, U_dim=120, U_probe=None, n_samples=1000, n_samples_max=10000, n_unq_samples_min=16, n_unq_samples_max=1000.
+Training ELPH VMC with hybrid sampled Krylov/IRL: epochs=3000, krylov_dim=6, krylov_every=10, distill_steps=30.
+ELPH VMC export best-energy tracking window: last 1000 steps (eligible from step 2001).
+Hybrid-IRL epoch 1 (1 SGD steps, 887 unq.): <E_loc>=-72.29778 +/- 0.00000, var(<E_loc>)=0.60317, ritz=nan, distill=nan, epoch time=0.01s, elapsed=0.7s
+Hybrid-IRL epoch 100 (99 SGD steps, 71 unq.): <E_loc>=-74.52857 +/- 0.93079, var(<E_loc>)=0.02491, ritz=-76.70497, distill=3.171e+00, epoch time=0.06s, elapsed=20.2s
+Hybrid-IRL epoch 200 (100 SGD steps, 58 unq.): <E_loc>=-75.26907 +/- 0.06039, var(<E_loc>)=0.01529, ritz=-75.54476, distill=3.765e+00, epoch time=0.08s, elapsed=24.4s
+Hybrid-IRL epoch 300 (100 SGD steps, 57 unq.): <E_loc>=-75.28104 +/- 0.04765, var(<E_loc>)=0.01906, ritz=-75.49133, distill=3.278e+00, epoch time=0.07s, elapsed=24.0s
+Hybrid-IRL epoch 400 (100 SGD steps, 46 unq.): <E_loc>=-75.28059 +/- 0.05099, var(<E_loc>)=0.01801, ritz=-75.49985, distill=3.336e+00, epoch time=0.08s, elapsed=26.4s
+Hybrid-IRL epoch 500 (100 SGD steps, 42 unq.): <E_loc>=-75.30413 +/- 0.03936, var(<E_loc>)=0.00823, ritz=-75.46934, distill=3.687e+00, epoch time=0.08s, elapsed=26.4s
+Hybrid-IRL epoch 600 (100 SGD steps, 39 unq.): <E_loc>=-75.24269 +/- 0.06188, var(<E_loc>)=0.00936, ritz=-75.45610, distill=2.912e+00, epoch time=0.08s, elapsed=26.1s
+Hybrid-IRL epoch 700 (100 SGD steps, 48 unq.): <E_loc>=-75.26212 +/- 0.04634, var(<E_loc>)=0.01205, ritz=-75.47244, distill=2.243e+00, epoch time=0.08s, elapsed=26.2s
+Hybrid-IRL epoch 800 (100 SGD steps, 40 unq.): <E_loc>=-75.30263 +/- 0.03588, var(<E_loc>)=0.00393, ritz=-75.53598, distill=4.440e+00, epoch time=0.08s, elapsed=26.3s
+Hybrid-IRL epoch 900 (100 SGD steps, 44 unq.): <E_loc>=-75.28903 +/- 0.04273, var(<E_loc>)=0.00976, ritz=-75.47688, distill=2.805e+00, epoch time=0.07s, elapsed=23.3s
