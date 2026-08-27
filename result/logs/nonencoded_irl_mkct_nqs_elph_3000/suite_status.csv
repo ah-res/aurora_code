@@ -1,2 +1,2 @@
 dataset,cutoff_tolerance,status,exit_code,start_time,end_time,elapsed_s,log_file,result_root
-H2_1_sto3g_2_2_pyscf,1e-6,failed,1,2026-08-27T13:12:05+0800,2026-08-27T13:16:12+0800,246.996,/home/ubuntu/aurora/result/logs/nonencoded_irl_mkct_nqs_elph_3000/H2_1_sto3g_2_2_pyscf.log,/home/ubuntu/aurora/result/nonencoded_irl_mkct_nqs_elph_3000
+H2_1_sto3g_2_2_pyscf,1e-6,failed,1,2026-08-27T13:29:10+0800,2026-08-27T13:33:18+0800,247.904,/home/ubuntu/aurora/result/logs/nonencoded_irl_mkct_nqs_elph_3000/H2_1_sto3g_2_2_pyscf.log,/home/ubuntu/aurora/result/nonencoded_irl_mkct_nqs_elph_3000

@@ -66,7 +66,7 @@
   "overlays": [],
   "rows": [
     {
-      "cache_clear_elapsed_s": 0.35058586100058164,
+      "cache_clear_elapsed_s": 0.34308629600855056,
       "cupy_cache_cleared": true,
       "data_name": "H2_1_sto3g_2_2_pyscf",
       "error": "Implicit conversion to a NumPy array is not allowed. Please use `.get()` to construct a NumPy array explicitly.",
