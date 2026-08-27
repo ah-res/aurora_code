@@ -18,6 +18,7 @@ from pathlib import Path
 import pickle
 import sys
 import time
+import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
 _DEFAULT_CACHE_ROOT = ROOT / "result" / ".benchmark_irl_mkct_nqs_elph_cache"
@@ -47,6 +48,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 
+import aurora_mkct
 from aurora_mkct.elph import calculate_pyscf_eph_couplings_and_frequencies
 from aurora_mkct.elph import (
     parse_phonon_cutoffs,
@@ -1589,6 +1591,13 @@ def main(argv=None):
         )
     del args.positional_data_names
 
+    print(
+        "Benchmark runtime: "
+        f"python={sys.executable}; root={ROOT}; "
+        f"aurora_mkct={Path(aurora_mkct.__file__).resolve()}",
+        flush=True,
+    )
+
     rows = []
     for data_name in args.data_names:
         try:
@@ -1596,6 +1605,7 @@ def main(argv=None):
             rows.extend(_run_dataset(data_name, args))
         except Exception as exc:
             cache_info = _clear_accelerator_caches(f"{data_name} failure")
+            traceback.print_exc()
             if not args.keep_going:
                 raise
             rows.append(
