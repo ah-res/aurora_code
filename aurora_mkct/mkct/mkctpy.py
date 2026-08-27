@@ -111,7 +111,9 @@ class CFMKCT:
             raise ValueError("H must be a square matrix.")
         if not 1 <= self.N_cutoff <= self.H.shape[0]:
             raise ValueError("N_cutoff must be between 1 and the Hilbert dimension.")
-        self.psi0 = np.asarray(self.psi0, dtype=np.complex128).reshape(-1)
+        self.psi0 = self._as_numpy_array(
+            self.psi0, dtype=np.complex128
+        ).reshape(-1)
         if self.psi0.size != self.H.shape[0]:
             raise ValueError("psi0 dimension must match H.")
         norm = np.linalg.norm(self.psi0)
@@ -213,7 +215,13 @@ class CFMKCT:
     def _to_numpy(self, array):
         if type(array).__module__.startswith("cupy."):
             return array.get()
-        return np.asarray(array)
+        if isinstance(array, (list, tuple)):
+            return [self._to_numpy(item) for item in array]
+        return array
+
+    def _as_numpy_array(self, array, dtype=None):
+        # CuPy disallows implicit host conversion; make every transfer explicit.
+        return np.asarray(self._to_numpy(array), dtype=dtype)
 
     def _to_float(self, value):
         if type(value).__module__.startswith("cupy."):
@@ -307,7 +315,7 @@ class CFMKCT:
                 raise ValueError(f"Centered dipole state {index} has near-zero norm.")
             self.phis.append(phi)
             weights.append(weight)
-        self.C0s = np.asarray(weights)
+        self.C0s = self._as_numpy_array(weights)
         self.moments_list = []
         self.betas = []
         self._incremental_jacobi_states = []
@@ -397,12 +405,12 @@ class CFMKCT:
                     break
 
         self.moments_list = [
-            np.asarray(self._to_numpy(state["moments"]))
+            self._as_numpy_array(state["moments"])
             for state in self._incremental_jacobi_states
         ]
         self.betas = [
-            np.asarray(
-                self._to_numpy(state["betas"][: max(0, len(state["moments"]) - 1)])
+            self._as_numpy_array(
+                state["betas"][: max(0, len(state["moments"]) - 1)]
             )
             for state in self._incremental_jacobi_states
         ]
@@ -832,8 +840,8 @@ class CFMKCT:
                         previous_poly, current_poly = current_poly, next_poly
                     q_previous, q = q, residual / beta
                     beta_previous = beta
-                self.moments_list.append(np.asarray(moments))
-                self.betas.append(np.asarray(beta_values))
+                self.moments_list.append(self._as_numpy_array(moments))
+                self.betas.append(self._as_numpy_array(beta_values))
             return self.moments_list, self.betas
 
         for phi, weight in zip(self.phis, self.C0s):
@@ -887,7 +895,7 @@ class CFMKCT:
             self.build_jacobi()
         moments = self.moments_list[direction_index]
         beta = self.betas[direction_index]
-        s_array = np.asarray(s, dtype=np.complex128)
+        s_array = self._as_numpy_array(s, dtype=np.complex128)
         value = s_array + 1j * moments[-1]
         for index in range(moments.size - 2, -1, -1):
             value = s_array + 1j * moments[index] + beta[index] ** 2 / value
@@ -924,8 +932,8 @@ class CFMKCT:
                 values = 2.0 * np.pi * weights @ kernel
             else:
                 raise ValueError("profile must be 'gaussian' or 'lorentzian'.")
-            directional.append(np.asarray(self._to_numpy(values), dtype=float))
-        directional = np.asarray(directional)
+            directional.append(self._as_numpy_array(values, dtype=float))
+        directional = self._as_numpy_array(directional)
         return {"omega": omega_grid, "directional": directional,
                 "isotropic": np.sum(np.maximum(directional, 0.0), axis=0),
                 "C0s": self.C0s}
