@@ -1,0 +1,14 @@
+{
+  "exact_state_diagnostics": false,
+  "export_frame": {
+    "export_E": -55.595713843879686,
+    "policy": "best_sampled_local_energy_last_1000",
+    "sampled_E_loc": -55.59632873535156,
+    "source": "sampled_local_energy_window",
+    "step": 2433,
+    "window_start_step": 2001
+  },
+  "nqs_energy": -55.595713843879686,
+  "reason": "disabled to avoid exact diagonalization during ELPH VMC export",
+  "variance": 0.13100635368436997
+}

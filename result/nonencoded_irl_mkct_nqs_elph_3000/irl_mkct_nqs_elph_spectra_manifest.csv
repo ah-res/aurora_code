@@ -1,0 +1,2 @@
+cache_clear_elapsed_s,cupy_cache_cleared,data_name,error,error_type,gpu4pyscf_cache_cleared,phonon_variant,status,torch_cuda_cache_cleared
+0.3497681669996382,True,H2S_sto3g_8_6_pyscf,Implicit conversion to a NumPy array is not allowed. Please use `.get()` to construct a NumPy array explicitly.,TypeError,True,qubit,failed,True

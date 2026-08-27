@@ -1,0 +1,121 @@
+
+=== C14H10: molecule-aware electronic hybrid-IRL MKCT-NQS ===
+Using cached molecular data from molecules/C14H10_sto3g_14_14_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Molecule-aware IRL sampling: D=11778624, n_samps=5000, n_samps_max=50000, n_unq_samps_min=3432, n_unq_samps_max=5000, output_freq=1000, lr_lut=0.001, large_sector_mode=matrix-free, sample_adaptation_mode=stable
+Using cached molecular data from molecules/C14H10_sto3g_14_14_pyscf
+
+              .        *        .
+         *        .-~~~~~-.        *
+              _.-'    *    '-._
+           .-'       /\        '-.
+         .'     /\  /  \  /\      '.
+  ______/______/  \/    \/  \______\______
+
+                A U R O R A
+
+     Absorption Using Recursive Operator Response
+              with Vibronic Augmentation
+    
+Electronic IRL execution mode: large_sector_mode=matrix-free, use_matrix_free=True, sample_adaptation_mode=stable.
+Starting matrix-free MKCT-NQS data build: molecule=molecules/C14H10_sto3g_14_14_pyscf, exp_name=result/electronic_irl_mkct_nqs_molaware_suite/C14H10_sto3g_14_14_pyscf/electronic_irl_molaware, matrix_free_device=cupy, chunk_size=8192, psi_batch_size=50000.
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5...done.
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf_qubit_hamiltonian.pkl...done.
+molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5 has:
+	Hartree-Fock energy of -529.4724847398828 Hartree.
+	MP2 energy of None Hartree.
+	CCSD energy of None Hartree.
+	CCSD(T) energy of None Hartree.
+	FCI energy of None Hartree.
+
+Hamiltonian for molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf.hdf5 has:
+	26 qubits (orbitals), with 14 electrons (7/7 alpha/beta).
+Loading molecule from molecules/C14H10_sto3g_14_14_pyscf/C14H10_sto3g_14_14_pyscf_qubit_dipole_series.pkl...done.
+Loaded molecule operators for matrix-free MKCT-NQS in 0.0s.
+Constructed restricted Hilbert basis for matrix-free MKCT-NQS: size=11778624, qubits=28.
+model device : cuda, out device : cpu
+	ComplexAutoregressiveMachine1D_OrbitalNade configured for 14 total electrons ([7]/[7] spin up/down).
+	Using combined amplitude and phase blocks:
+		--> defaulting to amp network params for these blocks.
+Configuring spin symettries:
+	--> use for amplitude = True
+	--> use for phase = True
+GPU found : model --> cuda...model prepared.
+self.qubit2model_permutation (overwritten) : tensor([26, 27, 24, 25, 22, 23, 20, 21, 18, 19, 16, 17, 14, 15, 12, 13, 10, 11,
+         8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.model2qubit_permutation (overwritten) : tensor([26, 27, 24, 25, 22, 23, 20, 21, 18, 19, 16, 17, 14, 15, 12, 13, 10, 11,
+         8,  9,  6,  7,  4,  5,  2,  3,  0,  1])
+self.state2model_permutation_shell : tensor([13, 12, 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0])
+self.model2state_permutation_shell : tensor([13, 12, 11, 10,  9,  8,  7,  6,  5,  4,  3,  2,  1,  0])
+Constructed NAQS wavefunction shell for matrix-free MKCT-NQS in 0.1s.
+	pre-processing Hamiltonian terms and coupling lookups...
+	Pauli Hamiltonian has K=21951 terms:
+		--> there are 3840 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 6387 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_1 has K=297 terms:
+		--> there are 135 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 163 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_2 has K=297 terms:
+		--> there are 135 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 163 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Pauli dipole_0_3 has K=96 terms:
+		--> there are 48 unique XY bit-strings (1 if v_k,n = {X,Y}, 0 if v_k,n = {I,Z})),
+		--> there are 62 unique YZ bit-strings (1 if v_k,n = {Y,Z}, 0 if v_k,n = {I,X})).
+
+Resetting optimizer...done.
+
+----------Loading previous optimizer----------
+
+Loaded NAQSComplex wavefunction from /home/ubuntu/aurora/result/electronic_irl_mkct_nqs_molaware_suite/C14H10_sto3g_14_14_pyscf/electronic_irl_molaware/energy_optimizer_sto3g_14_14_NQS_irl_naqs.pth.
+Loaded matrix-free NQS checkpoint result/electronic_irl_mkct_nqs_molaware_suite/C14H10_sto3g_14_14_pyscf/electronic_irl_molaware/energy_optimizer_sto3g_14_14_NQS_irl.pth at epoch 3000 in 0.1s.
+Building full restricted basis arrays for matrix-free MKCT-NQS.
+Built full restricted basis arrays for matrix-free MKCT-NQS: 11778624 states in 0.0s.
+Matrix-free MKCT-NQS psi0: evaluating 11778624 states in 236 batches of up to 50000.
+Matrix-free MKCT-NQS psi0: completed 1/236 batches (50000/11778624 states) in 0.3s.
+Matrix-free MKCT-NQS psi0: completed 11/236 batches (550000/11778624 states) in 0.9s.
+Matrix-free MKCT-NQS psi0: completed 22/236 batches (1100000/11778624 states) in 1.6s.
+Matrix-free MKCT-NQS psi0: completed 33/236 batches (1650000/11778624 states) in 2.3s.
+Matrix-free MKCT-NQS psi0: completed 44/236 batches (2200000/11778624 states) in 3.0s.
+Matrix-free MKCT-NQS psi0: completed 55/236 batches (2750000/11778624 states) in 3.7s.
+Matrix-free MKCT-NQS psi0: completed 66/236 batches (3300000/11778624 states) in 4.4s.
+Matrix-free MKCT-NQS psi0: completed 77/236 batches (3850000/11778624 states) in 5.0s.
+Matrix-free MKCT-NQS psi0: completed 88/236 batches (4400000/11778624 states) in 5.7s.
+Matrix-free MKCT-NQS psi0: completed 99/236 batches (4950000/11778624 states) in 6.8s.
+Matrix-free MKCT-NQS psi0: completed 110/236 batches (5500000/11778624 states) in 7.6s.
+Matrix-free MKCT-NQS psi0: completed 121/236 batches (6050000/11778624 states) in 8.4s.
+Matrix-free MKCT-NQS psi0: completed 132/236 batches (6600000/11778624 states) in 9.1s.
+Matrix-free MKCT-NQS psi0: completed 143/236 batches (7150000/11778624 states) in 9.9s.
+Matrix-free MKCT-NQS psi0: completed 154/236 batches (7700000/11778624 states) in 10.7s.
+Matrix-free MKCT-NQS psi0: completed 165/236 batches (8250000/11778624 states) in 11.5s.
+Matrix-free MKCT-NQS psi0: completed 176/236 batches (8800000/11778624 states) in 12.3s.
+Matrix-free MKCT-NQS psi0: completed 187/236 batches (9350000/11778624 states) in 13.1s.
+Matrix-free MKCT-NQS psi0: completed 198/236 batches (9900000/11778624 states) in 13.9s.
+Matrix-free MKCT-NQS psi0: completed 209/236 batches (10450000/11778624 states) in 14.7s.
+Matrix-free MKCT-NQS psi0: completed 220/236 batches (11000000/11778624 states) in 15.4s.
+Matrix-free MKCT-NQS psi0: completed 231/236 batches (11550000/11778624 states) in 16.2s.
+Matrix-free MKCT-NQS psi0: completed 236/236 batches (11778624/11778624 states) in 16.6s.
+Normalized matrix-free MKCT-NQS psi0.
+Constructing matrix-free Hamiltonian operator on cupy.
+Constructed matrix-free Hamiltonian operator in 0.7s.
+Constructing 3 matrix-free dipole operators on cupy.
+Constructed matrix-free dipole operators in 0.6s.
+Evaluating matrix-free NQS ground-state energy.
+FAILED C14H10: TypeError: Implicit conversion to a NumPy array is not allowed. Please use `.get()` to construct a NumPy array explicitly.
+
+Suite manifest: result/electronic_irl_mkct_nqs_molaware_suite/electronic_irl_molaware_manifest.csv
+Results root: result/electronic_irl_mkct_nqs_molaware_suite
