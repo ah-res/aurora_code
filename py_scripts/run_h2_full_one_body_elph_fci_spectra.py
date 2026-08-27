@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Dense exact ELPH spectra for H2_n with full one-body EPH coupling."""
+"""Dense exact ELPH spectra for H2_n with selectable EPH coupling."""
 
 from __future__ import annotations
 
@@ -25,8 +25,8 @@ HARTREE_TO_EV = 27.211386245988
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Build dense exact electron-phonon spectra for H2_n using the "
-            "non-diagonal full-one-body EPH coupling tensor."
+            "Build dense exact electron-phonon spectra for H2_n using either "
+            "diagonal or non-diagonal full-one-body EPH coupling."
         )
     )
     parser.add_argument("--h2-min", type=int, default=1)
@@ -39,6 +39,11 @@ def parse_args() -> argparse.Namespace:
         default="result/h2_full_one_body_elph_fci_spectra",
     )
     parser.add_argument("--phonon-cutoffs", default="7")
+    parser.add_argument(
+        "--elph-coupling-model",
+        choices=("diagonal", "full-one-body"),
+        default="full-one-body",
+    )
     parser.add_argument("--huang-rhys-cutoff", type=float, default=0.01)
     parser.add_argument("--xlim", type=float, default=50.0)
     parser.add_argument(
@@ -131,9 +136,9 @@ def build_dense_elph_problem(data_name, args):
     couplings, frequencies = calculate_pyscf_eph_couplings_and_frequencies(
         data_name,
         path_root=args.path_root,
-        coupling_model="full-one-body",
+        coupling_model=args.elph_coupling_model,
     )
-    mode_axis = 2
+    mode_axis = couplings.ndim - 1
     cutoffs = parse_phonon_cutoffs(args.phonon_cutoffs, n_modes=couplings.shape[mode_axis])
     couplings, cutoffs, selected_modes, _, _ = select_huang_rhys_modes_for_couplings(
         couplings,
@@ -199,9 +204,9 @@ def dense_fci_stick_spectrum(hamiltonian, dipoles, args):
     }
 
 
-def save_outputs(output_dir, spectrum, metadata):
+def save_outputs(output_dir, spectrum, metadata, run_label):
     output_dir.mkdir(parents=True, exist_ok=True)
-    with (output_dir / "stick_spectrum_full_one_body_elph_fci.csv").open("w", newline="") as handle:
+    with (output_dir / f"stick_spectrum_{run_label}.csv").open("w", newline="") as handle:
         fieldnames = ["energy_ev", "isotropic_raw", "isotropic_normalized"] + [
             f"direction_{index}_raw"
             for index in range(spectrum["directional_raw"].shape[0])
@@ -221,8 +226,8 @@ def save_outputs(output_dir, spectrum, metadata):
                     spectrum["directional_raw"][direction_index, grid_index]
                 )
             writer.writerow(row)
-    np.save(output_dir / "eigenvalues_full_one_body_elph_fci.npy", spectrum["eigenvalues_hartree"])
-    with (output_dir / "metadata_full_one_body_elph_fci.json").open("w") as handle:
+    np.save(output_dir / f"eigenvalues_{run_label}.npy", spectrum["eigenvalues_hartree"])
+    with (output_dir / f"metadata_{run_label}.json").open("w") as handle:
         json.dump(metadata, handle, indent=2, sort_keys=True)
 
 
@@ -257,7 +262,7 @@ def run_one(index, args):
         "molecule": f"H2_{index}",
         "basis": args.basis,
         "backend": args.backend,
-        "coupling_model": "full-one-body",
+        "coupling_model": args.elph_coupling_model,
         "dimension": int(hamiltonian.shape[0]),
         "hamiltonian_nnz_dense": int(np.count_nonzero(np.abs(hamiltonian) > 0.0)),
         "ground_energy_hartree": float(spectrum["ground_energy_hartree"]),
@@ -267,9 +272,9 @@ def run_one(index, args):
         "elapsed_s": float(time.perf_counter() - started),
         **elph_metadata,
     }
-    save_outputs(output_dir, spectrum, metadata)
+    save_outputs(output_dir, spectrum, metadata, args.run_label)
     print(
-        f"Saved dense full-one-body ELPH FCI spectrum for {data_name}: "
+        f"Saved dense {args.elph_coupling_model} ELPH FCI spectrum for {data_name}: "
         f"dim={metadata['dimension']}, E0={metadata['ground_energy_hartree']:.12f}, "
         f"output={output_dir}.",
         flush=True,
@@ -304,7 +309,7 @@ def main():
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
-    print(f"Dense H2_n full-one-body ELPH FCI manifest: {manifest}", flush=True)
+    print(f"Dense H2_n ELPH FCI manifest: {manifest}", flush=True)
 
 
 if __name__ == "__main__":

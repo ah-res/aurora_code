@@ -1,0 +1,26 @@
+{
+  "backend": "pyscf",
+  "basis": "sto-3g",
+  "broadening_ev": 0.0,
+  "coupling_model": "diagonal",
+  "data_name": "H2_1_sto3g_2_2_pyscf",
+  "dimension": 32,
+  "elapsed_s": 7.891755844000727,
+  "frequencies_hartree": [
+    0.010582559289789444
+  ],
+  "ground_energy_hartree": -1.2806126926899932,
+  "hamiltonian_nnz_dense": 120,
+  "molecule": "H2_1",
+  "phonon_cutoffs": [
+    7
+  ],
+  "phonon_widths": [
+    3
+  ],
+  "selected_modes": [
+    0
+  ],
+  "spectrum_type": "unbroadened_sticks",
+  "xlim": 50.0
+}
