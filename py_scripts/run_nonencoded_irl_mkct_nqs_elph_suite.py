@@ -14,6 +14,7 @@ PYTHON_BIN = Path("/home/ubuntu/miniconda3/envs/aurora/bin/python")
 BENCHMARK_SCRIPT = ROOT / "py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py"
 
 DEFAULT_DATASETS = (
+    "H2_1_sto3g_2_2_pyscf",
     "H2O_sto3g_8_6_pyscf",
     "NH3_sto3g_8_7_pyscf",
     "N2_sto3g_10_8_pyscf",

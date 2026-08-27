@@ -1,12 +1,12 @@
 {
   "config": {
-    "artifact_label": "nonencoded_no_warmstart_tol_1e_3",
+    "artifact_label": "nonencoded_no_warmstart_tol_1e_6",
     "brief_artifact_names": false,
     "compute_exact_diagnostics": false,
     "couplings_npz_dir": null,
     "cutoff_tolerance": 0.001,
     "data_names": [
-      "H2S_sto3g_8_6_pyscf"
+      "H2_1_sto3g_2_2_pyscf"
     ],
     "elph_coupling_model": "diagonal",
     "export_frame_policy": "best_sampled_local_energy_last_1000",
@@ -66,9 +66,9 @@
   "overlays": [],
   "rows": [
     {
-      "cache_clear_elapsed_s": 0.359829634995549,
+      "cache_clear_elapsed_s": 0.35058586100058164,
       "cupy_cache_cleared": true,
-      "data_name": "H2S_sto3g_8_6_pyscf",
+      "data_name": "H2_1_sto3g_2_2_pyscf",
       "error": "Implicit conversion to a NumPy array is not allowed. Please use `.get()` to construct a NumPy array explicitly.",
       "error_type": "TypeError",
       "gpu4pyscf_cache_cleared": true,
