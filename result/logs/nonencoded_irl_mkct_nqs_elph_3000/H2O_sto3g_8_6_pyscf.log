@@ -1,12 +1,13 @@
-[2026-08-27T13:08:31+0800] Starting H2O_sto3g_8_6_pyscf, cutoff_tolerance=1e-6
+[2026-08-27T13:44:46+0800] Starting H2O_sto3g_8_6_pyscf, cutoff_tolerance=1e-6
 Command: /home/ubuntu/miniconda3/envs/aurora/bin/python -u /home/ubuntu/aurora/py_scripts/benchmark_irl_mkct_nqs_elph_spectra.py --data-names H2O_sto3g_8_6_pyscf --path-root /home/ubuntu/aurora/molecules --result-root /home/ubuntu/aurora/result/nonencoded_irl_mkct_nqs_elph_3000 --methods irl --sampling-profiles molecule-aware --phonon-variants qubit --artifact-label nonencoded_no_warmstart_tol_1e_6 --train-epochs 3000 --training-device cuda --phonon-cutoffs 1 --hr-relative-cutoff 0.01 --n-points 1000 --xlim 50.0 --output-freq 100 --hidden-size 16 --lr 0.001 --seed 0 --irl-krylov-dim 6 --irl-krylov-every 10 --irl-overlap-eps 1e-7 --irl-distill-steps 30 --irl-distill-lr 0.0005 --max-export-dim 1000000000 --keep-going
 Mode: IRL MKCT-NQS-ELPH, non-encoded qubit phonons, no SVD encoding, no exact/electronic warm-start, fresh export.
+Benchmark runtime: python=/home/ubuntu/miniconda3/envs/aurora/bin/python; root=/home/ubuntu/aurora; aurora_mkct=/home/ubuntu/aurora/aurora_mkct/__init__.py
 === H2O_sto3g_8_6_pyscf: VMC MKCT-NQS-ELPH benchmark ===
 H2O_sto3g_8_6_pyscf: Huang-Rhys relative mode selection S/S_max >= 0.01; kept 2/3 modes.
 mode, frequency_cm^-1, S, S/S_max, status
 2, 2079.83945234, 7.951744731195e+01, 1.000000000000e+00, KEPT
 1, 4353.38174095, 1.616302299787e+01, 2.032638564775e-01, KEPT
-0, 4647.64053681, 6.015344093033e-09, 7.564810360969e-11, DISCARDED
+0, 4647.64053681, 6.015344094519e-09, 7.564810362837e-11, DISCARDED
 ELPH VMC Torch training device: cuda.
 	pre-processing Hamiltonian terms and coupling lookups...
 	Pauli Hamiltonian has K=831 terms:
@@ -29,8 +30,21 @@ Resetting optimizer...subnetwork None...done.
 Resolved ELPH VMC sampling: D=900, U_dim=30, U_probe=None, n_samples=1000, n_samples_max=10000, n_unq_samples_min=16, n_unq_samples_max=900.
 Training ELPH VMC with hybrid sampled Krylov/IRL: epochs=3000, krylov_dim=6, krylov_every=10, distill_steps=30.
 ELPH VMC export best-energy tracking window: last 1000 steps (eligible from step 2001).
-Hybrid-IRL epoch 1 (1 SGD steps, 436 unq.): <E_loc>=-72.47367 +/- 0.00000, var(<E_loc>)=0.60506, ritz=nan, distill=nan, epoch time=0.01s, elapsed=0.8s
-Hybrid-IRL epoch 100 (99 SGD steps, 43 unq.): <E_loc>=-74.39704 +/- 0.75471, var(<E_loc>)=0.10293, ritz=-75.07933, distill=3.813e+00, epoch time=0.07s, elapsed=21.1s
-	...14 unique samples generated --> increasing batch size to 0.0M at epoch 125.
-Hybrid-IRL epoch 200 (100 SGD steps, 121 unq.): <E_loc>=-75.00381 +/- 0.05316, var(<E_loc>)=0.08104, ritz=-92.89427, distill=2.648e+00, epoch time=0.07s, elapsed=20.9s
-Hybrid-IRL epoch 300 (100 SGD steps, 108 unq.): <E_loc>=-74.99700 +/- 0.05326, var(<E_loc>)=0.04786, ritz=-75.51339, distill=4.378e+00, epoch time=0.07s, elapsed=20.9s
+Hybrid-IRL epoch 1 (1 SGD steps, 429 unq.): <E_loc>=-72.44751 +/- 0.00000, var(<E_loc>)=0.62687, ritz=nan, distill=nan, epoch time=0.01s, elapsed=0.7s
+Hybrid-IRL epoch 100 (99 SGD steps, 49 unq.): <E_loc>=-74.34948 +/- 0.76230, var(<E_loc>)=0.13183, ritz=-75.07527, distill=1.935e+00, epoch time=0.07s, elapsed=21.2s
+	...15 unique samples generated --> increasing batch size to 0.0M at epoch 114.
+Hybrid-IRL epoch 200 (100 SGD steps, 95 unq.): <E_loc>=-75.01484 +/- 0.04940, var(<E_loc>)=0.15458, ritz=-75.31071, distill=2.103e+00, epoch time=0.07s, elapsed=20.8s
+Hybrid-IRL epoch 300 (100 SGD steps, 56 unq.): <E_loc>=-75.03572 +/- 0.03560, var(<E_loc>)=0.01537, ritz=-76.68031, distill=3.116e+00, epoch time=0.07s, elapsed=20.8s
+Hybrid-IRL epoch 400 (100 SGD steps, 56 unq.): <E_loc>=-75.05615 +/- 0.03467, var(<E_loc>)=1.63306, ritz=-75.14184, distill=2.409e+00, epoch time=0.07s, elapsed=21.1s
+Hybrid-IRL epoch 500 (100 SGD steps, 39 unq.): <E_loc>=-75.05707 +/- 0.02607, var(<E_loc>)=0.00986, ritz=-75.11829, distill=3.088e+00, epoch time=0.07s, elapsed=20.6s
+Hybrid-IRL epoch 600 (100 SGD steps, 19 unq.): <E_loc>=-75.06302 +/- 0.01969, var(<E_loc>)=0.00927, ritz=-82.68335, distill=4.138e+00, epoch time=0.07s, elapsed=20.6s
+Hybrid-IRL epoch 700 (100 SGD steps, 35 unq.): <E_loc>=-75.05780 +/- 0.02811, var(<E_loc>)=0.01330, ritz=-79.01145, distill=4.151e+00, epoch time=0.07s, elapsed=20.5s
+Hybrid-IRL epoch 800 (100 SGD steps, 44 unq.): <E_loc>=-75.03751 +/- 0.05009, var(<E_loc>)=0.02723, ritz=-77.38826, distill=3.190e+00, epoch time=0.07s, elapsed=20.4s
+Hybrid-IRL epoch 900 (100 SGD steps, 20 unq.): <E_loc>=-75.05563 +/- 0.03627, var(<E_loc>)=0.06935, ritz=-78.86681, distill=4.216e+00, epoch time=0.07s, elapsed=20.6s
+Hybrid-IRL epoch 1000 (100 SGD steps, 43 unq.): <E_loc>=-75.05125 +/- 0.04715, var(<E_loc>)=0.01453, ritz=-76.62624, distill=2.269e+00, epoch time=0.07s, elapsed=20.7s
+Hybrid-IRL epoch 1100 (100 SGD steps, 42 unq.): <E_loc>=-75.04351 +/- 0.05411, var(<E_loc>)=0.00829, ritz=-75.28172, distill=1.863e+00, epoch time=0.07s, elapsed=20.7s
+Hybrid-IRL epoch 1200 (100 SGD steps, 31 unq.): <E_loc>=-75.04189 +/- 0.05630, var(<E_loc>)=0.00621, ritz=-75.24878, distill=2.598e+00, epoch time=0.07s, elapsed=20.7s
+Hybrid-IRL epoch 1300 (100 SGD steps, 42 unq.): <E_loc>=-75.03524 +/- 0.06786, var(<E_loc>)=0.01149, ritz=-75.95657, distill=2.416e+00, epoch time=0.07s, elapsed=20.6s
+Hybrid-IRL epoch 1400 (100 SGD steps, 39 unq.): <E_loc>=-75.02588 +/- 0.07720, var(<E_loc>)=0.01393, ritz=-75.65930, distill=2.831e+00, epoch time=0.07s, elapsed=20.6s
+Hybrid-IRL epoch 1500 (100 SGD steps, 24 unq.): <E_loc>=-75.02257 +/- 0.08562, var(<E_loc>)=0.03782, ritz=-92.75026, distill=8.955e+00, epoch time=0.07s, elapsed=20.7s
+Hybrid-IRL epoch 1600 (100 SGD steps, 26 unq.): <E_loc>=-74.99277 +/- 0.13176, var(<E_loc>)=0.00376, ritz=-76.50522, distill=3.445e+00, epoch time=0.07s, elapsed=20.8s
