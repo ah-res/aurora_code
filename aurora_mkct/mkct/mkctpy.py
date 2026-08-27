@@ -303,9 +303,10 @@ class CFMKCT:
         self.phis = []
         weights = []
         psi0 = self._backend_psi0
-        xp = self._array_module(psi0)
+        xp = self._cp if self.actual_backend == "cupy" else np
+        psi0 = xp.asarray(psi0, dtype=xp.complex128)
         for index, dipole in enumerate(self._backend_dipoles):
-            mu_psi = dipole @ psi0
+            mu_psi = xp.asarray(dipole @ psi0, dtype=xp.complex128)
             phi = xp.asarray(
                 mu_psi - xp.vdot(psi0, mu_psi) * psi0,
                 dtype=xp.complex128,
