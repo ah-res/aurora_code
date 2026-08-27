@@ -1,0 +1,80 @@
+{
+  "config": {
+    "artifact_label": "nonencoded_no_warmstart_tol_1e_3",
+    "brief_artifact_names": false,
+    "compute_exact_diagnostics": false,
+    "couplings_npz_dir": null,
+    "cutoff_tolerance": 0.001,
+    "data_names": [
+      "H2S_sto3g_8_6_pyscf"
+    ],
+    "elph_coupling_model": "diagonal",
+    "export_frame_policy": "best_sampled_local_energy_last_1000",
+    "generate_missing_mol_data": true,
+    "h2_cached_qphonon_fallback": true,
+    "hidden_size": "16",
+    "hr_relative_cutoff": 0.01,
+    "irl_distill_grad_clip": 10.0,
+    "irl_distill_lr": 0.0005,
+    "irl_distill_steps": 30,
+    "irl_krylov_dim": 6,
+    "irl_krylov_every": 10,
+    "irl_overlap_eps": 1e-07,
+    "keep_going": true,
+    "lr": 0.001,
+    "max_export_dim": 1000000000,
+    "methods": [
+      "irl"
+    ],
+    "mkct_reorthogonalization_chunk_size": 64,
+    "mkct_reorthogonalization_memory_fraction": 0.2,
+    "mkct_reorthogonalize": 1,
+    "n_cutoff": null,
+    "n_points": 1000,
+    "no_hr_selection": false,
+    "no_overlay": false,
+    "no_plot": false,
+    "output_freq": 100,
+    "path_root": "/home/ubuntu/aurora/molecules",
+    "phonon_cutoffs": "1",
+    "phonon_variants": [
+      "qubit"
+    ],
+    "result_root": "/home/ubuntu/aurora/result/nonencoded_irl_mkct_nqs_elph_3000",
+    "reuse_existing": false,
+    "samples": null,
+    "samples_max": null,
+    "sampling_profiles": [
+      "molecule-aware"
+    ],
+    "seed": 0,
+    "svd_backend": "scipy",
+    "svd_c_tol": 1e-08,
+    "svd_discarded_weight_tol": 1e-06,
+    "svd_encoded_phonon_levels": 4,
+    "svd_energy_tol": 1e-08,
+    "svd_force_macroiterations": false,
+    "svd_full_phonon_levels": 8,
+    "svd_macroiterations": 10,
+    "svd_projector_tol": 0.0001,
+    "train_epochs": 3000,
+    "training_device": "cuda",
+    "unique_max": null,
+    "unique_min": null,
+    "xlim": 50.0
+  },
+  "overlays": [],
+  "rows": [
+    {
+      "cache_clear_elapsed_s": 0.3497681669996382,
+      "cupy_cache_cleared": true,
+      "data_name": "H2S_sto3g_8_6_pyscf",
+      "error": "Implicit conversion to a NumPy array is not allowed. Please use `.get()` to construct a NumPy array explicitly.",
+      "error_type": "TypeError",
+      "gpu4pyscf_cache_cleared": true,
+      "phonon_variant": "qubit",
+      "status": "failed",
+      "torch_cuda_cache_cleared": true
+    }
+  ]
+}
