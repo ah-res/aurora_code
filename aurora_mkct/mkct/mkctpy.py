@@ -324,7 +324,9 @@ class CFMKCT:
 
     def _initial_incremental_jacobi_state(self, phi, weight):
         xp = self._array_module(phi)
-        q = phi / np.sqrt(weight)
+        # Keep normalization on the active backend; CuPy forbids implicit
+        # conversion through NumPy ufuncs on recent versions.
+        q = phi / xp.sqrt(weight)
         return {
             "q": q,
             "q_previous": xp.zeros_like(q),
@@ -395,10 +397,13 @@ class CFMKCT:
                     break
 
         self.moments_list = [
-            np.asarray(state["moments"]) for state in self._incremental_jacobi_states
+            np.asarray(self._to_numpy(state["moments"]))
+            for state in self._incremental_jacobi_states
         ]
         self.betas = [
-            np.asarray(state["betas"][: max(0, len(state["moments"]) - 1)])
+            np.asarray(
+                self._to_numpy(state["betas"][: max(0, len(state["moments"]) - 1)])
+            )
             for state in self._incremental_jacobi_states
         ]
         return self.moments_list, self.betas
@@ -751,7 +756,8 @@ class CFMKCT:
 
             for phi, weight in zip(self.phis, self.C0s):
                 xp = self._array_module(phi)
-                q = phi / np.sqrt(weight)
+                # Match the backend of ``phi`` to avoid implicit CuPy->NumPy conversion.
+                q = phi / xp.sqrt(weight)
                 q_previous = xp.zeros_like(q)
                 beta_previous = 0.0
                 basis = xp.empty((self.N_cutoff, q.size), dtype=xp.complex128)
@@ -831,7 +837,9 @@ class CFMKCT:
             return self.moments_list, self.betas
 
         for phi, weight in zip(self.phis, self.C0s):
-            krylov_state = phi / np.sqrt(weight)
+            xp = self._array_module(phi)
+            # UCMC uses the same backend-local normalized Krylov seed.
+            krylov_state = phi / xp.sqrt(weight)
             raw_moments = self._monomial_moments(
                 krylov_state, self.UCMC_low_cutoff
             )
