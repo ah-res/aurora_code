@@ -1,0 +1,29 @@
+{
+  "core_conclusion": "The H2 non-encoded IRL spectra can be compared directly against FCI cutoff sticks and the encoded IRL curve on the same normalized scale.",
+  "peak_intensity_threshold": 0.1,
+  "fci8_active_rows": 5,
+  "fci4_active_rows": 3,
+  "fci4_minus_fci8_peak_ev": -3.0308201128153947,
+  "peak_energy_ev": {
+    "FCI8": 26.985610000674807,
+    "FCI4": 23.954789887859413,
+    "encoded": 26.976976976976978,
+    "nonencoded_1e3": 21.671671671671675,
+    "nonencoded_1e6": 22.022022022022025
+  },
+  "peak_offset_vs_fci8_ev": {
+    "FCI4": -3.0308201128153947,
+    "encoded": -0.008633023697829145,
+    "nonencoded_1e3": -5.313938329003133,
+    "nonencoded_1e6": -4.963587978652782
+  },
+  "inputs": {
+    "fci8": "result/h2_diagonal_elph_fci_spectra/H2_1_sto3g_2_2_pyscf/diagonal_elph_fci/stick_spectrum_diagonal_elph_fci.csv",
+    "fci4": "result/h2_diagonal_elph_fci_spectra_cutoff4/H2_1_sto3g_2_2_pyscf/diagonal_elph_fci_cutoff4/stick_spectrum_diagonal_elph_fci_cutoff4.csv",
+    "encoded": "result/vmc_mkct_nqs_elph_spectra_3000_noC6H6/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_qphonon_vmc_enc_f8_r4_hbb1da611ba07_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_vmc_benchmark_irl_molecule-aware_svd-qubit_H2_1_sto3g_2_2_pyscf_spectrum.csv",
+    "nonencoded_1e3": "result/nonencoded_irl_mkct_nqs_elph_3000/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_tol_1e_3_irl_molecule-aware_qubit_H2_1_sto3g_2_2_pyscf_spectrum.csv",
+    "nonencoded_1e6": "result/nonencoded_irl_mkct_nqs_elph_3000/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_tol_1e_6_irl_molecule-aware_qubit_H2_1_sto3g_2_2_pyscf_spectrum.csv"
+  },
+  "nearest_matches_csv": "result/h2_fci_cutoff4_cutoff8_encoded_nonencoded_prx/H2_1_diagonal_fci_cutoff4_cutoff8_encoded_nonencoded_prx_sticks.fci8_curve_peak_matches.csv",
+  "output_stem": "result/h2_fci_cutoff4_cutoff8_encoded_nonencoded_prx/H2_1_diagonal_fci_cutoff4_cutoff8_encoded_nonencoded_prx_sticks"
+}
