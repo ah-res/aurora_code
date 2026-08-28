@@ -5,7 +5,7 @@
   "coupling_model": "diagonal",
   "data_name": "H2_1_sto3g_2_2_pyscf",
   "dimension": 32,
-  "elapsed_s": 7.891755844000727,
+  "elapsed_s": 8.047651419008616,
   "frequencies_hartree": [
     0.010582559289789444
   ],

@@ -29,20 +29,20 @@ ENCODED_PATH = (
 )
 NONENCODED_TOL1E3_PATH = (
     ROOT
-    / "result/nonencoded_irl_mkct_nqs_elph_3000/H2_1_sto3g_2_2_pyscf"
+    / "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/H2_1_sto3g_2_2_pyscf"
     / "H2_1_sto3g_2_2_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl"
-    "_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_tol_1e_3_irl_molecule-aware_qubit_"
+    "_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_3_irl_molecule-aware_qubit_"
     "H2_1_sto3g_2_2_pyscf_spectrum.csv"
 )
 NONENCODED_TOL1E6_PATH = (
     ROOT
-    / "result/nonencoded_irl_mkct_nqs_elph_3000/H2_1_sto3g_2_2_pyscf"
+    / "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/H2_1_sto3g_2_2_pyscf"
     / "H2_1_sto3g_2_2_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl"
-    "_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_tol_1e_6_irl_molecule-aware_qubit_"
+    "_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_"
     "H2_1_sto3g_2_2_pyscf_spectrum.csv"
 )
-OUT_DIR = ROOT / "result/h2_fci_cutoff4_cutoff8_encoded_nonencoded_prx"
-OUT_STEM = OUT_DIR / "H2_1_diagonal_fci_cutoff4_cutoff8_encoded_nonencoded_prx_sticks"
+OUT_DIR = ROOT / "result/h2_fci_cutoff4_cutoff8_encoded_nonencoded_phcut7_prx"
+OUT_STEM = OUT_DIR / "H2_1_diagonal_fci_cutoff4_cutoff8_encoded_nonencoded_phcut7_prx_sticks"
 PEAK_INTENSITY_THRESHOLD = 0.1
 PRX_SINGLE_COLUMN_IN = 3.35
 FIGURE_HEIGHT_IN = 2.46
@@ -300,8 +300,9 @@ def main() -> None:
 
     summary = {
         "core_conclusion": (
-            "The H2 non-encoded IRL spectra can be compared directly against "
-            "FCI cutoff sticks and the encoded IRL curve on the same normalized scale."
+            "The H2 non-encoded cutoff-7 IRL spectra can be compared directly "
+            "against FCI cutoff sticks and the encoded IRL curve on the same "
+            "normalized scale."
         ),
         "peak_intensity_threshold": PEAK_INTENSITY_THRESHOLD,
         "fci8_active_rows": int(fci8_active_energy.size),
