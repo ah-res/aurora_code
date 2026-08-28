@@ -1,5 +1,5 @@
 {
-  "fit_strategy": "single Lorentzian, free center, zero baseline; FCI uses sticks and NQS curves use local maxima with normalized intensity > 0.01",
+  "fit_strategy": "single Lorentzian, zero baseline; encoded uses a center fixed to its argmax, while FCI sticks and the non-encoded NQS spectrum use free-center fits with intensity threshold > 0.01",
   "fci8_argmax_peak_ev": 26.985610000674807,
   "peak_intensity_threshold": 0.01,
   "displayed_panel_metric": "RMSE of each fitted Lorentz envelope against the analytically peak-normalized FCI fitted Lorentz envelope across the dense 0-50 eV energy grid.",
@@ -7,6 +7,23 @@
     "grid_rows": 5000,
     "energy_min_ev": 0.0,
     "energy_max_ev": 50.0
+  },
+  "fci4": {
+    "label": "FCI, 4 phonon levels",
+    "active_rows": 4,
+    "argmax_center_ev": 23.954789887859413,
+    "fit_center_ev": 24.105117255657436,
+    "gamma_ev": 0.3164528229297288,
+    "fwhm_ev": 0.6329056458594576,
+    "amplitude": 1.2389855407460475,
+    "rmse": 0.06069597746009016,
+    "mae": 0.04535581303650297,
+    "covariance_diag": [
+      0.03990173979057148,
+      0.001097970620163517,
+      0.007952453722380804
+    ],
+    "fit_strategy": "free-center"
   },
   "fci8": {
     "label": "FCI, 8 phonon levels",
@@ -22,26 +39,27 @@
       0.007316651444623539,
       0.002173299720979953,
       0.005230494984170026
-    ]
+    ],
+    "fit_strategy": "free-center"
   },
   "encoded_f8_r4": {
     "label": "Encoded f8\u2192r4",
     "active_rows": 3,
-    "argmax_center_ev": 26.976976976976978,
-    "fit_center_ev": 26.97697697697697,
-    "gamma_ev": 0.3518726451075736,
-    "fwhm_ev": 0.7037452902151472,
-    "amplitude": 0.9997424132734845,
-    "rmse": 0.0077899912089763376,
-    "mae": 0.006202191003624564,
+    "argmax_center_ev": 26.326326326326328,
+    "fit_center_ev": 26.326326326326328,
+    "gamma_ev": 0.7115154522120938,
+    "fwhm_ev": 1.4230309044241876,
+    "amplitude": 0.9336630523880644,
+    "rmse": 0.35273925627855035,
+    "mae": 0.30826990180201913,
     "covariance_diag": [
-      Infinity,
-      Infinity,
-      Infinity
-    ]
+      0.3688733385771096,
+      0.7525882154890722
+    ],
+    "fit_strategy": "fixed-center"
   },
   "nonencoded_1e6": {
-    "label": "Non-encoded \u03b5 = 10\u207b\u2076",
+    "label": "Non-encoded",
     "active_rows": 7,
     "argmax_center_ev": 26.826826826826828,
     "fit_center_ev": 26.893734752726346,
@@ -54,21 +72,27 @@
       0.006249067330394245,
       0.0010782867205256508,
       0.00272575831538926
-    ]
+    ],
+    "fit_strategy": "free-center"
   },
   "fit_center_offset_vs_fci8_ev": {
     "fci8_fit_minus_fci8_argmax": 0.007226615380911738,
-    "encoded_f8_r4": -0.00863302369783625,
+    "encoded_f8_r4": -0.6592836743484796,
     "nonencoded_1e6": -0.09187524794846169,
-    "nonencoded_minus_encoded": -0.08324222425062544
+    "nonencoded_minus_encoded": 0.5674084264000179
   },
   "envelope_rmse_vs_fci_fit_0_to_50_ev": {
-    "encoded_f8_r4": 0.030221399370748813,
+    "encoded_f8_r4": 0.09805498908316226,
     "nonencoded_1e6": 0.026639587296147814
   },
+  "envelope_mae_vs_fci_fit_0_to_50_ev": {
+    "encoded_f8_r4": 0.026384773118612075,
+    "nonencoded_1e6": 0.007221710392843318
+  },
   "inputs": {
+    "fci4": "result/h2_diagonal_elph_fci_spectra/H2_1_sto3g_2_2_pyscf/diagonal_elph_fci_cutoff4/stick_spectrum_diagonal_elph_fci_cutoff4.csv",
     "fci8": "result/h2_diagonal_elph_fci_spectra/H2_1_sto3g_2_2_pyscf/diagonal_elph_fci/stick_spectrum_diagonal_elph_fci.csv",
-    "encoded": "result/vmc_mkct_nqs_elph_spectra_3000_noC6H6/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_qphonon_vmc_enc_f8_r4_hbb1da611ba07_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_vmc_benchmark_irl_molecule-aware_svd-qubit_H2_1_sto3g_2_2_pyscf_spectrum.csv",
+    "encoded": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_qphonon_vmc_enc_f8_r4_hcdd22e3d4c96_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma001_spectrum.csv",
     "nonencoded_1e6": "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_H2_1_sto3g_2_2_pyscf_spectrum.csv"
   },
   "fit_points_csv": "result/h2_encoded_nonencoded_1e6_lorentz_fit/H2_1_encoded_f8_r4_vs_nonencoded_tol1e6_single_lorentz.fit_points.csv",

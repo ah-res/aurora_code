@@ -1,0 +1,102 @@
+{
+  "fit_strategy": "single Gaussian, zero baseline; FCI uses numeric free-center fits to sticks, the encoded curve uses an analytic three-point Gaussian through its retained local maxima, and the non-encoded curve uses numeric free-center local-maxima fits with normalized intensity > 0.01",
+  "fci8_argmax_peak_ev": 26.985610000674807,
+  "peak_intensity_threshold": 0.01,
+  "displayed_panel_metric": "RMSE of each fitted Gaussian envelope against the analytically peak-normalized FCI fitted Gaussian envelope across the dense 0-50 eV energy grid.",
+  "comparison_region": {
+    "grid_rows": 5000,
+    "energy_min_ev": 0.0,
+    "energy_max_ev": 50.0
+  },
+  "fci4": {
+    "label": "FCI, 4 phonon levels",
+    "active_rows": 4,
+    "argmax_center_ev": 23.954789887859413,
+    "fit_center_ev": 24.10139552562415,
+    "sigma_ev": 0.3368696991942423,
+    "fwhm_ev": 0.793267520226148,
+    "amplitude": 1.1042283294243003,
+    "rmse": 0.00907029531563479,
+    "mae": 0.0075529516965345996,
+    "covariance_diag": [
+      0.00029969973826031736,
+      7.376365457333014e-05,
+      9.494634397971847e-05
+    ],
+    "fit_strategy": "free-center"
+  },
+  "fci8": {
+    "label": "FCI, 8 phonon levels",
+    "active_rows": 7,
+    "argmax_center_ev": 26.985610000674807,
+    "fit_center_ev": 26.981177566755182,
+    "sigma_ev": 0.49489988991905126,
+    "fwhm_ev": 1.165400181064992,
+    "amplitude": 0.9978021905462061,
+    "rmse": 0.0027618256525234956,
+    "mae": 0.0024687742829560583,
+    "covariance_diag": [
+      7.747591156640242e-06,
+      4.580277426666676e-06,
+      5.370211019195456e-06
+    ],
+    "fit_strategy": "free-center"
+  },
+  "encoded_f8_r4": {
+    "label": "NQS, 8 phonon levels\n \u2192 4 encoded levels",
+    "active_rows": 3,
+    "argmax_center_ev": 26.326326326326328,
+    "fit_center_ev": 26.64857749107363,
+    "sigma_ev": 0.4096894779719907,
+    "fwhm_ev": 0.9647449949667092,
+    "amplitude": 1.3625384529019287,
+    "rmse": 1.8024760083323668e-13,
+    "mae": 1.6308251045889696e-13,
+    "covariance_diag": [],
+    "quadratic_coefficients": [
+      -2115.1683254193777,
+      158.7685253066481,
+      -2.9789305894438485
+    ],
+    "fit_strategy": "analytic-three-point"
+  },
+  "nonencoded_1e6": {
+    "label": "NQS, 8 phonon levels",
+    "active_rows": 7,
+    "argmax_center_ev": 26.826826826826828,
+    "fit_center_ev": 26.880438724386227,
+    "sigma_ev": 0.40414620085620806,
+    "fwhm_ev": 0.951691574899303,
+    "amplitude": 0.9963303970747514,
+    "rmse": 0.013318604920789168,
+    "mae": 0.011017574526694694,
+    "covariance_diag": [
+      0.00021661623171504623,
+      9.33969481191731e-05,
+      0.00011275797961108668
+    ],
+    "fit_strategy": "free-center"
+  },
+  "fit_center_offset_vs_fci8_ev": {
+    "fci8_fit_minus_fci8_argmax": -0.004432433919625112,
+    "encoded_f8_r4": -0.33703250960117614,
+    "nonencoded_1e6": -0.10517127628857992,
+    "nonencoded_minus_encoded": 0.23186123331259623
+  },
+  "envelope_rmse_vs_fci_fit_0_to_50_ev": {
+    "encoded_f8_r4": 0.06627207528619433,
+    "nonencoded_1e6": 0.02952551814519225
+  },
+  "envelope_mae_vs_fci_fit_0_to_50_ev": {
+    "encoded_f8_r4": 0.013008244574967978,
+    "nonencoded_1e6": 0.005234709726449338
+  },
+  "inputs": {
+    "fci4": "result/h2_diagonal_elph_fci_spectra/H2_1_sto3g_2_2_pyscf/diagonal_elph_fci_cutoff4/stick_spectrum_diagonal_elph_fci_cutoff4.csv",
+    "fci8": "result/h2_diagonal_elph_fci_spectra/H2_1_sto3g_2_2_pyscf/diagonal_elph_fci/stick_spectrum_diagonal_elph_fci.csv",
+    "encoded": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_qphonon_vmc_enc_f8_r4_hcdd22e3d4c96_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma001_spectrum.csv",
+    "nonencoded_1e6": "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_H2_1_sto3g_2_2_pyscf_spectrum.csv"
+  },
+  "fit_points_csv": "result/h2_encoded_nonencoded_1e6_gaussian_fit/H2_1_encoded_f8_r4_vs_nonencoded_tol1e6_single_gaussian.fit_points.csv",
+  "output_stem": "result/h2_encoded_nonencoded_1e6_gaussian_fit/H2_1_encoded_f8_r4_vs_nonencoded_tol1e6_single_gaussian"
+}

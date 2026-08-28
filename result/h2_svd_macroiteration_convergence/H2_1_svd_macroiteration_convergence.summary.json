@@ -1,0 +1,32 @@
+{
+  "input_history_csv": "result/vmc_mkct_nqs_elph_spectra_3000_noC6H6/H2_1_sto3g_2_2_pyscf/encoders/H2_1_sto3g_2_2_pyscf_svd_encoders_f8_r4_m10_hrrel0p01_m0.csv",
+  "output_stem": "result/h2_svd_macroiteration_convergence/H2_1_svd_macroiteration_convergence",
+  "macroiterations": [
+    0,
+    1
+  ],
+  "energy_eh": [
+    -1.280612692689993,
+    -1.2806126926899928
+  ],
+  "energy_relative_to_final_eh": [
+    -2.220446049250313e-16,
+    0.0
+  ],
+  "energy_change": [
+    Infinity,
+    2.220446049250313e-16
+  ],
+  "projector_change": [
+    2.1567027386356097,
+    8.179253381808681e-16
+  ],
+  "aligned_change": [
+    2.002862319604745,
+    6.605174620814131e-16
+  ],
+  "min_subspace_overlap": [
+    0.0011147145628370699,
+    0.9999999999999998
+  ]
+}

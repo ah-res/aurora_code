@@ -868,7 +868,6 @@ def _run_variant(
         training_elapsed_s = export_summary.get("training_elapsed_s")
     training_elapsed_s = np.nan if training_elapsed_s is None else float(training_elapsed_s)
     mkct_elapsed_s = float(info.get("mkct_elapsed_s", np.nan))
-    mkct_selected_elapsed_s = float(info.get("mkct_selected_elapsed_s", np.nan))
     spectrum_elapsed_s = (
         np.nan
         if not np.isfinite(export_elapsed_s)
@@ -910,7 +909,6 @@ def _run_variant(
         f"({svd_macroiterations} macro, mean={svd_mean_macro_elapsed_s:.3f} s), "
         f"NQS_training={training_elapsed_s:.3f} s, "
         f"NQS_export={export_elapsed_s:.3f} s, "
-        f"CF_MKCT_selected={mkct_selected_elapsed_s:.3f} s, "
         f"CF_MKCT_scan={mkct_elapsed_s:.3f} s, "
         f"total={total_elapsed_s:.3f} s.",
         flush=True,
@@ -959,7 +957,6 @@ def _run_variant(
         "export_elapsed_s": export_elapsed_s,
         "training_elapsed_s": training_elapsed_s,
         "mkct_elapsed_s": mkct_elapsed_s,
-        "mkct_selected_elapsed_s": mkct_selected_elapsed_s,
         "spectrum_elapsed_s": spectrum_elapsed_s,
         "total_elapsed_s": total_elapsed_s,
         "spectrum_csv": str(spectrum_csv),
@@ -995,7 +992,6 @@ def _run_variant(
                 "svd_mean_macro_elapsed_s": svd_mean_macro_elapsed_s,
                 "training_elapsed_s": training_elapsed_s,
                 "export_elapsed_s": export_elapsed_s,
-                "mkct_selected_elapsed_s": mkct_selected_elapsed_s,
                 "mkct_elapsed_s": mkct_elapsed_s,
                 "spectrum_elapsed_s": spectrum_elapsed_s,
                 "total_elapsed_s": total_elapsed_s,
@@ -1093,7 +1089,6 @@ def _run_cached_h2_qubit_variant(
         training_elapsed_s = export_summary.get("training_elapsed_s")
     training_elapsed_s = np.nan if training_elapsed_s is None else float(training_elapsed_s)
     mkct_elapsed_s = float(info.get("mkct_elapsed_s", np.nan))
-    mkct_selected_elapsed_s = float(info.get("mkct_selected_elapsed_s", np.nan))
     spectrum_elapsed_s = max(0.0, total_elapsed_s - training_elapsed_s)
     cfmkct_history = list(info.get("history", []) or [])
     log_dir = result_dir / data_name
@@ -1103,7 +1098,6 @@ def _run_cached_h2_qubit_variant(
     print(
         f"{data_name} {method} {sampling_profile} qubit fallback timing: "
         f"NQS_training={training_elapsed_s:.3f} s, "
-        f"CF_MKCT_selected={mkct_selected_elapsed_s:.3f} s, "
         f"CF_MKCT_scan={mkct_elapsed_s:.3f} s, "
         f"total={total_elapsed_s:.3f} s.",
         flush=True,
@@ -1144,7 +1138,6 @@ def _run_cached_h2_qubit_variant(
         "export_elapsed_s": training_elapsed_s,
         "training_elapsed_s": training_elapsed_s,
         "mkct_elapsed_s": mkct_elapsed_s,
-        "mkct_selected_elapsed_s": mkct_selected_elapsed_s,
         "spectrum_elapsed_s": spectrum_elapsed_s,
         "total_elapsed_s": total_elapsed_s,
         "spectrum_csv": str(spectrum_csv),
@@ -1178,7 +1171,6 @@ def _run_cached_h2_qubit_variant(
             "timing": {
                 "training_elapsed_s": training_elapsed_s,
                 "export_elapsed_s": training_elapsed_s,
-                "mkct_selected_elapsed_s": mkct_selected_elapsed_s,
                 "mkct_elapsed_s": mkct_elapsed_s,
                 "spectrum_elapsed_s": spectrum_elapsed_s,
                 "total_elapsed_s": total_elapsed_s,

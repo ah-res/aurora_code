@@ -1,0 +1,172 @@
+{
+  "core_conclusion": "For H2_1, the encoded three-peak envelope admits an exact analytic single-Gaussian solution, but no real positive-amplitude single-Lorentzian passes through the same three maxima exactly; the Lorentzian shown for the encoded spectrum is therefore a numeric fallback fit.",
+  "fit_point_rule": "FCI uses all sticks with normalized intensity > 0.01; NQS uses local maxima with normalized intensity > 0.01.",
+  "inputs": {
+    "fci4": "result/h2_diagonal_elph_fci_spectra/H2_1_sto3g_2_2_pyscf/diagonal_elph_fci_cutoff4/stick_spectrum_diagonal_elph_fci_cutoff4.csv",
+    "fci8": "result/h2_diagonal_elph_fci_spectra/H2_1_sto3g_2_2_pyscf/diagonal_elph_fci/stick_spectrum_diagonal_elph_fci.csv",
+    "encoded": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_qphonon_vmc_enc_f8_r4_hcdd22e3d4c96_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma001_spectrum.csv",
+    "nonencoded": "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/H2_1_sto3g_2_2_pyscf/H2_1_sto3g_2_2_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_H2_1_sto3g_2_2_pyscf_spectrum.csv"
+  },
+  "fci4": {
+    "gaussian": {
+      "label": "FCI, 4 phonon levels",
+      "model": "gaussian",
+      "fit_strategy": "numeric-free-center",
+      "active_rows": 4,
+      "argmax_center_ev": 23.954789887859413,
+      "fit_center_ev": 24.10139552717114,
+      "amplitude": 1.1042283244061386,
+      "rmse": 0.009070295315635073,
+      "mae": 0.007552950318337134,
+      "covariance_diag": [
+        0.0002996997330701631,
+        7.376365930054403e-05,
+        9.49463484204833e-05
+      ],
+      "sigma_ev": 0.3368697035126425,
+      "fwhm_ev": 0.7932675303952034
+    },
+    "lorentzian": {
+      "label": "FCI, 4 phonon levels",
+      "model": "lorentzian",
+      "fit_strategy": "numeric-free-center",
+      "active_rows": 4,
+      "argmax_center_ev": 23.954789887859413,
+      "fit_center_ev": 24.10511723405697,
+      "amplitude": 1.2389858543848415,
+      "rmse": 0.06069597745935241,
+      "mae": 0.045355859989848424,
+      "covariance_diag": [
+        0.03990180210884196,
+        0.0010979686186814853,
+        0.007952447611911957
+      ],
+      "gamma_ev": 0.3164526581193255,
+      "fwhm_ev": 0.632905316238651
+    }
+  },
+  "fci8": {
+    "gaussian": {
+      "label": "FCI, 8 phonon levels",
+      "model": "gaussian",
+      "fit_strategy": "numeric-free-center",
+      "active_rows": 7,
+      "argmax_center_ev": 26.985610000674807,
+      "fit_center_ev": 26.98117756700516,
+      "amplitude": 0.9978021901374636,
+      "rmse": 0.0027618256525234934,
+      "mae": 0.0024687743089054797,
+      "covariance_diag": [
+        7.747591172009017e-06,
+        4.5802774857567184e-06,
+        5.370211096289554e-06
+      ],
+      "sigma_ev": 0.4948998905145707,
+      "fwhm_ev": 1.1654001824673332
+    },
+    "lorentzian": {
+      "label": "FCI, 8 phonon levels",
+      "model": "lorentzian",
+      "fit_strategy": "numeric-free-center",
+      "active_rows": 7,
+      "argmax_center_ev": 26.985610000674807,
+      "fit_center_ev": 26.992836653748892,
+      "amplitude": 1.0550731941486329,
+      "rmse": 0.0714579864480579,
+      "mae": 0.06711966630721548,
+      "covariance_diag": [
+        0.00731664009027663,
+        0.0021733119588719352,
+        0.005230533090489117
+      ],
+      "gamma_ev": 0.5093547697351302,
+      "fwhm_ev": 1.0187095394702603
+    }
+  },
+  "encoded": {
+    "gaussian": {
+      "label": "Encoded f8\u2192r4",
+      "model": "gaussian",
+      "fit_strategy": "analytic-three-point",
+      "active_rows": 3,
+      "argmax_center_ev": 26.326326326326328,
+      "fit_center_ev": 26.64857749107363,
+      "sigma_ev": 0.4096894779719907,
+      "fwhm_ev": 0.9647449949667092,
+      "amplitude": 1.3625384529019287,
+      "rmse": 1.8024760083323668e-13,
+      "mae": 1.6308251045889696e-13,
+      "quadratic_coefficients": [
+        -2115.1683254193777,
+        158.7685253066481,
+        -2.9789305894438485
+      ]
+    },
+    "lorentzian": {
+      "label": "Encoded f8\u2192r4",
+      "model": "lorentzian",
+      "fit_strategy": "numeric-free-center",
+      "active_rows": 3,
+      "argmax_center_ev": 26.326326326326328,
+      "fit_center_ev": 26.662345134093876,
+      "amplitude": 2.9999999999999996,
+      "rmse": 0.033724778196550405,
+      "mae": 0.02447107108793146,
+      "covariance_diag": [
+        Infinity,
+        Infinity,
+        Infinity
+      ],
+      "gamma_ev": 0.2356812573701105,
+      "fwhm_ev": 0.471362514740221,
+      "requested_analytic_mode": true,
+      "resolved_mode": "numeric-fallback-no-real-analytic-solution",
+      "analytic_error": "Analytic Lorentzian solve produced non-positive inverse amplitude; the three encoded peak points admit no real positive-amplitude Lorentzian."
+    }
+  },
+  "nonencoded": {
+    "gaussian": {
+      "label": "Non-encoded",
+      "model": "gaussian",
+      "fit_strategy": "numeric-free-center",
+      "active_rows": 7,
+      "argmax_center_ev": 26.826826826826828,
+      "fit_center_ev": 26.88043870852492,
+      "amplitude": 0.996330449717357,
+      "rmse": 0.013318604920878718,
+      "mae": 0.011017558453520529,
+      "covariance_diag": [
+        0.00021661626856894488,
+        9.339688674610496e-05,
+        0.00011275792102429212
+      ],
+      "sigma_ev": 0.40414614023810924,
+      "fwhm_ev": 0.9516914321545887
+    },
+    "lorentzian": {
+      "label": "Non-encoded",
+      "model": "lorentzian",
+      "fit_strategy": "numeric-free-center",
+      "active_rows": 7,
+      "argmax_center_ev": 26.826826826826828,
+      "fit_center_ev": 26.893734803469926,
+      "amplitude": 1.0642581671755633,
+      "rmse": 0.05996451151546796,
+      "mae": 0.05378429590057359,
+      "covariance_diag": [
+        0.00624906001271036,
+        0.0010782908400153758,
+        0.0027257702574289716
+      ],
+      "gamma_ev": 0.4041771251772156,
+      "fwhm_ev": 0.8083542503544312
+    }
+  },
+  "encoded_vs_fci8": {
+    "gaussian_delta_e_peak_ev": -0.3326000759315306,
+    "lorentzian_delta_e_peak_ev": -0.3304915196550162,
+    "gaussian_envelope_rmse": 0.06627207534539568,
+    "lorentzian_envelope_rmse": 0.0805356815752057
+  },
+  "output_stem": "result/h2_encoded_analytic_gaussian_lorentz/H2_1_encoded_analytic_gaussian_lorentz_comparison"
+}

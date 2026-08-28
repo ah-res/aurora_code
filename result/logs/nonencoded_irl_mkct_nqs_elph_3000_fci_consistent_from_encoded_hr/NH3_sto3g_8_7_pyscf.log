@@ -1,0 +1,16 @@
+[2026-08-28T09:50:25+0100] SKIP NH3_sto3g_8_7_pyscf: existing non-encoded spectrum found for cutoff_tolerance=1e-06 and HR cutoff=0.01.
+[2026-08-28T09:53:39+0100] SKIP NH3_sto3g_8_7_pyscf: existing non-encoded spectrum found for cutoff_tolerance=1e-06 and HR cutoff=0.01.
+Encoded-reference selected modes: 2 3 5
+[2026-08-28T09:57:16+0100] SKIP NH3_sto3g_8_7_pyscf: existing non-encoded spectrum found for cutoff_tolerance=1e-06 and HR cutoff=0.01.
+Encoded-reference selected modes: 2 3 5
+[2026-08-28T09:57:48+0100] SKIP NH3_sto3g_8_7_pyscf: existing non-encoded spectrum found for cutoff_tolerance=1e-06 and HR cutoff=0.01.
+Encoded-reference selected modes: 2 3 5
+[2026-08-28T09:59:24+0100] SKIP NH3_sto3g_8_7_pyscf: existing non-encoded spectrum found for cutoff_tolerance=1e-06 and HR cutoff=0.01.
+Reference selected modes: 2 3 5
+MKCT strategy: matrix-free CF-MKCT autocutoff with timing benchmark outputs.
+[2026-08-28T10:01:36+0100] SKIP NH3_sto3g_8_7_pyscf: existing non-encoded spectrum found for cutoff_tolerance=1e-06 and HR cutoff=0.01.
+HR mode selection will be re-evaluated by the benchmark on each executed run.
+MKCT strategy: matrix-free CF-MKCT autocutoff with timing benchmark outputs.
+[2026-08-28T10:06:11+0100] SKIP NH3_sto3g_8_7_pyscf: existing non-encoded spectrum found for cutoff_tolerance=1e-06 and HR cutoff=0.01.
+HR mode selection will be re-evaluated by the benchmark on each executed run.
+MKCT strategy: matrix-free CF-MKCT autocutoff with timing benchmark outputs.

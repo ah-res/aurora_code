@@ -159,6 +159,9 @@ following behavior unless the user explicitly requests a change.
   `font.serif=["Times New Roman", "Times", "DejaVu Serif", "serif"]`, and
   `mathtext.fontset="dejavuserif"`. Keep labels, ticks, legends, and `N_e`
   annotations restrained enough for single-column figures.
+- Typeset chemical formulas with proper subscripts in figure titles, labels,
+  annotations, and legends, for example `NH₃`, `H₂O`, and `(H₂)ₙ`; do not leave
+  stoichiometric indices as plain baseline numerals in display text.
 - For final-production molecular stack plots, use old final-production data for
   all non-H2-chain molecules. Use adaptive data only for `H2_1`, `H2_2`, `H2_3`,
   etc., because old H2-chain data is not available.

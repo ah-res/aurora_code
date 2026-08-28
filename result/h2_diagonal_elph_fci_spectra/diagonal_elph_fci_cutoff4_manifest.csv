@@ -1,0 +1,2 @@
+data_name,molecule,basis,backend,coupling_model,dimension,hamiltonian_nnz_dense,ground_energy_hartree,xlim,broadening_ev,spectrum_type,elapsed_s,selected_modes,phonon_cutoffs,phonon_widths,frequencies_hartree
+H2_1_sto3g_2_2_pyscf,H2_1,sto-3g,pyscf,diagonal,16,56,-1.21169752054042,50.0,0.0,unbroadened_sticks,7.735170681000454,[0],[3],[2],[0.010582559289789444]
