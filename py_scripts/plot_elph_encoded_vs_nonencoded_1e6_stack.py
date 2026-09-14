@@ -15,6 +15,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 ENCODED_SUMMARY = ROOT / "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/irl_mkct_nqs_elph_spectra_summary.json"
+C6H6_ENCODED_CSV = ROOT / "result/molaware_irl_mkct_nqs_elph_suite/hr_0p10_aromatic/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_qphonon_vmc_enc_f8_r4_h244385c8d046_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma010_spectrum.csv"
 NONENCODED_ROOT = ROOT / "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent"
 OUT_DIR = ROOT / "result/elph_encoded_vs_nonencoded_1e6_stack_hr0p01"
 OUT_STEM = OUT_DIR / "elph_encoded_vs_nonencoded_1e6_stack_hr0p01"
@@ -24,6 +25,7 @@ ORDER = (
     "H2O_sto3g_8_6_pyscf",
     "H2S_sto3g_8_6_pyscf",
     "NH3_sto3g_8_7_pyscf",
+    "C6H6_sto3g_6_6_pyscf",
 )
 EXCLUDED = {"H2_1_sto3g_2_2_pyscf", "H2_2_sto3g_4_4_pyscf"}
 
@@ -33,8 +35,8 @@ class SpectrumPair:
     data_name: str
     label: str
     encoded_csv: Path
-    nonencoded_csv: Path
-    nonencoded_log_path: Path
+    nonencoded_csv: Path | None
+    nonencoded_log_path: Path | None
     encoded_row: dict[str, object]
     nonencoded_log: dict[str, object]
 
@@ -63,13 +65,15 @@ def configure_matplotlib() -> None:
 
 def formula_label(data_name: str) -> str:
     molecule = data_name.split("_sto3g_", 1)[0]
+    subscript = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
     if molecule.startswith("H2_"):
-        return rf"(H$_{{2}}$)$_{{{molecule.split('_', 1)[1]}}}$"
+        chain_length = molecule.split("_", 1)[1].translate(subscript)
+        return f"(H₂){chain_length}"
 
     def repl(match: re.Match[str]) -> str:
         element = match.group(1)
         number = match.group(2)
-        return rf"{element}$_{{{number}}}$" if number else element
+        return element + number.translate(subscript) if number else element
 
     return re.sub(r"([A-Z][a-z]?)(\d*)", repl, molecule)
 
@@ -133,18 +137,29 @@ def load_pairs() -> list[SpectrumPair]:
     pairs: list[SpectrumPair] = []
     for data_name in ORDER:
         encoded_row = encoded_rows.get(data_name)
+        if data_name == "C6H6_sto3g_6_6_pyscf" and encoded_row is None:
+            encoded_row = {
+                "data_name": data_name,
+                "spectrum_csv": str(C6H6_ENCODED_CSV),
+                "hr_relative_cutoff": 0.1,
+                "N_cutoff": 3070,
+                "hr_selected_modes": "6 12 20 27",
+                "n_selected_phonon_modes": 4,
+                "encoder_converged": False,
+                "encoder_macroiterations": 10,
+            }
         if encoded_row is None:
             continue
         log_candidates = sorted(
             (NONENCODED_ROOT / data_name / data_name).glob("*tol_1e_6*_molecular_log.json")
         )
-        if not log_candidates:
+        if not log_candidates and data_name != "C6H6_sto3g_6_6_pyscf":
             continue
-        nonencoded_log_path = log_candidates[-1]
-        nonencoded_log = json.loads(nonencoded_log_path.read_text())
-        nonencoded_csv = resolve_repo_path(nonencoded_log["paths"]["spectrum_csv"])
+        nonencoded_log_path = log_candidates[-1] if log_candidates else None
+        nonencoded_log = json.loads(nonencoded_log_path.read_text()) if nonencoded_log_path else {}
+        nonencoded_csv = resolve_repo_path(nonencoded_log["paths"]["spectrum_csv"]) if nonencoded_log else None
         encoded_csv = resolve_repo_path(str(encoded_row["spectrum_csv"]))
-        if not encoded_csv.exists() or not nonencoded_csv.exists():
+        if not encoded_csv.exists() or (nonencoded_csv is not None and not nonencoded_csv.exists()):
             continue
         pairs.append(
             SpectrumPair(
@@ -167,25 +182,20 @@ def draw_panel(
     letter: str,
     pair: SpectrumPair,
     encoded_curve: tuple[np.ndarray, np.ndarray],
-    nonencoded_curve: tuple[np.ndarray, np.ndarray],
+    nonencoded_curve: tuple[np.ndarray, np.ndarray] | None,
 ) -> dict[str, float | int | str | bool | None]:
     encoded_energy, encoded_intensity = encoded_curve
-    nonencoded_energy, nonencoded_intensity = nonencoded_curve
+    if nonencoded_curve is not None:
+        nonencoded_energy, nonencoded_intensity = nonencoded_curve
+        ax.plot(nonencoded_energy, nonencoded_intensity, color="#C27632", lw=2.0,
+                ls=(0, (3.0, 1.8)), alpha=0.78, label="Non-encoded MKCT-NQS-IRL")
     ax.plot(
         encoded_energy,
         encoded_intensity,
-        color="#2A8C5D",
-        lw=1.02,
-        alpha=0.90,
+        color="#168A58",
+        lw=1.12,
+        alpha=0.98,
         label="Encoded MKCT-NQS-IRL",
-    )
-    ax.plot(
-        nonencoded_energy,
-        nonencoded_intensity,
-        color="#7B5EA7",
-        lw=0.98,
-        alpha=0.88,
-        label="Non-encoded MKCT-NQS-IRL",
     )
     ax.text(
         0.02,
@@ -206,26 +216,33 @@ def draw_panel(
         va="top",
         fontsize=6.4,
     )
+    if nonencoded_curve is None:
+        ax.text(0.98, 0.88, "encoded only; HR = 0.10, tol = 10⁻³",
+                transform=ax.transAxes, ha="right", va="top", fontsize=5.3,
+                color="#666666")
     ax.set_xlim(0.0, XMAX_EV)
     ax.set_ylim(-0.03, 1.08)
     ax.set_yticks([0.0, 0.5, 1.0])
     ax.tick_params(direction="out", length=2.4, width=0.62, pad=2)
     encoded_peak = peak_energy(encoded_energy, encoded_intensity)
-    nonencoded_peak = peak_energy(nonencoded_energy, nonencoded_intensity)
-    mae = curve_mae((nonencoded_energy, nonencoded_intensity), (encoded_energy, encoded_intensity))
+    nonencoded_peak = None
+    mae = None
+    if nonencoded_curve is not None:
+        nonencoded_peak = peak_energy(nonencoded_curve[0], nonencoded_curve[1])
+        mae = curve_mae(nonencoded_curve, (encoded_energy, encoded_intensity))
     return {
         "data_name": pair.data_name,
         "label": pair.label,
         "encoded_peak_ev": encoded_peak,
         "nonencoded_peak_ev": nonencoded_peak,
-        "encoded_minus_nonencoded_peak_ev": float(encoded_peak - nonencoded_peak),
+        "encoded_minus_nonencoded_peak_ev": float(encoded_peak - nonencoded_peak) if nonencoded_peak is not None else None,
         "mae_encoded_vs_nonencoded": mae,
         "encoded_encoder_converged": bool(pair.encoded_row.get("encoder_converged")),
         "encoded_encoder_macroiterations": int(pair.encoded_row.get("encoder_macroiterations", 0) or 0),
         "encoded_selected_modes": str(pair.encoded_row.get("hr_selected_modes", "")),
         "encoded_n_selected_phonon_modes": int(pair.encoded_row.get("n_selected_phonon_modes", 0) or 0),
         "encoded_n_cutoff": int(pair.encoded_row.get("N_cutoff", 0) or 0),
-        "nonencoded_n_cutoff": int(pair.nonencoded_log["row"].get("N_cutoff", 0) or 0),
+        "nonencoded_n_cutoff": int(pair.nonencoded_log["row"].get("N_cutoff", 0) or 0) if pair.nonencoded_log else None,
     }
 
 
@@ -237,7 +254,7 @@ def main() -> None:
     fig, axes = plt.subplots(
         len(pairs),
         1,
-        figsize=(8.89 / 2.54, max(4.8, 1.18 * len(pairs) + 0.7)),
+        figsize=(8.89 / 2.54, max(5.0, 1.18 * len(pairs) + 0.9)),
         sharex=True,
         gridspec_kw={"hspace": 0.12},
     )
@@ -247,11 +264,12 @@ def main() -> None:
     summary_rows = []
     for index, (ax, pair) in enumerate(zip(axes, pairs, strict=True)):
         encoded = read_csv_columns(pair.encoded_csv)
-        nonencoded = read_csv_columns(pair.nonencoded_csv)
+        nonencoded = read_csv_columns(pair.nonencoded_csv) if pair.nonencoded_csv else None
         encoded_curve = clip_curve(np.asarray(encoded["energy_eV"]), np.asarray(encoded["intensity"]))
-        nonencoded_curve = clip_curve(np.asarray(nonencoded["energy_eV"]), np.asarray(nonencoded["intensity"]))
+        nonencoded_curve = clip_curve(np.asarray(nonencoded["energy_eV"]), np.asarray(nonencoded["intensity"])) if nonencoded is not None else None
         assert_strictly_increasing(f"{pair.data_name} encoded", encoded_curve[0])
-        assert_strictly_increasing(f"{pair.data_name} nonencoded", nonencoded_curve[0])
+        if nonencoded_curve is not None:
+            assert_strictly_increasing(f"{pair.data_name} nonencoded", nonencoded_curve[0])
         summary_rows.append(
             draw_panel(
                 ax,
@@ -262,11 +280,23 @@ def main() -> None:
             )
         )
 
-    axes[0].legend(loc="upper right", bbox_to_anchor=(0.985, 0.98), frameon=False, fontsize=5.5)
-    fig.suptitle("ELPH IRL spectra: encoded vs non-encoded, $\\varepsilon=10^{-6}$", fontsize=8.0, y=0.992)
+    handles, labels = axes[0].get_legend_handles_labels()
+    legend_order = [labels.index("Encoded MKCT-NQS-IRL"), labels.index("Non-encoded MKCT-NQS-IRL")]
+    fig.legend(
+        [handles[index] for index in legend_order],
+        [labels[index] for index in legend_order],
+        loc="upper center",
+        bbox_to_anchor=(0.60, 0.955),
+        ncol=2,
+        frameon=False,
+        fontsize=6.0,
+        handlelength=2.0,
+        columnspacing=1.3,
+    )
+    fig.suptitle("ELPH IRL spectra: encoded vs non-encoded, ε = 10⁻⁶", fontsize=8.0, y=0.992)
     fig.supxlabel("Energy (eV)", fontsize=7, y=0.022)
     fig.supylabel("Normalized intensity", fontsize=7, x=0.03)
-    fig.subplots_adjust(left=0.17, right=0.985, top=0.93, bottom=0.11)
+    fig.subplots_adjust(left=0.17, right=0.985, top=0.90, bottom=0.11)
 
     for suffix in (".pdf", ".svg", ".png", ".tiff"):
         kwargs = {"bbox_inches": "tight"}
@@ -284,9 +314,9 @@ def main() -> None:
             {
                 "data_name": pair.data_name,
                 "encoded_csv": str(pair.encoded_csv.relative_to(ROOT)),
-                "nonencoded_csv": str(pair.nonencoded_csv.relative_to(ROOT)),
+                "nonencoded_csv": str(pair.nonencoded_csv.relative_to(ROOT)) if pair.nonencoded_csv else None,
                 "encoded_summary": str(ENCODED_SUMMARY.relative_to(ROOT)),
-                "nonencoded_log": str(pair.nonencoded_log_path.relative_to(ROOT)),
+                "nonencoded_log": str(pair.nonencoded_log_path.relative_to(ROOT)) if pair.nonencoded_log_path else None,
             }
             for pair in pairs
         ],
