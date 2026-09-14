@@ -16,6 +16,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 ENCODED_SUMMARY = ROOT / "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/irl_mkct_nqs_elph_spectra_summary.json"
 C6H6_ENCODED_CSV = ROOT / "result/molaware_irl_mkct_nqs_elph_suite/hr_0p10_aromatic/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_qphonon_vmc_enc_f8_r4_h244385c8d046_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma010_spectrum.csv"
+C6H6_ENCODED_LOG = ROOT / "result/molaware_irl_mkct_nqs_elph_suite/hr_0p10_aromatic/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_qphonon_vmc_enc_f8_r4_h244385c8d046_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma010_molecular_log.json"
+C10H8_ENCODED_LOG = ROOT / "result/molaware_irl_mkct_nqs_elph_suite/hr_0p20_aromatic/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_qphonon_vmc_enc_f8_r2_h9c1f48a079f7_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma020_molecular_log.json"
 NONENCODED_ROOT = ROOT / "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent"
 OUT_DIR = ROOT / "result/elph_encoded_vs_nonencoded_1e6_stack_hr0p01"
 OUT_STEM = OUT_DIR / "elph_encoded_vs_nonencoded_1e6_stack_hr0p01"
@@ -26,6 +28,7 @@ ORDER = (
     "H2S_sto3g_8_6_pyscf",
     "NH3_sto3g_8_7_pyscf",
     "C6H6_sto3g_6_6_pyscf",
+    "C10H8_sto3g_10_10_pyscf",
 )
 EXCLUDED = {"H2_1_sto3g_2_2_pyscf", "H2_2_sto3g_4_4_pyscf"}
 
@@ -35,6 +38,7 @@ class SpectrumPair:
     data_name: str
     label: str
     encoded_csv: Path
+    encoded_log_path: Path | None
     nonencoded_csv: Path | None
     nonencoded_log_path: Path | None
     encoded_row: dict[str, object]
@@ -137,23 +141,24 @@ def load_pairs() -> list[SpectrumPair]:
     pairs: list[SpectrumPair] = []
     for data_name in ORDER:
         encoded_row = encoded_rows.get(data_name)
-        if data_name == "C6H6_sto3g_6_6_pyscf" and encoded_row is None:
-            encoded_row = {
-                "data_name": data_name,
-                "spectrum_csv": str(C6H6_ENCODED_CSV),
-                "hr_relative_cutoff": 0.1,
-                "N_cutoff": 3070,
-                "hr_selected_modes": "6 12 20 27",
-                "n_selected_phonon_modes": 4,
-                "encoder_converged": False,
-                "encoder_macroiterations": 10,
-            }
+        encoded_log_path = None
+        if data_name == "C6H6_sto3g_6_6_pyscf":
+            encoded_log_path = C6H6_ENCODED_LOG
+        elif data_name == "C10H8_sto3g_10_10_pyscf":
+            encoded_log_path = C10H8_ENCODED_LOG
+        if encoded_log_path is not None:
+            encoded_payload = json.loads(encoded_log_path.read_text())
+            encoded_row = dict(encoded_payload["row"])
+            encoded_row["cutoff_tolerance"] = encoded_payload["cfmkct"]["cutoff_tolerance"]
+            encoded_row["spectrum_csv"] = encoded_payload["paths"]["spectrum_csv"]
         if encoded_row is None:
             continue
         log_candidates = sorted(
             (NONENCODED_ROOT / data_name / data_name).glob("*tol_1e_6*_molecular_log.json")
         )
-        if not log_candidates and data_name != "C6H6_sto3g_6_6_pyscf":
+        if not log_candidates and data_name not in {
+            "C6H6_sto3g_6_6_pyscf", "C10H8_sto3g_10_10_pyscf"
+        }:
             continue
         nonencoded_log_path = log_candidates[-1] if log_candidates else None
         nonencoded_log = json.loads(nonencoded_log_path.read_text()) if nonencoded_log_path else {}
@@ -166,6 +171,7 @@ def load_pairs() -> list[SpectrumPair]:
                 data_name=data_name,
                 label=formula_label(data_name),
                 encoded_csv=encoded_csv,
+                encoded_log_path=encoded_log_path,
                 nonencoded_csv=nonencoded_csv,
                 nonencoded_log_path=nonencoded_log_path,
                 encoded_row=encoded_row,
@@ -217,7 +223,13 @@ def draw_panel(
         fontsize=6.4,
     )
     if nonencoded_curve is None:
-        ax.text(0.98, 0.88, "encoded only; HR = 0.10, tol = 10⁻³",
+        rank_match = re.search(r"_f8_r(\d+)_", str(pair.encoded_row.get("artifact_variant", "")))
+        rank_text = f", f8→r{rank_match.group(1)}" if rank_match else ""
+        setting_note = (
+            f"encoded only; HR = {pair.encoded_row.get('hr_relative_cutoff', 'n/a'):.2f}, "
+            f"tol = {pair.encoded_row.get('cutoff_tolerance', 'n/a'):.0e}{rank_text}"
+        )
+        ax.text(0.98, 0.88, setting_note,
                 transform=ax.transAxes, ha="right", va="top", fontsize=5.3,
                 color="#666666")
     ax.set_xlim(0.0, XMAX_EV)
@@ -293,7 +305,7 @@ def main() -> None:
         handlelength=2.0,
         columnspacing=1.3,
     )
-    fig.suptitle("ELPH IRL spectra: encoded vs non-encoded, ε = 10⁻⁶", fontsize=8.0, y=0.992)
+    fig.suptitle("ELPH IRL spectra: paired comparisons and aromatic encoded references", fontsize=8.0, y=0.992)
     fig.supxlabel("Energy (eV)", fontsize=7, y=0.022)
     fig.supylabel("Normalized intensity", fontsize=7, x=0.03)
     fig.subplots_adjust(left=0.17, right=0.985, top=0.90, bottom=0.11)
@@ -306,7 +318,7 @@ def main() -> None:
     plt.close(fig)
 
     summary = {
-        "title": "Encoded vs non-encoded ELPH IRL spectra at 1e-6 convergence where both datasets are available",
+        "title": "Paired encoded/non-encoded ELPH IRL spectra plus encoded-only aromatic references",
         "excluded_data_names": sorted(EXCLUDED),
         "ordered_candidates": list(ORDER),
         "included_rows": summary_rows,
@@ -314,8 +326,9 @@ def main() -> None:
             {
                 "data_name": pair.data_name,
                 "encoded_csv": str(pair.encoded_csv.relative_to(ROOT)),
+                "encoded_log": str(pair.encoded_log_path.relative_to(ROOT)) if pair.encoded_log_path else None,
                 "nonencoded_csv": str(pair.nonencoded_csv.relative_to(ROOT)) if pair.nonencoded_csv else None,
-                "encoded_summary": str(ENCODED_SUMMARY.relative_to(ROOT)),
+                "encoded_summary": str(ENCODED_SUMMARY.relative_to(ROOT)) if pair.encoded_log_path is None else None,
                 "nonencoded_log": str(pair.nonencoded_log_path.relative_to(ROOT)) if pair.nonencoded_log_path else None,
             }
             for pair in pairs

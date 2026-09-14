@@ -1,5 +1,5 @@
 {
-  "title": "Encoded vs non-encoded ELPH IRL spectra at 1e-6 convergence where both datasets are available",
+  "title": "Paired encoded/non-encoded ELPH IRL spectra plus encoded-only aromatic references",
   "excluded_data_names": [
     "H2_1_sto3g_2_2_pyscf",
     "H2_2_sto3g_4_4_pyscf"
@@ -9,7 +9,8 @@
     "H2O_sto3g_8_6_pyscf",
     "H2S_sto3g_8_6_pyscf",
     "NH3_sto3g_8_7_pyscf",
-    "C6H6_sto3g_6_6_pyscf"
+    "C6H6_sto3g_6_6_pyscf",
+    "C10H8_sto3g_10_10_pyscf"
   ],
   "included_rows": [
     {
@@ -81,12 +82,27 @@
       "encoded_n_selected_phonon_modes": 4,
       "encoded_n_cutoff": 3070,
       "nonencoded_n_cutoff": null
+    },
+    {
+      "data_name": "C10H8_sto3g_10_10_pyscf",
+      "label": "C\u2081\u2080H\u2088",
+      "encoded_peak_ev": 7.357357357357357,
+      "nonencoded_peak_ev": null,
+      "encoded_minus_nonencoded_peak_ev": null,
+      "mae_encoded_vs_nonencoded": null,
+      "encoded_encoder_converged": true,
+      "encoded_encoder_macroiterations": 3,
+      "encoded_selected_modes": "16 36 41",
+      "encoded_n_selected_phonon_modes": 3,
+      "encoded_n_cutoff": 1050,
+      "nonencoded_n_cutoff": null
     }
   ],
   "inputs": [
     {
       "data_name": "N2_sto3g_10_8_pyscf",
       "encoded_csv": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_qphonon_vmc_enc_f8_r4_hcc2d85438df3_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma001_spectrum.csv",
+      "encoded_log": null,
       "nonencoded_csv": "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_N2_sto3g_10_8_pyscf_spectrum.csv",
       "encoded_summary": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/irl_mkct_nqs_elph_spectra_summary.json",
       "nonencoded_log": "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf/N2_sto3g_10_8_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_N2_sto3g_10_8_pyscf_molecular_log.json"
@@ -94,6 +110,7 @@
     {
       "data_name": "H2O_sto3g_8_6_pyscf",
       "encoded_csv": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_qphonon_vmc_enc_f8_r4_h5b425d33d992_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma001_spectrum.csv",
+      "encoded_log": null,
       "nonencoded_csv": "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_H2O_sto3g_8_6_pyscf_spectrum.csv",
       "encoded_summary": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/irl_mkct_nqs_elph_spectra_summary.json",
       "nonencoded_log": "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf/H2O_sto3g_8_6_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_H2O_sto3g_8_6_pyscf_molecular_log.json"
@@ -101,6 +118,7 @@
     {
       "data_name": "H2S_sto3g_8_6_pyscf",
       "encoded_csv": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_qphonon_vmc_enc_f8_r4_hb7b3d555d8a7_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma001_spectrum.csv",
+      "encoded_log": null,
       "nonencoded_csv": "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_H2S_sto3g_8_6_pyscf_spectrum.csv",
       "encoded_summary": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/irl_mkct_nqs_elph_spectra_summary.json",
       "nonencoded_log": "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf/H2S_sto3g_8_6_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_H2S_sto3g_8_6_pyscf_molecular_log.json"
@@ -108,6 +126,7 @@
     {
       "data_name": "NH3_sto3g_8_7_pyscf",
       "encoded_csv": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/NH3_sto3g_8_7_pyscf/NH3_sto3g_8_7_pyscf_qphonon_vmc_enc_f8_r4_h311b742f81ed_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma001_spectrum.csv",
+      "encoded_log": null,
       "nonencoded_csv": "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/NH3_sto3g_8_7_pyscf/NH3_sto3g_8_7_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_NH3_sto3g_8_7_pyscf_spectrum.csv",
       "encoded_summary": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/irl_mkct_nqs_elph_spectra_summary.json",
       "nonencoded_log": "result/nonencoded_irl_mkct_nqs_elph_3000_fci_consistent/NH3_sto3g_8_7_pyscf/NH3_sto3g_8_7_pyscf/NH3_sto3g_8_7_pyscf_qphonon_vmc_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_nonencoded_no_warmstart_phcut7_tol_1e_6_irl_molecule-aware_qubit_NH3_sto3g_8_7_pyscf_molecular_log.json"
@@ -115,8 +134,17 @@
     {
       "data_name": "C6H6_sto3g_6_6_pyscf",
       "encoded_csv": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p10_aromatic/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_qphonon_vmc_enc_f8_r4_h244385c8d046_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma010_spectrum.csv",
+      "encoded_log": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p10_aromatic/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf/C6H6_sto3g_6_6_pyscf_qphonon_vmc_enc_f8_r4_h244385c8d046_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma010_molecular_log.json",
       "nonencoded_csv": null,
-      "encoded_summary": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p01/irl_mkct_nqs_elph_spectra_summary.json",
+      "encoded_summary": null,
+      "nonencoded_log": null
+    },
+    {
+      "data_name": "C10H8_sto3g_10_10_pyscf",
+      "encoded_csv": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p20_aromatic/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_qphonon_vmc_enc_f8_r2_h9c1f48a079f7_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma020_spectrum.csv",
+      "encoded_log": "result/molaware_irl_mkct_nqs_elph_suite/hr_0p20_aromatic/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf/C10H8_sto3g_10_10_pyscf_qphonon_vmc_enc_f8_r2_h9c1f48a079f7_initloss_normalized_state_opt_hybrid-irl_kdim_6_kevery_10_deps_1e-07_dsteps_30_dlr_0.0005_ma020_molecular_log.json",
+      "nonencoded_csv": null,
+      "encoded_summary": null,
       "nonencoded_log": null
     }
   ],
