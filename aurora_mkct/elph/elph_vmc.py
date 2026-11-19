@@ -1437,6 +1437,14 @@ def _sampled_hybrid_irl_target(
 ):
     """Build the lowest sampled Ritz target used by the hybrid IRL correction."""
     states, counts, _, log_psi = wavefunction.sample(int(n_samples))
+    # A one-state sample cannot define a nontrivial Krylov subspace, and the
+    # wavefunction API removes its singleton batch axis. Let the training loop
+    # skip this recoverable IRL correction instead of entering distillation.
+    if int(states.shape[0]) < 2:
+        raise RuntimeError(
+            "hybrid IRL correction requires at least two unique sampled states; "
+            f"got {int(states.shape[0])}."
+        )
     device = wavefunction.device
     weights = counts.to(dtype=torch.float64, device=device)
     weights = weights / weights.sum().clamp_min(torch.finfo(weights.dtype).tiny)

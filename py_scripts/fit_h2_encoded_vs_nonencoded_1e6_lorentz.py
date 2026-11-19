@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import csv
 import json
+import os
+import sys
 import warnings
 from pathlib import Path
 
@@ -318,6 +320,7 @@ def draw_panel(
     fit: dict[str, object],
     color: str,
     grid: np.ndarray,
+    delta_peak_ev: float,
 ) -> None:
     fit_curve = normalized_fit_on_grid(fit, grid)
     displayed_intensity = normalize_trace_by_fit_amplitude(intensity, fit)
@@ -350,6 +353,16 @@ def draw_panel(
         fontsize=5.8,
         linespacing=1.18,
     )
+    # Compare fitted Gaussian centers with the eight-level FCI fit in every non-reference panel.
+    ax.text(
+        0.98,
+        0.68,
+        rf"$\Delta\mathrm{{pk}}={delta_peak_ev:+.3f}\,\mathrm{{eV}}$",
+        transform=ax.transAxes,
+        ha="right",
+        va="top",
+        fontsize=6.0,
+    )
     ax.set_xlim(0.0, 50.0)
     ax.set_ylim(-0.03, 1.08)
     ax.set_yticks([0.0, 0.5, 1.0])
@@ -364,6 +377,8 @@ def draw_stick_panel(
     fit: dict[str, object],
     color: str,
     grid: np.ndarray,
+    delta_peak_ev: float,
+    reference: bool = False,
 ) -> None:
     fit_curve = normalized_fit_on_grid(fit, grid)
     displayed_intensity = normalize_trace_by_fit_amplitude(intensity, fit)
@@ -398,6 +413,21 @@ def draw_stick_panel(
         va="top",
         fontsize=5.8,
         linespacing=1.18,
+    )
+    # The eight-level FCI fit defines the zero of the signed peak-center difference.
+    delta_label = (
+        r"$\Delta\mathrm{pk}=0\;\mathrm{(ref.)}$"
+        if reference
+        else rf"$\Delta\mathrm{{pk}}={delta_peak_ev:+.3f}\,\mathrm{{eV}}$"
+    )
+    ax.text(
+        0.98,
+        0.68,
+        delta_label,
+        transform=ax.transAxes,
+        ha="right",
+        va="top",
+        fontsize=6.0,
     )
     ax.set_xlim(0.0, 50.0)
     ax.set_ylim(-0.03, 1.08)
@@ -435,6 +465,13 @@ def main() -> None:
     fci8_fit = fit_sticks("FCI, 8 phonon levels", fci8_energy, fci8_intensity)
     encoded_fit = fit_curve_analytic_gaussian("NQS, 8 phonon levels\n → 4 encoded levels", encoded_energy, encoded_intensity)
     nonencoded_fit = fit_curve("NQS, 8 phonon levels", nonencoded_energy, nonencoded_intensity)
+    fci8_fit_center_ev = float(fci8_fit["fit_center_ev"])
+    delta_peak_vs_fci8_fit_ev = {
+        "fci4": float(fci4_fit["fit_center_ev"] - fci8_fit_center_ev),
+        "fci8": 0.0,
+        "encoded_f8_r4": float(encoded_fit["fit_center_ev"] - fci8_fit_center_ev),
+        "nonencoded_1e6": float(nonencoded_fit["fit_center_ev"] - fci8_fit_center_ev),
+    }
 
     comparison_grid = np.linspace(0.0, 50.0, 5000)
     fci8_fit_curve = normalized_fit_on_grid(fci8_fit, comparison_grid)
@@ -466,6 +503,7 @@ def main() -> None:
         fci4_fit,
         "#C49A61",
         comparison_grid,
+        delta_peak_vs_fci8_fit_ev["fci4"],
     )
     draw_stick_panel(
         axes[1],
@@ -475,6 +513,8 @@ def main() -> None:
         fci8_fit,
         "0.45",
         comparison_grid,
+        delta_peak_vs_fci8_fit_ev["fci8"],
+        reference=True,
     )
     draw_panel(
         axes[2],
@@ -484,6 +524,7 @@ def main() -> None:
         encoded_fit,
         "#2A8C5D",
         comparison_grid,
+        delta_peak_vs_fci8_fit_ev["encoded_f8_r4"],
     )
     draw_panel(
         axes[3],
@@ -493,15 +534,31 @@ def main() -> None:
         nonencoded_fit,
         "#7B5EA7",
         comparison_grid,
+        delta_peak_vs_fci8_fit_ev["nonencoded_1e6"],
     )
     axes[0].legend(loc="upper right", bbox_to_anchor=(0.985, 0.98), frameon=False, fontsize=5.4)
     axes[1].legend(loc="upper right", bbox_to_anchor=(0.985, 0.98), frameon=False, fontsize=5.4)
     axes[2].legend(loc="upper right", bbox_to_anchor=(0.985, 0.98), frameon=False, fontsize=5.4)
     axes[3].legend(loc="upper right", bbox_to_anchor=(0.985, 0.98), frameon=False, fontsize=5.4)
-    fig.suptitle("(H₂)₁ ELPH Gaussian-envelope fits", fontsize=8.0, y=0.99)
+    fig.suptitle(r"$(\mathrm{H}_2)_1$ ELPH Gaussian-envelope fits", fontsize=8.0, y=0.99)
     fig.supxlabel("Energy (eV)", fontsize=7, y=0.022)
     fig.supylabel("Normalized intensity", fontsize=7, x=0.03)
     fig.subplots_adjust(left=0.17, right=0.985, top=0.93, bottom=0.11)
+
+    # Run the publication panel-alignment gate when its external audit helper is available.
+    audit_scripts = os.environ.get("NATURE_FIGURE_AUDIT_SCRIPTS")
+    if audit_scripts:
+        sys.path.insert(0, audit_scripts)
+        from audit_panel_alignment import require_matplotlib_panel_alignment
+
+        require_matplotlib_panel_alignment(
+            fig,
+            json_out=str(OUT_STEM) + ".alignment.json",
+            overlay_svg=str(OUT_STEM) + ".alignment.svg",
+            tolerance_pt=1.5,
+            gutter_tolerance_pt=1.5,
+            strict=True,
+        )
 
     for suffix in (".pdf", ".svg", ".png", ".tiff"):
         kwargs = {"bbox_inches": "tight"}
@@ -542,6 +599,8 @@ def main() -> None:
         ),
         "fci8_argmax_peak_ev": fci8_peak_ev,
         "peak_intensity_threshold": PEAK_INTENSITY_THRESHOLD,
+        "delta_peak_definition": "fitted Gaussian center minus fitted eight-level FCI Gaussian center (eV)",
+        "delta_peak_vs_fci8_fit_ev": delta_peak_vs_fci8_fit_ev,
         "displayed_panel_metric": (
             "RMSE of each fitted Gaussian envelope against the analytically "
             "peak-normalized FCI fitted Gaussian envelope across the dense "

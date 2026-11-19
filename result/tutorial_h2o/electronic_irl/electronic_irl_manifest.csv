@@ -1,0 +1,2 @@
+molecule,active_electrons,active_orbitals,status,failure_reason
+H2O,8,6,failed,IndexError: too many indices for tensor of dimension 1

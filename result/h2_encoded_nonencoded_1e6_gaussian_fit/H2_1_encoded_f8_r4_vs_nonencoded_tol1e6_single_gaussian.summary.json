@@ -2,6 +2,13 @@
   "fit_strategy": "single Gaussian, zero baseline; FCI uses numeric free-center fits to sticks, the encoded curve uses an analytic three-point Gaussian through its retained local maxima, and the non-encoded curve uses numeric free-center local-maxima fits with normalized intensity > 0.01",
   "fci8_argmax_peak_ev": 26.985610000674807,
   "peak_intensity_threshold": 0.01,
+  "delta_peak_definition": "fitted Gaussian center minus fitted eight-level FCI Gaussian center (eV)",
+  "delta_peak_vs_fci8_fit_ev": {
+    "fci4": -2.8797820411310333,
+    "fci8": 0.0,
+    "encoded_f8_r4": -0.33260007568155103,
+    "nonencoded_1e6": -0.1007388423689548
+  },
   "displayed_panel_metric": "RMSE of each fitted Gaussian envelope against the analytically peak-normalized FCI fitted Gaussian envelope across the dense 0-50 eV energy grid.",
   "comparison_region": {
     "grid_rows": 5000,
@@ -33,12 +40,12 @@
     "sigma_ev": 0.49489988991905126,
     "fwhm_ev": 1.165400181064992,
     "amplitude": 0.9978021905462061,
-    "rmse": 0.0027618256525234956,
-    "mae": 0.0024687742829560583,
+    "rmse": 0.0027618256525234826,
+    "mae": 0.0024687742829560427,
     "covariance_diag": [
-      7.747591156640242e-06,
-      4.580277426666676e-06,
-      5.370211019195456e-06
+      7.74759112544545e-06,
+      4.580277424885647e-06,
+      5.370210997774855e-06
     ],
     "fit_strategy": "free-center"
   },
@@ -71,9 +78,9 @@
     "rmse": 0.013318604920789168,
     "mae": 0.011017574526694694,
     "covariance_diag": [
-      0.00021661623171504623,
-      9.33969481191731e-05,
-      0.00011275797961108668
+      0.00021661623171504625,
+      9.339694811917312e-05,
+      0.0001127579796110867
     ],
     "fit_strategy": "free-center"
   },

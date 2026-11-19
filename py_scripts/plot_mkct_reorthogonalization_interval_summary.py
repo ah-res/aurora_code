@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import math
+import os
 from pathlib import Path
+import sys
 
 import matplotlib as mpl
 
@@ -10,13 +13,15 @@ mpl.rcParams.update(
     {
         "font.family": "serif",
         "font.serif": ["Times New Roman", "Times", "DejaVu Serif", "serif"],
+        "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"],
+        "mathtext.fontset": "dejavuserif",
         "svg.fonttype": "none",
         "pdf.fonttype": 42,
-        "font.size": 8,
-        "axes.labelsize": 8,
-        "xtick.labelsize": 8,
-        "ytick.labelsize": 8,
-        "legend.fontsize": 8,
+        "font.size": 6.5,
+        "axes.labelsize": 6.5,
+        "xtick.labelsize": 6.5,
+        "ytick.labelsize": 6.5,
+        "legend.fontsize": 6.5,
         "axes.spines.right": False,
         "axes.spines.top": False,
         "axes.linewidth": 0.8,
@@ -26,11 +31,33 @@ mpl.rcParams.update(
 
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.ticker import FuncFormatter
 import pandas as pd
 
 
-def save_pub_py(fig: plt.Figure, filename: Path, dpi: int = 600) -> None:
-    fig.savefig(f"{filename}.png", dpi=dpi, bbox_inches="tight")
+SUPERSCRIPT_TRANSLATION = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def format_power_of_ten(value: float, _position: float) -> str:
+    if value <= 0:
+        return ""
+    exponent = int(round(math.log10(value)))
+    if not math.isclose(value, 10.0**exponent, rel_tol=1e-10):
+        return ""
+    return "10" + str(exponent).translate(SUPERSCRIPT_TRANSLATION)
+
+
+def keep_log_ticks_at_full_size(ax: plt.Axes) -> None:
+    ax.yaxis.set_major_formatter(FuncFormatter(format_power_of_ten))
+    for label in ax.get_yticklabels():
+        label.set_fontfamily("DejaVu Serif")
+
+
+def save_pub_py(fig: plt.Figure, filename: Path) -> None:
+    fig.savefig(f"{filename}.svg", bbox_inches="tight")
+    fig.savefig(f"{filename}.pdf", bbox_inches="tight")
+    fig.savefig(f"{filename}.png", dpi=600, bbox_inches="tight")
+    fig.savefig(f"{filename}.tiff", dpi=600, bbox_inches="tight")
 
 
 def load_summary(path: Path) -> pd.DataFrame:
@@ -102,11 +129,12 @@ def line_plot_panel(
     format_interval_ticks(ax, intervals)
     if yscale == "log":
         ax.set_yscale("log")
+        keep_log_ticks_at_full_size(ax)
     ax.set_xlabel("Reorthogonalization interval")
     ax.set_ylabel(ylabel)
     ax.grid(True, which="both", axis="both", linewidth=0.4, alpha=0.25)
     if show_legend:
-        ax.legend(loc="best", title="Molecule")
+        ax.legend(loc="best")
 
 
 def orthogonality_panel(
@@ -143,6 +171,7 @@ def orthogonality_panel(
             )
     format_interval_ticks(ax, intervals)
     ax.set_yscale("log")
+    keep_log_ticks_at_full_size(ax)
     ax.set_xlabel("Reorthogonalization interval")
     ax.set_ylabel("Orthogonality loss")
     ax.grid(True, which="both", axis="both", linewidth=0.4, alpha=0.25)
@@ -159,7 +188,6 @@ def orthogonality_panel(
             bbox_to_anchor=(0.5, molecule_y),
             ncol=2,
             borderaxespad=0.0,
-            title="Molecule",
         )
         ax.add_artist(legend_molecules)
         ax.legend(
@@ -167,20 +195,214 @@ def orthogonality_panel(
             loc="upper center",
             bbox_to_anchor=(0.5, metric_y),
             borderaxespad=0.0,
-            title="Metric",
         )
-    else:
-        legend_molecules = ax.legend(handles=molecule_handles, loc="upper left", title="Molecule")
+    elif legend_mode == "inside":
+        legend_molecules = ax.legend(handles=molecule_handles, loc="upper left")
         ax.add_artist(legend_molecules)
-        ax.legend(handles=metric_handles, loc="lower left", title="Metric")
+        ax.legend(handles=metric_handles, loc="lower left")
+
+
+def standalone_legend(
+    molecule_order: list[str],
+    palette: dict[str, str],
+) -> plt.Figure:
+    molecule_labels = {
+        "NH3_sto3g_8_7_pyscf": "NH₃",
+        "N2_sto3g_10_8_pyscf": "N₂",
+    }
+    molecule_handles = [
+        Line2D(
+            [0],
+            [0],
+            color=palette[name],
+            lw=1.6,
+            marker="o",
+            ms=4.8,
+            label=molecule_labels.get(
+                name,
+                name.replace("_sto3g_8_7_pyscf", "").replace("_sto3g_10_8_pyscf", ""),
+            ),
+        )
+        for name in molecule_order
+    ]
+    metric_handles = [
+        Line2D([0], [0], color="black", lw=1.6, linestyle="-", label="Max orthogonality loss"),
+        Line2D(
+            [0],
+            [0],
+            color="black",
+            lw=1.6,
+            linestyle="--",
+            label="Mean directional orthogonality loss",
+        ),
+    ]
+    fig = plt.figure(figsize=(3.4, 0.62))
+    molecule_legend = fig.legend(
+        handles=molecule_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.99),
+        ncol=2,
+        frameon=False,
+        handlelength=1.8,
+        columnspacing=1.6,
+    )
+    for text in molecule_legend.get_texts():
+        text.set_fontfamily("DejaVu Serif")
+    fig.legend(
+        handles=metric_handles,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.01),
+        ncol=1,
+        frameon=False,
+        handlelength=1.8,
+        labelspacing=0.35,
+    )
+    return fig
+
+
+def combined_stack(
+    df: pd.DataFrame,
+    intervals: list[int],
+    molecule_order: list[str],
+    palette: dict[str, str],
+    output_stem: Path,
+) -> None:
+    fig, axes = plt.subplots(
+        3,
+        1,
+        figsize=(3.4, 5.6),
+        sharex=True,
+        gridspec_kw={"hspace": 0.0, "height_ratios": (1.0, 1.0, 1.12)},
+    )
+
+    line_plot_panel(
+        axes[0],
+        df,
+        intervals,
+        molecule_order,
+        palette,
+        "elapsed_seconds",
+        "Elapsed time (s)",
+        show_legend=False,
+    )
+    line_plot_panel(
+        axes[1],
+        df,
+        intervals,
+        molecule_order,
+        palette,
+        "spectrum_mae_vs_interval_1",
+        "Spectrum MAE vs interval 1",
+        "log",
+        drop_nonpositive=True,
+        show_legend=False,
+    )
+    orthogonality_panel(
+        axes[2],
+        df,
+        intervals,
+        molecule_order,
+        palette,
+        legend_mode="none",
+    )
+
+    for axis, label in zip(axes, ("(A)", "(B)", "(C)"), strict=True):
+        axis.text(
+            -0.17,
+            0.96,
+            label,
+            transform=axis.transAxes,
+            fontweight="bold",
+            va="top",
+            ha="left",
+            clip_on=False,
+        )
+        axis.spines["left"].set_visible(True)
+        axis.spines["right"].set_visible(True)
+        axis.spines["bottom"].set_visible(True)
+        axis.tick_params(axis="y", right=False)
+    axes[0].spines["top"].set_visible(True)
+    axes[1].spines["top"].set_visible(False)
+    axes[2].spines["top"].set_visible(False)
+    for axis in axes[:-1]:
+        axis.set_xlabel("")
+        axis.tick_params(axis="x", which="both", labelbottom=False)
+
+    molecule_labels = {
+        "NH3_sto3g_8_7_pyscf": "NH₃",
+        "N2_sto3g_10_8_pyscf": "N₂",
+    }
+    molecule_handles = [
+        Line2D(
+            [0],
+            [0],
+            color=palette[name],
+            lw=1.6,
+            marker="o",
+            ms=4.8,
+            label=molecule_labels.get(name, name),
+        )
+        for name in molecule_order
+    ]
+    metric_handles = [
+        Line2D([0], [0], color="black", lw=1.6, linestyle="-", label="Max orthogonality loss"),
+        Line2D(
+            [0],
+            [0],
+            color="black",
+            lw=1.6,
+            linestyle="--",
+            label="Mean directional orthogonality loss",
+        ),
+    ]
+    molecule_legend = fig.legend(
+        handles=molecule_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.56, 0.972),
+        ncol=2,
+        handlelength=1.8,
+        columnspacing=1.5,
+    )
+    for text in molecule_legend.get_texts():
+        text.set_fontfamily("DejaVu Serif")
+    fig.legend(
+        handles=metric_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.56, 0.932),
+        ncol=1,
+        handlelength=1.8,
+        labelspacing=0.18,
+    )
+    fig.subplots_adjust(left=0.20, right=0.98, top=0.845, bottom=0.085, hspace=0.0)
+
+    # Keep the panel frames connected while moving the two adjacent logarithmic
+    # tick labels into their respective panels so they do not crowd each other.
+    axes[1].get_yticklabels()[0].set_verticalalignment("bottom")
+    axes[2].get_yticklabels()[-1].set_verticalalignment("top")
+
+    audit_scripts = os.environ.get("NATURE_FIGURE_AUDIT_SCRIPTS")
+    if audit_scripts:
+        sys.path.insert(0, audit_scripts)
+        from audit_panel_alignment import require_matplotlib_panel_alignment
+
+        require_matplotlib_panel_alignment(
+            fig,
+            json_out=str(output_stem) + ".alignment.json",
+            overlay_svg=str(output_stem) + ".alignment.svg",
+            tolerance_pt=1.5,
+            gutter_tolerance_pt=1.5,
+            strict=True,
+        )
+
+    save_pub_py(fig, output_stem)
+    plt.close(fig)
 
 
 def main() -> None:
     repo_root = Path(__file__).resolve().parents[1]
     input_csv = repo_root / "py_scripts" / "result" / "mkct_reorthogonalization_interval" / "summary.csv"
     output_dir = repo_root / "py_scripts" / "result" / "mkct_reorthogonalization_interval"
-    combined_base = output_dir / "summary_subplots"
-    caption_path = combined_base.with_suffix(".caption.txt")
+    caption_path = output_dir / "reortho_figure1.caption.txt"
 
     df = load_summary(input_csv)
     df = df[df["data_name"] != "H2O_sto3g_8_6_pyscf"].copy()
@@ -204,8 +426,8 @@ def main() -> None:
     }
 
     panel_specs = [
-        ("a", "elapsed_seconds", "Elapsed time (s)", "linear", "panel_a"),
-        ("b", "spectrum_mae_vs_interval_1", "Spectrum MAE vs interval 1", "log", "panel_b"),
+        ("(A)", "elapsed_seconds", "Elapsed time (s)", "linear", "panel_a"),
+        ("(B)", "spectrum_mae_vs_interval_1", "Spectrum MAE vs interval 1", "log", "panel_b"),
     ]
     for panel_label, metric, ylabel, yscale, stem in panel_specs:
         fig, ax = plt.subplots(figsize=(3.4, 2.8), constrained_layout=True)
@@ -223,62 +445,36 @@ def main() -> None:
         )
         add_panel_label(ax, panel_label)
         save_pub_py(fig, output_dir / stem)
+        save_pub_py(fig, output_dir / f"reortho_{stem}")
         plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(3.4, 4.1), constrained_layout=False)
-    orthogonality_panel(ax, df, intervals, molecule_order, palette, legend_mode="standalone_bottom")
-    fig.subplots_adjust(bottom=0.33)
-    add_panel_label(ax, "c")
+    fig, ax = plt.subplots(figsize=(3.4, 2.8), constrained_layout=True)
+    orthogonality_panel(ax, df, intervals, molecule_order, palette, legend_mode="none")
+    add_panel_label(ax, "(C)")
     save_pub_py(fig, output_dir / "panel_c")
+    save_pub_py(fig, output_dir / "reortho_panel_c")
     plt.close(fig)
 
-    fig = plt.figure(figsize=(7.8, 5.4), constrained_layout=True)
-    gs = fig.add_gridspec(2, 2, width_ratios=[1, 1])
-    ax_a = fig.add_subplot(gs[0, 0])
-    ax_b = fig.add_subplot(gs[0, 1])
-    ax_c = fig.add_subplot(gs[1, 0])
-    ax_blank = fig.add_subplot(gs[1, 1])
-    ax_blank.axis("off")
+    legend_fig = standalone_legend(molecule_order, palette)
+    save_pub_py(legend_fig, output_dir / "reortho_legend")
+    plt.close(legend_fig)
 
-    line_plot_panel(
-        ax_a,
+    combined_stack(
         df,
         intervals,
         molecule_order,
         palette,
-        "elapsed_seconds",
-        "Elapsed time (s)",
-        "linear",
-        show_legend=False,
+        output_dir / "reortho_combined_stack",
     )
-    line_plot_panel(
-        ax_b,
-        df,
-        intervals,
-        molecule_order,
-        palette,
-        "spectrum_mae_vs_interval_1",
-        "Spectrum MAE vs interval 1",
-        "log",
-        drop_nonpositive=True,
-        show_legend=False,
-    )
-    orthogonality_panel(ax_c, df, intervals, molecule_order, palette, legend_mode="bottom")
-
-    add_panel_label(ax_a, "a")
-    add_panel_label(ax_b, "b")
-    add_panel_label(ax_c, "c")
-
-    save_pub_py(fig, combined_base)
 
     caption = (
         "Figure 1. MKCT reorthogonalization-interval benchmark for NH3 and N2, with H2O and the disabled reorthogonalization case excluded. "
-        "(a) Elapsed time as a function of the reorthogonalization interval. "
-        "(b) Mean absolute spectrum deviation relative to interval 1 on a logarithmic scale. "
+        "(A) Elapsed time as a function of the reorthogonalization interval. "
+        "(B) Mean absolute spectrum deviation relative to interval 1 on a logarithmic scale. "
         "The interval-1 reference point is exactly zero by definition and is omitted from the log plot. "
-        "(c) Maximum orthogonality loss and mean directional orthogonality loss versus reorthogonalization interval on a logarithmic scale. "
-        "Curves and symbols distinguish NH3 and N2 in panels (a) and (b); in panel (c), line style distinguishes the two orthogonality-loss metrics. "
-        "The figure uses a colorblind-safe palette and was exported as a single multi-panel file together with individual panel files for layout reuse."
+        "(C) Maximum orthogonality loss and mean directional orthogonality loss versus reorthogonalization interval on a logarithmic scale. "
+        "Curves and symbols distinguish NH3 and N2 in panels (A) and (B); in panel (C), line style distinguishes the two orthogonality-loss metrics. "
+        "The figure uses a colorblind-safe palette and is exported as one connected three-panel stack."
     )
     caption_path.write_text(caption + "\n", encoding="utf-8")
 

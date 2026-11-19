@@ -6,7 +6,9 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
+import sys
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -57,13 +59,14 @@ def configure_matplotlib() -> None:
         {
             "font.family": "serif",
             "font.serif": ["Times New Roman", "Times", "DejaVu Serif", "serif"],
+            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"],
             "mathtext.fontset": "dejavuserif",
             "svg.fonttype": "none",
             "pdf.fonttype": 42,
-            "font.size": 7.5,
-            "axes.labelsize": 8.0,
-            "xtick.labelsize": 7.0,
-            "ytick.labelsize": 7.0,
+            "font.size": 6.5,
+            "axes.labelsize": 6.5,
+            "xtick.labelsize": 6.5,
+            "ytick.labelsize": 6.5,
             "legend.fontsize": 6.5,
             "axes.linewidth": 0.75,
             "xtick.major.width": 0.7,
@@ -73,6 +76,7 @@ def configure_matplotlib() -> None:
             "xtick.top": True,
             "ytick.right": True,
             "legend.frameon": False,
+            "savefig.dpi": 600,
         }
     )
 
@@ -116,11 +120,6 @@ def fit_mixed_power_law(x_values: np.ndarray, y_values: np.ndarray) -> tuple[flo
     return float(exponent), float(prefactor), float(linear_coeff), float(offset)
 
 
-def power_law_expression(symbol: str, prefactor: float, exponent: float) -> str:
-    mantissa, exponent10 = f"{prefactor:.2e}".split("e")
-    return rf"${symbol}={float(mantissa):.2f}\times10^{{{int(exponent10)}}}N^{{{exponent:.2f}}}$"
-
-
 def mixed_power_law_expression(
     symbol: str,
     prefactor: float,
@@ -131,9 +130,8 @@ def mixed_power_law_expression(
     mantissa, exponent10 = f"{prefactor:.2e}".split("e")
     linear_mantissa, linear_exponent10 = f"{linear_coeff:.2e}".split("e")
     return (
-        rf"${symbol}={float(mantissa):.2f}\times10^{{{int(exponent10)}}}"
-        rf"N^{{{exponent:.2f}}}+{float(linear_mantissa):.2f}\times10^{{{int(linear_exponent10)}}}"
-        rf"N+{offset:.2f}$"
+        f"{symbol} = {float(mantissa):.2f} × 10^{int(exponent10)} N^{exponent:.2f}"
+        f" + {float(linear_mantissa):.2f} × 10^{int(linear_exponent10)} N + {offset:.2f}"
     )
 
 
@@ -252,7 +250,7 @@ def main() -> None:
 
     configure_matplotlib()
     figure, axes = plt.subplots(2, 1, figsize=(3.35, 5.4), constrained_layout=True)
-    labels = ("a", "b")
+    labels = ("(A)", "(B)")
     y_values = (candidate_elapsed_s, cumulative_elapsed_s)
     exponents = (candidate_exponent, cumulative_exponent)
     prefactors = (candidate_prefactor, cumulative_prefactor)
@@ -269,7 +267,7 @@ def main() -> None:
     ):
         fit_color = fit_colors[labels.index(panel_label)]
         fit_symbol = fit_symbols[labels.index(panel_label)]
-        axis.loglog(n_cutoff, y_value, "o", ms=3.2, color=color, label=r"$C_{10}H_{8}$ timings")
+        axis.loglog(n_cutoff, y_value, "o", ms=3.2, color=color, label="C₁₀H₈ timings")
         axis.loglog(
             fit_x,
             mixed_power_law(fit_x, prefactor, exponent, linear_coeff, offset),
@@ -283,7 +281,11 @@ def main() -> None:
         axis.set_xlabel(r"Iteration cutoff $N$")
         axis.set_ylabel(ylabel)
         axis.grid(True, color="#D0D0D0", linewidth=0.45, alpha=0.55)
-        axis.legend(loc="upper left", handlelength=1.8)
+        axis.legend(
+            loc="upper left",
+            handlelength=1.8,
+            prop={"family": "DejaVu Serif", "size": 6.5},
+        )
         axis.xaxis.set_major_formatter(FuncFormatter(plain_log_formatter))
         axis.yaxis.set_major_formatter(FuncFormatter(plain_log_formatter))
         axis.xaxis.set_minor_formatter(NullFormatter())
@@ -294,9 +296,23 @@ def main() -> None:
             panel_label,
             transform=axis.transAxes,
             fontweight="bold",
-            fontsize=9,
+            fontsize=6.5,
             va="top",
             clip_on=False,
+        )
+
+    audit_scripts = os.environ.get("NATURE_FIGURE_AUDIT_SCRIPTS")
+    if audit_scripts:
+        sys.path.insert(0, audit_scripts)
+        from audit_panel_alignment import require_matplotlib_panel_alignment
+
+        require_matplotlib_panel_alignment(
+            figure,
+            json_out=f"{output_prefix}.alignment.json",
+            overlay_svg=f"{output_prefix}.alignment.svg",
+            tolerance_pt=1.5,
+            gutter_tolerance_pt=1.5,
+            strict=True,
         )
 
     figure.savefig(f"{output_prefix}.png", dpi=args.dpi, bbox_inches="tight")

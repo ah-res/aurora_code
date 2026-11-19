@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 import json
+import math
+import os
 from pathlib import Path
+import sys
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
 import numpy as np
 
 
@@ -16,6 +20,23 @@ HISTORY_PATH = (
 )
 OUT_DIR = ROOT / "result/nh3_svd_macroiteration_convergence"
 OUT_STEM = OUT_DIR / "NH3_svd_macroiteration_convergence"
+
+SUPERSCRIPT_TRANSLATION = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def format_power_of_ten(value: float, _position: float) -> str:
+    if value <= 0:
+        return ""
+    exponent = int(round(math.log10(value)))
+    if not math.isclose(value, 10.0**exponent, rel_tol=1e-10):
+        return ""
+    return "10" + str(exponent).translate(SUPERSCRIPT_TRANSLATION)
+
+
+def keep_log_ticks_at_full_size(ax: plt.Axes) -> None:
+    ax.yaxis.set_major_formatter(FuncFormatter(format_power_of_ten))
+    for label in ax.get_yticklabels():
+        label.set_fontfamily("DejaVu Serif")
 
 
 def read_history(path: Path) -> np.ndarray:
@@ -34,10 +55,11 @@ def configure_matplotlib() -> None:
             "font.serif": ["Times New Roman", "Times", "DejaVu Serif", "serif"],
             "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans", "sans-serif"],
             "mathtext.fontset": "dejavuserif",
-            "font.size": 9,
-            "axes.labelsize": 9,
-            "xtick.labelsize": 9,
-            "ytick.labelsize": 9,
+            "font.size": 6.5,
+            "axes.labelsize": 6.5,
+            "xtick.labelsize": 6.5,
+            "ytick.labelsize": 6.5,
+            "legend.fontsize": 6.5,
             "axes.spines.top": False,
             "axes.spines.right": False,
             "axes.linewidth": 0.72,
@@ -45,6 +67,7 @@ def configure_matplotlib() -> None:
             "svg.fonttype": "none",
             "savefig.dpi": 600,
             "legend.frameon": False,
+            "savefig.dpi": 600,
         }
     )
 
@@ -84,23 +107,15 @@ def main() -> None:
     ax = axes[0]
     ax.plot(macro, energy_delta, color="#2A8C5D", marker="o", ms=3.0, lw=1.0)
     ax.text(
-        0.02,
-        0.90,
-        "a",
+        -0.14,
+        1.05,
+        "(A)",
         transform=ax.transAxes,
         ha="left",
         va="top",
-        fontsize=8.5,
+        fontsize=6.5,
         fontweight="bold",
-    )
-    ax.text(
-        0.97,
-        0.92,
-        "Relative energy",
-        transform=ax.transAxes,
-        ha="right",
-        va="top",
-        fontsize=8.0,
+        clip_on=False,
     )
     ax.set_ylabel("ΔEnergy (Eh)")
     ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0))
@@ -146,32 +161,25 @@ def main() -> None:
         label="Min overlap",
     )
     ax.text(
-        0.02,
-        0.90,
-        "b",
+        -0.14,
+        1.05,
+        "(B)",
         transform=ax.transAxes,
         ha="left",
         va="top",
-        fontsize=8.5,
+        fontsize=6.5,
         fontweight="bold",
-    )
-    ax.text(
-        0.97,
-        0.92,
-        "Convergence diagnostics",
-        transform=ax.transAxes,
-        ha="right",
-        va="top",
-        fontsize=8.0,
+        clip_on=False,
     )
     ax.set_yscale("log")
+    keep_log_ticks_at_full_size(ax)
     ax.set_ylabel("Change metric")
     ax2.set_ylabel("Overlap")
     ax2.set_ylim(0.0, 1.03)
     ax.set_xlabel("Macroiteration")
     ax.set_xticks(macro)
     ax.tick_params(direction="out", length=2.4, width=0.62, pad=2)
-    ax2.tick_params(direction="out", length=2.2, width=0.58, pad=2, labelsize=9.0)
+    ax2.tick_params(direction="out", length=2.2, width=0.58, pad=2, labelsize=6.5)
 
     lines = ax.get_lines() + ax2.get_lines()
     labels = [line.get_label() for line in lines]
@@ -180,14 +188,28 @@ def main() -> None:
         labels,
         loc="center right",
         bbox_to_anchor=(0.985, 0.44),
-        fontsize=7.6,
+        fontsize=6.5,
         handlelength=2.2,
         labelspacing=0.45,
         borderaxespad=0.2,
     )
 
-    fig.suptitle("NH₃ SVD encoder macroiteration convergence", fontsize=9.6, y=0.992)
-    fig.subplots_adjust(left=0.17, right=0.86, top=0.90, bottom=0.12)
+    fig.subplots_adjust(left=0.17, right=0.86, top=0.98, bottom=0.12)
+
+    audit_scripts = os.environ.get("NATURE_FIGURE_AUDIT_SCRIPTS")
+    if audit_scripts:
+        sys.path.insert(0, audit_scripts)
+        from audit_panel_alignment import require_matplotlib_panel_alignment
+
+        require_matplotlib_panel_alignment(
+            fig,
+            json_out=str(OUT_STEM) + ".alignment.json",
+            overlay_svg=str(OUT_STEM) + ".alignment.svg",
+            exclude_axes=[ax2],
+            tolerance_pt=1.5,
+            gutter_tolerance_pt=1.5,
+            strict=True,
+        )
 
     for suffix in (".pdf", ".svg", ".png", ".tiff"):
         kwargs = {"bbox_inches": "tight"}
